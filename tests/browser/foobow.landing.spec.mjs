@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { withStaticServer } from "../helpers.mjs";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import path from "node:path";
 
@@ -114,3 +115,25 @@ test("landing respects reduced motion", async ({ page }) => {
   // Reduced-motion rule collapses animation duration to ~0.
   expect(Number.parseFloat(orbDuration)).toBeLessThan(0.01);
 });
+
+for (const mode of ["reduced", "no GPU"]) {
+  test(`a lotus offers another blessing with ${mode}`, async ({ page }) => {
+    await page.route(/^https?:\/\/(?!127\.0\.0\.1:)/, route => route.abort());
+    if (mode === "reduced") await page.emulateMedia({ reducedMotion: "reduce" });
+    else await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
+    await withStaticServer(async base => {
+      await page.goto(base);
+      expect(await page.locator(".brand img").evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+      const phrase = page.locator("#phraseGloss");
+      const before = await phrase.textContent();
+      const float = page.getByRole("button", { name: "Float a lotus" });
+      await float.press("Enter");
+      await expect(phrase).not.toHaveText(before);
+      await expect(phrase).toBeVisible();
+      await expect(float).toBeFocused();
+      await expect(page.locator(".hero canvas")).toHaveCount(0);
+      await page.locator("#quietMomentsCta").click();
+      await expect(page.locator("#games-gallery-title")).toBeVisible();
+    });
+  });
+}

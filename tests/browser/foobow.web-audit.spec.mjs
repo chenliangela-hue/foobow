@@ -5,6 +5,28 @@ test.beforeEach(async ({ page }) => {
   await page.route(/^https?:\/\/(?!127\.0\.0\.1:)/, route => route.abort());
 });
 
+test('Today starts quietly with one navigation and a reachable check-in', async ({ page }) => {
+  await withStaticServer(async base => {
+    await page.goto(base + '/app/');
+    await expect(page.locator('#zenMiniPlayer')).toBeHidden();
+    await expect(page.locator('nav:visible')).toHaveCount(1);
+    await expect(page.locator('.mood.selected')).toBeInViewport();
+    await page.locator('[data-mood="grateful"]').press('Enter');
+    await expect(page.locator('[data-mood="grateful"]')).toHaveClass(/selected/);
+    await expect(page.locator('[data-mood="grateful"]')).toBeFocused();
+    await page.locator('#openChantsHeaderBtn').click();
+    await expect(page.locator('#chantsDialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.locator('#seniorToggle').click();
+    await page.locator('#themeToggle').click();
+    for (const target of ['today', 'profile', 'community', 'blessings', 'map', 'deeds']) {
+      await page.locator('.nav-item[data-target="' + target + '"]').click();
+      await expect(page.locator('#screen-' + target)).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), target).toBeLessThanOrEqual(1);
+    }
+  });
+});
+
 test('game gallery descriptions follow the selected language', async ({ page }) => {
   await withStaticServer(async base => {
     await page.goto(`${base}/app/?view=rituals`);

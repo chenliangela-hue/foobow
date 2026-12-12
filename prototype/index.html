@@ -8,35 +8,15 @@
     <meta property="og:title" content="Foobow · 福报" />
     <meta property="og:description" content="Gentle good, done gently — a calm daily ritual for your peace of mind." />
     <meta property="og:type" content="website" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="preload" as="image" href="assets/lake/dawn.webp" />
+    <link rel="stylesheet" href="assets/lake/type.css" />
     <link rel="stylesheet" href="landing.css" />
-    <link rel="stylesheet" href="landing-refresh.css" />
   </head>
   <body>
-    <!-- Cinematic Layered Backdrop -->
-    <div class="cinematic-backdrop" aria-hidden="true">
-      <div class="bg-layer-photo"></div>
-      <div class="bg-layer-gradient"></div>
-      <div class="bg-layer-glow"></div>
-      <div class="bg-layer-particles">
-        <span class="dust d1"></span>
-        <span class="dust d2"></span>
-        <span class="dust d3"></span>
-        <span class="dust d4"></span>
-        <span class="petal p1"></span>
-        <span class="petal p2"></span>
-        <span class="petal p3"></span>
-      </div>
-    </div>
-    <div class="aurora" aria-hidden="true"></div>
-
     <header class="site-header">
       <a class="brand" href="#top" aria-label="Foobow 福报 home">
-        <img class="brand-mark-img" src="assets/foobow/logo/lotus-logo.png" alt="" aria-hidden="true" onerror="this.style.display='none'; document.getElementById('fallbackBrandMark').style.display='grid';" />
-        <span class="brand-mark" id="fallbackBrandMark" style="display:none;" aria-hidden="true">福</span>
-        <span class="brand-word">Foobow<em>· 福报</em></span>
+        <img src="assets/lake/lotus.svg" alt="" width="42" height="36" />
+        <span class="brand-word">Foobow</span>
       </a>
       <nav class="site-nav" id="siteNav" aria-label="Sections"></nav>
       <div class="header-actions">
@@ -49,78 +29,61 @@
     </header>
 
     <main id="top">
-      <section class="hero">
+      <section class="hero" aria-labelledby="invitation">
+        <img class="lake" fetchpriority="high" src="assets/lake/dawn.webp" alt="" />
         <div class="hero-content">
-          <div class="hero-badge-wrap">
-            <span class="hero-badge"><span class="badge-sparkle">✦</span> Be kinder • Live brighter</span>
-          </div>
-          <p class="kicker" data-i18n="heroKicker">A virtual good-karma companion</p>
-          <h1 class="hero-title" data-i18n="heroTitle">Gather a little light, every day.</h1>
-          <p class="couplet" id="coupletTagline">积善德，得福报；种善因，收福果</p>
-          <p class="hero-sub" data-i18n="heroSubtitle"></p>
-
+          <h1 id="invitation"><span data-i18n="heroTitle">A little more</span> <em data-i18n="heroEnd">peace.</em></h1>
+          <p class="hero-sub" data-i18n="heroSubtitle">Slow down with quiet games, daily blessings and small acts of kindness.</p>
           <div class="hero-actions">
-            <a class="btn btn-primary btn-gold" id="enterCta" href="/app/" data-i18n="enter">Start Your Journey →</a>
-            <a class="btn btn-ghost btn-glass" href="#how" data-i18n="learnMore"><span class="play-icon">▶</span> See how it works</a>
+            <a class="btn" id="enterCta" href="/app/" data-i18n="enter">Enter Foobow</a>
+            <a class="games-link" id="quietMomentsCta" href="/app/?view=rituals" data-i18n="quietCta">Browse games</a>
           </div>
-
-          <blockquote class="phrase-rotator" aria-live="polite">
-            <p class="phrase-zh" id="phraseZh"></p>
-            <p class="phrase-gloss" id="phraseGloss"></p>
-          </blockquote>
         </div>
-
-        <div class="hero-visual" aria-hidden="true">
-          <div class="hero-glow-halo"></div>
-          <div class="hero-lotus-wrap">
-            <img class="hero-lotus-img" src="assets/foobow/objects/lotus-glow.png" alt="" />
-          </div>
-          <div class="hero-water-ripples">
-            <span class="ritual-ripple"></span>
-            <span class="ritual-ripple"></span>
-            <span class="ritual-ripple"></span>
-          </div>
-          <div class="hero-orb"><span class="orb"></span></div>
+        <div id="lakeScene" aria-hidden="true"></div>
+        <div class="offering">
+          <button id="offer" type="button"><img class="orb" src="assets/lake/lotus.svg" alt="" width="25" height="22" /><span data-i18n="floatLotus">Float a lotus</span></button>
+          <blockquote class="phrase-rotator" aria-live="polite" aria-atomic="true" hidden>
+            <p id="phraseZh" lang="zh-Hans"></p>
+            <p id="phraseGloss"></p>
+          </blockquote>
         </div>
       </section>
 
-      <section class="quiet-preview" aria-labelledby="quietPreviewTitle">
+      <section id="worlds" class="quiet-preview" aria-labelledby="quietPreviewTitle">
         <div class="quiet-preview-copy">
-          <p class="quiet-preview-kicker" data-i18n="quietKicker">NEW · QUIET MOMENTS</p>
           <h2 id="quietPreviewTitle" data-i18n="quietTitle">Quiet Worlds</h2>
           <p data-i18n="quietBody">Route spring water, match botanical tiles, or fit ceramic pieces into a mosaic.</p>
-          <a class="quiet-preview-cta" id="quietMomentsCta" href="/app/?view=rituals"><span data-i18n="quietCta">Browse games</span><span aria-hidden="true">→</span></a>
+          <a class="btn" href="/app/?view=rituals" data-i18n="play">Play a game</a>
         </div>
-        <div class="quiet-preview-rituals" aria-hidden="true"></div>
+        <div class="quiet-preview-rituals" aria-hidden="true">
+          <img src="assets/lake/stream.webp" alt="">
+          <img src="assets/lake/herbarium.webp" alt="">
+          <img src="assets/lake/mosaic.webp" alt="">
+        </div>
       </section>
 
       <section class="gates" id="gates" aria-labelledby="gatesTitle">
-        <p class="section-eyebrow" data-i18n="gatesTitle" id="gatesTitle">Gates of kindness</p>
+        <h2 data-i18n="gatesTitle" id="gatesTitle">Gates of kindness</h2>
         <p class="section-sub" data-i18n="gatesSubtitle"></p>
         <div class="gate-grid" id="gateGrid"></div>
       </section>
 
       <section class="steps" id="how" aria-labelledby="stepsTitle">
-        <p class="section-eyebrow" data-i18n="stepsTitle" id="stepsTitle">How it works</p>
+        <h2 data-i18n="stepsTitle" id="stepsTitle">How it works</h2>
         <ol class="step-list" id="stepList"></ol>
       </section>
 
-      <section class="merit" aria-labelledby="meritTitle">
-        <div class="merit-inner">
-          <p class="section-eyebrow" data-i18n="meritTitle" id="meritTitle">A merit journey</p>
-          <p class="merit-body" data-i18n="meritBody"></p>
-        </div>
-      </section>
-
       <section class="phrases" id="wisdom" aria-labelledby="phrasesTitle">
-        <p class="section-eyebrow" data-i18n="phrasesTitle" id="phrasesTitle">Words to carry with you</p>
+        <h2 data-i18n="phrasesTitle" id="phrasesTitle">Words to carry with you</h2>
         <p class="section-sub" data-i18n="phrasesSubtitle"></p>
-        <div class="phrase-wall" id="phraseWall"></div>
+        <details><summary data-i18n="wisdom">Wisdom</summary><div class="phrase-wall" id="phraseWall"></div></details>
+        <p id="coupletTagline" lang="zh-Hans"></p>
       </section>
 
       <section class="ethics" aria-labelledby="ethicsTitle">
         <div class="ethics-inner">
-          <p class="section-eyebrow" data-i18n="ethicsTitle" id="ethicsTitle">Gentle by promise</p>
+          <h2 data-i18n="ethicsTitle" id="ethicsTitle">Gentle by promise</h2>
+          <p data-i18n="meritBody"></p>
           <p class="ethics-body" data-i18n="ethicsBody"></p>
         </div>
       </section>

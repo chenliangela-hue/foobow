@@ -1,0 +1,7 @@
+@font-face { font-family: "Cormorant Garamond"; src: url("display.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Cormorant Garamond"; src: url("italic.woff2") format("woff2"); font-weight: 500; font-style: italic; font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url("sans.woff2") format("woff2"); font-weight: 100 1000; font-display: swap; }
+:root {
+  --serif: "Cormorant Garamond", Georgia, "Songti SC", "Yu Mincho", serif;
+  --sans: "DM Sans", "Microsoft YaHei", "Yu Gothic", sans-serif;
+}

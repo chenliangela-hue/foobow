@@ -42,3 +42,37 @@ export function canPlace(board, piece, anchor) {
   }
   return cells;
 }
+
+export function streamLayout(round) {
+  const solution = [0, 6, 12, 0, 10, 9, 3, 10, 0, 10, 12, 0, 0, 3, 9, 0];
+  const flip = round % 2 === 1;
+  const masks = solution.map((_, index) => {
+    const mirroredIndex = (3 - Math.floor(index / 4)) * 4 + index % 4;
+    const mask = solution[flip ? mirroredIndex : index];
+    const upright = flip ? (mask & 10) | ((mask & 1) << 2) | ((mask & 4) >> 2) : mask;
+    return index % 2 ? rotate(rotate(upright)) : rotate(upright);
+  });
+  const source = flip ? 8 : 4;
+  const outlet = source + 3;
+  return { masks, source, outlet };
+}
+
+export function plantDeck(count, random = Math.random) {
+  const deck = Array.from({ length: count * 2 }, (_, i) => i % count);
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  return deck;
+}
+
+function transpose(piece) {
+  const swapped = piece.map(([row, column]) => [column, row]);
+  swapped.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const [top, leftmost] = swapped[0];
+  return swapped.map(([row, column]) => [row - top, column - leftmost]);
+}
+
+export function trayLayout(round) {
+  return round % 2 ? mosaicPieces.map(transpose) : mosaicPieces;
+}

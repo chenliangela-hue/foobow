@@ -415,6 +415,7 @@ function renderMoods() {
       setText("recommendedDeed", mood.deed);
       saveState();
       renderMoods();
+      grid.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
     });
     grid.append(button);
   });
@@ -2073,8 +2074,8 @@ function applyTranslations() {
     select.setAttribute("aria-label", copy.langLabel);
   }
 
-  // Navigation labels live in both the top and bottom bars.
-  document.querySelectorAll(".nav-item, .top-nav-item").forEach((item) => {
+  // One responsive navigation bar shares locale and focus across breakpoints.
+  document.querySelectorAll(".nav-item").forEach((item) => {
     const key = "nav" + item.dataset.target.charAt(0).toUpperCase() + item.dataset.target.slice(1);
     if (copy[key]) item.textContent = copy[key];
   });
@@ -2173,7 +2174,7 @@ function renderAll() {
 }
 
 function navigateTo(target) {
-  document.querySelectorAll(".nav-item, .top-nav-item").forEach((item) => {
+  document.querySelectorAll(".nav-item").forEach((item) => {
     const active = item.dataset.target === target;
     item.classList.toggle("active", active);
     if (active) item.setAttribute("aria-current", "page");
@@ -2191,19 +2192,9 @@ function navigateTo(target) {
   }
 }
 
-// Both the bottom tab bar (buttons) and the top nav (links) drive the same
-// single-page navigation and stay in sync.
 document.querySelectorAll(".nav-item").forEach((button) => {
   button.addEventListener("click", () => {
     navigateTo(button.dataset.target);
-    window.scrollTo({ top: 0, behavior: "instant" });
-  });
-});
-
-document.querySelectorAll(".top-nav-item").forEach((link) => {
-  link.addEventListener("click", (event) => {
-    event.preventDefault();
-    navigateTo(link.dataset.target);
     window.scrollTo({ top: 0, behavior: "instant" });
   });
 });
@@ -3637,56 +3628,6 @@ function setupSanskritPlayer() {
   updateMiniPlayerUI();
 }
 
-function setupTiltCards() {
-  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (prefersReduced || window.innerWidth < 800) return;
-
-  const cardSelectors = [
-    ".hero-panel",
-    ".panel",
-    ".deed-focus",
-    ".pray-card",
-    ".lamp-card",
-    ".incense-card",
-    ".muyu-card",
-    ".wheel-card",
-    ".almanac-panel",
-    ".global-kindness-card",
-    ".mini-world-card",
-    ".tonight-ritual-card",
-    ".impact-stat-card",
-    ".progress-ring-card"
-  ];
-
-  document.querySelectorAll(cardSelectors.join(",")).forEach((card) => {
-    if (!card.querySelector(".tilt-glare")) {
-      const glare = document.createElement("div");
-      glare.className = "tilt-glare";
-      card.appendChild(glare);
-    }
-
-    card.addEventListener("mousemove", (e) => {
-      const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      const centerX = rect.width / 2;
-      const centerY = rect.height / 2;
-      const rotateX = ((y - centerY) / centerY) * -4;
-      const rotateY = ((x - centerX) / centerX) * 4;
-
-      card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-3px)`;
-      card.style.setProperty("--glare-x", `${(x / rect.width) * 100}%`);
-      card.style.setProperty("--glare-y", `${(y / rect.height) * 100}%`);
-      card.style.setProperty("--glare-opacity", "0.22");
-    });
-
-    card.addEventListener("mouseleave", () => {
-      card.style.transform = "";
-      card.style.setProperty("--glare-opacity", "0");
-    });
-  });
-}
-
 function setupRedesignInteractions() {
   document.querySelectorAll("[data-play-ritual]").forEach((button) => {
     button.addEventListener("click", () => openQuietRitual(button.dataset.playRitual));
@@ -4057,8 +3998,8 @@ function renderProfileAccount(user) {
     if (profileTitle) profileTitle.textContent = "Quiet Helper";
     if (profileEmail) profileEmail.textContent = dict.profileCopy || "You’re browsing as a guest.";
 
-    if (topNavAvatar) topNavAvatar.textContent = "☺";
-    if (dropdownAvatar) dropdownAvatar.textContent = "☺";
+    if (topNavAvatar) topNavAvatar.textContent = "F";
+    if (dropdownAvatar) dropdownAvatar.textContent = "F";
     if (dropdownUserName) dropdownUserName.textContent = dict.profileMenuTitle || "Your merit";
     if (dropdownSignOutBtn) dropdownSignOutBtn.hidden = true;
     if (dropdownAccountNote) {
@@ -4552,7 +4493,6 @@ setupImpactDialog();
 setupSanskritPlayer();
 loadContentPack();
 renderAll();
-setupTiltCards();
 setupWaterRipples();
 setupAccountAuth();
 setupRedesignInteractions();

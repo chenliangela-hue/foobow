@@ -1,5 +1,14 @@
 # Foobow Task Board
 
+## December 11 web redesign
+
+Track sequential work and status on [Foobow Web Delivery](https://github.com/users/chenliangela-hue/projects/2).
+The six original issues cover baseline #95, landing #96, app #97, puzzles #98, regression #99 and release #100.
+The December 12 architecture review #101 took place before final regression. See [ADR 004](adr-004-public-web-boundaries.md) for the boundaries and remaining work.
+The public scope is the landing page, Today, Games, Map, Deeds, Community, Profile and the three current Quiet Worlds puzzles. Preserve retired redirects, existing records, locale and accessibility settings, privacy, rewards and API contracts. Admin and native distribution are outside the public experience.
+
+Use the lotus on Foobow's lake as the interactive daily blessing. Put one action within reach before scrolling. Keep the daily phrase still until invited to change. Carry the lake, paper, pine ink and serif type into a personal journal layout. Prioritize mood and deed over streaks. Test the original navigation and saved content, each board through replay, keyboard and touch layouts, no GPU, reduced motion, and preview before release.
+
 ## Active product priority: complete the web experience
 
 - Web landing, web app, web API integration, accessibility, responsive behavior, release CI, and live PAQA are the only active feature track.

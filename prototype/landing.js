@@ -3,7 +3,6 @@
 
   var I18N = window.FOOBOW_LANDING_I18N;
   var STORAGE_KEY = "foobow.locale.v1";
-  var ROTATE_MS = 6000;
 
   function resolveInitialLocale() {
     try {
@@ -93,11 +92,6 @@
       badge.className = "gate-badge " + (gate.soon ? "soon" : "now");
       badge.textContent = gate.soon ? ui.comingSoon : ui.available;
 
-      var icon = document.createElement("div");
-      icon.className = "gate-icon";
-      icon.setAttribute("aria-hidden", "true");
-      icon.textContent = gate.icon;
-
       var zh = document.createElement("p");
       zh.className = "gate-zh";
       zh.textContent = gate.zh;
@@ -110,7 +104,7 @@
       desc.className = "gate-desc";
       desc.textContent = gate.desc[state.locale] || gate.desc.en;
 
-      card.append(badge, icon, zh, name, desc);
+      card.append(badge, zh, name, desc);
       grid.appendChild(card);
     });
   }
@@ -154,14 +148,17 @@
       phrase.gloss[state.locale] || phrase.gloss.en;
   }
 
-  function advanceRotator() {
+  var flower;
+  function floatLotus() {
     var rotator = document.querySelector(".phrase-rotator");
-    rotator.classList.add("fade");
-    window.setTimeout(function () {
-      state.phraseIndex = (state.phraseIndex + 1) % I18N.phrases.length;
-      renderRotator();
-      rotator.classList.remove("fade");
-    }, 650);
+    state.phraseIndex = (state.phraseIndex + 1) % I18N.phrases.length;
+    rotator.hidden = false;
+    renderRotator();
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || location.protocol === "file:") return;
+    import("./assets/lake/scene.mjs").then(function (module) {
+      if (!flower) flower = module.createBloom(document.getElementById("lakeScene"));
+      return flower.show();
+    }).catch(function () { /* The text blessing works without graphics. */ });
   }
 
   function setLocale(locale) {
@@ -188,10 +185,7 @@
     state.phraseIndex = dailyIndex(I18N.phrases.length);
     buildLangSwitcher();
     render();
-    var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!reduceMotion) {
-      window.setInterval(advanceRotator, ROTATE_MS);
-    }
+    document.getElementById("offer").addEventListener("click", floatLotus);
   }
 
   if (document.readyState === "loading") {
