@@ -14,7 +14,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("daily ritual, map, deed, community, and profile flows work", async ({ page }) => {
-  await expect(page).toHaveTitle("Foobow Prototype");
+  await expect(page).toHaveTitle("Foobow · 福报");
   const brand = page.getByRole("link", { name: /Foobow home/ });
   await expect(brand).toBeVisible();
   await expect(brand).toHaveAttribute("href", "/");

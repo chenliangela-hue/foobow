@@ -3,10 +3,8 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Foobow Prototype</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+    <title>Foobow · 福报</title>
+    <link rel="stylesheet" href="../assets/lake/type.css">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="map-journeys.css">
     <link rel="stylesheet" href="peace-garden.css">
@@ -56,31 +54,31 @@
     <div class="app-shell">
       <header class="topbar">
         <a class="app-brand" href="/" aria-label="Foobow home — back to landing page">
-          <span class="brand-mark" aria-hidden="true"><img src="../assets/foobow/logo/lotus-logo.png" alt="" class="brand-lotus-mini" onerror="this.style.display='none'"><em>福</em></span>
-          <span class="brand-word">Foobow<em>· 福报</em></span>
+          <img src="../assets/lake/lotus.svg" width="38" height="34" alt="">
+          <span class="brand-word">Foobow</span>
         </a>
 
-        <nav class="top-nav" id="topNav" aria-label="Sections">
-          <a class="top-nav-item active" href="#screen-today" data-target="today" aria-current="page">Today</a>
-          <a class="top-nav-item" href="#screen-blessings" data-target="blessings">Games</a>
-          <a class="top-nav-item" href="#screen-map" data-target="map">Map</a>
-          <a class="top-nav-item" href="#screen-deeds" data-target="deeds">Deeds</a>
-          <a class="top-nav-item" href="#screen-community" data-target="community">Community</a>
-          <a class="top-nav-item" href="#screen-profile" data-target="profile">Profile</a>
+        <nav class="bottom-nav" id="topNav" aria-label="Primary">
+          <button class="nav-item top-nav-item active" type="button" data-target="today" aria-current="page">Today</button>
+          <button class="nav-item top-nav-item" type="button" data-target="blessings">Games</button>
+          <button class="nav-item top-nav-item" type="button" data-target="map">Map</button>
+          <button class="nav-item top-nav-item" type="button" data-target="deeds">Deeds</button>
+          <button class="nav-item top-nav-item" type="button" data-target="community">Community</button>
+          <button class="nav-item top-nav-item" type="button" data-target="profile">Profile</button>
         </nav>
 
         <div class="top-actions">
           <select class="lang-select" id="languageSelect" aria-label="Switch language"></select>
-          <button class="icon-button chants-top-btn" id="openChantsHeaderBtn" type="button" aria-label="Sanskrit Chants & Meditation" title="Sanskrit Chants & Meditation">📿</button>
+          <button class="icon-button chants-top-btn" id="openChantsHeaderBtn" type="button" aria-label="Sanskrit Chants & Meditation" title="Sanskrit Chants & Meditation"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4m4-9v14m5-17v20m5-16v12m4-8v4"/></svg></button>
           <button class="icon-button" id="themeToggle" type="button" aria-label="Toggle dark mode">◐</button>
           <button class="icon-button" id="seniorToggle" type="button" aria-label="Toggle senior readability mode" aria-pressed="false">Aa</button>
           <div class="profile-menu">
             <button class="profile-trigger" id="profileMenuButton" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="profileDropdown" aria-label="Your account menu">
-              <span class="avatar-mini" id="topNavAvatar" aria-hidden="true">☺</span>
+              <span class="avatar-mini" id="topNavAvatar" aria-hidden="true">F</span>
             </button>
             <div class="profile-dropdown" id="profileDropdown" role="menu" aria-labelledby="profileMenuButton" hidden>
               <div class="profile-card">
-                <span class="avatar-lg" id="dropdownAvatar" aria-hidden="true">☺</span>
+                <span class="avatar-lg" id="dropdownAvatar" aria-hidden="true">F</span>
                 <div>
                   <p class="profile-name" id="dropdownUserName" data-i18n="profileMenuTitle">Your merit</p>
                   <p class="profile-sub" id="profileMenuStats"></p>
@@ -98,13 +96,8 @@
         <section class="screen active" id="screen-today" aria-labelledby="today-title">
           <div class="hero-panel">
             <div>
-              <div class="hero-eyebrow-row">
-                <p class="eyebrow" data-i18n="todayEyebrow">Today</p>
-                <span class="karma-delta-pill" data-i18n="karmaTodayDelta">+20 today</span>
-              </div>
-              <h2 id="today-title" data-i18n="todayTitle">Do one quiet good deed.</h2>
+              <h1 id="today-title" data-i18n="todayTitle">Do one quiet good deed.</h1>
               <p class="hero-copy" data-i18n="todayCopy">Check in, choose a small symbolic action, and leave the day a little lighter.</p>
-              <p class="hero-zen-quote" data-i18n="karmaReturnQuote">Kindness is always a good return.</p>
               <p class="daily-thought" id="dailyThought"></p>
             </div>
             <div class="karma-ring" aria-label="Karma progress">
@@ -113,11 +106,51 @@
             </div>
           </div>
 
+          <section class="panel streak-panel">
+            <div class="section-heading">
+              <div>
+                <h3 data-i18n="moodTitle">How are you arriving?</h3>
+              </div>
+              <span class="soft-pill" id="streakLabel">7 day streak</span>
+            </div>
+            <div class="mood-grid" id="moodGrid">
+              <button class="mood selected" type="button" data-mood="calm" data-deed="Release fish at East Lake">Calm</button>
+              <button class="mood" type="button" data-mood="heavy" data-deed="Light a path home">Heavy</button>
+              <button class="mood" type="button" data-mood="lonely" data-deed="Send an anonymous blessing">Lonely</button>
+              <button class="mood" type="button" data-mood="grateful" data-deed="Help elder cross safely">Grateful</button>
+              <button class="mood" type="button" data-mood="focused" data-deed="Clean a coastline">Focused</button>
+              <button class="mood" type="button" data-mood="excited" data-deed="Add to a food drive">Excited</button>
+            </div>
+          </section>
+
+          <section class="deed-focus" aria-live="polite">
+            <div>
+              <p class="eyebrow" data-i18n="recommended">Recommended deed</p>
+              <h3 id="recommendedDeed">Release fish at East Lake</h3>
+              <p data-i18n="recommendedCopy">A symbolic release that avoids real-world ecological harm.</p>
+            </div>
+            <button class="primary-action" id="completeDaily" type="button" data-i18n="completeDeed">Complete deed</button>
+          </section>
+
           <section class="experience-feature" aria-labelledby="experience-feature-title">
             <div class="experience-feature-art" aria-hidden="true"></div>
             <div><h3 id="experience-feature-title" data-experience="games">Quiet Worlds</h3>
               <p data-experience="gamesCopy">Choose a small world to spend a moment in.</p>
               <a class="experience-action" href="?view=rituals" data-experience="browse">Browse games</a>
+            </div>
+          </section>
+
+          <section class="mini-world-card tilt-card" id="miniWorldCard" aria-labelledby="mini-world-title">
+            <div class="mini-world-content">
+              <div class="mini-world-badge" data-i18n="manySmallDeedsSubtitle">Global Kindness Map</div>
+              <h3 id="mini-world-title" data-i18n="manySmallDeedsTitle">Many Small Deeds · A Brighter World</h3>
+              <div class="mini-world-actions-row">
+                <button class="primary-action mini-world-cta" id="exploreMapCta" type="button" data-i18n="exploreTheMapBtn">Explore Sanctuary →</button>
+              </div>
+            </div>
+            <div class="mini-world-globe-art" aria-hidden="true">
+              <div class="spinning-globe-ring"></div>
+              <span class="mini-world-emoji">🌏</span>
             </div>
           </section>
 
@@ -148,62 +181,12 @@
             <p class="almanac-verse" id="almanacVerse">善念一动，天地皆宽。Every mindful deed brings boundless calm.</p>
           </section>
 
-          <section class="panel streak-panel">
-            <div class="section-heading">
-              <div>
-                <h3 data-i18n="moodTitle">How are you arriving?</h3>
-                <p class="panel-subtext" data-i18n="streakSubtext">Keep it going! Small steps lead to great changes.</p>
-              </div>
-              <span class="soft-pill" id="streakLabel">7 day streak</span>
-            </div>
-            <div class="streak-flame-track" id="streakFlameTrack" aria-label="7 day streak progress">
-              <div class="flame-day active"><span class="flame-icon">🔥</span><span class="flame-day-label">M</span></div>
-              <div class="flame-day active"><span class="flame-icon">🔥</span><span class="flame-day-label">T</span></div>
-              <div class="flame-day active"><span class="flame-icon">🔥</span><span class="flame-day-label">W</span></div>
-              <div class="flame-day active"><span class="flame-icon">🔥</span><span class="flame-day-label">T</span></div>
-              <div class="flame-day active"><span class="flame-icon">🔥</span><span class="flame-day-label">F</span></div>
-              <div class="flame-day active"><span class="flame-icon">🔥</span><span class="flame-day-label">S</span></div>
-              <div class="flame-day today-flame"><span class="flame-icon">✨</span><span class="flame-day-label">S</span></div>
-            </div>
-            <div class="mood-grid" id="moodGrid">
-              <button class="mood selected" type="button" data-mood="calm" data-deed="Release fish at East Lake">Calm</button>
-              <button class="mood" type="button" data-mood="heavy" data-deed="Light a path home">Heavy</button>
-              <button class="mood" type="button" data-mood="lonely" data-deed="Send an anonymous blessing">Lonely</button>
-              <button class="mood" type="button" data-mood="grateful" data-deed="Help elder cross safely">Grateful</button>
-              <button class="mood" type="button" data-mood="focused" data-deed="Clean a coastline">Focused</button>
-              <button class="mood" type="button" data-mood="excited" data-deed="Add to a food drive">Excited</button>
-            </div>
-          </section>
-
-          <section class="deed-focus" aria-live="polite">
-            <div>
-              <p class="eyebrow" data-i18n="recommended">Recommended deed</p>
-              <h3 id="recommendedDeed">Release fish at East Lake</h3>
-              <p data-i18n="recommendedCopy">A symbolic release that avoids real-world ecological harm.</p>
-            </div>
-            <button class="primary-action" id="completeDaily" type="button" data-i18n="completeDeed">Complete deed</button>
-          </section>
-
-          <section class="mini-world-card tilt-card" id="miniWorldCard" aria-labelledby="mini-world-title">
-            <div class="mini-world-content">
-              <div class="mini-world-badge" data-i18n="manySmallDeedsSubtitle">Global Kindness Map</div>
-              <h3 id="mini-world-title" data-i18n="manySmallDeedsTitle">Many Small Deeds · A Brighter World</h3>
-              <div class="mini-world-actions-row">
-                <button class="primary-action mini-world-cta" id="exploreMapCta" type="button" data-i18n="exploreTheMapBtn">Explore Sanctuary →</button>
-              </div>
-            </div>
-            <div class="mini-world-globe-art" aria-hidden="true">
-              <div class="spinning-globe-ring"></div>
-              <span class="mini-world-emoji">🌏</span>
-            </div>
-          </section>
-
           <section class="panel">
             <div class="section-heading">
-              <h3 data-i18n="journalTitle">Karma journal</h3>
+              <h3 id="journal-title" data-i18n="journalTitle">Karma journal</h3>
               <span class="soft-pill">private</span>
             </div>
-            <textarea id="journalEntry" rows="3" data-i18n-placeholder="journalPlaceholder" placeholder="Today I want to release one worry and do one kind thing."></textarea>
+            <textarea id="journalEntry" aria-labelledby="journal-title" rows="3" data-i18n-placeholder="journalPlaceholder" placeholder="Today I want to release one worry and do one kind thing."></textarea>
           </section>
         </section>
 
@@ -1349,14 +1332,6 @@
         </div>
       </aside>
 
-      <nav class="bottom-nav" aria-label="Primary">
-        <button class="nav-item active" type="button" data-target="today" aria-current="page">Today</button>
-        <button class="nav-item" type="button" data-target="blessings">Games</button>
-        <button class="nav-item" type="button" data-target="map">Map</button>
-        <button class="nav-item" type="button" data-target="deeds">Deeds</button>
-        <button class="nav-item" type="button" data-target="community">Community</button>
-        <button class="nav-item" type="button" data-target="profile">Profile</button>
-      </nav>
     </div>
 
     <dialog id="impactDialog" class="zen-dialog">
@@ -1602,15 +1577,20 @@
     <script src="peace-games.js"></script>
     <script src="community.js"></script>
     <dialog id="quietPuzzle" class="quiet-puzzle" aria-labelledby="puzzleTitle" aria-describedby="puzzleInstructions" lang="en">
-      <form method="dialog" class="puzzle-exit"><button type="submit">Back to games</button></form>
-      <h2 id="puzzleTitle" tabindex="-1"></h2>
-      <p id="puzzleInstructions"></p>
-      <div class="puzzle-palette"></div>
-      <div class="puzzle-board"></div>
-      <p class="puzzle-status" role="status"></p>
-      <div class="puzzle-actions">
-        <button id="puzzleUndo" type="button" hidden>Undo last piece</button>
-        <button id="puzzleRestart" type="button">New board</button>
+      <div class="puzzle-side">
+        <form method="dialog" class="puzzle-exit"><button type="submit">Back to games</button></form>
+        <div class="puzzle-bloom" aria-hidden="true"></div>
+      </div>
+      <div class="puzzle-play">
+        <h2 id="puzzleTitle" tabindex="-1"></h2>
+        <p id="puzzleInstructions"></p>
+        <div class="puzzle-palette"></div>
+        <div class="puzzle-board"></div>
+        <p class="puzzle-status" role="status"></p>
+        <div class="puzzle-actions">
+          <button id="puzzleUndo" type="button" hidden>Undo last piece</button>
+          <button id="puzzleRestart" type="button">New board</button>
+        </div>
       </div>
     </dialog>
     <script src="experience.js"></script>

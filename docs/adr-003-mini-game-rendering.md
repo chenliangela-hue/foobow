@@ -41,6 +41,30 @@ MIT license metadata was observed for PixiJS, Phaser, Three.js and both Skia pac
 
 Full specification: [mini-game roadmap](mini-game-refactor-roadmap-2026-11.md).
 
+## December 11 public web design
+
+Owner requested Three.js. Limit it to optional, local enhancements. Keep HTML as the input, state and completion surface even when graphics initialize. Compare the same game with the enhancement disabled. This leaves the broader native and renderer benchmark open.
+
+- Use [Three.js](https://github.com/mrdoob/three.js/releases) [0.187.0](https://www.npmjs.com/package/three/v/0.187.0) as shipped. MIT, no runtime dependencies, established examples, tests and frequent maintenance. Use [WebGL 2](https://threejs.org/docs/pages/WebGLRenderer) and dispose resources. The retired dive build exports a limited WebGPU subset. Avoid coupling to it and to open [multi-canvas and renderer issues](https://github.com/mrdoob/three.js/issues).
+- Keep [PixiJS](https://github.com/pixijs/pixijs/releases) [8.23.0](https://www.npmjs.com/package/pixi.js) out of the new scenes. MIT, mature 2D tooling and tests, active releases and rendering fixes. Sprites fit illustrated maps, but a second renderer and context would duplicate the scene lifecycle.
+- Skip [React Three Fiber](https://github.com/pmndrs/react-three-fiber/releases) [9.8.2](https://www.npmjs.com/package/@react-three/fiber). Maintained MIT integration with React, documented lifecycle fixes and test tooling. Its React 19 peers and reconciler would increase scope and startup work on static pages.
+
+Only the selected code ships. Check its license, package integrity, advisories and delivered size. No network renderer service or change to scores, retention or account authorization.
+
+### Web artifact and verification
+
+The two pages share the scene controller in `prototype/assets/lake/scene.mjs`. The browser downloads Three.js only on a requested bloom with motion enabled. The minified module is 542,749 bytes (135,913 bytes gzipped locally). The WebGL canvas caps its drawing buffer at 400 pixels wide. A 23-frame local software-rendering sample during After the Rain measured median / 95th percentile frame intervals of 17 / 17 ms at 390 px and 33 / 50 ms at 1280 px. Rendering stops at rest. These short desktop samples do not establish hardware frame rates. Cold dialog timing varied under concurrent test load. Retain a real phone startup and memory benchmark before extending this renderer.
+
+For the bundled module, install exact `three@0.187.0` and `esbuild@0.28.2` in an isolated staging directory, audit it, then bundle this entry as ESM using `esbuild entry.js --bundle --minify --format=esm --outfile=lake.js`. Copy the output and upstream MIT license to `prototype/assets/lake/three/`.
+
+```js
+export { WebGLRenderer, Scene, OrthographicCamera, Group, Mesh, MeshStandardMaterial, MeshBasicMaterial, HemisphereLight, DirectionalLight, SphereGeometry, PlaneGeometry, RingGeometry, DoubleSide, Color, Vector3, InstancedMesh, Object3D } from 'three';
+```
+
+The lake and game illustrations are original generated artwork. The local fonts are Fontsource 5.3.1 latin WOFF2 subsets of Cormorant Garamond 500 regular and italic, and DM Sans variable weight. Their OFL notices live alongside the files. No font server is required on these entry pages.
+
+Local checks exercised the landing interaction, all six screens and three puzzles on desktop browser engines at narrow and wide widths. Chromium also exercised the disabled GPU path and lost-context recovery. Keep real-device testing and human review of the six puzzle translations distinct from automation.
+
 
 ## November 27 renderer research
 

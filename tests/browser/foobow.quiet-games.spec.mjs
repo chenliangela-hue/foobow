@@ -52,11 +52,14 @@ test('The Herbarium handles a mismatch, matches every pair and resets', async ({
     await cells.nth(1).click();
     await expect(page.getByRole('dialog').getByRole('status')).toContainText('Try another pair');
     await expect(cells.first()).toHaveAccessibleName('Covered tile 1');
+    await expect(page.getByRole('dialog').getByRole('status')).toContainText('Try another pair');
     for (let index = 0; index < 6; index += 1) {
       await cells.nth(index).click();
       await cells.nth(index + 6).click();
     }
     await expect(page.getByRole('dialog').getByRole('status')).toContainText('Collection complete');
+    await expect(page.locator('.puzzle-board button.matched svg')).toHaveCount(12);
+    await expect(page.locator('.puzzle-board')).not.toContainText('undefined');
     await page.getByRole('button', { name: 'New board' }).click();
     await expect(page.getByRole('dialog').getByRole('status')).toContainText('0 of 6 pairs');
   });
@@ -76,5 +79,45 @@ test('Courtyard Mosaic handles invalid placement, undo and completion', async ({
     await expect(page.getByRole('dialog').getByRole('status')).toContainText('mosaic is complete');
     await expect(page.getByRole('dialog')).toBeInViewport();
     await page.getByRole('dialog').screenshot({ path: test.info().outputPath('mosaic.png') });
+  });
+});
+
+test('each localized board stays playable without motion and returns focus', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await withStaticServer(async base => {
+    await page.goto(base + '/app/?view=rituals');
+    const dialog = page.locator('#quietPuzzle');
+    for (const lang of ['zh-Hans', 'fr', 'es', 'th', 'ja', 'en']) {
+      await page.locator('#languageSelect').selectOption(lang);
+      for (const game of ['stream', 'herbarium', 'mosaic']) {
+        const tile = page.locator('[data-quiet-puzzle="' + game + '"]');
+        await tile.press('Enter');
+        await expect(dialog).toHaveAttribute('lang', lang);
+        await expect(dialog.locator('h2')).toBeFocused();
+        await expect(dialog.locator('h2')).toHaveText(await tile.locator('strong').textContent());
+        const cell = dialog.locator('.puzzle-board button:enabled').first();
+        await cell.press('Space');
+        await expect(dialog.getByRole('status')).not.toBeEmpty();
+        expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBeTruthy();
+        await expect(dialog.locator('canvas')).toHaveCount(0);
+        await page.keyboard.press('Escape');
+        await expect(tile).toBeFocused();
+      }
+    }
+  });
+});
+
+test('a blocked scene leaves a complete mosaic and replay available', async ({ page }) => {
+  await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
+  await withStaticServer(async base => {
+    await page.goto(base + '/app/?view=rituals');
+    await page.locator('[data-quiet-puzzle="mosaic"]').click();
+    const cells = page.locator('.puzzle-board button');
+    await cells.first().focus();
+    await expect(page.locator('.puzzle-board .fits')).toHaveCount(4);
+    for (const index of [0, 3, 8, 10]) await cells.nth(index).press('Enter');
+    await expect(page.locator('#quietPuzzle')).toHaveAttribute('data-solved', '');
+    await page.locator('#puzzleRestart').press('Enter');
+    await expect(page.locator('#quietPuzzle')).not.toHaveAttribute('data-solved');
   });
 });

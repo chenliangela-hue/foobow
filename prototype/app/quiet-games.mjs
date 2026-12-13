@@ -1,4 +1,7 @@
-import { canPlace, mosaicPieces, rotate, waterPath } from './quiet-games-rules.mjs';
+import { canPlace, plantDeck, rotate, streamLayout, trayLayout, waterPath } from './quiet-games-rules.mjs';
+import { createBloom } from '../assets/lake/scene.mjs';
+import { words } from './puzzle-copy.mjs';
+import { specimen } from './specimen.mjs';
 
 const dialog = document.querySelector('#quietPuzzle');
 const title = dialog.querySelector('h2');
@@ -8,6 +11,9 @@ const board = dialog.querySelector('.puzzle-board');
 const palette = dialog.querySelector('.puzzle-palette');
 const restart = dialog.querySelector('#puzzleRestart');
 const undo = dialog.querySelector('#puzzleUndo');
+const garden = dialog.querySelector('.puzzle-bloom');
+const flower = createBloom(garden);
+let copy;
 let current;
 let replay = 0;
 let attempt = 0;
@@ -22,20 +28,18 @@ function tile(label, action) {
 
 function finish(message) {
   status.textContent = message;
+  dialog.dataset.solved = '';
+  flower.show(1);
   board.querySelectorAll('button').forEach(button => button.setAttribute('aria-disabled', 'true'));
 }
 
+function turnCount(count) {
+  const singular = { en: 'turn', fr: 'coup', es: 'turno' }[dialog.lang];
+  return count + ' ' + (count === 1 && singular ? singular : copy.turns);
+}
+
 function stream() {
-  const solution = [0, 6, 12, 0, 10, 9, 3, 10, 0, 10, 12, 0, 0, 3, 9, 0];
-  const flip = replay % 2 === 1;
-  const masks = solution.map((_, index) => {
-    const mirroredIndex = (3 - Math.floor(index / 4)) * 4 + index % 4;
-    const mask = solution[flip ? mirroredIndex : index];
-    const upright = flip ? (mask & 10) | ((mask & 1) << 2) | ((mask & 4) >> 2) : mask;
-    return index % 2 ? rotate(rotate(upright)) : rotate(upright);
-  });
-  const source = flip ? 8 : 4;
-  const outlet = source + 3;
+  const { masks, source, outlet } = streamLayout(replay);
   let turns = 0;
   let complete = false;
   const labels = ['north', 'east', 'south', 'west'];
@@ -60,32 +64,28 @@ function stream() {
   function draw() {
     const wet = waterPath(masks, 4, source);
     buttons.forEach((button, index) => {
-      const openings = labels.filter((_, bit) => masks[index] & (1 << bit));
-      const marker = index === source ? 'Spring, ' : index === outlet ? 'Pond, ' : '';
-      button.setAttribute('aria-label', masks[index] ? marker + openings.join(' and ') : 'Stone');
+      const openings = copy.directions.filter((_, bit) => masks[index] & (1 << bit));
+      const marker = index === source ? copy.spring + ', ' : index === outlet ? copy.pond + ', ' : '';
+      button.setAttribute('aria-label', masks[index] ? marker + openings.join(', ') : copy.stone);
       button.classList.toggle('wet', wet.has(index));
       [...button.children].forEach((arm, bit) => { arm.hidden = !(masks[index] & (1 << bit)); });
     });
     complete = wet.has(outlet) && Boolean(masks[outlet] & 2);
-    status.textContent = turns ? `${turns} turns` : 'The spring is on the left.';
-    if (complete) finish(`The pond is flowing. Solved in ${turns} turns.`);
+    status.textContent = turns ? turnCount(turns) : copy.start;
+    if (turns && !complete) flower.show(wet.size / 12);
+    if (complete) finish(`${copy.flow} ${turnCount(turns)}`);
   }
   board.append(...buttons);
   draw();
 }
 
 function herbarium() {
-  const plants = [['☘', 'Clover'], ['✿', 'Zinnia'], ['❋', 'Aster'], ['◈', 'Iris'], ['❧', 'Fern'], ['✾', 'Daisy']];
-  const deck = [...plants, ...plants];
-  for (let index = deck.length - 1; index > 0; index -= 1) {
-    const swap = Math.floor(Math.random() * (index + 1));
-    [deck[index], deck[swap]] = [deck[swap], deck[index]];
-  }
+  const deck = plantDeck(copy.plants.length);
   const thisAttempt = attempt;
   const matched = new Set();
   let open = [];
   let turns = 0;
-  const buttons = deck.map(([symbol, name], index) => tile(`Covered tile ${index + 1}`, () => {
+  const buttons = deck.map((id, index) => tile(`${copy.covered} ${index + 1}`, () => {
     if (matched.has(index) || open.includes(index) || open.length === 2) return;
     open.push(index);
     draw();
@@ -97,59 +97,76 @@ function herbarium() {
       matched.add(second);
       open = [];
       draw();
-      if (matched.size === deck.length) finish(`Collection complete. Six pairs in ${turns} turns.`);
+      if (matched.size === deck.length) finish(`${copy.collected} ${turnCount(turns)}`);
+      else flower.show(matched.size / deck.length);
     } else {
-      status.textContent = `${deck[first][1]} and ${name}. Try another pair.`;
+      const feedback = `${copy.plants[deck[first]]}, ${copy.plants[id]}. ${copy.again}`;
+      status.textContent = feedback;
       window.setTimeout(() => {
         if (attempt !== thisAttempt) return;
         open = [];
-        draw();
+        draw(feedback);
       }, 950);
     }
   }));
-  function draw() {
+  function draw(feedback) {
     buttons.forEach((button, index) => {
       const visible = matched.has(index) || open.includes(index);
-      button.textContent = visible ? deck[index][0] : '✦';
-      button.setAttribute('aria-label', visible ? `${deck[index][1]}, tile ${index + 1}` : `Covered tile ${index + 1}`);
+      if (visible !== button.classList.contains('revealed')) {
+        button.replaceChildren();
+        if (visible) button.append(specimen(deck[index]));
+      }
+      button.setAttribute('aria-label', visible ? `${copy.plants[deck[index]]}, ${copy.tile} ${index + 1}` : `${copy.covered} ${index + 1}`);
       button.setAttribute('aria-disabled', String(matched.has(index)));
       button.classList.toggle('revealed', visible);
       button.classList.toggle('matched', matched.has(index));
     });
-    status.textContent = open.length === 1 ? `${deck[open[0]][1]} revealed.` : `${matched.size / 2} of 6 pairs · ${turns} turns`;
+    const count = `${matched.size / 2} ${copy === words.en ? 'of' : '/'} 6 ${copy.pairs}`;
+    status.textContent = feedback || (open.length === 1
+      ? `${copy.plants[deck[open[0]]]} ${copy.revealed}`
+      : `${count} · ${turnCount(turns)}`);
   }
   board.append(...buttons);
   draw();
-}
-
-function transpose(piece) {
-  const swapped = piece.map(([row, column]) => [column, row]);
-  swapped.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const [top, leftmost] = swapped[0];
-  return swapped.map(([row, column]) => [row - top, column - leftmost]);
 }
 
 function mosaic() {
   const names = ['Clay', 'Ochre', 'Jade', 'Indigo'];
   const cells = Array(16).fill('');
   const placed = [];
-  const pieces = replay % 2 ? mosaicPieces.map(transpose) : mosaicPieces;
+  const pieces = trayLayout(replay);
   let selected = 0;
   const buttons = cells.map((_, index) => tile('Empty cell', () => {
     if (selected < 0) return;
+    clearPreview();
     const footprint = canPlace(cells, pieces[selected], index);
     if (!footprint.length) {
-      status.textContent = 'That piece does not fit there.';
+      status.textContent = copy.invalid;
       return;
     }
     for (const cell of footprint) cells[cell] = names[selected];
     placed.push({ piece: selected, footprint });
     selected = names.findIndex((name, id) => !placed.some(entry => entry.piece === id));
     draw();
-    if (placed.length === pieces.length) finish('The mosaic is complete.');
+    if (placed.length === pieces.length) finish(copy.complete);
+    else flower.show(placed.length / pieces.length);
   }));
+  function clearPreview() {
+    buttons.forEach(button => button.classList.remove('fits'));
+  }
+  buttons.forEach((button, index) => {
+    const show = () => {
+      clearPreview();
+      if (selected < 0) return;
+      for (const cell of canPlace(cells, pieces[selected], index)) buttons[cell].classList.add('fits');
+    };
+    button.addEventListener('pointerenter', show);
+    button.addEventListener('focus', show);
+    button.addEventListener('pointerleave', clearPreview);
+    button.addEventListener('blur', clearPreview);
+  });
   const choices = names.map((name, index) => {
-    const button = tile(name, () => { selected = index; draw(); });
+    const button = tile(copy.colors[index], () => { selected = index; draw(); });
     const preview = document.createElement('span');
     preview.className = 'piece-preview';
     preview.setAttribute('aria-hidden', 'true');
@@ -160,26 +177,28 @@ function mosaic() {
       preview.append(square);
     }
     button.dataset.color = name;
-    button.append(preview, name);
+    button.append(preview, copy.colors[index]);
     return button;
   });
   function draw() {
     buttons.forEach((button, index) => {
       button.dataset.color = cells[index];
       button.removeAttribute('aria-disabled');
-      button.setAttribute('aria-label', `Row ${Math.floor(index / 4) + 1}, column ${index % 4 + 1}, ${cells[index] || 'empty'}`);
+      button.setAttribute('aria-label', `${copy.row} ${Math.floor(index / 4) + 1}, ${copy.col} ${index % 4 + 1}, ${copy.colors[names.indexOf(cells[index])] || copy.empty}`);
     });
     choices.forEach((button, index) => {
       button.disabled = placed.some(entry => entry.piece === index);
       button.setAttribute('aria-pressed', String(selected === index));
     });
     undo.disabled = !placed.length;
-    status.textContent = selected < 0 ? '' : `${placed.length} of 4 pieces placed · ${names[selected]} selected`;
+    status.textContent = selected < 0 ? '' : `${placed.length} / 4 ${copy.placed} · ${copy.colors[selected]} ${copy.selected}`;
   }
   undo.onclick = () => {
     const entry = placed.pop();
     for (const cell of entry.footprint) cells[cell] = '';
     selected = entry.piece;
+    delete dialog.dataset.solved;
+    flower.show(placed.length / pieces.length);
     draw();
   };
   palette.append(...choices);
@@ -187,15 +206,26 @@ function mosaic() {
   draw();
 }
 
-const games = {
-  stream: ['After the Rain', 'Turn the channels to connect the spring to the pond. Water flows when two openings meet.', stream],
-  herbarium: ['The Herbarium', 'Turn over two tiles at a time and find six matching pairs.', herbarium],
-  mosaic: ['Courtyard Mosaic', 'Choose a piece, then choose the leftmost cell of its top row in the tray. Fit all four pieces.', mosaic],
-};
+const games = { stream, herbarium, mosaic };
+function localize() {
+  const lang = document.documentElement.lang;
+  copy = words[lang] ?? words.en;
+  dialog.lang = lang;
+  undo.textContent = copy.undo;
+  restart.textContent = copy.restart;
+  dialog.querySelector('.puzzle-exit button').textContent = copy.back;
+  for (const button of document.querySelectorAll('[data-quiet-puzzle]')) {
+    button.querySelector('strong').textContent = copy[button.dataset.quietPuzzle][0];
+  }
+}
+new MutationObserver(localize).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+localize();
 
 function render() {
   attempt += 1;
-  const [name, help, play] = games[current];
+  flower.close();
+  delete dialog.dataset.solved;
+  const [name, help] = copy[current];
   dialog.dataset.game = current;
   title.textContent = name;
   instructions.textContent = help;
@@ -203,7 +233,7 @@ function render() {
   palette.replaceChildren();
   undo.hidden = current !== 'mosaic';
   undo.onclick = null;
-  play();
+  games[current]();
 }
 
 document.querySelectorAll('[data-quiet-puzzle]').forEach(button => {
@@ -212,9 +242,13 @@ document.querySelectorAll('[data-quiet-puzzle]').forEach(button => {
     replay = 0;
     render();
     dialog.showModal();
+    flower.show(0);
     title.focus();
   });
   button.disabled = false;
 });
-restart.addEventListener('click', () => { replay += 1; render(); title.focus(); });
-dialog.addEventListener('close', () => { attempt += 1; });
+restart.addEventListener('click', () => { replay += 1; render(); flower.show(0); title.focus(); });
+dialog.addEventListener('close', () => {
+  attempt += 1;
+  flower.close();
+});

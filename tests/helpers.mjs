@@ -27,7 +27,7 @@ export async function withStaticServer(callback) {
           ? "text/css"
           : (extension === ".js" || extension === ".mjs")
             ? "text/javascript"
-            : "application/octet-stream";
+            : ({ ".svg": "image/svg+xml", ".webp": "image/webp", ".woff2": "font/woff2" }[extension] || "application/octet-stream");
 
       response.writeHead(200, { "content-type": contentType });
       response.end(body);
