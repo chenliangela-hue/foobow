@@ -1,0 +1,167 @@
+/* The illustration, its caption, and one native way to make the same move. */
+[data-deed-scene] {
+  container: deed / inline-size;
+  width: min(100%, 33.75rem);
+  width: min(100%, 33.75rem, max(18rem, 58dvh));
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .75rem;
+  color: var(--ink);
+  text-align: start;
+}
+[data-deed-stage] {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 360 / 330;
+  border-radius: 1rem;
+  touch-action: pan-y pinch-zoom;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+[data-deed-stage][data-drag] { touch-action: pinch-zoom; }
+[data-deed-stage] > svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* A brief contact mark, even when the gesture is still in progress. */
+[data-deed-stage][data-pressed]::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  top: var(--touch-y);
+  left: var(--touch-x);
+  transform: translate(-50%, -50%);
+  width: 1.8rem;
+  aspect-ratio: 1;
+  border: 2px solid #fffde4d9;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #1b4d4255;
+}
+[data-deed-scene]:has([data-deed-action][aria-disabled="true"]) [data-deed-stage] {
+  cursor: default;
+  touch-action: auto;
+}
+.deed-readout {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  min-height: 2.8em;
+  line-height: 1.4;
+}
+.deed-measure {
+  display: grid;
+  justify-items: center;
+  gap: .35rem;
+  color: var(--accent);
+  font-size: .875rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.deed-leaves { display: flex; gap: .25rem; }
+.deed-leaves i {
+  display: block;
+  width: .65rem;
+  height: .65rem;
+  border-radius: 90% 10%;
+  border: 1px solid currentColor;
+}
+.deed-leaves i.filled { background: currentColor; }
+[data-deed-hint] { overflow-wrap: anywhere; text-wrap: pretty; }
+.deed-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.deed-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .65rem;
+}
+.deed-actions button {
+  appearance: none;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: .45rem;
+  min-width: 46px;
+  min-height: 46px;
+  padding: .65rem 1rem;
+  border-radius: 2rem;
+  border: 1px solid transparent;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  overflow-wrap: anywhere;
+  touch-action: manipulation;
+}
+.deed-actions button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.deed-actions [data-deed-action] { background: var(--accent); color: var(--bg); }
+.deed-actions [data-deed-reset] { background: transparent; color: var(--ink); border-color: var(--muted); }
+.deed-actions [aria-disabled="true"] { background: var(--paper-tint); color: var(--accent); cursor: default; }
+.deed-actions [aria-disabled="true"]::before {
+  content: '';
+  flex: none;
+  width: .7em;
+  height: .38em;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  transform: translateY(-.12em) rotate(-45deg);
+}
+@container deed (max-width: 22rem) {
+  .deed-readout { gap: .75rem; }
+  .deed-actions [data-deed-reset] {
+    align-self: center;
+    justify-self: center;
+    aspect-ratio: 1;
+    padding: 0;
+  }
+  .deed-actions [data-deed-reset] span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+}
+/* At large text sizes there may be space for only one label per line. */
+@container deed (max-width: 14rem) {
+  .deed-readout, .deed-actions { grid-template-columns: minmax(0, 1fr); gap: .4rem; }
+  .deed-measure { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+  .deed-actions [data-deed-action] {
+    padding: .45rem .3rem;
+    border-radius: .9rem;
+    text-wrap: balance;
+  }
+}
+@media (hover: hover) {
+  .deed-actions [data-deed-reset]:hover { background: var(--paper-tint); }
+  .deed-actions [data-deed-action][aria-disabled="false"]:hover { filter: brightness(1.1); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes deed-leaf {
+    from { transform: scale(.55) rotate(22deg); }
+    65% { transform: scale(1.12); }
+  }
+  .deed-leaves i.filled { animation: deed-leaf .32s ease-out; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-deed-scene] * { animation: none !important; transition: none !important; }
+  [data-deed-scene] .deed-actions button:active { transform: none; }
+}
+@media (forced-colors: active) {
+  .deed-actions button, .deed-leaves i { border-color: ButtonText; }
+  .deed-leaves i.filled { background: Highlight; forced-color-adjust: none; }
+}

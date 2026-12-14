@@ -12,6 +12,8 @@
     <link rel="stylesheet" href="peace-games.css">
     <link rel="stylesheet" href="experience.css">
     <link rel="stylesheet" href="quiet-games.css">
+    <link rel="stylesheet" href="deed-studio.css">
+    <link rel="stylesheet" href="deed-scenes.css">
   </head>
   <body>
     <div class="cinematic-backdrop cinematic-backdrop-container" id="backdropContainer" aria-hidden="true">
@@ -836,192 +838,58 @@
         </section>
 
         <section class="screen" id="screen-deeds" aria-labelledby="deeds-title">
-          <div class="section-heading">
-            <div>
-              <p class="eyebrow" data-i18n="deedsEyebrow">Deed catalog</p>
-              <h2 id="deeds-title" data-i18n="deedsTitle">Small rituals, clear categories.</h2>
+          <header class="deed-toolbar">
+            <div class="deed-toolbar-heading">
+              <h2 id="deeds-title" data-i18n="deedsTitle">Good deeds</h2>
+              <span id="deedTypeCount" role="status"></span>
             </div>
-            <div class="deeds-heading-controls">
-              <input class="deed-search-input" id="deedSearchInput" type="search" placeholder="Search deeds..." aria-label="Search deeds">
-              <span class="soft-pill" id="deedTypeCount">4 shown</span>
-            </div>
-          </div>
-          <div class="layer-row deed-filter-row" id="deedCategoryRow" aria-label="Deed category filters"></div>
+            <div class="layer-row deed-filter-row" id="deedCategoryRow" role="group" aria-labelledby="deeds-title"></div>
+            <label class="deed-search">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6" stroke-linecap="round"/>
+              </svg>
+              <input class="deed-search-input" id="deedSearchInput" type="search" data-i18n-placeholder="deedSearch" aria-label="Search deeds" aria-controls="deedList deedRitualPreview">
+            </label>
+          </header>
           <div class="panel deed-no-results" id="deedNoResults" hidden>
             <p role="status" data-i18n="deedNoResults">No deeds match your search.</p>
             <button class="text-button" id="clearDeedSearch" type="button" data-i18n="clearDeedSearch">Clear search</button>
           </div>
-          <div class="deed-list" id="deedList">
-            <article class="deed-item selected" data-title="Compassionate Fish Release" data-desc="Release a digital fish without ecological harm.">
-              <span class="deed-mark water"></span>
-              <div>
-                <h3>Compassionate Fish Release</h3>
-                <p>Release a digital fish without ecological harm.</p>
-              </div>
-            </article>
-            <article class="deed-item" data-title="Help elder cross street" data-desc="Guide an elder through a safe crosswalk.">
-              <span class="deed-mark elder"></span>
-              <div>
-                <h3>Help elder cross street</h3>
-                <p>Guide an elder through a safe crosswalk.</p>
-              </div>
-            </article>
-            <article class="deed-item" data-title="Anonymous blessing" data-desc="Send one quiet supportive sentence to another user.">
-              <span class="deed-mark blessing"></span>
-              <div>
-                <h3>Anonymous blessing</h3>
-                <p>Send support without pressure or identity exposure.</p>
-              </div>
-            </article>
-            <article class="deed-item" data-title="Clean a coastline" data-desc="Remove virtual litter from a beach and add to a city mission.">
-              <span class="deed-mark earth"></span>
-              <div>
-                <h3>Clean a coastline</h3>
-                <p>Restore a shared beach, park, or riverbank.</p>
-              </div>
-            </article>
-          </div>
-          <section class="ritual-panel" id="deedRitualPreview" aria-labelledby="ritualTitle">
-            <div class="ritual-scene pond-scene" id="ritualScene" aria-label="Zen lotus pond">
-              <canvas id="pondRippleCanvas" class="pond-ripple-canvas" aria-hidden="true"></canvas>
-              <span class="pond-interactive-hint" data-i18n="clickToRipple">Tap water to send ripples</span>
-              <!-- Water depth ripples -->
-              <div class="pond-water-shimmer" aria-hidden="true"></div>
-              <div class="pond-ripple-ring ring-1" aria-hidden="true"></div>
-              <div class="pond-ripple-ring ring-2" aria-hidden="true"></div>
-              
-              <!-- Floating Lily Pads & Lotus -->
-              <div class="pond-lilypad pad-1" aria-hidden="true"></div>
-              <div class="pond-lilypad pad-2" aria-hidden="true"></div>
-              <div class="pond-lotus" aria-hidden="true">
-                <svg viewBox="0 0 60 50" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M30 4 C24 16 12 28 8 36 C18 40 42 40 52 36 C48 28 36 16 30 4 Z" fill="url(#lotusPink)"/>
-                  <path d="M30 10 C26 20 18 30 16 36 C24 39 36 39 44 36 C42 30 34 20 30 10 Z" fill="#ffe6f0"/>
-                  <circle cx="30" cy="30" r="4" fill="#ffd166"/>
-                  <defs>
-                    <linearGradient id="lotusPink" x1="50%" y1="0%" x2="50%" y2="100%">
-                      <stop offset="0%" stop-color="#ff758f"/>
-                      <stop offset="60%" stop-color="#ffb3c1"/>
-                      <stop offset="100%" stop-color="#fff0f3"/>
-                    </linearGradient>
-                  </defs>
-                </svg>
-              </div>
 
-              <!-- Swimming Koi Fish (Direct Gesture Control) -->
-              <div class="swimming-koi-track koi-main" id="koiTouchTarget" role="button" tabindex="0" aria-label="Guide swimming koi fish toward open water">
-                <div class="koi-gesture-prompt" id="koiGesturePrompt" data-i18n="koiGuideHint">Guide toward open water</div>
-                <div class="koi-body-wrap">
-                  <svg class="koi-svg" viewBox="0 0 70 34" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <defs>
-                      <linearGradient id="koiPattern" x1="0%" y1="50%" x2="100%" y2="50%">
-                        <stop offset="0%" stop-color="#ffffff"/>
-                        <stop offset="35%" stop-color="#f77f00"/>
-                        <stop offset="70%" stop-color="#d62828"/>
-                        <stop offset="100%" stop-color="#fdf0d5"/>
-                      </linearGradient>
-                    </defs>
-                    <path d="M12 17 C20 9 44 8 56 17 C44 26 20 25 12 17 Z" fill="url(#koiPattern)"/>
-                    <circle cx="56" cy="17" r="4" fill="#f77f00"/>
-                    <path d="M58 15 Q64 12 66 9" stroke="#fdf0d5" stroke-width="1.2" stroke-linecap="round"/>
-                    <path d="M58 19 Q64 22 66 25" stroke="#fdf0d5" stroke-width="1.2" stroke-linecap="round"/>
-                    <path class="koi-fin-top" d="M36 10 C34 4 42 2 46 8 Z" fill="rgba(255,255,255,0.7)"/>
-                    <path class="koi-fin-bot" d="M36 24 C34 30 42 32 46 26 Z" fill="rgba(255,255,255,0.7)"/>
-                    <path class="koi-tail" d="M12 17 C6 8 0 10 2 17 C0 24 6 26 12 17 Z" fill="rgba(247,127,0,0.85)"/>
-                  </svg>
+          <section class="deed-spread" id="deedRitualPreview" aria-labelledby="ritualTitle">
+            <header class="deed-caption">
+              <div class="deed-caption-row">
+                <p class="deed-byline"><span id="deedCategory"></span><span id="deedKind"></span></p>
+                <div id="deedPager">
+                  <button id="previousDeed" type="button" aria-controls="deedRitualPreview">
+                    <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+                  </button>
+                  <span id="deedPosition"></span>
+                  <button id="nextDeed" type="button" aria-controls="deedRitualPreview">
+                    <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+                  </button>
                 </div>
               </div>
-
-              <!-- Released Golden Koi Fish -->
-              <div class="swimming-koi-track koi-released" id="koiReleased" aria-hidden="true">
-                <div class="koi-body-wrap">
-                  <svg class="koi-svg golden-koi" viewBox="0 0 70 34" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <defs>
-                      <linearGradient id="goldKoiPattern" x1="0%" y1="50%" x2="100%" y2="50%">
-                        <stop offset="0%" stop-color="#ffe8a3"/>
-                        <stop offset="50%" stop-color="#f6d37a"/>
-                        <stop offset="100%" stop-color="#c48a28"/>
-                      </linearGradient>
-                    </defs>
-                    <path d="M12 17 C20 9 44 8 56 17 C44 26 20 25 12 17 Z" fill="url(#goldKoiPattern)"/>
-                    <circle cx="56" cy="17" r="4" fill="#ffe8a3"/>
-                    <path class="koi-fin-top" d="M36 10 C34 4 42 2 46 8 Z" fill="rgba(255,232,163,0.8)"/>
-                    <path class="koi-fin-bot" d="M36 24 C34 30 42 32 46 26 Z" fill="rgba(255,232,163,0.8)"/>
-                    <path class="koi-tail" d="M12 17 C6 8 0 10 2 17 C0 24 6 26 12 17 Z" fill="rgba(246,211,122,0.9)"/>
-                  </svg>
-                </div>
-              </div>
-
-              <!-- Companion fish layer & glowing arc to globe -->
-              <div class="companion-fish-layer" id="companionFishLayer" aria-hidden="true"></div>
-              <div class="water-to-globe-arc" id="waterToGlobeArc" aria-hidden="true"></div>
-
-              <!-- Multi-scene dynamic themes -->
-              <div class="deed-scene-layer scene-crosswalk-layer" id="sceneCrosswalkLayer" aria-hidden="true">
-                <div class="crosswalk-lantern lantern-left">🏮</div>
-                <div class="crosswalk-lantern lantern-right">🏮</div>
-                <div class="crosswalk-stripes"></div>
-                <div class="elder-pedestrian">👵</div>
-                <div class="escort-heart">🤝</div>
-              </div>
-              <div class="deed-scene-layer scene-blessing-layer" id="sceneBlessingLayer" aria-hidden="true">
-                <div class="sanctuary-lantern-sky" id="sanctuaryLanternSky" aria-hidden="true">
-                  <div class="sky-lantern-constellation" id="skyLanternConstellation"></div>
-                </div>
-                <!-- Interactive tactile sanctuary lantern with swipe up gesture -->
-                <div class="sanctuary-lantern-target" id="sanctuaryLanternTarget" role="button" tabindex="0" aria-label="Swipe up to release lantern into night sky">
-                  <div class="sanctuary-lantern-prompt" id="sanctuaryLanternPrompt" data-i18n="lanternSwipePrompt">Swipe up to release into night sky</div>
-                  <div class="sanctuary-lantern-item" id="sanctuaryLanternItem">
-                    <svg class="sanctuary-lantern-svg" viewBox="0 0 70 95" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <defs>
-                        <linearGradient id="sanctuarySilkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stop-color="#fff1cc"/>
-                          <stop offset="45%" stop-color="#ffb833"/>
-                          <stop offset="100%" stop-color="#d97706"/>
-                        </linearGradient>
-                        <radialGradient id="sanctuaryFlameGrad" cx="50%" cy="50%" r="50%">
-                          <stop offset="0%" stop-color="#ffffff"/>
-                          <stop offset="40%" stop-color="#ffd166"/>
-                          <stop offset="100%" stop-color="rgba(255,180,0,0)"/>
-                        </radialGradient>
-                      </defs>
-                      <ellipse cx="35" cy="12" rx="18" ry="4" fill="#a16207" stroke="#78350f" stroke-width="1.2"/>
-                      <path d="M35 12 L35 4" stroke="#a16207" stroke-width="1.5"/>
-                      <circle cx="35" cy="4" r="2.5" fill="#ffd700"/>
-                      <path d="M17 12 C10 32 10 65 20 80 C28 85 42 85 50 80 C60 65 60 32 53 12 Z" fill="url(#sanctuarySilkGrad)" stroke="#a16207" stroke-width="1.2" opacity="0.95"/>
-                      <circle cx="35" cy="52" r="14" fill="url(#sanctuaryFlameGrad)" class="sanctuary-flame-halo"/>
-                      <ellipse cx="35" cy="52" rx="4" ry="7" fill="#fff" class="sanctuary-flame-core"/>
-                      <path d="M22 25 Q35 32 48 25" stroke="rgba(120,53,15,0.35)" stroke-width="1"/>
-                      <path d="M19 45 Q35 53 51 45" stroke="rgba(120,53,15,0.35)" stroke-width="1"/>
-                      <path d="M21 65 Q35 72 49 65" stroke="rgba(120,53,15,0.35)" stroke-width="1"/>
-                      <ellipse cx="35" cy="80" rx="15" ry="3.5" fill="#a16207" stroke="#78350f" stroke-width="1.2"/>
-                      <path d="M35 84 L35 94" stroke="#b91c1c" stroke-width="2" stroke-linecap="round"/>
-                      <circle cx="35" cy="94" r="2" fill="#ffd700"/>
-                    </svg>
-                  </div>
-                </div>
-                <div class="floating-lotus-lantern">🪔</div>
-                <div class="blessing-floating-heart">💖</div>
-                <div class="blessing-streamer">✨</div>
-              </div>
-              <div class="deed-scene-layer scene-coastline-layer" id="sceneCoastlineLayer" aria-hidden="true">
-                <div class="coastline-sparkle sparkle-1">🌱</div>
-                <div class="coastline-sparkle sparkle-2">🐚</div>
-                <div class="coastline-sparkle sparkle-3">✨</div>
-              </div>
-
-              <div class="shoreline"></div>
-            </div>
-            <div>
-              <p class="eyebrow" data-i18n="ritualPreview">Ritual preview</p>
-              <h3 id="ritualTitle" tabindex="-1">Compassionate Fish Release</h3>
-              <p id="ritualDesc">Release a digital fish into a selected lake or river.</p>
-              <div class="ritual-buttons-wrap" style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px;">
-                <button class="primary-action" id="performRitual" type="button" data-i18n="performRitual">Perform ritual</button>
-              </div>
-              <div class="ritual-dedication" id="ritualDedication" aria-live="polite" hidden></div>
-            </div>
+              <h3 id="ritualTitle" tabindex="-1" aria-live="polite"></h3>
+              <p id="ritualDesc"></p>
+            </header>
+            <div id="ritualScene"></div>
+            <footer class="deed-footer">
+              <p id="deedNotice"></p>
+              <button class="primary-action" id="performRitual" type="button" data-i18n="deedRecord" hidden disabled>Record a symbolic deed</button>
+              <p id="ritualDedication" role="status" tabindex="-1" hidden></p>
+              <button id="browseDeeds" type="button" aria-controls="deedList">
+                <span data-i18n="deedBrowse">Choose another deed</span>
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg>
+              </button>
+            </footer>
           </section>
+
+          <div class="deed-list" id="deedList">
+            <noscript>
+              <p>Enable JavaScript to explore good deeds, including Compassionate Fish Release and Help elder cross street.</p>
+            </noscript>
+          </div>
 
           <section class="calm-ritual-card" aria-labelledby="calm-ritual-title" aria-live="polite">
             <div class="section-heading">

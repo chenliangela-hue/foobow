@@ -1,0 +1,391 @@
+/* The selected deed is a single illustrated spread. Keep the journal, map
+   and the independent calm timer outside its colour and layout context. */
+#screen-deeds.active {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+  --deed-rust: #984323;
+  container: deed-layout / inline-size;
+}
+.dark #screen-deeds { --deed-rust: #efb77f; }
+#screen-deeds .deed-toolbar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(12rem, 22%);
+  align-items: center;
+  gap: clamp(.75rem, 1.75vw, 2rem);
+}
+#deeds-title {
+  margin: 0;
+  font: 600 clamp(1.6rem, 2.3vw, 2.05rem)/1.07 var(--serif);
+  color: var(--ink);
+}
+#deedTypeCount { font-size: .84em; color: var(--muted); }
+#screen-deeds .deed-search {
+  display: grid;
+  align-items: center;
+  min-width: 0;
+  position: relative;
+}
+#screen-deeds .deed-search > svg {
+  position: absolute;
+  left: .85rem;
+  color: var(--muted);
+  pointer-events: none;
+}
+#screen-deeds #deedSearchInput {
+  appearance: none;
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  border-radius: .65rem;
+  padding: .55rem .6rem .55rem 2.55rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  font: inherit;
+  box-shadow: none;
+}
+#deedSearchInput::placeholder { color: var(--muted); opacity: 1; }
+#screen-deeds #deedCategoryRow {
+  flex-wrap: nowrap;
+  gap: .15rem;
+  margin: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 1.25rem;
+  scrollbar-width: thin;
+  padding: .15rem;
+}
+#deedCategoryRow[data-more]:not(:focus-within) {
+  mask-image: linear-gradient(to right, black calc(100% - 1.2rem), transparent);
+}
+#deedCategoryRow .layer {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: .55rem clamp(.55rem, 1vw, .9rem);
+  background: none;
+  color: var(--muted);
+  font: 550 .95em/1.4 var(--sans);
+  border: none;
+  border-radius: .6rem;
+  transform: none;
+}
+#deedCategoryRow .layer.active {
+  color: var(--accent);
+  background: var(--paper-tint);
+  font-weight: 750;
+}
+#deedCategoryRow .layer.active::after {
+  content: "";
+  display: block;
+  width: 1.1rem;
+  height: 2px;
+  background: var(--deed-rust);
+  margin: 2px auto -4px;
+}
+#screen-deeds :is(.deed-item, #deedSearchInput, #clearDeedSearch):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+#deedCategoryRow .layer:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+#deedRitualPreview {
+  --ink: #fffef5;
+  --muted: #ccdcd2;
+  --accent: #ffd49a;
+  --bg: #14382f;
+  --paper-tint: #30594c;
+  --card: #1a4139;
+  --line: #558173;
+  display: grid;
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  grid-template-rows: 1fr 1fr;
+  grid-template-areas: "caption picture" "foot picture";
+  gap: 1.45rem clamp(2rem, 4vw, 4.4rem);
+  align-items: center;
+  padding: clamp(1rem, 1.6vw, 1.6rem) clamp(1.25rem, 2.5vw, 2.4rem) clamp(1rem, 1.6vw, 1.6rem) clamp(2rem, 4.25vw, 3.75rem);
+  color: var(--ink);
+  border-radius: 1.4rem;
+  background: var(--card);
+  isolation: isolate;
+  position: relative;
+}
+.dark #deedRitualPreview { --card: #10332e; --bg: #0d2b27; }
+#deedRitualPreview::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: url("../assets/lake/dawn.webp") center bottom / cover;
+  mix-blend-mode: luminosity;
+  opacity: .18;
+  mask-image: linear-gradient(8deg, #000 2%, transparent 58%);
+}
+#deedRitualPreview .deed-caption { grid-area: caption; align-self: end; }
+#deedRitualPreview .deed-caption-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .25rem .7rem;
+}
+#deedRitualPreview .deed-byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .55rem;
+  color: var(--accent);
+  font: 600 .86em/1.4 var(--sans);
+  letter-spacing: .045em;
+}
+#deedRitualPreview :is(.deed-caption, .deed-footer, .deed-byline, .deed-footer > *) {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+#deedKind:not(:empty)::before { content: "·"; margin-inline-end: .55rem; }
+#deedPager {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+  font-size: .86em;
+}
+#deedPager button {
+  display: grid;
+  place-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+#deedRitualPreview :is(button, #ritualTitle, #ritualDedication):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+#deedRitualPreview #ritualTitle {
+  margin: clamp(.9rem, 2vw, 1.75rem) 0 .9rem;
+  color: var(--ink);
+  font: 500 clamp(2.8rem, 4.4vw, 4rem)/1.02 var(--serif);
+  letter-spacing: -.025em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+#deedRitualPreview:lang(zh) #ritualTitle,
+#deedRitualPreview:lang(ja) #ritualTitle,
+#deedRitualPreview:lang(th) #ritualTitle {
+  font-size: clamp(2.1rem, 3.6vw, 3.25rem);
+  line-height: 1.25;
+  letter-spacing: .02em;
+}
+#ritualDesc { color: var(--ink); font-size: 1.12em; line-height: 1.6; max-width: 37ch; }
+#ritualScene {
+  grid-area: picture;
+  width: min(100%, 29rem, max(20rem, 51dvh));
+  justify-self: center;
+  min-width: 0;
+}
+#ritualScene[aria-busy="true"] { aspect-ratio: 360 / 408; }
+#deedRitualPreview .deed-footer {
+  grid-area: foot;
+  align-self: start;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--line);
+  display: grid;
+  justify-items: start;
+  gap: .8rem;
+}
+#deedNotice { color: var(--muted); font-size: .95em; line-height: 1.6; max-width: 42ch; }
+#deedNotice:empty { display: none; }
+#ritualDedication { color: var(--accent); font-weight: 600; }
+#ritualDedication::before { content: "✓"; margin-right: .5em; }
+#browseDeeds {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: .6rem;
+  background: none;
+  padding: 0;
+  color: var(--ink);
+  border: 0;
+  font-weight: 600;
+}
+#browseDeeds svg { color: var(--accent); }
+#screen-deeds .deed-motif {
+  width: 2.1rem;
+  height: 2.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--accent);
+}
+#deedRitualPreview[data-kind="idea"] #ritualScene {
+  display: grid;
+  place-items: center;
+  width: min(72%, 17rem);
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--paper-tint);
+  box-shadow: 0 0 0 .75rem var(--card), 0 0 0 calc(.75rem + 1px) var(--line);
+}
+#screen-deeds #ritualScene .deed-motif { width: 54%; height: 54%; stroke-width: 1.1; }
+
+#deedList { gap: 1.3rem; margin: .55rem 0 1rem; }
+#deedList .deed-group {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .75rem;
+  margin: 0;
+  animation: none;
+}
+#deedList .deed-group-head { grid-column: 1/-1; gap: .75rem; }
+#deedList .deed-group-head::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+#deedList .deed-group-title { font: 600 1.7em/1.12 var(--serif); color: var(--ink); }
+#deedList .deed-group-count {
+  margin: 0;
+  color: var(--muted);
+  font: 600 .88em/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+#deedList .deed-item {
+  display: grid;
+  position: relative;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  gap: .5rem .7rem;
+  padding: 1rem;
+  min-width: 0;
+  text-align: start;
+  border-radius: .85rem;
+  color: var(--ink);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+#deedList .deed-item strong { font-weight: 650; font-size: 1.05em; }
+#deedList .deed-item-kind { color: var(--muted); font-size: .8em; padding-right: 1.15rem; }
+#deedList .has-scene .deed-item-kind { color: var(--deed-rust); font-weight: 650; }
+#deedList .deed-item :is(strong, .deed-item-desc) { grid-column: 1/-1; align-self: start; }
+#deedList .deed-item-desc { color: var(--muted); font-size: .9em; line-height: 1.5; }
+#deedList .deed-item.selected { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+#deedList .deed-item.selected::after {
+  content: "";
+  position: absolute;
+  top: 1.65rem;
+  right: 1rem;
+  width: .7rem;
+  height: .38rem;
+  border: solid var(--accent);
+  border-width: 0 0 2px 2px;
+  transform: rotate(-45deg);
+}
+#screen-deeds #clearDeedSearch { color: var(--accent); padding: .5rem .9rem; border-radius: .6rem; }
+@media (hover:hover) {
+  #deedCategoryRow .layer:hover { background: var(--paper-tint); }
+  #deedPager button:hover { border-color: var(--accent); color: var(--accent); }
+  #browseDeeds:hover { text-decoration: underline; text-underline-offset: .26em; }
+  #deedList .deed-item:hover { border-color: var(--accent); }
+}
+@media (max-width: 1050px) {
+  #screen-deeds .deed-toolbar { grid-template-columns: auto minmax(0, 1fr); gap: .32rem 1rem; }
+  #deedCategoryRow { grid-row: 2; grid-column: 1/-1; }
+  #screen-deeds .deed-search { width: min(100%, 17rem); justify-self: end; }
+  #deedRitualPreview { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1.1rem 1.6rem; padding: 1.4rem; }
+  #deedRitualPreview .deed-byline { font-size: .8em; }
+  #deedList .deed-group { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 800px) {
+  #screen-deeds.active { gap: .65rem; }
+  #screen-deeds .deed-toolbar { grid-template-columns: minmax(6.4rem,auto) minmax(0,1fr); gap: .25rem .65rem; }
+  #deeds-title { font-size: 1.5rem; }
+  #deedTypeCount { font-size: .8em; }
+  #deedRitualPreview {
+    scroll-margin-top: -1.5rem;
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: auto;
+    grid-template-areas: "caption" "picture" "foot";
+    gap: 1rem;
+    padding: .65rem .8rem 1.1rem;
+    border-radius: 1rem;
+  }
+  #deedRitualPreview .deed-caption, #deedRitualPreview .deed-footer {
+    width: min(100%, 31rem);
+    justify-self: center;
+  }
+  #deedRitualPreview #ritualTitle,
+  #deedRitualPreview:is(:lang(zh), :lang(ja), :lang(th)) #ritualTitle {
+    font-size: clamp(1.65rem, 6vw, 2.3rem);
+    letter-spacing: 0;
+    line-height: 1.15;
+    margin: .3rem 0 0;
+  }
+  #deedRitualPreview .deed-footer { padding-top: .8rem; gap: .45rem; }
+  #deedRitualPreview[data-kind="idea"] #ritualDesc { margin-top: .65rem; font-size: 1em; }
+  #deedRitualPreview[data-kind="idea"] #ritualScene { width: 7rem; margin-block: .85rem; }
+  #deedRitualPreview:not([data-kind="idea"]) #ritualDesc { display: none; }
+  #deedPager { gap: .3rem; }
+  #deedList .deed-group { gap: .55rem; }
+  #deedList .deed-item { padding: .8rem; font-size: .95em; }
+  #deedList .deed-item-kind { padding-right: .4rem; }
+  #deedList .deed-item.selected::after { top: .85rem; right: .6rem; }
+}
+/* On short screens keep the controls wide and scale just the illustration. */
+@media (max-width: 800px) and (max-height: 760px) {
+  #deedRitualPreview { gap: .65rem; }
+  #deedRitualPreview .deed-caption { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: .5rem; }
+  #deedRitualPreview .deed-caption-row { grid-row: 1; grid-column: 2; }
+  #deedRitualPreview .deed-byline, #deedPosition { display: none; }
+  #deedRitualPreview #ritualTitle,
+  #deedRitualPreview:is(:lang(zh), :lang(ja), :lang(th)) #ritualTitle {
+    margin: 0;
+    font-size: 1.45rem;
+  }
+  #ritualDesc { grid-column: 1 / -1; }
+  #ritualScene [data-deed-stage] {
+    width: min(100%, max(208px, calc(105dvh - 464px)));
+    justify-self: center;
+  }
+}
+#screen-deeds :is(.calm-ritual-card, .seedling-card) { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
+#screen-deeds :is(.calm-ritual-card, .seedling-card) :is(.soft-pill, button, .section-heading > *) {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#screen-deeds :is(.section-heading, .sound-control) { flex-wrap: wrap; }
+#screen-deeds .breath-orb-container { width: 100%; }
+@container deed-layout (max-width: 27rem) {
+  #screen-deeds .calm-actions { grid-template-columns: minmax(0, 1fr); }
+}
+@container deed-layout (max-width: 17rem) {
+  #screen-deeds .deed-toolbar,
+  #deedRitualPreview .deed-caption { grid-template-columns: minmax(0, 1fr); }
+  #deedRitualPreview .deed-caption-row { grid-column: 1; }
+  #deedCategoryRow { grid-row: 3; }
+  #deedRitualPreview #ritualTitle { overflow-wrap: anywhere; }
+  #screen-deeds .deed-toolbar-heading { overflow-wrap: anywhere; }
+  #screen-deeds .deed-item { grid-template-columns: auto minmax(0, 1fr); }
+  #screen-deeds #performRitual { padding-inline: .6rem; }
+}
+@media (max-width: 450px) {
+  #deedList .deed-group { grid-template-columns: minmax(0,1fr); }
+  #deedList .deed-item { grid-template-columns: auto minmax(0,1fr); grid-template-rows: auto auto auto; gap: .15rem .8rem; }
+  #deedList .deed-motif { grid-column: 1; grid-row: 1/-1; }
+  #deedList .deed-item :is(strong,.deed-item-desc) { grid-column: 2; }
+  #deedList .deed-item-kind { padding-right: 1.5rem; }
+  #deedList .deed-item.selected::after { right: 1rem; top: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #deedList .deed-item:hover { transform: none; }
+}
