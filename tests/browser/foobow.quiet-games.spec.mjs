@@ -35,9 +35,12 @@ test('After the Rain routes water and starts another puzzle with a distinct layo
     for (const index of [4, 5, 1, 2, 6, 7]) {
       for (let turn = 0; turn < 3 - index % 2; turn += 1) await cells.nth(index).press('Enter');
     }
-    await expect(page.getByRole('dialog').getByRole('status')).toContainText('The pond is flowing');
+    await expect(page.getByRole('dialog').getByRole('status')).toHaveText('The pond is flowing.');
+    await expect(page.locator('.puzzle-board .wet')).toHaveCount(6);
+    await expect(cells.nth(7)).toHaveClass(/water-edge/);
     await page.getByRole('button', { name: 'New board' }).click();
     await expect(cells.nth(8)).toHaveAccessibleName(/Spring/);
+    await expect(page.locator('.water-edge')).toHaveCount(0);
     await expect(page.getByRole('dialog').getByRole('status')).toContainText('spring');
   });
 });
@@ -51,10 +54,13 @@ test('The Herbarium handles a mismatch, matches every pair and resets', async ({
     await cells.nth(0).click();
     await cells.nth(1).click();
     await expect(page.getByRole('dialog').getByRole('status')).toContainText('Try another pair');
-    await expect(cells.first()).toHaveAccessibleName('Covered tile 1');
+    await page.waitForTimeout(1200);
+    await expect(cells.first()).toHaveAccessibleName('Clover, tile 1');
+    await expect(page.locator('.revealed')).toHaveCount(2);
     await expect(page.getByRole('dialog').getByRole('status')).toContainText('Try another pair');
     for (let index = 0; index < 6; index += 1) {
       await cells.nth(index).click();
+      await expect(page.locator('.revealed:not(.matched)')).toHaveCount(1);
       await cells.nth(index + 6).click();
     }
     await expect(page.getByRole('dialog').getByRole('status')).toContainText('Collection complete');
@@ -70,15 +76,37 @@ test('Courtyard Mosaic handles invalid placement, undo and completion', async ({
     await page.goto(`${baseUrl}/app/?view=rituals`);
     await page.getByRole('button', { name: /Courtyard Mosaic/ }).click();
     const cells = page.locator('.puzzle-board button');
+    await expect(cells.first()).toHaveClass(/anchor/);
+    await expect(cells.nth(3)).not.toHaveClass(/anchor/);
     await cells.nth(3).click();
     await expect(page.getByRole('dialog').getByRole('status')).toContainText('does not fit');
     await cells.nth(0).click();
     await page.getByRole('button', { name: 'Undo last piece' }).click();
     await expect(cells.nth(0)).toHaveAccessibleName(/empty/);
+    await expect(cells.first()).toHaveClass(/anchor/);
     for (const index of [0, 3, 8, 10]) await cells.nth(index).click();
     await expect(page.getByRole('dialog').getByRole('status')).toContainText('mosaic is complete');
+    await expect(page.locator('.puzzle-board .anchor')).toHaveCount(0);
+    await expect(cells.last()).toHaveCSS('background-image', /mosaic\.webp/);
     await expect(page.getByRole('dialog')).toBeInViewport();
     await page.getByRole('dialog').screenshot({ path: test.info().outputPath('mosaic.png') });
+  });
+});
+
+test('short screens keep the tray and actions in view without a jump on completion', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await withStaticServer(async base => {
+    await page.goto(base + '/app/?view=rituals');
+    await page.locator('[data-quiet-puzzle="mosaic"]').click();
+    const dialog = page.locator('#quietPuzzle');
+    await expect.poll(() => dialog.evaluate(el => el.scrollHeight - el.clientHeight)).toBe(0);
+    const board = dialog.locator('.puzzle-board');
+    const initial = await board.boundingBox();
+    for (const index of [0, 3, 8, 10]) await board.locator('button').nth(index).click();
+    expect(await board.boundingBox()).toEqual(initial);
+    await page.locator('#puzzleUndo').click();
+    await expect(board.locator('.anchor')).toHaveCount(1);
+    await expect(board.locator('button').last()).toHaveCSS('background-image', 'none');
   });
 });
 
