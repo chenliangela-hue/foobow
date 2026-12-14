@@ -167,3 +167,11 @@ footer { padding-bottom: min(2vh,1.6rem); }
   #water, #release, #reset { border: 1px solid ButtonText; }
   .fish { forced-color-adjust: none; }
 }
+
+/* A grid item's min-content width must not clip translated controls at text zoom. */
+main { grid-template-columns: minmax(0, 1fr); }
+main > :is(nav, header, footer) { min-inline-size: 0; max-inline-size: 100%; }
+h1, #hint, #status, nav span, #release span { overflow-wrap: anywhere; }
+nav > *, nav span, #release span { min-inline-size: 0; }
+nav > *, #release { max-inline-size: 100%; }
+#release { padding-inline: clamp(.55rem, 6vw, 1.9rem); }

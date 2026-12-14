@@ -167,6 +167,21 @@ for (const id of moments) {
       await expect.poll(() => page.evaluate(() =>
         document.getAnimations().filter(animation => animation.playState === 'running').length
       )).toBe(0);
+      if (hasTouch && id === 'koi') {
+        await page.locator('html').evaluate(el => el.style.setProperty('font-size', '200%', 'important'));
+        await page.evaluate(() => document.fonts.ready);
+        const controls = ['main', 'nav', '#back', '#reset', 'h1', '#hint', '#water', '#status', '#release'];
+        await expect.poll(() => page.evaluate(selectors => {
+          const width = document.documentElement.clientWidth;
+          return selectors.filter(selector => {
+            const el = document.querySelector(selector);
+            const rect = el?.getBoundingClientRect();
+            return !rect || rect.left < -1 || rect.right > width + 1 || el.scrollWidth > el.clientWidth + 1;
+          });
+        }, controls)).toEqual([]);
+        await page.locator('#release').press('Enter');
+        await expect(control).toHaveAttribute('data-count', '2');
+      }
       const back = new URL(await page.locator('#back').getAttribute('href'), site);
       expect(back.pathname + back.hash).toBe('/app/#tactile-moments');
       expect(back.searchParams.get('view')).toBe('rituals');
