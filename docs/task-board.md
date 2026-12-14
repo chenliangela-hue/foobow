@@ -1,5 +1,11 @@
 # Foobow Task Board
 
+## Quiet Worlds navigation
+
+Track keyboard movement #108, optional continuation #109 and release #110 in [Foobow Web Delivery](https://github.com/users/chenliangela-hue/projects/2). Arrow keys move within each four-column board. Tab, touch and activation retain their normal behavior. Only a solved board offers the next named game in gallery order. The last leads back to the first. A new board starts only on request. Undo restores the active tray, and leaving the dialog returns to the original gallery tile.
+
+Use `npm run test:browser:sanctuary` and complete the three-game sequence on phone and desktop layouts. Verify completion, replay, undo, reduced motion and focus on exit. No new storage, reward or account behavior. A web revert restores separate game entry.
+
 ## December 13 Quiet Worlds follow-up
 
 The [delivery project](https://github.com/users/chenliangela-hue/projects/2) tracks #103 through #106. In live guest play at 390 and 1280 px on 201f91a, mismatched cards hid after 950 ms, the stream counted turns and the tray repeated a single symbol. The new round keeps the pair visible until the next choice, marks the last connected channel and assembles one courtyard picture. Dots show legal origins for the selected piece, without promising a solution. Undo remains available.

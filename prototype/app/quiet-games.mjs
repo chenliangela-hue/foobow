@@ -10,12 +10,31 @@ const status = dialog.querySelector('[role="status"]');
 const board = dialog.querySelector('.puzzle-board');
 const palette = dialog.querySelector('.puzzle-palette');
 const restart = dialog.querySelector('#puzzleRestart');
+const next = dialog.querySelector('#puzzleNext');
+const tiles = [...document.querySelectorAll('[data-quiet-puzzle]')];
 const undo = dialog.querySelector('#puzzleUndo');
 const garden = dialog.querySelector('.puzzle-bloom');
 const flower = createBloom(garden);
 let copy;
 let current;
 let replay = 0;
+
+// All three boards have four columns. Leave Tab and modified shortcuts native.
+board.addEventListener('keydown', event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -4, ArrowDown: 4 }[event.key];
+  if (!step) return;
+  const cells = [...board.children];
+  const from = cells.indexOf(event.target);
+  if (from < 0) return;
+  event.preventDefault();
+  for (let i = from + step; cells[i]; i += step) {
+    if (Math.abs(step) === 1 && Math.floor(i / 4) !== Math.floor(from / 4)) break;
+    if (cells[i].disabled) continue;
+    cells[i].focus();
+    break;
+  }
+});
 
 function tile(label, action) {
   const button = document.createElement('button');
@@ -29,7 +48,10 @@ function finish(message) {
   status.textContent = message;
   dialog.dataset.solved = '';
   flower.show(1);
-  board.querySelectorAll('button').forEach(button => button.setAttribute('aria-disabled', 'true'));
+  board.querySelectorAll('button').forEach(button => {
+    button.setAttribute('aria-disabled', 'true');
+    button.tabIndex = -1;
+  });
 }
 
 function stream() {
@@ -180,6 +202,7 @@ function mosaic() {
       button.classList.toggle('anchor', fits);
       button.dataset.color = cells[index];
       button.removeAttribute('aria-disabled');
+      button.removeAttribute('tabindex');
       const label = copy.colors[names.indexOf(cells[index])] || copy.empty;
       button.setAttribute('aria-label', `${copy.row} ${Math.floor(index / 4) + 1}, ${copy.col} ${index % 4 + 1}, ${label}${fits ? ', ' + copy.anchor : ''}`);
     });
@@ -215,39 +238,42 @@ function localize() {
   undo.textContent = copy.undo;
   restart.textContent = copy.restart;
   dialog.querySelector('.puzzle-exit button').textContent = copy.back;
-  for (const button of document.querySelectorAll('[data-quiet-puzzle]')) {
+  for (const button of tiles) {
     button.querySelector('strong').textContent = copy[button.dataset.quietPuzzle][0];
   }
 }
 new MutationObserver(localize).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 localize();
 
-function render() {
+function openBoard(game, round = 0) {
+  current = game;
+  replay = round;
   flower.close();
   delete dialog.dataset.solved;
   const [name, help] = copy[current];
   dialog.dataset.game = current;
   title.textContent = name;
   instructions.textContent = help;
+  const index = tiles.findIndex(tile => tile.dataset.quietPuzzle === current);
+  const following = tiles[(index + 1) % tiles.length].dataset.quietPuzzle;
+  next.textContent = `${copy.next} · ${copy[following][0]} →`;
+  next.onclick = () => openBoard(following);
   board.replaceChildren();
   palette.replaceChildren();
   undo.hidden = current !== 'mosaic';
   undo.onclick = null;
   games[current]();
+  if (!dialog.open) dialog.showModal();
+  flower.show(0);
+  dialog.scrollTop = 0;
+  title.focus({ preventScroll: true });
 }
 
-document.querySelectorAll('[data-quiet-puzzle]').forEach(button => {
-  button.addEventListener('click', () => {
-    current = button.dataset.quietPuzzle;
-    replay = 0;
-    render();
-    dialog.showModal();
-    flower.show(0);
-    title.focus();
-  });
+tiles.forEach(button => {
+  button.addEventListener('click', () => openBoard(button.dataset.quietPuzzle));
   button.disabled = false;
 });
-restart.addEventListener('click', () => { replay += 1; render(); flower.show(0); title.focus(); });
+restart.addEventListener('click', () => openBoard(current, replay + 1));
 dialog.addEventListener('close', () => {
   flower.close();
 });
