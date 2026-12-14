@@ -1,5 +1,11 @@
 # Foobow Task Board
 
+## December 13 Quiet Worlds follow-up
+
+The [delivery project](https://github.com/users/chenliangela-hue/projects/2) tracks #103 through #106. In live guest play at 390 and 1280 px on 201f91a, mismatched cards hid after 950 ms, the stream counted turns and the tray repeated a single symbol. The new round keeps the pair visible until the next choice, marks the last connected channel and assembles one courtyard picture. Dots show legal origins for the selected piece, without promising a solution. Undo remains available.
+
+Run `npm run test:browser:sanctuary` to check replay, keyboard, six languages, blocked graphics and the 375 × 667 tray. The previous layout overflowed by 14 px at that size. The new test checks zero overflow and stable board position through completion. Check the hosted preview and the live site from the landing page through all three boards. Revert the web change to restore the old interactions. No new dependencies, storage, account, audio or reward changes.
+
 ## December 11 web redesign
 
 Track sequential work and status on [Foobow Web Delivery](https://github.com/users/chenliangela-hue/projects/2).
