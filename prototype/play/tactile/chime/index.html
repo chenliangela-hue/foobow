@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wind Chime Workshop · Foobow</title>
+  <link rel="stylesheet" href="../../../assets/lake/type.css">
+  <link rel="stylesheet" href="./chime.css">
+  <script type="module" src="./chime.mjs"></script>
+</head>
+<body>
+  <header>
+    <span class="brand"><img src="../../../assets/lake/lotus.svg" alt="" width="40" height="34">Foobow</span>
+    <a id="back" href="/app/?view=rituals&amp;moment=chime&amp;lang=en#tactile-moments">
+      <span aria-hidden="true">←</span><span id="backLabel">Back to games</span>
+    </a>
+  </header>
+  <main>
+    <div class="intro">
+      <h1 id="title">Wind Chime Workshop</h1>
+      <p id="instructions">Tap a chime to move its paper sail. Match each shape to its outline.</p>
+    </div>
+    <div id="scene" role="group" aria-labelledby="title" aria-describedby="instructions" data-solved="false">
+      <svg class="breeze" aria-hidden="true" viewBox="0 0 640 540">
+        <path d="M-16 232Q71 153 224 234T476 255T663 188"/>
+        <path d="M-24 262Q78 178 226 249T471 276T665 205"/>
+      </svg>
+      <div class="rack">
+        <button data-chime="moon" type="button" aria-label="Moon" disabled></button>
+        <button data-chime="leaf" type="button" aria-label="Leaf" disabled></button>
+        <button data-chime="drop" type="button" aria-label="Raindrop" disabled></button>
+      </div>
+    </div>
+    <div class="response">
+      <p id="status" role="status" aria-atomic="true"></p>
+      <button id="reset" type="button" disabled>
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 11a8 8 0 1 1 1.6 6M4 5v6h6"/>
+        </svg>
+        <span id="resetLabel">Rearrange</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- Original Foobow chime geometry. The same cutout draws both the sail and its guide. -->
+  <svg class="patterns" width="0" height="0" aria-hidden="true">
+    <defs>
+      <path id="moon" d="M10-19A21 21 0 1 0 21 7C-2 16-11-12 10-19Z"/>
+      <path id="leaf" fill-rule="evenodd" d="M-15 17C-24-9-4-14 20-21C17 8 9 23-15 17ZM-13 15L9-11L-9 15Z"/>
+      <path id="drop" fill-rule="evenodd" d="M0-24C-4-15-18-5-18 5a18 18 0 0 0 36 0C18-5 4-15 0-24ZM-11 0Q-18 12-3 17Q-11 10-11 0Z"/>
+      <linearGradient id="glaze">
+        <stop stop-color="#132f31" stop-opacity=".66"/>
+        <stop offset=".17" stop-color="#1a3635" stop-opacity=".1"/>
+        <stop offset=".4" stop-color="white" stop-opacity=".29"/>
+        <stop offset=".72" stop-color="white" stop-opacity="0"/>
+        <stop offset="1" stop-color="#142c33" stop-opacity=".63"/>
+      </linearGradient>
+      <linearGradient id="brass">
+        <stop stop-color="#895032"/>
+        <stop offset=".3" stop-color="#f1c477"/>
+        <stop offset=".44" stop-color="#fff7bf"/>
+        <stop offset=".72" stop-color="#dcaa56"/>
+        <stop offset="1" stop-color="#754020"/>
+      </linearGradient>
+      <path id="dome" d="M31 127C40 113 34 64 72 52Q90 46 108 52C146 64 140 113 149 127Q90 140 31 127Z"/>
+      <g id="bell">
+        <path d="M90 0V44" fill="none" stroke="#654222" stroke-width="4"/>
+        <path d="M90 0V44" fill="none" stroke="#dfb369" stroke-width="2" stroke-dasharray="5 2"/>
+        <ellipse cx="90" cy="43" rx="9" ry="11" fill="none" stroke="#80522c" stroke-width="5"/>
+        <ellipse cx="90" cy="43" rx="9" ry="11" fill="none" stroke="url(#brass)" stroke-width="3"/>
+        <ellipse cx="90" cy="128" rx="61" ry="10" fill="#193839"/>
+        <path d="M90 126V150" stroke="#623a24" stroke-width="4"/>
+        <circle cx="90" cy="148" r="9" fill="url(#brass)" stroke="#77502c" stroke-width="1.5"/>
+        <use href="#dome" fill="currentColor" stroke="#2f3928" stroke-width="2"/>
+        <use href="#dome" fill="url(#glaze)"/>
+        <path d="M43 91Q46 66 73 58Q55 69 51 90ZM50 95L44 97L44 103L48 103Z" fill="#fff9d7" opacity=".61"/>
+        <path d="M45 80Q90 68 135 80M36 116Q90 128 144 116" stroke="#fcdf9d" stroke-width="2" fill="none"/>
+        <path d="M40 111Q54 87 70 109Q87 83 105 108Q122 89 140 110M54 115Q66 100 83 117Q99 97 118 115" stroke="#ffe8b4" stroke-width="1.8" fill="none"/>
+        <circle cx="90" cy="85" r="5" fill="#ffdf9a"/>
+        <path d="M72 54L78 46H102L108 54Q90 59 72 54Z" fill="url(#brass)" stroke="#89603d"/>
+        <path d="M30 123Q90 135 150 123L152 131Q90 144 28 131Z" fill="url(#brass)" stroke="#745032" stroke-width="1.5"/>
+      </g>
+    </defs>
+  </svg>
+  <template id="art">
+    <svg class="instrument" viewBox="0 0 180 480" aria-hidden="true">
+      <path d="M90 157V410" stroke="#32534c" stroke-width="2" stroke-dasharray="3 7" opacity=".64"/>
+      <path d="M82 213H98M82 311H98M82 409H98" stroke="#32534c" stroke-width="3" stroke-linecap="round"/>
+      <path class="thread" d="M90 0V1" stroke="#603b25" stroke-width="3.5"/>
+      <g class="target">
+        <rect x="-33" y="-42" width="66" height="84" rx="8" fill="#fffdee" fill-opacity=".9" stroke="#213f39" stroke-width="3.8" stroke-dasharray="9 5"/>
+        <use class="motif" fill="none" stroke="#243e3a" stroke-width="3" stroke-linejoin="round"/>
+      </g>
+      <g class="sail">
+        <rect x="-31" y="-38" width="62" height="80" rx="5" fill="#102d29" opacity=".2" transform="translate(2 3)"/>
+        <rect x="-30" y="-40" width="60" height="80" rx="5" fill="currentColor" stroke="#1f3736" stroke-width="2"/>
+        <rect x="-26" y="-36" width="52" height="72" rx="3" fill="none" stroke="#ffe4a3" stroke-width="1.5"/>
+        <circle cx="0" cy="-30" r="3" fill="#ffe1a0"/>
+        <use class="motif" fill="#fffce7"/>
+        <path d="M-13 30H13" stroke="#ffe4a3" stroke-width="2"/>
+        <g class="check">
+          <circle cx="30" cy="-32" r="18" fill="#113e32" stroke="#fffbee" stroke-width="3.5"/>
+          <path d="M21-33L28-26L40-39" fill="none" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+      </g>
+      <use class="bell" href="#bell"/>
+    </svg>
+  </template>
+</body>
+</html>

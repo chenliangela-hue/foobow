@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 540">
+  <!-- Original lakeside woodcut for the Wind Chime Workshop. -->
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#a9c4b9"/>
+      <stop offset=".56" stop-color="#f8eed1"/>
+      <stop offset="1" stop-color="#ffdaa7"/>
+    </linearGradient>
+    <linearGradient id="lake" x2=".15" y2="1">
+      <stop stop-color="#e0debd"/>
+      <stop offset=".55" stop-color="#82b4a5"/>
+      <stop offset="1" stop-color="#3c7a72"/>
+    </linearGradient>
+    <linearGradient id="ridge" x2=".12" y2="1">
+      <stop stop-color="#7daba4"/>
+      <stop offset="1" stop-color="#e3ddbf"/>
+    </linearGradient>
+    <linearGradient id="wood" x2="0" y2="1">
+      <stop stop-color="#79482a"/>
+      <stop offset=".19" stop-color="#b07543"/>
+      <stop offset=".5" stop-color="#835130"/>
+      <stop offset=".86" stop-color="#543627"/>
+      <stop offset="1" stop-color="#37281b"/>
+    </linearGradient>
+    <radialGradient id="haze">
+      <stop stop-color="#fff6d8"/>
+      <stop offset="1" stop-color="#fff2b3" stop-opacity="0"/>
+    </radialGradient>
+    <g id="twig">
+      <path d="M0 0Q49 13 78 53" fill="none" stroke="#3b5c49" stroke-width="2"/>
+      <path d="M10 3Q50-26 90-12Q52 7 10 3M25 9Q62-5 103 13Q52 18 25 9M39 15Q8 24 2 72Q28 51 39 15M60 31Q48 51 70 92Q77 61 60 31M63 36Q113 30 131 76Q102 56 63 36M78 51Q106 66 100 121Q81 101 78 51" fill="currentColor"/>
+    </g>
+    <g id="blossom" fill="#fae6d3">
+      <ellipse cy="-7" rx="6" ry="9"/>
+      <ellipse cy="-7" rx="6" ry="9" transform="rotate(72)"/>
+      <ellipse cy="-7" rx="6" ry="9" transform="rotate(144)"/>
+      <ellipse cy="-7" rx="6" ry="9" transform="rotate(216)"/>
+      <ellipse cy="-7" rx="6" ry="9" transform="rotate(288)"/>
+      <circle r="4" fill="#bd7036"/>
+    </g>
+    <g id="tie" stroke="#513824" stroke-linecap="round" stroke-width="6">
+      <path d="M-6 22L-10 52M3 22L-1 52M9 22L7 51"/>
+      <path d="M-6 23L-10 50M3 23L-1 50M9 23L7 50" stroke="#dab370" stroke-width="4"/>
+      <path d="M-6 23L-10 50M3 23L-1 50M9 23L7 50" stroke="#fff0bd" stroke-width="2" stroke-dasharray="3 4"/>
+    </g>
+  </defs>
+
+  <path fill="url(#sky)" d="M0 0H640V407H0Z"/>
+  <circle cx="418" cy="211" r="167" fill="url(#haze)"/>
+  <circle cx="421" cy="214" r="42" fill="#ffb570" opacity=".79"/>
+  <path d="M335 224Q377 219 430 225T557 218M364 233Q433 232 471 236" fill="none" stroke="#fff7da" stroke-width="4" opacity=".56"/>
+  <path d="M0 284L73 226L121 249L154 238L180 258L229 231L273 261L318 277L370 268L398 282L449 241L507 278L587 188L640 162V398H0Z" fill="#9ab2a7" opacity=".51"/>
+  <path fill="url(#ridge)" d="M0 218Q25 217 73 254T171 293L225 263L277 285L288 281L311 289Q376 338 489 273L527 258L553 267L602 207L640 192V400H0Z"/>
+  <path fill="#608a7e" opacity=".7" d="M0 263Q48 241 132 306L195 318Q255 325 287 354L357 378H0ZM640 254L586 258L524 310L480 317L398 370H640Z"/>
+  <path d="M0 306Q73 329 232 336T465 329T652 312L640 389H0Z" fill="#f1e8c7" opacity=".51"/>
+  <path fill="#467268" d="M0 285L41 307L56 292L67 313L86 310L129 344L193 356L269 374L0 385ZM640 269L608 310L587 305L566 326L546 323L495 358L401 384H640Z"/>
+  <path fill="url(#lake)" d="M0 367H640V540H0Z"/>
+  <path d="M224 369H573M361 376H459M384 383H432M364 392H477M373 415H424M390 426H458M380 458H413M337 467H424M444 451H495M213 395H259M163 405H270M12 415H66M16 425H104M210 453H277M234 462H313M270 502H385M298 514H338M516 428H598M573 420H635" stroke="#fff0b9" stroke-width="3" stroke-linecap="round" opacity=".66"/>
+  <path fill="#335f53" d="M0 335Q29 319 58 355Q95 351 121 375L196 389H0ZM640 333L611 338L594 353L570 355L536 378L463 391H640Z"/>
+  <path d="M0 392H192M51 401H165M454 395H640M521 408H634M195 477H260M356 492H446" fill="none" stroke="#356e64" opacity=".65" stroke-linecap="round" stroke-width="3"/>
+
+  <path d="M218 179q14-8 23 7q4-12 18-8M241 207q11-6 18 5q4-10 16-6" stroke="#48716a" fill="none" stroke-width="2.6" stroke-linecap="round"/>
+  <path fill="#284b40" d="M0 468Q31 436 61 467Q104 465 132 516Q176 498 227 540H0ZM640 425L590 462L560 505Q511 494 475 540H640Z"/>
+  <path d="M-12 540Q23 465 5 383M22 503Q37 451 69 427M644 536Q623 412 583 386M614 482Q591 449 557 443" stroke="#264e46" fill="none" stroke-width="6"/>
+  <use href="#twig" x="5" y="420" color="#427b62"/>
+  <use href="#twig" transform="translate(64 530) rotate(-43) scale(.85)" color="#699267"/>
+  <use href="#twig" transform="translate(613 454) scale(-.93 .93)" color="#4e8162"/>
+  <use href="#blossom" transform="translate(36 466) rotate(15)"/>
+  <use href="#blossom" transform="translate(61 448) scale(.68)"/>
+  <use href="#blossom" transform="translate(587 484) rotate(-22)"/>
+  <use href="#blossom" transform="translate(560 467) scale(.71)"/>
+
+  <path d="M-24 118Q12 103 52 39L100-14M655 151Q589 108 565-5M609 85Q597 56 481 49" fill="none" stroke="#304f44" stroke-width="9"/>
+  <use href="#twig" transform="translate(33 45) rotate(18) scale(.95)" color="#41735d"/>
+  <use href="#twig" transform="translate(4 117) rotate(20) scale(.73)" color="#315c4d"/>
+  <use href="#twig" transform="translate(594 51) scale(-.76 .76)" color="#386451"/>
+  <use href="#twig" transform="translate(650 105) scale(-.84 .84)" color="#466f54"/>
+  <path d="M0 23Q293 26 640 22V48Q316 49 0 49Z" fill="url(#wood)" stroke="#523725" stroke-width="2"/>
+  <path d="M0 29L81 32Q128 35 162 30L364 31M270 39Q320 33 509 39L631 34M35 37Q170 41 267 35" stroke="#dbac73" fill="none" opacity=".42" stroke-width="2"/>
+  <use href="#tie" x="140"/>
+  <use href="#tie" x="320"/>
+  <use href="#tie" x="500"/>
+  <use href="#twig" transform="translate(0 5) rotate(15)" color="#244d42"/>
+  <use href="#twig" transform="translate(644 -11) scale(-1 1)" color="#264d43"/>
+</svg>

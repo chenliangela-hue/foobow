@@ -1,0 +1,38 @@
+/* A companion collection, independent from the three Quiet Worlds puzzles. */
+.tactile-moments {
+  grid-column:1/-1; padding:clamp(1rem,3vw,2.35rem); min-width:0;
+  scroll-margin-block-start:6rem; border:1px solid var(--experience-line,#bdc9b4);
+  border-radius:1.4rem; background:var(--experience-paper,#f5f2e6);
+  color:var(--experience-ink,#263e37);
+}
+.tactile-heading h2 {
+  font:600 clamp(1.9rem,4.1vw,3.25rem)/1.08 Georgia,serif;
+  letter-spacing:-.036em; margin:.15em 0 .34em; color:inherit;
+}
+.tactile-heading p { margin:0; color:var(--experience-muted,#566357); max-width:54ch; overflow-wrap:anywhere; }
+.tactile-eyebrow { letter-spacing:.12em; text-transform:uppercase; font-size:.78rem; font-weight:730; }
+.tactile-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(.72rem,1.6vw,1.25rem); margin-top:1.1rem; }
+.tactile-tile {
+ display:flex; flex-direction:column; min-width:0;
+ border:1px solid var(--experience-line,#a8b5a3); background:var(--experience-paper,#faf7ed); background:color-mix(in srgb,var(--experience-paper,#faf7ed) 95%,var(--experience-ink,#263e37));
+ border-radius:1.06rem; color:inherit; text-decoration:none; overflow:hidden;
+}
+.tactile-tile:hover { border-color:var(--experience-accent,#327766); }
+.tactile-tile:hover strong,.tactile-tile:hover .tactile-play { text-decoration:underline; text-underline-offset:.2em; }
+.tactile-tile:focus-visible { outline:3px solid var(--experience-accent,#2e7766); outline-offset:3px; }
+.tactile-art { max-height:11.5rem; aspect-ratio:360/135; overflow:hidden; }
+.tactile-koi { background:#a2c8a9; }
+.tactile-chime { background:#e2d6b9; }
+.tactile-art svg { display:block; width:100%; height:100%; }
+.tactile-copy { display:flex; flex:1; flex-direction:column; align-items:start; gap:.32rem; padding:.82rem .95rem; overflow-wrap:anywhere; }
+.tactile-copy strong { font:700 clamp(1.23rem,2.35vw,1.58rem)/1.2 Georgia,serif; }
+.tactile-copy>span { color:var(--experience-muted,#526356); font-size:.97rem; line-height:1.45; }
+.tactile-copy .tactile-play { margin-top:auto; padding-top:.3rem; font-weight:700; color:var(--experience-accent,#326756); }
+@media(max-width:38rem) {
+ .tactile-grid { grid-template-columns:minmax(0,1fr); }
+ .tactile-tile { display:grid; grid-template-columns:minmax(4.3rem,29%) minmax(0,1fr); }
+ .tactile-art { aspect-ratio:auto; max-height:none; }
+ .tactile-copy { padding:.68rem .73rem; }
+}
+@media(forced-colors:active) { .tactile-tile { border-color:LinkText; } }
+

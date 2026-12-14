@@ -3,6 +3,15 @@ const storageKey = "foobow.prototype.state.v1";
 
 const I18N = window.FOOBOW_APP_I18N;
 const translations = I18N.ui;
+const initialPageParams = new URLSearchParams(window.location.search);
+const requestedReturnLang = initialPageParams.get("lang");
+// Honor only known Tactile Moments return links. This is a view override,
+// not a change to the stored language preference.
+let tactileReturnLocale = initialPageParams.get("view") === "rituals"
+  && ["koi", "chime"].includes(initialPageParams.get("moment"))
+  && I18N.locales.includes(requestedReturnLang)
+  ? requestedReturnLang
+  : null;
 
 let state = loadState();
 window.state = state;
@@ -48,8 +57,12 @@ function normalizeLocale(locale) {
   return I18N.locales.indexOf(locale) === -1 ? "en" : locale;
 }
 
+function displayLocale() {
+  return tactileReturnLocale || normalizeLocale(state.language);
+}
+
 function dictionary() {
-  return translations[normalizeLocale(state.language)];
+  return translations[displayLocale()];
 }
 
 function setText(id, value) {
@@ -262,7 +275,7 @@ function playWheelChime() {
 }
 
 function getMeritText(delta = 1) {
-  const loc = normalizeLocale(state.language);
+  const loc = displayLocale();
   const sign = delta >= 0 ? "+" : "";
   if (loc === "zh-Hans") {
     const pool = ["功德 " + sign + delta, "福报 " + sign + delta, "善念 " + sign + delta, "烦恼 -1", "心生欢喜"];
@@ -1159,7 +1172,7 @@ function loadContentPack() {
 
 function packLine(group) {
   if (!contentPack || !contentPack[group]) return "";
-  var lines = contentPack[group][normalizeLocale(state.language)];
+  var lines = contentPack[group][displayLocale()];
   return Array.isArray(lines) && lines.length ? pickFrom(lines) : "";
 }
 
@@ -1273,7 +1286,7 @@ function setupBlessings() {
       category: state.prayCategory,
       recipient: document.getElementById("prayRecipient").value,
       message: document.getElementById("prayMessage").value,
-      locale: state.language
+      locale: displayLocale()
     });
 
     lastBlessing = result.text;
@@ -1290,7 +1303,7 @@ function setupBlessings() {
     // Auspicious Seal Stamp
     const seal = document.createElement("div");
     seal.className = "blessing-seal-stamp";
-    const loc = normalizeLocale(state.language);
+    const loc = displayLocale();
     seal.textContent = loc === "zh-Hans" ? "福印 · 心诚则灵" : loc === "ja" ? "福印 · 誠心通天" : "福印 · 心诚则灵";
     const actionsRow = reply.querySelector(".reply-actions");
     if (actionsRow) {
@@ -2055,7 +2068,7 @@ function setupPrayerWheel() {
 }
 
 function applyTranslations() {
-  const locale = normalizeLocale(state.language);
+  const locale = displayLocale();
   const copy = dictionary();
   document.documentElement.lang = I18N.htmlLang[locale] || "en";
 
@@ -2127,7 +2140,7 @@ function renderAlmanac() {
     const today = new Date();
     const options = { month: "short", day: "numeric", weekday: "short" };
     try {
-      dateEl.textContent = today.toLocaleDateString(state.language === "zh-Hans" ? "zh-CN" : state.language, options);
+      dateEl.textContent = today.toLocaleDateString(displayLocale() === "zh-Hans" ? "zh-CN" : displayLocale(), options);
     } catch {
       dateEl.textContent = dict.almanacDate || "Mindful Day";
     }
@@ -2835,6 +2848,12 @@ if (volumeSlider) {
 }
 
 document.getElementById("languageSelect").addEventListener("change", (event) => {
+  if (tactileReturnLocale) {
+    tactileReturnLocale = null;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("lang");
+    window.history.replaceState(window.history.state, "", url);
+  }
   state.language = normalizeLocale(event.target.value);
   saveState();
   renderAll();
@@ -3640,7 +3659,7 @@ function setupRedesignInteractions() {
         mood.classList.toggle("active", selected);
         mood.setAttribute("aria-pressed", String(selected));
       });
-      const copy = window.FOOBOW_QUIET_I18N?.[normalizeLocale(state.language)] || window.FOOBOW_QUIET_I18N.en;
+      const copy = window.FOOBOW_QUIET_I18N?.[displayLocale()] || window.FOOBOW_QUIET_I18N.en;
       const mood = button.dataset.quietMood;
       document.getElementById("quietFeaturePrompt").textContent = copy[`prompt${mood.charAt(0).toUpperCase()}${mood.slice(1)}`];
     });
@@ -3672,7 +3691,7 @@ function setupRedesignInteractions() {
       kindnessQuest: ".kindness-quest-card",
       fiveSenses: ".five-senses-card"
     };
-    const copy = window.FOOBOW_QUIET_I18N?.[normalizeLocale(state.language)] || window.FOOBOW_QUIET_I18N.en;
+    const copy = window.FOOBOW_QUIET_I18N?.[displayLocale()] || window.FOOBOW_QUIET_I18N.en;
     const card = document.querySelector(cards[ritual]);
     if (!card || dialog.open) return;
     const placeholder = document.createComment(`quiet-ritual-${ritual}`);
@@ -4502,7 +4521,7 @@ setupMapKindnessStream();
 setupGlobeParticlesCanvas();
 // Public landing links can open the ritual gallery directly without creating
 // a second router or duplicating any ritual state.
-if (new URLSearchParams(window.location.search).get("view") === "rituals") {
+if (initialPageParams.get("view") === "rituals") {
   navigateTo("blessings");
   const target = document.getElementById("games-gallery-title");
   target.focus({ preventScroll: true });
