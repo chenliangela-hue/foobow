@@ -93,6 +93,56 @@ test('Courtyard Mosaic handles invalid placement, undo and completion', async ({
   });
 });
 
+test('arrow keys navigate each board without playing or wrapping', async ({ page }) => {
+  await withStaticServer(async base => {
+    await page.goto(base + '/app/?view=rituals');
+    const cells = page.locator('.puzzle-board button');
+    for (const game of ['stream','herbarium','mosaic']) {
+      await page.locator('[data-quiet-puzzle="' + game + '"]').click();
+      const before = await page.locator('.puzzle-status').textContent();
+      await cells.nth(5).press('ArrowRight');
+      await expect(cells.nth(6)).toBeFocused();
+      await page.keyboard.press('ArrowUp');
+      await expect(cells.nth(2)).toBeFocused();
+      await page.keyboard.press('ArrowUp');
+      await expect(cells.nth(2)).toBeFocused();
+      await cells.nth(7).press('ArrowRight');
+      await expect(cells.nth(7)).toBeFocused();
+      await cells.nth(4).press('ArrowDown');
+      await expect(cells.nth(game === 'stream' ? 4 : 8)).toBeFocused();
+      await expect(page.locator('.puzzle-status')).toHaveText(before);
+      await page.keyboard.press('Tab');
+      await expect(cells.nth(game === 'stream' ? 5 : 9)).toBeFocused();
+      await page.keyboard.press('Escape');
+    }
+  });
+});
+
+test('solving offers the next world without leaving the dialog', async ({ page }) => {
+  await withStaticServer(async base => {
+    await page.goto(base + '/app/?view=rituals');
+    const tile = page.locator('[data-quiet-puzzle="mosaic"]');
+    await tile.click();
+    const next = page.locator('#puzzleNext');
+    await expect(next).toBeHidden();
+    const cells = page.locator('.puzzle-board button');
+    for (const index of [0,3,8,10]) await cells.nth(index).click();
+    await expect(next).toHaveAccessibleName(/After the Rain/);
+    await cells.nth(10).press('Tab');
+    await expect(next).toBeFocused();
+    await page.locator('#puzzleUndo').click();
+    await expect(next).toBeHidden();
+    await cells.nth(10).click();
+    await next.press('Enter');
+    await expect(page.locator('#puzzleTitle')).toHaveText('After the Rain');
+    await expect(page.locator('#puzzleTitle')).toBeFocused();
+    await expect(next).toBeHidden();
+    await expect(cells.nth(4)).toHaveAccessibleName(/Spring/);
+    await page.keyboard.press('Escape');
+    await expect(tile).toBeFocused();
+  });
+});
+
 test('short screens keep the tray and actions in view without a jump on completion', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await withStaticServer(async base => {
@@ -123,6 +173,9 @@ test('each localized board stays playable without motion and returns focus', asy
         await expect(dialog).toHaveAttribute('lang', lang);
         await expect(dialog.locator('h2')).toBeFocused();
         await expect(dialog.locator('h2')).toHaveText(await tile.locator('strong').textContent());
+        const following = {stream:'herbarium',herbarium:'mosaic',mosaic:'stream'}[game];
+        await expect(dialog.locator('#puzzleNext')).toContainText(await page.locator('[data-quiet-puzzle="' + following + '"] strong').textContent());
+        await expect(dialog.locator('#puzzleNext')).toBeHidden();
         const cell = dialog.locator('.puzzle-board button:enabled').first();
         await cell.press('Space');
         await expect(dialog.getByRole('status')).not.toBeEmpty();
