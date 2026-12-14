@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { withStaticServer } from "../helpers.mjs";
 
 // Skipped cases exercise the retired web game lineup.
 import { pathToFileURL, fileURLToPath } from "node:url";
@@ -65,15 +66,41 @@ test("group headers are localized", async ({ page }) => {
   await expect(page.locator(".deed-group[data-category='animals'] .deed-group-title")).toHaveText("动物");
 });
 
-test("ritual preview: animated lotus pond and swimming koi swoops on perform", async ({ page }) => {
-  await expect(page.locator("#ritualScene")).toHaveClass(/pond-scene/);
-  await expect(page.locator(".pond-lotus")).toBeVisible();
-  await expect(page.locator(".koi-main")).toBeVisible();
+test("the pond releases one koi per gesture and records only on request", async ({ page, hasTouch }) => {
+  // Modules are served over HTTP; file previews above still cover the offline catalog.
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1:)/, route => route.abort());
+  await withStaticServer(async base => {
+    await page.goto(base + "/app/?view=deeds");
+    const pond = page.locator('[data-deed-scene="release-fish"]');
+    const stage = pond.locator("[data-deed-stage]");
+    const koi = stage.locator("[data-water-koi]");
+    const release = pond.getByRole("button", { name: "Release a koi" });
+    const record = page.locator("#performRitual");
+    const karma = page.locator("#karmaValue");
+    await expect(stage).toBeVisible();
+    await expect(koi).toHaveCount(0);
+    await expect(record).toBeHidden();
+    const initial = Number(await karma.textContent());
 
-  await page.locator("#performRitual").click();
-  await expect(page.locator("#ritualScene")).toHaveClass(/completed/);
-  await expect(page.locator("#koiReleased")).toBeVisible();
-  await expect(page.locator("#ritualDedication")).toBeVisible();
+    if (hasTouch) await stage.tap();
+    else await stage.click();
+    await expect(koi).toBeVisible();
+    await expect(pond).toHaveAttribute("data-count", "1");
+    await release.press("Space");
+    await expect(koi).toHaveCount(2);
+    await release.press("Enter");
+    await expect(koi).toHaveCount(3);
+    await expect(pond).toHaveAttribute("data-complete", "true");
+    await expect(record).toBeEnabled();
+    await expect(karma).toHaveText(String(initial));
+
+    await record.click();
+    await expect(page.locator("#ritualDedication")).toBeVisible();
+    await expect(karma).toHaveText(String(initial + 5));
+    await expect(record).toBeDisabled();
+    await page.reload();
+    await expect(karma).toHaveText(String(initial + 5));
+  });
 });
 
 test.skip("opening Oxford directly keeps its selected scenario tab visible", async ({ page }) => {

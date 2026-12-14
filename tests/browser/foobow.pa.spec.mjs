@@ -32,7 +32,8 @@ test("daily ritual, map, deed, community, and profile flows work", async ({ page
   await page.locator(".bottom-nav").getByRole("button", { name: "Deeds" }).click();
   await page.getByText("Anonymous blessing").first().click();
   await expect(page.locator("#ritualTitle")).toHaveText("Anonymous blessing");
-  await page.getByRole("button", { name: "Perform ritual" }).click();
+  await expect(page.locator("#karmaValue")).toHaveText("72");
+  await page.getByRole("button", { name: "Record a symbolic deed" }).click();
   await expect(page.locator("#karmaValue")).toHaveText("77");
 
   // Scope to the bottom nav: a "Community" deed-category filter shares the name.

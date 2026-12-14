@@ -427,142 +427,251 @@ function categoryLabel(categoryId) {
   return dictionary()[category.labelKey] || category.label;
 }
 
+// Motifs identify the deed, not just its category. The same ink mark is used
+// on its catalog button and its paper page when there is no interactive scene.
+const deedMotifs = {
+  "release-fish": "M3 10q6 0 8 7 10-10 20 1-10 11-20 1-2 7-8 7l2-8-2-8Zm16 4q-3-5 2-8l5 8m-2 1h.1M8 31q4 2 8 0t8 0",
+  "winter-birds": "M6 26l6-8q1-7 8-5 2-10 10-5l3 4-4 1q0 12-10 13H6Zm5-5-6 1 6-5m1 4q6 3 10-3M26 10h.1M16 26l-1 4m6-4v4M4 31h27M5 8h7M8.5 4.5v7",
+  "shelter-day": "M3 16 18 4l15 12m-26 0v15h22V16M18 26c-10-5-4-13 0-8 4-5 10 3 0 8Z",
+  "walk-neighbour-dog": "M4 12q0 7 6 7h11l3-12 4 5h5q0 7-6 7l-2 10h-3l-1-6h-9l-1 6H8l1-10M24 8l-4 5 3 2m5-1h.2M16 18q-6-7 0-13",
+  "elder-crosswalk": "M3 31h5m4 0h5m4 0h5m4 0h3M14 8a3 3 0 1 0 6 0 3 3 0 1 0-6 0ZM8 26l6-7 2-7 6 6h4m-12 1 5 3 1 5m4-9q0-4 3-2v11",
+  "call-elder": "M11 6 7 7q-5 3 2 14t17 10q3-1 4-6l-7-5-4 4q-6-4-7-8l4-4-5-6Zm10 5q4 1 5 5M21 5q10 2 11 11",
+  "teach-phone": "M9 7q0-3 3-3h12q3 0 3 3v22q0 3-3 3H12q-3 0-3-3V7Zm7 1h4m-3 20h2m-6-10 3 3 7-7",
+  "care-home-flowers": "M18 32V20m0 6q-8 1-10-6 7-1 10 6Zm0 4q0-7 10-8-2 7-10 8Zm0-9q-5-5-11-6 0-7 7-4-1-7 4-7t4 7q7-3 7 4-6 1-11 6Zm0-5v-2",
+  "coastline-cleanup": "M3 24q4-4 8 0t8 0 8 0 6 0M3 30q4-4 8 0t8 0 8 0 6 0M4 18h28m-22 0a8 8 0 0 1 16 0M18 3v3M6 8l2 2m22-2-2 2",
+  "plant-tree": "M18 31V17q-3-8-12-7-1 9 12 9m0-2q1-12 13-12 0 13-13 12ZM7 32q11-5 22 0",
+  "unplug-devices": "M14 4v8m9-8v8M9 12h19v5a9.5 9.5 0 0 1-19 0v-5Zm9 14v3q0 4-7 3m8-17-3 4h5l-3 4",
+  "litter-five": "M6 10h24M15 6h7M9 10l2 21h14l2-21m-12 5 1 11m5 0 1-11",
+  "anonymous-blessing": "M18 3v5M12 8h12M13 8q-12 8 0 17h10Q35 16 23 8M13 25h10M18 25v7M15 30v-2m6 0v2M16 9q-5 7 0 15m4 0q5-8 0-15M8 16h20",
+  "food-drive": "M9 10c0-5 18-5 18 0s-18 5-18 0Zm0 0v17c0 5 18 5 18 0V10M18 26c-8-5-3-10 0-6 3-4 8 1 0 6Z",
+  "soup-kitchen": "M3 17h30q-2 11-15 11T3 17Zm8 14h14M12 13q-4-4 0-8m6 8q-4-5 0-10m6 10q-4-4 0-8",
+  "carry-groceries": "M6 12h24l-2 19H8L6 12Zm7 4V9q0-9 10-3v10M12 25q6 4 12 0",
+  "read-aloud": "M18 12Q10 7 4 10v18q7-3 14 2 7-5 14-2V10q-7-3-14 2v18M8 16q3-1 6 1M8 21l6 1m9-5 5-1m-5 6 5-1",
+  "share-skill": "M14 24q0-3-4-7c-9-17 25-17 16 0-4 4-4 7-4 7h-8Zm0 4h8m-6 4h4M18 23v-7l-3-2m3 2 3-2",
+  "donate-book": "M7 27V8q0-3 4-3h18v21H11q-7 1-2 5h20M13 5v21m8-6q-8-5-3-8l3 1q3-3 5 0 1 3-5 7Z"
+};
+
+function deedMotif(id) {
+  const ns = "http://www.w3.org/2000/svg";
+  const icon = document.createElementNS(ns, "svg");
+  icon.setAttribute("aria-hidden", "true");
+  icon.setAttribute("viewBox", "0 0 36 36");
+  icon.classList.add("deed-motif");
+  const mark = document.createElementNS(ns, "path");
+  mark.setAttribute("d", deedMotifs[id]);
+  icon.append(mark);
+  return icon;
+}
+
+let deedSearchQuery = "";
+let visibleDeedIds = [];
+let deedScenes;
+let deedSession;
+
 function buildDeedItem(deed) {
-  const item = document.createElement("article");
-  item.className = `deed-item${state.selectedDeed === deed.id ? " selected" : ""}`;
-  item.tabIndex = 0;
+  const item = document.createElement("button");
+  item.className = "deed-item";
+  item.type = "button";
   item.dataset.deedId = deed.id;
-  item.setAttribute("role", "button");
-  item.setAttribute("aria-pressed", String(state.selectedDeed === deed.id));
-  const mark = document.createElement("span");
-  mark.className = `deed-mark ${deed.mark}`;
-  mark.setAttribute("aria-hidden", "true");
-  const text = document.createElement("div");
-  const title = document.createElement("h3");
+  item.setAttribute("aria-controls", "deedRitualPreview");
   const copy = dictionary();
-  const deedKey = "deed_title_" + deed.id.replace(/-/g, "_");
-  const descKey = "deed_short_" + deed.id.replace(/-/g, "_");
-  title.textContent = copy[deedKey] || deed.title;
-  const desc = document.createElement("p");
-  desc.textContent = copy[descKey] || deed.shortDescription;
-  text.append(title, desc);
-  item.append(mark, text);
-  item.addEventListener("click", () => selectDeed(deed.id));
-  item.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      selectDeed(deed.id);
-    }
+  const key = deed.id.replace(/-/g, "_");
+  const kind = document.createElement("span");
+  kind.className = "deed-item-kind";
+  const title = document.createElement("strong");
+  title.textContent = copy[`deed_title_${key}`] || deed.title;
+  const desc = document.createElement("span");
+  desc.className = "deed-item-desc";
+  desc.textContent = copy[`deed_short_${key}`] || deed.shortDescription;
+  item.append(deedMotif(deed.id), kind, title, desc);
+  item.addEventListener("click", () => {
+    selectDeed(deed.id);
+    focusDeedStage();
   });
   return item;
 }
 
-// The catalog is grouped into project categories (ODD: Project Category
-let deedSearchQuery = "";
+function labelDeedKinds() {
+  const copy = dictionary();
+  document.querySelectorAll("#deedList .deed-item").forEach((item) => {
+    const playable = deedScenes?.hasDeedScene(item.dataset.deedId);
+    item.querySelector(".deed-item-kind").textContent = playable ? copy.deedScene : copy.deedIdea;
+    item.classList.toggle("has-scene", Boolean(playable));
+  });
+}
 
-// The catalog is grouped into project categories (ODD: Project Category
-// groups Deed Types). "All" shows every group; a filter shows just one.
 function renderDeeds() {
+  updateDeedFilterEdge();
   const list = document.getElementById("deedList");
   list.replaceChildren();
-
   const copy = dictionary();
   const query = deedSearchQuery.trim().toLowerCase();
-  const visibleDeeds = data.deeds.filter((deed) => {
-    const matchesCategory = state.activeCategory === "all" || deed.categoryKey === state.activeCategory;
-    if (!matchesCategory) return false;
+  const matches = data.deeds.filter((deed) => {
+    if (state.activeCategory !== "all" && state.activeCategory !== deed.categoryKey) return false;
     if (!query) return true;
     const key = deed.id.replace(/-/g, "_");
-    return [copy[`deed_title_${key}`], copy[`deed_desc_${key}`], deed.title, deed.description, deed.shortDescription]
-      .some(value => value?.toLowerCase().includes(query));
+    return [copy[`deed_title_${key}`], copy[`deed_desc_${key}`], copy[`deed_short_${key}`],
+      deed.title, deed.description, deed.shortDescription].some(value => value?.toLowerCase().includes(query));
   });
 
-  if (visibleDeeds.length && !visibleDeeds.some(deed => deed.id === state.selectedDeed)) {
-    state.selectedDeed = visibleDeeds[0].id;
-  }
-
-  document.getElementById("deedNoResults").hidden = visibleDeeds.length > 0;
-  document.getElementById("deedRitualPreview").hidden = visibleDeeds.length === 0;
-
-  const groupIds =
-    state.activeCategory === "all"
-      ? data.categories.filter((c) => c.id !== "all").map((c) => c.id)
-      : [state.activeCategory];
-
-  groupIds.forEach((categoryId) => {
-    const deeds = visibleDeeds.filter((deed) => deed.categoryKey === categoryId);
+  // The pager follows the same reading order as the grouped catalog.
+  visibleDeedIds = [];
+  data.categories.forEach(({ id }) => {
+    const deeds = matches.filter((deed) => deed.categoryKey === id);
     if (!deeds.length) return;
-    const category = data.categories.find((c) => c.id === categoryId);
-
     const group = document.createElement("section");
     group.className = "deed-group";
-    group.dataset.category = categoryId;
-
+    group.dataset.category = id;
     const head = document.createElement("div");
     head.className = "deed-group-head";
-    const icon = document.createElement("span");
-    icon.className = "deed-group-icon";
-    icon.setAttribute("aria-hidden", "true");
-    icon.textContent = (category && category.icon) || "◉";
     const title = document.createElement("h3");
     title.className = "deed-group-title";
-    title.textContent = categoryLabel(categoryId);
+    title.id = `deed-group-${id}`;
+    title.textContent = categoryLabel(id);
+    group.setAttribute("aria-labelledby", title.id);
     const count = document.createElement("span");
     count.className = "deed-group-count";
     count.textContent = String(deeds.length);
-    head.append(icon, title, count);
+    head.append(title, count);
     group.append(head);
-
-    deeds.forEach((deed) => group.append(buildDeedItem(deed)));
+    deeds.forEach((deed) => {
+      visibleDeedIds.push(deed.id);
+      group.append(buildDeedItem(deed));
+    });
     list.append(group);
   });
 
-  const countTmpl = copy.deedTypeCountText || "%{count} shown";
-  setText("deedTypeCount", countTmpl.replace("%{count}", visibleDeeds.length));
+  setText("deedTypeCount", copy.deedTypeCountText.replace("%{count}", matches.length));
+  list.hidden = !matches.length;
+  document.getElementById("deedNoResults").hidden = !!matches.length;
+  document.getElementById("deedRitualPreview").hidden = !matches.length;
+  if (!matches.length) {
+    closeDeedPage();
+    return;
+  }
+  if (!visibleDeedIds.includes(state.selectedDeed)) state.selectedDeed = visibleDeedIds[0];
+  labelDeedKinds();
   renderSelectedDeed();
 }
 
-function selectDeed(deedId) {
-  state.selectedDeed = deedId;
+function selectDeed(id) {
+  if (!visibleDeedIds.includes(id)) return;
+  state.selectedDeed = id;
   saveState();
-  renderDeeds();
+  renderSelectedDeed();
+}
+
+function focusDeedStage() {
+  document.getElementById("ritualTitle").focus({ preventScroll: true });
+  document.getElementById("deedRitualPreview").scrollIntoView({ block: "start" });
 }
 
 function renderSelectedDeed() {
-  const deed = data.deeds.find((item) => item.id === state.selectedDeed) || data.deeds[0];
+  const deed = data.deeds.find(item => item.id === state.selectedDeed);
+  if (!deed) return;
+  document.querySelectorAll("#deedList .deed-item").forEach((item) => {
+    const chosen = item.dataset.deedId === deed.id;
+    item.classList.toggle("selected", chosen);
+    item.setAttribute("aria-pressed", String(chosen));
+  });
+  const count = visibleDeedIds.length;
+  document.getElementById("deedPager").hidden = count < 2;
+  setText("deedPosition", `${visibleDeedIds.indexOf(deed.id) + 1} / ${count}`);
+  if (!document.getElementById("screen-deeds").classList.contains("active")) return;
+
+  // A theme change, a more specific search or the calm timer must not restart
+  // a round if the same page is still on screen.
+  const locale = normalizeLocale(state.language);
+  if (deedSession?.id === deed.id && deedSession.locale === locale) return;
+  closeDeedPage();
   const copy = dictionary();
-  const deedKey = "deed_title_" + deed.id.replace(/-/g, "_");
-  const descKey = "deed_desc_" + deed.id.replace(/-/g, "_");
-  setText("ritualTitle", copy[deedKey] || deed.title);
-  setText("ritualDesc", copy[descKey] || deed.description);
-  const dedication = document.getElementById("ritualDedication");
-  if (dedication) {
-    dedication.hidden = true;
-    dedication.classList.remove("active");
+  const key = deed.id.replace(/-/g, "_");
+  const title = copy[`deed_title_${key}`] || deed.title;
+  setText("ritualTitle", title);
+  setText("ritualDesc", copy[`deed_desc_${key}`] || deed.description);
+  setText("deedCategory", categoryLabel(deed.categoryKey));
+  deedSession = { id: deed.id, category: deed.categoryKey, locale, title };
+  openDeedPage(deedSession);
+}
+
+function closeDeedPage() {
+  const old = deedSession;
+  deedSession = null;
+  old?.player?.destroy();
+  document.getElementById("ritualScene").replaceChildren();
+  document.getElementById("ritualDedication").hidden = true;
+  document.getElementById("performRitual").disabled = true;
+  document.getElementById("performRitual").hidden = true;
+}
+
+function setDeedRecordState(session, allowed, notice) {
+  if (session !== deedSession) return;
+  session.canRecord = allowed;
+  setText("deedNotice", notice);
+  const button = document.getElementById("performRitual");
+  button.disabled = !allowed;
+  button.hidden = !allowed;
+  document.getElementById("ritualDedication").hidden = true;
+}
+
+async function openDeedPage(session) {
+  const page = document.getElementById("deedRitualPreview");
+  const stage = document.getElementById("ritualScene");
+  const copy = dictionary();
+  page.dataset.deedId = session.id;
+  page.dataset.kind = "loading";
+  setText("deedKind", "");
+  setText("deedNotice", "");
+  stage.setAttribute("aria-busy", "true");
+
+  // ES modules require a web origin. A local file or unavailable scene pack
+  // still has the selected idea and manual recording, never a substitute game.
+  try {
+    if (!deedScenes && location.protocol !== "file:") {
+      deedScenes = await import("./deed-scenes.mjs");
+      if (deedSession !== session) return;
+      labelDeedKinds();
+    }
+    if (deedScenes?.hasDeedScene(session.id)) {
+      page.dataset.kind = "scene";
+      setText("deedKind", copy.deedScene);
+      setDeedRecordState(session, false, copy.deedVirtualNotice);
+      session.player = deedScenes.mountDeedScene(stage, {
+        id: session.id, category: session.category, locale: session.locale, title: session.title,
+        onComplete: () => setDeedRecordState(session, true, copy.deedCompleteNotice),
+        onReset: () => setDeedRecordState(session, false, copy.deedVirtualNotice)
+      });
+      return;
+    }
+  } catch {
+    if (deedSession !== session) return;
+    stage.replaceChildren();
+  } finally {
+    if (deedSession === session) stage.removeAttribute("aria-busy");
   }
 
-  // Dynamic Multi-scene studio layers
-  const crosswalk = document.getElementById("sceneCrosswalkLayer");
-  const blessing = document.getElementById("sceneBlessingLayer");
-  const coastline = document.getElementById("sceneCoastlineLayer");
-  const isElder = deed.id === "elder-crosswalk" || deed.categoryKey === "elders";
-  const isBlessing = deed.id === "anonymous-blessing" || deed.categoryKey === "support";
-  const isCoastline = deed.id === "coastline-cleanup" || deed.categoryKey === "environment";
+  page.dataset.kind = "idea";
+  setText("deedKind", copy.deedIdea);
+  stage.append(deedMotif(session.id));
+  const unavailable = !deedScenes || deedScenes.hasDeedScene(session.id);
+  setDeedRecordState(session, true, unavailable ? copy.deedUnavailable : copy.deedIdeaNotice);
+}
 
-  if (crosswalk) crosswalk.classList.toggle("active", isElder);
-  if (blessing) blessing.classList.toggle("active", isBlessing);
-  if (coastline) coastline.classList.toggle("active", isCoastline);
-
-  const ritualScene = document.getElementById("ritualScene");
-  if (ritualScene) {
-    ritualScene.classList.toggle("custom-scene-active", isElder || isBlessing || isCoastline);
-  }
-
-  if (isBlessing && typeof setupSanctuaryLanternGame === "function") {
-    setupSanctuaryLanternGame();
-  }
-
-  renderFocusSession();
+// This is the only catalog action that enters the existing deed log. Playing,
+// retrying, changing filters and leaving the page never grant anything.
+function recordSelectedDeed() {
+  if (!deedSession?.canRecord || deedSession.id !== state.selectedDeed) return;
+  deedSession.canRecord = false;
+  const button = document.getElementById("performRitual");
+  button.disabled = true;
+  logActivity("deed");
+  updateKarma(5, button);
+  button.hidden = true;
+  setText("deedNotice", "");
+  const receipt = document.getElementById("ritualDedication");
+  receipt.textContent = dictionary().deedRecorded;
+  receipt.hidden = false;
+  receipt.focus({ preventScroll: true });
 }
 
 function renderSoundscapes() {
@@ -882,11 +991,6 @@ function completeFocusedRitual() {
   state.journal = state.journal || "I took a calm moment before completing one symbolic deed.";
   saveState();
   renderAll();
-  const scene = document.getElementById("ritualScene");
-  if (scene) {
-    scene.classList.remove("completed");
-    window.requestAnimationFrame(() => scene.classList.add("completed"));
-  }
 }
 
 function renderSpot(spotId) {
@@ -1019,6 +1123,11 @@ function renderCategoryFilters() {
         state.activeCategory = category.id;
         saveState();
         renderAll();
+        if (containerId === "deedCategoryRow") {
+          const active = row.querySelector('[aria-pressed="true"]');
+          active.focus({ preventScroll: true });
+          active.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }
       });
       row.append(button);
     });
@@ -2088,6 +2197,10 @@ function applyTranslations() {
     node.placeholder = copy[node.dataset.i18nPlaceholder];
   });
 
+  document.getElementById("deedSearchInput").setAttribute("aria-label", copy.deedSearch);
+  document.getElementById("previousDeed").setAttribute("aria-label", copy.deedPrevious);
+  document.getElementById("nextDeed").setAttribute("aria-label", copy.deedNext);
+
   const quietCopy = window.FOOBOW_QUIET_I18N?.[locale] || window.FOOBOW_QUIET_I18N?.en;
   if (quietCopy) {
     document.querySelectorAll("[data-quiet-i18n]").forEach((node) => {
@@ -2183,6 +2296,8 @@ function navigateTo(target) {
   document.querySelectorAll(".screen").forEach((screen) => screen.classList.remove("active"));
   const screen = document.getElementById(`screen-${target}`);
   if (screen) screen.classList.add("active");
+  if (target === "deeds") renderDeeds();
+  else if (deedSession) closeDeedPage();
 
   refreshBackdrop();
 
@@ -2447,12 +2562,13 @@ if (spotActionBtn) {
         renderCategoryFilters();
         renderMapPins();
       }
-      selectDeed(spot.deedId);
+      if (deed) {
+        state.selectedDeed = deed.id;
+        saveState();
+      }
     }
     navigateTo("deeds");
-    const heading = document.getElementById("ritualTitle");
-    heading.focus({ preventScroll: true });
-    heading.scrollIntoView({ block: "center" });
+    focusDeedStage();
   });
 }
 
@@ -2465,320 +2581,6 @@ document.getElementById("completeDaily").addEventListener("click", () => {
   saveState();
   renderAll();
 });
-
-function executeFishRelease(triggerEl) {
-  logActivity("deed");
-  playMuyuSound();
-  playWaterSplash();
-  window.FOOBOW_RITUAL_ENGINE?.audio?.playWaterRipple?.();
-  window.FOOBOW_RITUAL_ENGINE?.haptics?.milestone?.();
-  window.setTimeout(playZenChime, 240);
-
-  const anchor = triggerEl || document.getElementById("performRitual");
-  if (anchor) spawnFloatingMerit(anchor, dictionary().meritGain || "功德 +5");
-  updateKarma(5, anchor);
-
-  const scene = document.getElementById("ritualScene");
-  if (scene) {
-    scene.classList.remove("completed");
-    window.requestAnimationFrame(() => scene.classList.add("completed"));
-  }
-
-  // Animate main koi accelerating toward horizon
-  const mainKoi = document.getElementById("koiTouchTarget");
-  const releasedKoi = document.getElementById("koiReleased");
-  if (mainKoi) {
-    mainKoi.style.transition = "transform 1.4s cubic-bezier(0.2, 0.8, 0.3, 1), opacity 1.2s ease";
-    mainKoi.style.transform = "translate(-80px, -70px) scale(0.35)";
-    mainKoi.style.opacity = "0";
-    setTimeout(() => {
-      mainKoi.style.transition = "";
-      mainKoi.style.transform = "";
-      mainKoi.style.opacity = "";
-    }, 3800);
-  }
-
-  if (releasedKoi) {
-    releasedKoi.classList.remove("swimming-away");
-    void releasedKoi.offsetWidth;
-    releasedKoi.classList.add("swimming-away");
-    setTimeout(() => releasedKoi.classList.remove("swimming-away"), 3500);
-  }
-
-  // 2-3 smaller companion fish briefly appear and swim along with it
-  spawnCompanionFish();
-
-  // One glowing line / arc travels from local water to globe/map
-  triggerWaterToGlobeArc();
-
-  // Global map connection ripple
-  if (window.triggerGlobePulse) {
-    window.triggerGlobePulse(0.5, 0.45);
-  }
-
-  const dedication = document.getElementById("ritualDedication");
-  if (dedication) {
-    dedication.textContent = dictionary().ritualDedication || "A gentle deed in the stream ripples into an ocean of peace. (Merit +5)";
-    dedication.hidden = false;
-    dedication.classList.remove("active");
-    window.requestAnimationFrame(() => dedication.classList.add("active"));
-  }
-  if (window.triggerPondRitualBurst) {
-    window.triggerPondRitualBurst();
-  }
-}
-
-function spawnCompanionFish() {
-  const layer = document.getElementById("companionFishLayer");
-  if (!layer) return;
-  layer.replaceChildren();
-  for (let i = 0; i < 3; i++) {
-    const fish = document.createElement("div");
-    fish.className = "companion-koi";
-    const startX = 48 + i * 26;
-    const startY = 110 + i * 22;
-    const targetX = -70 - i * 35;
-    const targetY = -65 - i * 28;
-    const dur = 1.7 + i * 0.35;
-    const angle = -26 + (i - 1) * 9;
-    fish.style.left = `${startX}px`;
-    fish.style.top = `${startY}px`;
-    fish.style.setProperty("--target-x", `${targetX}px`);
-    fish.style.setProperty("--target-y", `${targetY}px`);
-    fish.style.setProperty("--swim-dur", `${dur}s`);
-    fish.style.setProperty("--angle", `${angle}deg`);
-    fish.innerHTML = `
-      <svg viewBox="0 0 70 34" fill="none">
-        <path d="M12 17 C20 9 44 8 56 17 C44 26 20 25 12 17 Z" fill="#fca311"/>
-        <circle cx="56" cy="17" r="3" fill="#fff"/>
-        <path d="M12 17 C6 8 0 10 2 17 C0 24 6 26 12 17 Z" fill="#e0533c"/>
-      </svg>
-    `;
-    layer.appendChild(fish);
-    requestAnimationFrame(() => {
-      setTimeout(() => fish.classList.add("swimming"), 140 * (i + 1));
-    });
-    setTimeout(() => fish.remove(), (dur + 0.6) * 1000);
-  }
-}
-
-function triggerWaterToGlobeArc() {
-  const container = document.getElementById("waterToGlobeArc");
-  if (!container) return;
-  const spark = document.createElement("div");
-  spark.className = "arc-spark-dot";
-  spark.style.left = "48%";
-  spark.style.top = "60%";
-  container.appendChild(spark);
-  requestAnimationFrame(() => {
-    spark.style.transform = "translate(110px, -200px) scale(1.6)";
-    spark.style.opacity = "0";
-  });
-  setTimeout(() => spark.remove(), 1500);
-}
-
-function setupSanctuaryLanternGame() {
-  const target = document.getElementById("sanctuaryLanternTarget");
-  const sky = document.getElementById("sanctuaryLanternSky");
-  const constellation = document.getElementById("skyLanternConstellation");
-  if (!target || !sky || !constellation) return;
-  if (target.dataset.ritualBound === "true") return;
-  target.dataset.ritualBound = "true";
-
-  function renderConstellation() {
-    const total = Math.max(8, Math.min(32, state.lightsReleased || 14));
-    const fragment = document.createDocumentFragment();
-    for (let i = 0; i < total; i++) {
-      const lantern = document.createElement("div");
-      lantern.className = "constellation-lantern";
-      const x = 5 + (i * 92) % 90 + (Math.sin(i * 3) * 6);
-      const y = 8 + (i * 27) % 65 + (Math.cos(i * 2) * 5);
-      const scale = 0.45 + (i % 5) * 0.12;
-      const dur = 5 + (i % 4) * 1.5;
-      const sway = 4 + (i % 3) * 3;
-      lantern.style.left = `${Math.min(94, Math.max(3, x))}%`;
-      lantern.style.top = `${Math.min(75, Math.max(5, y))}%`;
-      lantern.style.setProperty("--scale", String(scale));
-      lantern.style.setProperty("--float-dur", `${dur}s`);
-      lantern.style.setProperty("--sway", `${sway}px`);
-      fragment.appendChild(lantern);
-    }
-    constellation.replaceChildren(fragment);
-  }
-
-  renderConstellation();
-
-  let isDragging = false;
-  let startX = 0;
-  let startY = 0;
-  let startTime = 0;
-  let currentY = 0;
-
-  function onPointerDown(e) {
-    if (target.classList.contains("soaring-skyward")) return;
-    isDragging = true;
-    startX = e.clientX || (e.touches && e.touches[0].clientX) || 0;
-    startY = e.clientY || (e.touches && e.touches[0].clientY) || 0;
-    currentY = startY;
-    startTime = Date.now();
-    target.classList.add("dragging");
-  }
-
-  function onPointerMove(e) {
-    if (!isDragging) return;
-    const clientX = e.clientX || (e.touches && e.touches[0].clientX) || 0;
-    const clientY = e.clientY || (e.touches && e.touches[0].clientY) || 0;
-    currentY = clientY;
-    const deltaY = clientY - startY;
-    const deltaX = clientX - startX;
-    if (deltaY < 0) {
-      target.style.transform = `translate(calc(-50% + ${deltaX * 0.35}px), ${deltaY * 0.85}px)`;
-    }
-  }
-
-  function releaseLantern(velocityMultiplier) {
-    if (target.classList.contains("soaring-skyward")) return;
-    target.classList.remove("dragging");
-    target.classList.add("soaring-skyward");
-
-    const vm = Math.max(1, Math.min(6, velocityMultiplier || 2.5));
-    const driftX = (Math.random() - 0.5) * 80;
-    const soarTime = Math.max(1.2, 2.2 - vm * 0.15);
-
-    target.style.setProperty("--drift-x", `${driftX}px`);
-    target.style.setProperty("--soar-time", `${soarTime}s`);
-
-    window.FOOBOW_RITUAL_ENGINE?.audio?.playLanternLift?.();
-    window.FOOBOW_RITUAL_ENGINE?.haptics?.milestone?.();
-    window.FOOBOW_RITUAL_ENGINE?.particles?.spawnGoldenSparks?.(target);
-
-    state.lightsReleased = (state.lightsReleased || 14) + 1;
-    saveState();
-    renderStats();
-    updateKarma(5, target);
-
-    const prompt = document.getElementById("sanctuaryLanternPrompt");
-    if (prompt) {
-      prompt.textContent = dictionary().lanternJoinedSky || "Your lantern has joined the constellation.";
-    }
-
-    setTimeout(() => {
-      const newL = document.createElement("div");
-      newL.className = "constellation-lantern";
-      newL.style.left = `${45 + (Math.random() - 0.5) * 20}%`;
-      newL.style.top = `${15 + Math.random() * 20}%`;
-      newL.style.setProperty("--scale", "0.6");
-      newL.style.setProperty("--float-dur", "6s");
-      newL.style.setProperty("--sway", "6px");
-      constellation.appendChild(newL);
-
-      target.classList.remove("soaring-skyward");
-      target.style.transform = "";
-      if (prompt) {
-        prompt.textContent = dictionary().lanternSwipePrompt || "Swipe up to release into night sky";
-      }
-    }, soarTime * 1000 + 300);
-  }
-
-  function onPointerUp(e) {
-    if (!isDragging) return;
-    isDragging = false;
-    const clientY = e.clientY || (e.changedTouches && e.changedTouches[0].clientY) || currentY;
-    const deltaY = clientY - startY;
-    const dt = Math.max(10, Date.now() - startTime);
-    const upwardSpeed = Math.max(0, -deltaY) / dt;
-
-    if (deltaY < -35 || (deltaY < -18 && upwardSpeed > 0.45)) {
-      releaseLantern(upwardSpeed * 3.5);
-    } else {
-      target.classList.remove("dragging");
-      target.style.transform = "";
-    }
-  }
-
-  target.addEventListener("mousedown", onPointerDown);
-  target.addEventListener("touchstart", onPointerDown, { passive: true });
-  window.addEventListener("mousemove", onPointerMove);
-  window.addEventListener("touchmove", onPointerMove, { passive: true });
-  window.addEventListener("mouseup", onPointerUp);
-  window.addEventListener("touchend", onPointerUp, { passive: true });
-
-  target.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      releaseLantern(3);
-    }
-  });
-
-}
-
-const performRitualBtn = document.getElementById("performRitual");
-if (performRitualBtn) {
-  performRitualBtn.addEventListener("click", () => executeFishRelease(performRitualBtn));
-}
-
-function setupKoiDirectGesture() {
-  const koiEl = document.getElementById("koiTouchTarget");
-  if (!koiEl) return;
-
-  let isDragging = false;
-  let startX = 0;
-  let startY = 0;
-  let hasMoved = false;
-
-  function onPointerDown(e) {
-    isDragging = true;
-    hasMoved = false;
-    startX = e.clientX || (e.touches && e.touches[0].clientX) || 0;
-    startY = e.clientY || (e.touches && e.touches[0].clientY) || 0;
-    window.FOOBOW_RITUAL_ENGINE?.haptics?.tap?.();
-    koiEl.style.transition = "none";
-  }
-
-  function onPointerMove(e) {
-    if (!isDragging) return;
-    const curX = e.clientX || (e.touches && e.touches[0].clientX) || 0;
-    const curY = e.clientY || (e.touches && e.touches[0].clientY) || 0;
-    const dx = curX - startX;
-    const dy = curY - startY;
-    if (Math.hypot(dx, dy) > 8) hasMoved = true;
-
-    // Follow finger slightly
-    koiEl.style.transform = `translate(${dx * 0.35}px, ${dy * 0.35}px)`;
-
-    // Detect swipe toward open water (upwards)
-    if (dy < -45) {
-      isDragging = false;
-      executeFishRelease(koiEl);
-    }
-  }
-
-  function onPointerUp(e) {
-    if (!isDragging) return;
-    isDragging = false;
-    if (!hasMoved) {
-      // Direct tap release
-      executeFishRelease(koiEl);
-    } else {
-      // Elastic return to calm swimming track
-      koiEl.style.transition = "transform 0.4s ease";
-      koiEl.style.transform = "";
-    }
-  }
-
-  koiEl.addEventListener("mousedown", onPointerDown);
-  koiEl.addEventListener("touchstart", onPointerDown, { passive: true });
-  koiEl.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      executeFishRelease(koiEl);
-    }
-  });
-  window.addEventListener("mousemove", onPointerMove);
-  window.addEventListener("touchmove", onPointerMove, { passive: true });
-  window.addEventListener("mouseup", onPointerUp);
-  window.addEventListener("touchend", onPointerUp, { passive: true });
-}
 
 document.getElementById("startFocusSession").addEventListener("click", startFocusSession);
 document.getElementById("completeFocusedRitual").addEventListener("click", completeFocusedRitual);
@@ -3177,7 +2979,28 @@ function setupEmbeddedMapMode() {
   }
 }
 
-function setupDeedSearch() {
+function updateDeedFilterEdge() {
+  const row = document.getElementById("deedCategoryRow");
+  row.toggleAttribute("data-more", row.scrollWidth - row.scrollLeft > row.clientWidth + 1);
+}
+
+function setupDeedStudio() {
+  const filters = document.getElementById("deedCategoryRow");
+  filters.addEventListener("scroll", updateDeedFilterEdge, { passive: true });
+  new ResizeObserver(updateDeedFilterEdge).observe(filters);
+  document.getElementById("performRitual").addEventListener("click", recordSelectedDeed);
+  document.getElementById("browseDeeds").addEventListener("click", () => {
+    const chosen = document.querySelector("#deedList .deed-item.selected");
+    chosen?.focus({ preventScroll: true });
+    chosen?.scrollIntoView({ block: "center" });
+  });
+  for (const [id, delta] of [["previousDeed", -1], ["nextDeed", 1]]) {
+    document.getElementById(id).addEventListener("click", () => {
+      const index = visibleDeedIds.indexOf(state.selectedDeed);
+      const count = visibleDeedIds.length;
+      if (count > 1) selectDeed(visibleDeedIds[(index + delta + count) % count]);
+    });
+  }
   const searchInput = document.getElementById("deedSearchInput");
   if (!searchInput) return;
   searchInput.addEventListener("input", (e) => {
@@ -3871,9 +3694,7 @@ function setupTonightRitual() {
   });
 
   setupTonightRitual();
-  setupKoiDirectGesture();
   renderKindnessGarden();
-  setupSanctuaryLanternGame();
 }
 
 function renderKindnessGarden() {
@@ -4112,145 +3933,7 @@ function setupAccountAuth() {
    PHASE 2: SANCTUARY WEBGL/CANVAS, 3D KINETIC MOTION & LIVE MAP STREAM
    ========================================================================== */
 
-// --- 1. LOTUS POND WATER RIPPLE ENGINE ------------------------------------
-let pondRipples = [];
-let pondAnimFrame = null;
-let lastPondUserInteraction = Date.now();
-
-function setupPondCanvas() {
-  const canvas = document.getElementById("pondRippleCanvas");
-  const scene = document.getElementById("ritualScene");
-  if (!canvas || !scene) return;
-
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-
-  let width = 0;
-  let height = 0;
-  let dpr = window.devicePixelRatio || 1;
-
-  function resize() {
-    const rect = scene.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return;
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    width = rect.width;
-    height = rect.height;
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.scale(dpr, dpr);
-  }
-
-  resize();
-  window.addEventListener("resize", resize);
-
-  function addPondRipple(x, y, maxR = 90, color = null) {
-    lastPondUserInteraction = Date.now();
-    const isDark = document.body.classList.contains("dark");
-    pondRipples.push({
-      x,
-      y,
-      r: 6,
-      maxR,
-      speed: 1.8,
-      alpha: 0.8,
-      color: color || (isDark ? "239, 201, 120" : "46, 125, 107")
-    });
-    if (!pondAnimFrame) {
-      pondAnimFrame = requestAnimationFrame(renderPondRipples);
-    }
-  }
-
-  window.triggerPondRitualBurst = function() {
-    resize();
-    const cx = width / 2;
-    const cy = height / 2;
-    [0, 180, 360].forEach((delay, idx) => {
-      setTimeout(() => {
-        addPondRipple(cx, cy, 140 + idx * 30, "255, 200, 80");
-      }, delay);
-    });
-  };
-
-  function renderPondRipples() {
-    ctx.clearRect(0, 0, width, height);
-
-    for (let i = pondRipples.length - 1; i >= 0; i--) {
-      const rip = pondRipples[i];
-      rip.r += rip.speed;
-      const progress = rip.r / rip.maxR;
-      const curAlpha = rip.alpha * (1 - progress);
-
-      if (progress >= 1 || curAlpha <= 0.01) {
-        pondRipples.splice(i, 1);
-        continue;
-      }
-
-      // Outer wave ring
-      ctx.beginPath();
-      ctx.arc(rip.x, rip.y, rip.r, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(${rip.color}, ${curAlpha.toFixed(3)})`;
-      ctx.lineWidth = 1.8;
-      ctx.stroke();
-
-      // Inner faint harmonic ring
-      if (rip.r > 15) {
-        ctx.beginPath();
-        ctx.arc(rip.x, rip.y, rip.r * 0.68, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(${rip.color}, ${(curAlpha * 0.45).toFixed(3)})`;
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-      }
-    }
-
-    if (pondRipples.length > 0) {
-      pondAnimFrame = requestAnimationFrame(renderPondRipples);
-    } else {
-      pondAnimFrame = null;
-    }
-  }
-
-  // Pointer interactions on pond scene
-  scene.addEventListener("click", (e) => {
-    const rect = scene.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    addPondRipple(x, y, 100);
-    playWaterSplash();
-
-    // Koi reaction: briefly accelerate koi swimming
-    const koi = scene.querySelector(".swimming-koi-track");
-    if (koi) {
-      koi.style.animationDuration = "6s";
-      setTimeout(() => {
-        koi.style.animationDuration = "14s";
-      }, 2500);
-    }
-  });
-
-  let lastMoveTime = 0;
-  scene.addEventListener("mousemove", (e) => {
-    const now = Date.now();
-    if (now - lastMoveTime < 140) return;
-    lastMoveTime = now;
-    const rect = scene.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    addPondRipple(x, y, 36);
-  });
-
-  // Ambient gentle ripples every 4.5s
-  setInterval(() => {
-    const deedsScreen = document.getElementById("screen-deeds");
-    if (deedsScreen && deedsScreen.classList.contains("active") && Date.now() - lastPondUserInteraction > 3500) {
-      const rx = width * (0.2 + Math.random() * 0.6);
-      const ry = height * (0.25 + Math.random() * 0.5);
-      addPondRipple(rx, ry, 65);
-    }
-  }, 4500);
-}
-
-// --- 2. SKY LANTERNS & CELESTIAL CANVAS -------------------------------------
+// --- SKY LANTERNS & CELESTIAL CANVAS ---
 function setupSkyLanterns() {
   const canvas = document.getElementById("lampSkyCanvas");
   const stage = document.getElementById("lampStage");
@@ -4483,12 +4166,24 @@ function setupGlobeParticlesCanvas() {
   renderGlobe();
 }
 
+// A direct link only chooses the initial page. It never records an action.
+const initialView = new URLSearchParams(window.location.search);
+if (initialView.get("view") === "deeds") {
+  const requested = data.deeds.find(deed => deed.id === initialView.get("deed"));
+  if (requested) {
+    state.activeCategory = requested.categoryKey;
+    state.selectedDeed = requested.id;
+  }
+  const locale = initialView.get("lang");
+  if (locale === "zh" || I18N.locales.includes(locale)) state.language = normalizeLocale(locale);
+}
+
 setupBlessings();
 setupLiveMap();
 setupEmbeddedMapMode();
 setupMapDeck();
 setupLocationJourneys();
-setupDeedSearch();
+setupDeedStudio();
 setupImpactDialog();
 setupSanskritPlayer();
 loadContentPack();
@@ -4496,13 +4191,14 @@ renderAll();
 setupWaterRipples();
 setupAccountAuth();
 setupRedesignInteractions();
-setupPondCanvas();
 setupSkyLanterns();
 setupMapKindnessStream();
 setupGlobeParticlesCanvas();
 // Public landing links can open the ritual gallery directly without creating
 // a second router or duplicating any ritual state.
-if (new URLSearchParams(window.location.search).get("view") === "rituals") {
+if (initialView.get("view") === "deeds") {
+  navigateTo("deeds");
+} else if (initialView.get("view") === "rituals") {
   navigateTo("blessings");
   const target = document.getElementById("games-gallery-title");
   target.focus({ preventScroll: true });
