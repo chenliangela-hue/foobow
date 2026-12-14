@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="peace-games.css">
     <link rel="stylesheet" href="experience.css">
     <link rel="stylesheet" href="quiet-games.css">
+    <link rel="stylesheet" href="tactile-moments.css">
   </head>
   <body>
     <div class="cinematic-backdrop cinematic-backdrop-container" id="backdropContainer" aria-hidden="true">
@@ -198,6 +199,47 @@
               <button class="game-tile game-tile-stream" type="button" disabled data-quiet-puzzle="stream"><span class="game-tile-art" aria-hidden="true"></span><span><strong>After the Rain</strong><small data-i18n="streamGameCopy">Turn channels to bring spring water to a pond.</small></span></button>
               <button class="game-tile game-tile-herbarium" type="button" disabled data-quiet-puzzle="herbarium"><span class="game-tile-art" aria-hidden="true"></span><span><strong>The Herbarium</strong><small data-i18n="herbariumGameCopy">Find six pairs in a cabinet of botanical tiles.</small></span></button>
               <button class="game-tile game-tile-mosaic" type="button" disabled data-quiet-puzzle="mosaic"><span class="game-tile-art" aria-hidden="true"></span><span><strong>Courtyard Mosaic</strong><small data-i18n="mosaicGameCopy">Fit four ceramic pieces into one square tray.</small></span></button>
+            </div>
+          </section>
+          <section class="tactile-moments" id="tactile-moments" aria-labelledby="tactile-moments-title">
+            <div class="tactile-heading">
+              <p class="tactile-eyebrow" data-moment-copy="eyebrow">A moment for you</p>
+              <h2 id="tactile-moments-title" tabindex="-1" data-moment-copy="heading">Tactile Moments</h2>
+              <p data-moment-copy="intro">Two small things to touch and change. No timer, no score.</p>
+            </div>
+            <div class="tactile-grid">
+              <a class="tactile-tile" data-moment-game="koi" href="/play/tactile/koi/">
+                <div class="tactile-art tactile-koi" aria-hidden="true">
+                  <svg viewBox="0 0 360 135" preserveAspectRatio="xMidYMid slice" focusable="false">
+                    <defs><linearGradient id="moment-pond" x2="1" y2="1"><stop stop-color="#b4d4b9"/><stop offset="1" stop-color="#5ea69b"/></linearGradient></defs>
+                    <path d="M0 0h360v135H0z" fill="url(#moment-pond)"/>
+                    <g fill="none" stroke="#eaf3d5" opacity=".72"><ellipse cx="158" cy="73" rx="84" ry="30"/><ellipse cx="161" cy="74" rx="113" ry="45"/><path d="M207 23q41-15 95 3m-281 74q40 4 61 15m182-9q51-24 108-6"/></g>
+                    <path fill="#427862" d="M286 41c-9-12 1-27 19-29 25-3 39 11 34 23s-28 24-49 13l11-17zM65 98c-19 4-29 13-22 23 7 9 29 7 45-1 15-8 13-21 0-23l-14 10z"/>
+                    <path fill="#f8e7c8" stroke="#56392d" stroke-width="1.25" d="M214 58c-15-14-38-14-58-2l-26 16-31-4 22 15-19 16 36-10c34 8 72-5 82-17 5-5 2-10-6-14z"/>
+                    <path fill="#bd643e" d="M177 49c-4 7 7 9 6 15-1 6-11 7-21 5s-10-8-4-13zM200 53c8 2 16 6 20 11 0 6-6 9-14 10-5-6-4-15-6-21zM140 71c6-2 12 1 10 6s-10 7-18 6l-5-2z"/>
+                    <circle cx="211" cy="62" r="2.6" fill="#3f332a"/>
+                    <path fill="#e9d3a9" d="M177 72q-20 4-26 16l16-5z"/><path fill="#f5c9bd" d="M321 39c-9-3-9-11-4-13 3 4 5 6 5 10 2-5 6-8 9-7 1 5-4 10-10 10z"/>
+                  </svg>
+                </div>
+                <span class="tactile-copy"><strong data-moment-copy="koiTitle">Koi Pond</strong><span data-moment-copy="koiCopy">Release a virtual koi and watch it find the school.</span><span class="tactile-play" data-moment-copy="play">Play</span></span>
+              </a>
+              <a class="tactile-tile" data-moment-game="chime" href="/play/tactile/chime/">
+                <div class="tactile-art tactile-chime" aria-hidden="true">
+                  <svg viewBox="0 0 360 135" preserveAspectRatio="xMidYMid slice" focusable="false">
+                    <defs><linearGradient id="moment-chime" x2="1" y2="1"><stop stop-color="#eddeb8"/><stop offset="1" stop-color="#c2beb0"/></linearGradient></defs>
+                    <path d="M0 0h360v135H0z" fill="url(#moment-chime)"/>
+                    <circle cx="282" cy="46" r="30" fill="#fcf1d2" opacity=".8"/>
+                    <path d="M0 106q61-23 112 1t95 12q83-31 153-7v23H0z" fill="#9fada0"/>
+                    <path d="M39 34q115-36 258-17" fill="none" stroke="#68573e" stroke-width="7" stroke-linecap="round"/>
+                    <path d="M105 22v51m68-60v61m68-59v69" stroke="#624d36" stroke-width="1.9"/>
+                    <path fill="#bb7961" d="M87 70q18-9 36 0l-4 31q-14 6-28 0z"/><path fill="#6d8c78" d="M154 64q19-11 37 0l-3 34q-15 8-31 0z"/><path fill="#6b8590" d="M222 79q19-10 37 0l-4 31q-14 8-29 0z"/>
+                    <g fill="none" stroke="#fff1cd" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M108 77q-11 5-5 15 5 2 8-1-8-3-3-14zM173 74q-10 9-1 15 8-5 5-15zm-1 15-2 5m72-10c-3 5-9 10-6 15s11 6 13 0c1-5-4-9-7-15z"/></g>
+                    <path d="M105 104v13m68-15v13m68-2v12" stroke="#675741" stroke-width="1.8"/>
+                    <path d="M39 72q26-6 38 2m216 14q38 2 41-13m-42-7 26-8" fill="none" stroke="#fff0d3" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <span class="tactile-copy"><strong data-moment-copy="chimeTitle">Wind Chime Workshop</strong><span data-moment-copy="chimeCopy">Match three paper sails and catch the breeze.</span><span class="tactile-play" data-moment-copy="play">Play</span></span>
+              </a>
             </div>
           </section>
           <div class="section-heading">
@@ -1596,5 +1638,6 @@
     </dialog>
     <script src="experience.js"></script>
     <script type="module" src="quiet-games.mjs"></script>
+    <script type="module" src="tactile-moments.mjs"></script>
   </body>
 </html>
