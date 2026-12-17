@@ -1,0 +1,97 @@
+.village {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(22rem, 1fr);
+  background: var(--surface);
+  border-radius: 1.65rem;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.village-map {
+  position: relative;
+  min-height: 100%;
+  aspect-ratio: 1.72;
+  width: 100%;
+  background: #708f78;
+}
+.village-map img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.dark .village-map img { filter: brightness(.78) saturate(.85); }
+.village-map [data-place] {
+  position: absolute;
+  left: 22%;
+  top: 40%;
+  translate: -50% -50%;
+  z-index: 1;
+  width: max-content;
+  max-width: 42%;
+  overflow-wrap: anywhere;
+  min-height: 44px;
+  padding: .6rem 1rem;
+  background: #fffbed;
+  color: #133d36;
+  border: 1px solid #fff8dd;
+  border-radius: 2rem;
+  box-shadow: 0 3px 14px #152b2155;
+  font: 600 1rem/1.15 var(--sans);
+  transition: background .25s, color .25s;
+}
+.village-map [data-place]::before {
+  content: ""; display: inline-block; width: .55em; height: .55em;
+  border-radius: 50%; background: #b85d32; margin-right: .48em; vertical-align: .08em;
+}
+.village-map [data-place]:nth-of-type(even) { left: 77%; }
+.village-map [data-place]:nth-of-type(n+3) { top: 81%; }
+.village-map [aria-pressed=true], .village-map [data-place]:hover {
+  color: #fffbed; background: #12493e;
+}
+.village-map [aria-pressed=true]::before { background: #ffda87; box-shadow: 0 0 0 4px #f6cc703d; }
+.village-map [data-place]:focus-visible { outline: 3px solid white; box-shadow: 0 0 0 6px #14453c; }
+.invitation {
+  display: flex; flex-direction: column; justify-content: center;
+  padding: clamp(1rem, 2vw, 2rem); gap: 1rem;
+}
+.invitation :is(h2,h3) { margin: 0; text-wrap: balance; color: var(--ink); }
+#invitation { font: 500 1.1rem/1.35 var(--sans); }
+#recommendedDeed { border-top: 1px solid var(--line); padding-top: 1rem; font: 600 clamp(1.65rem,2.2vw,2.1rem)/1.1 var(--serif); }
+#beginKindness { width: 100%; min-height: 52px; border-radius: 2rem; }
+#beginKindness::after { content: " →"; margin-left: .5em; }
+.day-note { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: .4rem; font: 500 .9rem/1.3 var(--sans); color: var(--muted); }
+#completeDaily { padding: .4rem .1rem; min-height: 44px; color: var(--ink); background: none; border: none; text-decoration: underline; text-underline-offset: .3em; }
+#completeDaily:disabled { text-decoration: none; }
+@media(max-width: 950px) {
+  .village { grid-template-columns: 100%; }
+  .village-map { min-height: 14rem; }
+  .village-map [data-place] { font-size: .91rem; padding-inline: .72rem; }
+  .invitation { gap: .75rem; }
+  .app-shell #screen-today .hero-panel { padding: .9rem; }
+}
+@media(prefers-reduced-motion: reduce) {
+  .village-map [data-place] { transition: none; }
+}
+
+#reflectToday[hidden] { display: none; }
+
+.song-dock { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; }
+main > .song-dock { justify-content: flex-end; margin: .75rem 0; }
+main > .song-dock:has([aria-pressed=false]) { display: none; }
+#lakeSong {
+  display: inline-flex; align-items: center; gap: .6rem; min-height: 44px;
+  background: var(--paper-tint); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 2rem; font: 550 .96rem/1.3 var(--sans); padding: .6rem 1rem;
+}
+#lakeSong::before { content: ""; width: 0; height: 0; border: .4rem solid transparent; border-left: .65rem solid currentColor; border-right: none; }
+#lakeSong[aria-pressed=true]::before { width: .62rem; height: .82rem; border-block: 0; border-inline: 3px solid currentColor; }
+#lakeVolume { width: 7rem; min-height: 44px; accent-color: var(--accent); }
+#lakeVolume[hidden] { display: none; }
+@media (max-width: 600px) {
+  .app-shell #screen-today .hero-panel { gap: .5rem; }
+  #screen-today #today-title { font-size: 2rem; }
+  #screen-today #dailyThought { font-size: 1.14rem; margin-top: .35rem; }
+}
+
+@media (min-width: 640px) and (max-width: 950px) {
+  .village-map { aspect-ratio: 2.25; }
+  .village-map img { object-fit: cover; }
+  #screen-today .mood-grid { grid-template-columns: repeat(6,minmax(0,1fr)); }
+}
+#storageNotice { padding: .75rem; color: var(--ink); background: var(--paper-tint); }

@@ -1,8 +1,8 @@
 window.FOOBOW_DATA = {
   defaultState: {
-    karma: 68,
-    deeds: 42,
-    streak: 7,
+    karma: 0,
+    deeds: 0,
+    streak: 0,
     language: "en",
     theme: "light",
     mood: "calm",
@@ -20,7 +20,7 @@ window.FOOBOW_DATA = {
     muyuTaps: 0,
     incenseLitCount: 0,
     wheelTurns: 0,
-    lightsReleased: 14,
+    lightsReleased: 0,
     posts: [],
     postKind: "share",
     postTag: null,
@@ -63,12 +63,12 @@ window.FOOBOW_DATA = {
     { id: "bell", label: "Bell", description: "Resonant temple bell and singing bowl." }
   ],
   moods: [
-    { id: "calm", label: "Calm", deed: "Release fish at East Lake" },
-    { id: "heavy", label: "Heavy", deed: "Light a path home" },
-    { id: "lonely", label: "Lonely", deed: "Send an anonymous blessing" },
-    { id: "grateful", label: "Grateful", deed: "Help elder cross safely" },
-    { id: "focused", label: "Focused", deed: "Clean a coastline" },
-    { id: "excited", label: "Excited", deed: "Add to a food drive" }
+    { id: "calm", label: "Calm", deedId: "release-fish" },
+    { id: "heavy", label: "Heavy", deedId: "anonymous-blessing" },
+    { id: "lonely", label: "Lonely", deedId: "anonymous-blessing" },
+    { id: "grateful", label: "Grateful", deedId: "elder-crosswalk" },
+    { id: "hopeful", label: "Hopeful", deedId: "coastline-cleanup" },
+    { id: "anxious", label: "Anxious", deedId: "release-fish" }
   ],
   spots: {
     "east-lake": {

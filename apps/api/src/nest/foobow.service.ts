@@ -14,6 +14,7 @@ import {
 } from "./dto.js";
 import { generateBlessingWithGemini, getGeminiTelemetry } from "../gemini.mjs";
 import { PrismaService } from "./prisma.service.js";
+import { dailyChoice } from "../daily.mjs";
 
 type Page<T> = {
   items: T[];
@@ -98,17 +99,22 @@ export class FoobowService {
     };
   }
 
+  private async dailyDeed(mood: unknown) {
+    const where = { status: "active", slug: dailyChoice(mood).slug };
+    return await this.prisma.deedType.findFirst({ where })
+      ?? this.prisma.deedType.findFirst({ where: { status: "active" }, orderBy: { slug: "asc" } });
+  }
+
   async today() {
+    const day = new Date().toISOString().slice(0, 10);
     if (this.useDatabase()) {
       const user = await this.demoUser();
-      const checkin = await this.prisma.moodCheckin.findFirst({
-        where: { userId: user.id },
-        orderBy: { createdAt: "desc" }
+      const checkin = await this.prisma.moodCheckin.findUnique({
+        where: { userId_checkedInOn: { userId: user.id, checkedInOn: this.dateFromIsoDay(day) } },
+        include: { recommendedDeedType: true }
       });
-      const recommendedDeed = await this.prisma.deedType.findFirst({
-        where: { status: "active" },
-        orderBy: { slug: "asc" }
-      });
+      const recommendedDeed = checkin?.recommendedDeedType?.status === "active"
+        ? checkin.recommendedDeedType : await this.dailyDeed(checkin?.mood);
       const activeCampaigns = await this.listDonationCampaigns();
 
       return {
@@ -129,19 +135,20 @@ export class FoobowService {
               default_karma_points: Number(recommendedDeed.defaultKarmaPoints),
               status: recommendedDeed.status
             }
-          : deedTypes[0],
+          : null,
         journal_prompt: "What small kindness would make today feel lighter?",
         active_campaigns: activeCampaigns.items,
-        streak: 8
+        streak: checkin ? 9 : 8
       };
     }
 
+    const checkin = this.checkins.get(day) ?? null;
     return {
-      checkin: Array.from(this.checkins.values()).at(-1) ?? null,
-      recommended_deed: deedTypes[0],
+      checkin,
+      recommended_deed: deedTypes.find(deed => deed.id === dailyChoice(checkin?.mood).id),
       journal_prompt: "What small kindness would make today feel lighter?",
       active_campaigns: campaigns.filter((campaign) => campaign.status === "active" && campaign.verification_status === "verified"),
-      streak: 8
+      streak: checkin ? 9 : 8
     };
   }
 
@@ -330,10 +337,7 @@ export class FoobowService {
         throw new ConflictException("A check-in already exists for this user today.");
       }
 
-      const recommendedDeed = await this.prisma.deedType.findFirst({
-        where: { status: "active" },
-        orderBy: { slug: "asc" }
-      });
+      const recommendedDeed = await this.dailyDeed(body.mood);
       const checkin = await this.prisma.moodCheckin.create({
         data: {
           publicId: `checkin_${randomUUID()}`,
@@ -361,7 +365,7 @@ export class FoobowService {
               default_karma_points: Number(recommendedDeed.defaultKarmaPoints),
               status: recommendedDeed.status
             }
-          : deedTypes[0],
+          : null,
         streak: 9
       };
     }
@@ -378,7 +382,7 @@ export class FoobowService {
       created_at: new Date().toISOString()
     };
     this.checkins.set(checkedInOn, checkin);
-    return { checkin, recommended_deed: deedTypes[0], streak: 9 };
+    return { checkin, recommended_deed: deedTypes.find(deed => deed.id === dailyChoice(body.mood).id), streak: 9 };
   }
 
   async createDeedAction(body: DeedActionCreateDto) {

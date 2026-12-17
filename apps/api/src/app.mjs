@@ -1,5 +1,6 @@
 import { createServer as createHttpServer } from "node:http";
 import { randomUUID } from "node:crypto";
+import { dailyChoice } from "./daily.mjs";
 import {
   blessings,
   deedTypes,
@@ -107,16 +108,8 @@ function isAuthorized(request) {
 }
 
 function selectRecommendedDeed(mood) {
-  const moodMap = {
-    heavy: "deed_release_fish",
-    lonely: "deed_send_blessing",
-    anxious: "deed_clean_beach",
-    grateful: "deed_elder_crossing",
-    hopeful: "deed_clean_beach",
-    calm: "deed_send_blessing"
-  };
-
-  return deedTypes.find((deed) => deed.id === moodMap[mood]) ?? deedTypes[0];
+  const { id } = dailyChoice(mood);
+  return deedTypes.find(deed => deed.id === id && deed.status === "active") ?? deedTypes.find(deed => deed.status === "active") ?? null;
 }
 
 function normalizeAmount(amount) {
@@ -206,14 +199,15 @@ export function createApp(options = {}) {
     }
 
     if (path === "/api/v1/today" && method === "GET") {
+      const checkin = state.checkins.get(new Date().toISOString().slice(0, 10)) ?? null;
       sendJson(response, 200, {
-        checkin: Array.from(state.checkins.values()).at(-1) ?? null,
-        recommended_deed: selectRecommendedDeed("heavy"),
+        checkin,
+        recommended_deed: selectRecommendedDeed(checkin?.mood),
         journal_prompt: "What small kindness would make today feel lighter?",
         active_campaigns: donationCampaigns.filter(
           (campaign) => campaign.status === "active" && campaign.verification_status === "verified"
         ),
-        streak: demoProfile.karma.streak_days
+        streak: demoProfile.karma.streak_days + Number(Boolean(checkin))
       });
       return;
     }

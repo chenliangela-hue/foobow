@@ -34,6 +34,18 @@ describe("Foobow API runtime", () => {
     });
   });
 
+  it("keeps a prior day out of Today", async () => {
+    const history = server.appState.checkins;
+    history.set("2000-01-01", { mood: "lonely" });
+    try {
+      const { json } = await request("/api/v1/today");
+      assert.equal(json.checkin, null);
+      assert.equal(json.recommended_deed.id, "deed_release_fish");
+    } finally {
+      history.delete("2000-01-01");
+    }
+  });
+
   it("returns health metadata", async () => {
     const { response, json } = await request("/health", { auth: false });
 
@@ -85,6 +97,10 @@ describe("Foobow API runtime", () => {
     assert.equal(response.status, 201);
     assert.equal(json.checkin.mood, "lonely");
     assert.equal(json.recommended_deed.id, "deed_send_blessing");
+    const today = await request("/api/v1/today");
+    assert.equal(today.json.checkin.id, json.checkin.id);
+    assert.equal(today.json.recommended_deed.id, json.recommended_deed.id);
+    assert.equal(today.json.streak, json.streak);
   });
 
   it("returns conflict for duplicate daily check-ins", async () => {

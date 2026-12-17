@@ -1,5 +1,19 @@
 # Foobow Task Board
 
+## Daily kindness
+
+[Foobow Web Delivery](https://github.com/users/chenliangela-hue/projects/2) tracks the release and verification evidence.
+
+- [x] #120 Resolve the UTC daily recommendation from the check-in and active catalog. The API remains a demo workflow. Guest mood and notes stay in the browser.
+- [x] #121 Make a four-place illustration the Today entry point. The six mood suggestions are optional. The real-world map remains separate.
+- [x] #122 Play a scene, record only by choice and return to the local journal. New guest counters start at zero. The existing local state stores the most recent check-in date in `checkedInOn` to survive activity pruning. Clearing site data clears the journal and history. Other people using this browser profile can read them.
+- [x] #123 Offer the original Still Water theme by explicit request. Volume is session-only. Page exit, backgrounding, soundscapes and chant playback stop the composition.
+- [ ] #124 In progress. Run `npm run test:browser`, the sanctuary and visual suites, API and database gates, then verify the exact deployed preview and production on phone and desktop widths. Record deployment evidence in #124. No provider configuration, schema migration or native release.
+
+Reuse decision. Native buttons keep the four illustrated places keyboard accessible without a tile provider. [Leaflet](https://github.com/Leaflet/Leaflet) suits geographical pan and zoom, which these fixed places do not need. [Tone.js](https://github.com/Tonejs/Tone.js) offers transport and synthesis, but the existing Web Audio approach handles the short score without additional dependencies. The existing Three.js scenes remain available with their graphics fallback.
+
+Recovery. Revert the web change and redeploy the previous static build. Older clients ignore the additional local date field and lose repeat check-in protection. Preserve browser data.
+
 ## Quiet Worlds navigation
 
 Track keyboard movement #108, optional continuation #109 and release #110 in [Foobow Web Delivery](https://github.com/users/chenliangela-hue/projects/2). Arrow keys move within each four-column board. Tab, touch and activation retain their normal behavior. Only a solved board offers the next named game in gallery order. The last leads back to the first. A new board starts only on request. Undo restores the active tray, and leaving the dialog returns to the original gallery tile.

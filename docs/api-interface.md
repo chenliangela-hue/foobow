@@ -83,6 +83,7 @@ Collection endpoints use cursor pagination:
   - Request: `{ "mood": "heavy", "note": "optional private note" }`
   - Response: `{ "checkin": {}, "recommended_deed": {}, "streak": 8 }`
 - `GET /today`
+  - Uses the current UTC date. The active recommendation from check-in takes precedence. When unavailable, resolve the mood against the active catalog, defaulting to fish release. An empty catalog returns a null recommendation. The web guest experience stays local.
   - Purpose: return daily recommendation, streak, journal prompt, and active campaigns.
 - `POST /journal-entries`
   - Purpose: save a private reflection.
