@@ -320,7 +320,7 @@ test.skip("downward swipe does not release a sanctuary lantern", async ({ page }
   await page.mouse.up();
   await expect(target).not.toHaveClass(/soaring-skyward/);
   await page.locator(".bottom-nav .nav-item[data-target='profile']").click();
-  await expect(page.locator("#profileLightsCount")).toHaveText("14");
+  await expect(page.locator("#profileLightsCount")).toHaveText("0");
 });
 
 test.skip("koi release is available from the keyboard", async ({ page }) => {

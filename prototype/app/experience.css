@@ -113,6 +113,7 @@ body .zen-ambient-embers, body .zen-lotus-rise-container, body .zen-mini-player:
 html { scroll-padding: 6rem 0 7rem; }
 body .app-shell { width: min(100%, 1156px); padding: 0 28px 8rem; margin-inline: auto; }
 .app-shell .topbar, body.dark .app-shell .topbar {
+  flex-wrap: wrap;
   position: sticky; top: 0; margin: 0 -28px 1.1rem; padding: .85rem 28px;
   border: none; background: var(--bg); backdrop-filter: none; box-shadow: none; gap: .8rem;
 }
@@ -127,6 +128,7 @@ body.dark .app-brand img { filter: brightness(2.8); }
 .app-shell .top-actions .lang-select { font: 500 .9rem var(--sans); border-radius: .4rem; width: auto; max-width: 6rem; field-sizing: content; }
 .app-shell .top-actions .avatar-mini { background: var(--paper-tint); color: var(--ink); border: 0; }
 body #topNav {
+  flex-wrap: wrap;
   display: flex; justify-content: center; gap: .15rem; width: auto; position: static;
   background: var(--bg); border: none; padding: 0; transform: none; box-shadow: none; backdrop-filter: none;
 }
@@ -167,29 +169,19 @@ body #topNav .active { font-weight: 750; }
 .app-shell .screen .deed-item { background: var(--card); color: var(--ink); }
 .app-shell .screen .deed-item.selected { background: var(--paper-tint); border-color: var(--accent); }
 .app-shell #screen-today .hero-panel {
-  display: flex; align-items: flex-start; flex-direction: column; gap: .95rem; justify-content: center;
-  position: relative; isolation: isolate; background: #ffeace; color: #183b34; padding: clamp(1.5rem, 3vw, 2.5rem);
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  min-height: auto; gap: 1rem; padding: 1.4rem; background: var(--bg); color: var(--ink); border: 0; box-shadow: none;
 }
-#screen-today .hero-panel::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 1; width: auto;
-  height: auto; filter: none; transform: none; border-radius: inherit; animation: none;
-  background: url('../assets/lake/dawn.webp') 86% 58% / cover; mask-image: linear-gradient(90deg, transparent 5%, #0002 36%, black 66%);
-}
-body.dark #screen-today .hero-panel { background: #1d342e; color: #f7f5e6; }
-body.dark #screen-today .hero-panel::before { background-image: url('../assets/foobow/backgrounds/storybook/kyoto-blue-hour.webp'); }
-#screen-today .hero-panel > div:first-child { max-width: 56%; }
+#screen-today .hero-panel::before { display: none; }
 #screen-today #today-title { margin: 0; font: 500 clamp(2.3rem, 4.4vw, 3.55rem)/1 var(--serif); color: inherit; letter-spacing: -.045em; text-wrap: balance; }
 #screen-today :is(.hero-copy,#dailyThought) { font: 400 1rem/1.5 var(--sans); margin: .75rem 0 0; color: inherit; border: none; padding: 0; }
 #screen-today #dailyThought { font: italic 500 1.35rem/1.2 var(--serif); }
 #screen-today .karma-ring { display: flex; align-items: baseline; gap: .35rem; background: none; width: auto; height: auto; aspect-ratio: auto; color: inherit; border: 0; box-shadow: none; padding: 0; }
 #screen-today .karma-ring::before, #screen-today .karma-ring::after { display: none; }
 #screen-today .karma-ring :is(span,small) { font: 600 .95rem/1.35 var(--sans); color: inherit; }
-#screen-today .streak-panel, #screen-today .deed-focus { display: flex; flex-direction: column; gap: .9rem; align-items: stretch; justify-content: center; }
-#screen-today .deed-focus { background: var(--paper-tint); }
-#screen-today .deed-focus > button { align-self: flex-start; }
 #screen-today :is(.mood-grid,.streak-panel .section-heading) { margin: 0; }
 #screen-today .mood-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: .55rem; }
-#screen-today .mood { font: 550 1rem/1.2 var(--sans); color: var(--ink); background: var(--bg); border: 1px solid var(--line); min-height: 48px; border-radius: .75rem; padding: .3rem; overflow-wrap: anywhere; box-shadow: none; }
+#screen-today .mood { font: 550 1rem/1.2 var(--sans); color: var(--ink); background: var(--bg); border: 1px solid var(--line); min-height: 48px; border-radius: 2rem; padding: .3rem; overflow-wrap: anywhere; box-shadow: none; }
 #screen-today .mood.selected { color: var(--bg); background: var(--accent); border-color: var(--accent); }
 #screen-today .experience-feature { padding: 0; grid-template-columns: 2fr 3fr; }
 #screen-today .experience-feature > div { padding: 1.25rem; }
@@ -202,8 +194,8 @@ body.dark #screen-today .hero-panel::before { background-image: url('../assets/f
 #screen-today .almanac-col { background: var(--bg); }
 @media (min-width: 1024px) {
   .app-shell #screen-today.active { grid-template-columns: repeat(12,minmax(0,1fr)); align-items: stretch; }
-  #screen-today > :is(.streak-panel,.experience-feature,.almanac-panel) { grid-column: span 7; }
-  #screen-today > :is(.deed-focus,.mini-world-card,.panel:last-child) { grid-column: span 5; }
+  #screen-today > :is(.experience-feature,.almanac-panel) { grid-column: span 7; }
+  #screen-today > :is(.mini-world-card,.panel:last-child) { grid-column: span 5; }
   #screen-today #journalEntry { min-height: 11rem; }
 }
 @media (max-width: 1100px) {
@@ -219,9 +211,7 @@ body.dark #screen-today .hero-panel::before { background-image: url('../assets/f
   .app-shell .brand-word { display: none; }
   .app-shell .top-actions .lang-select { max-width: clamp(4.4rem, 21vw, 6rem); }
   .app-shell .screen > .section-heading { flex-wrap: wrap; gap: 1rem; }
-  #screen-today .hero-panel > div:first-child { max-width: 100%; }
-  #screen-today .hero-panel::before { background-size: cover; mask-image: linear-gradient(90deg, transparent, #0001 62%, #0004); }
-  #screen-today .hero-panel { padding: 1.25rem; }
+
   #screen-today .experience-feature { grid-template-columns: 1fr; }
   #screen-today .experience-feature-art { min-height: 9rem; }
   #screen-today .mood { font-size: .91rem; }
@@ -235,12 +225,7 @@ body.senior-mode .app-shell :is(.mood,.hero-copy,.deed-focus p,.experience-featu
 #screen-today .mood { text-align: center; }
 #screen-today :is(.eyebrow, .mini-world-badge) { font: 550 .9rem/1.45 var(--sans); color: var(--muted); letter-spacing: 0; text-transform: none; }
 #screen-today :is(.soft-pill, .almanac-tag), .app-shell .top-actions button { font-family: var(--sans); }
-body.dark #screen-today .hero-panel::before { mask-image: linear-gradient(90deg, transparent 15%, #0002 55%, black 92%); }
-@media (max-width: 720px) {
-  body.dark #screen-today .hero-panel::before { mask-image: linear-gradient(125deg, transparent 45%, #0002 65%, #000 98%); }
-}
 #screen-today .experience-feature p { margin: .65rem 0 1.25rem; }
-#screen-today .deed-focus h3 { margin-block: .3rem; }
 .app-shell .top-actions .avatar-mini, #screen-profile .avatar { background: var(--paper-tint); color: var(--ink); border-radius: 50%; }
 .app-shell .top-actions .avatar-mini { width: 34px; height: 34px; display: grid; place-items: center; }
 .app-shell #screen-map .world-journeys { background: #21473f; color: #fffaf1; }
@@ -269,8 +254,6 @@ body.dark #screen-today .hero-panel::before { mask-image: linear-gradient(90deg,
   #topNav [data-target="profile"] { --symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-linejoin='round' stroke-linecap='round' stroke-width='1.7'%3E%3Cpath d='M5 21v-1a7 6 0 0 1 14 0v1M12 3a4 4 0 1 0 .01 8A4 4 0 0 0 12 3'/%3E%3C/svg%3E"); }
 }
 @media (max-width: 720px) {
-  #screen-today .hero-panel::before { background-position: 80% center; mask-image: linear-gradient(125deg, transparent 30%, #0002 57%, #000 90%); }
-  #screen-today .hero-panel > div:first-child { max-width: 86%; }
   .app-shell .top-actions .icon-button { width: 44px; }
 }
 @media (max-width: 360px) {

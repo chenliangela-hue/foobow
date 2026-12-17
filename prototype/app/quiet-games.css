@@ -133,7 +133,8 @@ body.dark #quietPuzzle { --page: #1d302a; --text: #fff9e9; --action: #d0e4c4; }
   .puzzle-play { padding: 1rem; }
   #quietPuzzle p { margin: .55rem auto .8rem; font-size: .95rem; }
   #quietPuzzle[data-solved] #puzzleNext { font-size: .95rem; }
-  #quietPuzzle .puzzle-actions { gap: .5rem; }
+  #quietPuzzle .puzzle-actions { gap: .35rem; }
+  #quietPuzzle .puzzle-actions button { font-size: .9rem; padding-inline: .45rem; }
   .puzzle-board { max-width: min(100%, 39dvh); }
 }
 @media (max-width: 780px) and (max-height: 750px) {

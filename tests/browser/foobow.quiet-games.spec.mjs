@@ -150,6 +150,10 @@ test('short screens keep the tray and actions in view without a jump on completi
     await page.locator('[data-quiet-puzzle="mosaic"]').click();
     const dialog = page.locator('#quietPuzzle');
     await expect.poll(() => dialog.evaluate(el => el.scrollHeight - el.clientHeight)).toBe(0);
+    const music = dialog.locator('[data-lake-song]');
+    await music.click();
+    await expect(music).toHaveAttribute('aria-pressed', 'true');
+    expect(await dialog.evaluate(el => el.scrollHeight - el.clientHeight)).toBe(0);
     const board = dialog.locator('.puzzle-board');
     const initial = await board.boundingBox();
     for (const index of [0, 3, 8, 10]) await board.locator('button').nth(index).click();

@@ -22,6 +22,7 @@ function mergeState(base, saved) {
   return {
     ...structuredClone(base),
     ...saved,
+    mood: data.moods.some(item => item.id === saved.mood) ? saved.mood : base.mood,
     settings: {
       ...base.settings,
       ...(saved.settings || {})
@@ -33,13 +34,19 @@ function mergeState(base, saved) {
     posts: Array.isArray(saved.posts) ? saved.posts : base.posts,
     mapJourneys: saved.mapJourneys && typeof saved.mapJourneys === "object" ? saved.mapJourneys : {},
     muyuTaps: typeof saved.muyuTaps === "number" ? saved.muyuTaps : 0,
-    lightsReleased: typeof saved.lightsReleased === "number" ? saved.lightsReleased : (base.lightsReleased || 14)
+    lightsReleased: typeof saved.lightsReleased === "number" ? saved.lightsReleased : (base.lightsReleased ?? 0)
   };
 }
 
 function saveState() {
   window.state = state;
-  localStorage.setItem(storageKey, JSON.stringify(state));
+  const notice = document.getElementById("storageNotice");
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(state));
+    notice.hidden = true;
+  } catch {
+    notice.hidden = false;
+  }
 }
 
 // Legacy saved states used "zh"; normalize to the full locale set.
@@ -298,6 +305,7 @@ function updateKarma(delta, sourceEl) {
   state.deeds += 1;
   saveState();
   renderStats();
+  renderProgress();
 
   const ring = document.querySelector(".karma-ring");
   if (ring) {
@@ -388,13 +396,30 @@ function renderProfileActivity() {
 function renderStats() {
   setText("karmaValue", state.karma);
   setText("deedCount", state.deeds);
-  setText("profileLightsCount", state.lightsReleased || 14);
+  setText("profileLightsCount", state.lightsReleased ?? 0);
   setText("streakLabel", dictionary().streakLabel.replace("%{count}", state.streak));
   const stats = dictionary().profileMenuStats
     .replace("%{karma}", state.karma)
     .replace("%{streak}", state.streak);
   setText("profileMenuStats", stats);
 }
+
+let selectedPlace;
+function renderInvitation() {
+  const mood = data.moods.find(item => item.id === state.mood) || data.moods[0];
+  selectedPlace ??= mood.deedId;
+  for (const place of document.querySelectorAll("[data-place]")) {
+    place.setAttribute("aria-pressed", String(place.dataset.place === selectedPlace));
+  }
+  setText("recommendedDeed", dictionary()["deed_title_" + selectedPlace.replaceAll("-", "_")]);
+}
+
+document.querySelector(".village-map").addEventListener("click", event => {
+  const place = event.target.closest("[data-place]");
+  if (!place) return;
+  selectedPlace = place.dataset.place;
+  renderInvitation();
+});
 
 function renderMoods() {
   const grid = document.getElementById("moodGrid");
@@ -405,14 +430,13 @@ function renderMoods() {
     button.className = `mood${state.mood === mood.id ? " selected" : ""}`;
     button.type = "button";
     button.dataset.mood = mood.id;
-    button.dataset.deed = mood.deed;
     const moodKey = "mood" + mood.id.charAt(0).toUpperCase() + mood.id.slice(1);
     button.textContent = dictionary()[moodKey] || mood.label;
     button.setAttribute("aria-pressed", String(state.mood === mood.id));
     button.addEventListener("click", () => {
       state.mood = mood.id;
-      state.selectedDeed = mood.id === "grateful" ? "elder-crosswalk" : state.selectedDeed;
-      setText("recommendedDeed", mood.deed);
+      selectedPlace = mood.deedId;
+      renderInvitation();
       saveState();
       renderMoods();
       grid.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
@@ -600,6 +624,7 @@ function closeDeedPage() {
   old?.player?.destroy();
   document.getElementById("ritualScene").replaceChildren();
   document.getElementById("ritualDedication").hidden = true;
+  document.getElementById("reflectToday").hidden = true;
   document.getElementById("performRitual").disabled = true;
   document.getElementById("performRitual").hidden = true;
 }
@@ -612,6 +637,7 @@ function setDeedRecordState(session, allowed, notice) {
   button.disabled = !allowed;
   button.hidden = !allowed;
   document.getElementById("ritualDedication").hidden = true;
+  document.getElementById("reflectToday").hidden = true;
 }
 
 async function openDeedPage(session) {
@@ -671,6 +697,7 @@ function recordSelectedDeed() {
   const receipt = document.getElementById("ritualDedication");
   receipt.textContent = dictionary().deedRecorded;
   receipt.hidden = false;
+  document.getElementById("reflectToday").hidden = false;
   receipt.focus({ preventScroll: true });
 }
 
@@ -2282,8 +2309,8 @@ function renderAll() {
   if (typeof renderKindnessGarden === "function") renderKindnessGarden();
   updateMuyuGoal();
   document.getElementById("journalEntry").value = state.journal;
-  const mood = data.moods.find((item) => item.id === state.mood) || data.moods[0];
-  setText("recommendedDeed", mood.deed);
+  renderInvitation();
+  renderCheckin();
 }
 
 function navigateTo(target) {
@@ -2296,6 +2323,9 @@ function navigateTo(target) {
   document.querySelectorAll(".screen").forEach((screen) => screen.classList.remove("active"));
   const screen = document.getElementById(`screen-${target}`);
   if (screen) screen.classList.add("active");
+  const dock = document.getElementById("lakeDock");
+  if (target === "today") document.querySelector("#screen-today .hero-panel").append(dock);
+  else document.querySelector("main").prepend(dock);
   if (target === "deeds") renderDeeds();
   else if (deedSession) closeDeedPage();
 
@@ -2420,7 +2450,7 @@ function executeMapDeed(deedKey, customX, customY) {
         }, delay);
       });
     } else if (deedKey === "light-lantern") {
-      state.lightsReleased = (state.lightsReleased || 14) + 1;
+      state.lightsReleased = (state.lightsReleased ?? 0) + 1;
       renderStats();
       const lantern = document.createElement("div");
       lantern.className = "map-lantern-sprite";
@@ -2549,37 +2579,63 @@ function setupLocationJourneys() {
   });
 }
 
-const spotActionBtn = document.getElementById("spotActionBtn");
-if (spotActionBtn) {
-  spotActionBtn.addEventListener("click", () => {
-    const spot = data.spots[state.selectedSpot] || data.spots["east-lake"];
-    if (spot && spot.deedId) {
-      document.getElementById("deedSearchInput").value = "";
-      deedSearchQuery = "";
-      const deed = data.deeds.find(item => item.id === spot.deedId);
-      if (deed && state.activeCategory !== "all" && deed.categoryKey !== state.activeCategory) {
-        state.activeCategory = "all";
-        renderCategoryFilters();
-        renderMapPins();
-      }
-      if (deed) {
-        state.selectedDeed = deed.id;
-        saveState();
-      }
-    }
-    navigateTo("deeds");
-    focusDeedStage();
-  });
+function openMatchingDeed(id) {
+  const deed = data.deeds.find(item => item.id === id);
+  if (!deed) return;
+  document.getElementById("deedSearchInput").value = "";
+  deedSearchQuery = "";
+  if (state.activeCategory !== "all" && deed.categoryKey !== state.activeCategory) {
+    state.activeCategory = "all";
+    renderCategoryFilters();
+    renderMapPins();
+  }
+  state.selectedDeed = deed.id;
+  saveState();
+  navigateTo("deeds");
+  focusDeedStage();
 }
 
+document.getElementById("spotActionBtn").addEventListener("click", () => {
+  const spot = data.spots[state.selectedSpot] || data.spots["east-lake"];
+  openMatchingDeed(spot.deedId);
+});
+document.getElementById("beginKindness").addEventListener("click", () => openMatchingDeed(selectedPlace));
+
+document.getElementById("reflectToday").addEventListener("click", () => {
+  navigateTo("today");
+  const journal = document.getElementById("journalEntry");
+  journal.focus({ preventScroll: true });
+  journal.scrollIntoView({ block: "center", behavior: "instant" });
+});
+
+function utcDay(timestamp) {
+  return new Date(timestamp).toISOString().slice(0, 10);
+}
+
+function lastCheckin() {
+  const previous = state.activity.find(entry => entry?.kind === "checkin" && Number.isFinite(entry.at));
+  return state.checkedInOn || (previous && utcDay(previous.at));
+}
+
+function renderCheckin() {
+  const button = document.getElementById("completeDaily");
+  button.disabled = lastCheckin() === utcDay(Date.now());
+  button.textContent = dictionary()[button.disabled ? "checkedIn" : "checkIn"];
+}
+
+document.addEventListener("visibilitychange", renderCheckin);
+window.addEventListener("focus", renderCheckin);
 document.getElementById("completeDaily").addEventListener("click", () => {
-  const btn = document.getElementById("completeDaily");
-  updateKarma(4, btn);
+  const now = Date.now();
+  const previous = lastCheckin();
+  if (previous === utcDay(now)) return;
+  state.checkedInOn = utcDay(now);
+  state.streak = previous === utcDay(now - 86_400_000) ? state.streak + 1 : 1;
+  state.karma = Math.min(100, state.karma + 4);
   logActivity("checkin");
-  state.streak += 1;
-  state.journal = state.journal || "I completed one quiet deed and chose a lighter next step.";
-  saveState();
-  renderAll();
+  renderStats();
+  renderProgress();
+  renderCheckin();
 });
 
 document.getElementById("startFocusSession").addEventListener("click", startFocusSession);
@@ -2665,6 +2721,7 @@ document.getElementById("deleteDataButton").addEventListener("click", () => {
   const confirmed = window.confirm("Delete local prototype data on this device?");
   if (!confirmed) return;
   localStorage.removeItem(storageKey);
+  selectedPlace = undefined;
   state = structuredClone(data.defaultState);
   window.state = state;
   renderAll();

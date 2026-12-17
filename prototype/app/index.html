@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="quiet-games.css">
     <link rel="stylesheet" href="deed-studio.css">
     <link rel="stylesheet" href="deed-scenes.css">
+    <link rel="stylesheet" href="atlas.css">
   </head>
   <body>
     <div class="cinematic-backdrop cinematic-backdrop-container" id="backdropContainer" aria-hidden="true">
@@ -95,43 +96,41 @@
       </header>
 
       <main>
+        <p role="status" id="storageNotice" data-i18n="storageNotice" hidden></p>
         <section class="screen active" id="screen-today" aria-labelledby="today-title">
           <div class="hero-panel">
             <div>
               <h1 id="today-title" data-i18n="todayTitle">Do one quiet good deed.</h1>
-              <p class="hero-copy" data-i18n="todayCopy">Check in, choose a small symbolic action, and leave the day a little lighter.</p>
               <p class="daily-thought" id="dailyThought"></p>
             </div>
-            <div class="karma-ring" aria-label="Karma progress">
-              <span id="karmaValue">68</span>
-              <small data-i18n="karmaLabel">karma</small>
+            <div class="song-dock" id="lakeDock">
+              <button type="button" data-lake-song id="lakeSong" aria-pressed="false">Play music</button>
+              <input type="range" id="lakeVolume" min="0" max="100" value="24" aria-label="Music volume" hidden>
             </div>
           </div>
 
-          <section class="panel streak-panel">
-            <div class="section-heading">
-              <div>
-                <h3 data-i18n="moodTitle">How are you arriving?</h3>
+          <section class="village" aria-labelledby="invitation">
+            <div class="village-map">
+              <img src="../assets/lake/village.webp" fetchpriority="high" alt="">
+              <button data-place="release-fish" data-i18n="lake">Lotus pond</button>
+              <button data-place="elder-crosswalk" data-i18n="crossing">Village</button>
+              <button data-place="coastline-cleanup" data-i18n="coast">Shore</button>
+              <button data-place="anonymous-blessing" data-i18n="lantern">Lanterns</button>
+            </div>
+            <div class="invitation">
+              <h2 id="invitation" data-i18n="invitation">Choose a place or a feeling</h2>
+              <div class="mood-grid" id="moodGrid"></div>
+              <h3 id="recommendedDeed" aria-live="polite"></h3>
+              <button class="primary-action" id="beginKindness" data-i18n="beginKindness">Begin this deed</button>
+              <div class="day-note">
+                <button id="completeDaily" data-i18n="checkIn">Check in</button>
+                <span id="streakLabel"></span>
+                <div class="karma-ring" aria-label="Karma progress">
+                  <span id="karmaValue"></span>
+                  <small data-i18n="karmaLabel">karma</small>
+                </div>
               </div>
-              <span class="soft-pill" id="streakLabel">7 day streak</span>
             </div>
-            <div class="mood-grid" id="moodGrid">
-              <button class="mood selected" type="button" data-mood="calm" data-deed="Release fish at East Lake">Calm</button>
-              <button class="mood" type="button" data-mood="heavy" data-deed="Light a path home">Heavy</button>
-              <button class="mood" type="button" data-mood="lonely" data-deed="Send an anonymous blessing">Lonely</button>
-              <button class="mood" type="button" data-mood="grateful" data-deed="Help elder cross safely">Grateful</button>
-              <button class="mood" type="button" data-mood="focused" data-deed="Clean a coastline">Focused</button>
-              <button class="mood" type="button" data-mood="excited" data-deed="Add to a food drive">Excited</button>
-            </div>
-          </section>
-
-          <section class="deed-focus" aria-live="polite">
-            <div>
-              <p class="eyebrow" data-i18n="recommended">Recommended deed</p>
-              <h3 id="recommendedDeed">Release fish at East Lake</h3>
-              <p data-i18n="recommendedCopy">A symbolic release that avoids real-world ecological harm.</p>
-            </div>
-            <button class="primary-action" id="completeDaily" type="button" data-i18n="completeDeed">Complete deed</button>
           </section>
 
           <section class="experience-feature" aria-labelledby="experience-feature-title">
@@ -149,10 +148,6 @@
               <div class="mini-world-actions-row">
                 <button class="primary-action mini-world-cta" id="exploreMapCta" type="button" data-i18n="exploreTheMapBtn">Explore Sanctuary →</button>
               </div>
-            </div>
-            <div class="mini-world-globe-art" aria-hidden="true">
-              <div class="spinning-globe-ring"></div>
-              <span class="mini-world-emoji">🌏</span>
             </div>
           </section>
 
@@ -186,7 +181,7 @@
           <section class="panel">
             <div class="section-heading">
               <h3 id="journal-title" data-i18n="journalTitle">Karma journal</h3>
-              <span class="soft-pill">private</span>
+              <span class="soft-pill" data-i18n="localNote">This browser only</span>
             </div>
             <textarea id="journalEntry" aria-labelledby="journal-title" rows="3" data-i18n-placeholder="journalPlaceholder" placeholder="Today I want to release one worry and do one kind thing."></textarea>
           </section>
@@ -878,6 +873,7 @@
               <p id="deedNotice"></p>
               <button class="primary-action" id="performRitual" type="button" data-i18n="deedRecord" hidden disabled>Record a symbolic deed</button>
               <p id="ritualDedication" role="status" tabindex="-1" hidden></p>
+              <button type="button" class="primary-action" id="reflectToday" data-i18n="reflect" hidden>Write a reflection</button>
               <button id="browseDeeds" type="button" aria-controls="deedList">
                 <span data-i18n="deedBrowse">Choose another deed</span>
                 <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg>
@@ -1458,10 +1454,12 @@
         <button id="puzzleNext" type="button"></button>
         <div class="puzzle-actions">
           <button id="puzzleUndo" type="button" hidden>Undo last piece</button>
+          <button type="button" data-lake-song aria-pressed="false">Play music</button>
           <button id="puzzleRestart" type="button">New board</button>
         </div>
       </div>
     </dialog>
+    <script src="lake-music.js"></script>
     <script src="experience.js"></script>
     <script type="module" src="quiet-games.mjs"></script>
   </body>

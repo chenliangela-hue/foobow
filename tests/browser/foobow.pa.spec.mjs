@@ -20,21 +20,21 @@ test("daily ritual, map, deed, community, and profile flows work", async ({ page
   await expect(brand).toHaveAttribute("href", "/");
 
   await page.getByRole("button", { name: "Heavy" }).click();
-  await expect(page.locator("#recommendedDeed")).toHaveText("Light a path home");
+  await expect(page.locator("#recommendedDeed")).toHaveText("Anonymous blessing");
 
-  await page.getByRole("button", { name: "Complete deed" }).click();
-  await expect(page.locator("#karmaValue")).toHaveText("72");
+  await page.getByRole("button", { name: "Check in", exact: true }).click();
+  await expect(page.locator("#karmaValue")).toHaveText("4");
 
   await page.getByRole("button", { name: "Map" }).click();
   await page.getByLabel("Toronto crosswalk good deed spot").click();
   await expect(page.locator("#spotName")).toHaveText("Toronto crosswalk");
 
   await page.locator(".bottom-nav").getByRole("button", { name: "Deeds" }).click();
-  await page.getByText("Anonymous blessing").first().click();
+  await page.locator("#deedList").getByText("Anonymous blessing").first().click();
   await expect(page.locator("#ritualTitle")).toHaveText("Anonymous blessing");
-  await expect(page.locator("#karmaValue")).toHaveText("72");
+  await expect(page.locator("#karmaValue")).toHaveText("4");
   await page.getByRole("button", { name: "Record a symbolic deed" }).click();
-  await expect(page.locator("#karmaValue")).toHaveText("77");
+  await expect(page.locator("#karmaValue")).toHaveText("9");
 
   // Scope to the bottom nav: a "Community" deed-category filter shares the name.
   await page.locator(".bottom-nav").getByRole("button", { name: "Community" }).click();

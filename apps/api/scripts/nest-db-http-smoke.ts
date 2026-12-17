@@ -74,6 +74,13 @@ async function main() {
       body: JSON.stringify({ mood: "hopeful", note: `HTTP DB smoke check. run=${runId}` })
     });
     assert.ok([201, 409].includes(checkin.response.status));
+    const today = await request(baseUrl, "/api/v1/today", { headers: authHeaders });
+    assertStatus(today, 200, "GET /api/v1/today");
+    if (checkin.response.status === 201) {
+      assert.equal(today.body.checkin.id, checkin.body.checkin.id);
+      assert.equal(today.body.recommended_deed.id, "deed_coastline_cleanup");
+      assert.equal(today.body.recommended_deed.id, checkin.body.recommended_deed.id);
+    }
 
     const deed = await request(baseUrl, "/api/v1/deed-actions", {
       method: "POST",

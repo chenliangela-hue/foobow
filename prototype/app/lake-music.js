@@ -1,0 +1,96 @@
+// Still Water. Four eight-second phrases, with room for the tail of each note.
+(() => {
+  const phrases = [
+    [50, 69, 73, 76, 73, 69],
+    [45, 64, 69, 71, 73, 69],
+    [47, 66, 69, 76, 78, 76],
+    [50, 73, 71, 69, 64, 62]
+  ];
+  const buttons = document.querySelectorAll("[data-lake-song]");
+  const volume = document.getElementById("lakeVolume");
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  let session;
+  let phrase = 0;
+
+  function tone({ctx, bus}, note, at, sustain, level) {
+    const source = ctx.createOscillator();
+    const envelope = ctx.createGain();
+    source.frequency.value = 440 * 2 ** ((note - 69) / 12);
+    envelope.gain.setValueAtTime(0, at);
+    envelope.gain.linearRampToValueAtTime(level, at + (sustain ? 1.6 : .09));
+    const end = at + (sustain ? 9 : 3.8);
+    envelope.gain.exponentialRampToValueAtTime(.00001, end);
+    source.connect(envelope).connect(bus);
+    source.start(at);
+    source.stop(end);
+  }
+
+  function schedule(track) {
+    if (track !== session) return;
+    const [root, ...melody] = phrases[phrase];
+    phrase = (phrase + 1) % phrases.length;
+    const start = Math.max(track.next, track.ctx.currentTime + .05);
+    tone(track, root, start, true, .25);
+    tone(track, root + 7, start + .32, true, .11);
+    melody.forEach((note, index) => {
+      const at = start + [0, 1.4, 2.2, 4, 5.6][index];
+      tone(track, note, at, false, .28);
+      tone(track, note + 12, at + .018, false, .032);
+    });
+    track.next = start + 8;
+    track.timer = setTimeout(() => schedule(track), (track.next - track.ctx.currentTime - .5) * 1000);
+  }
+
+  function render() {
+    for (const button of buttons) {
+      button.textContent = dictionary()[session ? "pauseSong" : "playSong"];
+      button.setAttribute("aria-pressed", String(Boolean(session)));
+      button.disabled = !Audio;
+    }
+    volume.setAttribute("aria-label", dictionary().songVolume);
+    volume.hidden = !session;
+  }
+
+  function stop() {
+    if (!session) return;
+    const {ctx, bus, timer} = session;
+    session = null;
+    clearTimeout(timer);
+    bus.gain.setTargetAtTime(0, ctx.currentTime, .025);
+    setTimeout(() => ctx.close().catch(() => {}), 160);
+    render();
+  }
+
+  async function toggle() {
+    if (session) return stop();
+    let ctx;
+    try {
+      ctx = new Audio();
+      const bus = ctx.createGain();
+      bus.gain.value = volume.valueAsNumber / 300;
+      bus.connect(ctx.destination);
+      session = {ctx, bus, next: 0};
+      if (soundscapePlaying) document.getElementById("soundscapeToggle").click();
+      if (!getSanskritAudioEl().paused) toggleChantPlayback();
+      render();
+      await ctx.resume();
+      if (session?.ctx === ctx) schedule(session);
+    } catch {
+      if (session?.ctx === ctx) stop();
+      else if (ctx) ctx.close().catch(() => {});
+    }
+  }
+
+  for (const button of buttons) button.addEventListener("click", toggle);
+  volume.addEventListener("input", () => {
+    if (session) session.bus.gain.setTargetAtTime(volume.valueAsNumber / 300, session.ctx.currentTime, .05);
+  });
+  document.getElementById("languageSelect").addEventListener("change", render);
+  document.getElementById("soundscapeToggle").addEventListener("click", () => {
+    if (soundscapePlaying) stop();
+  });
+  getSanskritAudioEl().addEventListener("play", stop);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
+  window.addEventListener("pagehide", stop);
+  render();
+})();
