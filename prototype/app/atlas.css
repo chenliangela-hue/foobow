@@ -7,6 +7,8 @@
   border: 1px solid var(--line);
   overflow: hidden;
 }
+#screen-today .section-heading { flex-wrap: wrap; }
+#screen-today .section-heading .soft-pill { white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
 .village-map {
   position: relative;
   min-height: 100%;
@@ -93,5 +95,13 @@ main > .song-dock:has([aria-pressed=false]) { display: none; }
   .village-map { aspect-ratio: 2.25; }
   .village-map img { object-fit: cover; }
   #screen-today .mood-grid { grid-template-columns: repeat(6,minmax(0,1fr)); }
+}
+@media (max-width: 600px) and (max-height: 800px) {
+  .app-shell #screen-today.active { gap: .6rem; }
+  .app-shell #screen-today .hero-panel { padding-block: .55rem; }
+  .village-map { min-height: 11rem; aspect-ratio: 1.92; }
+  .invitation { gap: .5rem; padding-block: .7rem; }
+  #screen-today .mood { min-height: 44px; }
+  #recommendedDeed { padding-top: .55rem; }
 }
 #storageNotice { padding: .75rem; color: var(--ink); background: var(--paper-tint); }

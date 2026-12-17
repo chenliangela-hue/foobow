@@ -305,6 +305,7 @@ function updateKarma(delta, sourceEl) {
   state.deeds += 1;
   saveState();
   renderStats();
+  renderProgress();
 
   const ring = document.querySelector(".karma-ring");
   if (ring) {

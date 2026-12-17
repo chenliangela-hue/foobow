@@ -113,6 +113,7 @@ body .zen-ambient-embers, body .zen-lotus-rise-container, body .zen-mini-player:
 html { scroll-padding: 6rem 0 7rem; }
 body .app-shell { width: min(100%, 1156px); padding: 0 28px 8rem; margin-inline: auto; }
 .app-shell .topbar, body.dark .app-shell .topbar {
+  flex-wrap: wrap;
   position: sticky; top: 0; margin: 0 -28px 1.1rem; padding: .85rem 28px;
   border: none; background: var(--bg); backdrop-filter: none; box-shadow: none; gap: .8rem;
 }
@@ -127,6 +128,7 @@ body.dark .app-brand img { filter: brightness(2.8); }
 .app-shell .top-actions .lang-select { font: 500 .9rem var(--sans); border-radius: .4rem; width: auto; max-width: 6rem; field-sizing: content; }
 .app-shell .top-actions .avatar-mini { background: var(--paper-tint); color: var(--ink); border: 0; }
 body #topNav {
+  flex-wrap: wrap;
   display: flex; justify-content: center; gap: .15rem; width: auto; position: static;
   background: var(--bg); border: none; padding: 0; transform: none; box-shadow: none; backdrop-filter: none;
 }

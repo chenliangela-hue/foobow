@@ -20,6 +20,19 @@ test('the six moods match the API and a place can override the suggestion', asyn
   });
 });
 
+test('Today fits doubled text in every supported language', async ({page}) => {
+  await withStaticServer(async base => {
+    await page.goto(base + '/app/');
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    const locales = await page.locator('#languageSelect option').evaluateAll(items => items.map(item => item.value));
+    for (const locale of locales) {
+      await page.locator('#languageSelect').selectOption(locale);
+      await expect(page.locator('#recommendedDeed')).not.toBeEmpty();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), locale).toBe(true);
+    }
+  });
+});
+
 test('daily credit is separate from play, explicit recording and reflection', async ({page}) => {
   await withStaticServer(async base => {
     await page.goto(base + '/app/');

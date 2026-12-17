@@ -56,6 +56,12 @@ test("wish lamp: lighting adds a lamp and records the wish", async ({ page }) =>
 });
 
 test("profile records progress and a running activity history", async ({ page }) => {
+  // A returning visitor one point away from the first milestone.
+  await page.evaluate(() => {
+    window.state.karma = 9;
+    window.renderProgress();
+  });
+  await expect(page.locator(".milestone.reached")).toHaveCount(0);
   await openStoredRitual(page, "lamp");
   await page.locator("#lampWish").fill("peace");
   await page.locator("#lightLamp").focus();
@@ -68,7 +74,8 @@ test("profile records progress and a running activity history", async ({ page })
   // Progress toward the next milestone.
   await expect(page.locator("#progressNext")).not.toBeEmpty();
   await expect(page.locator(".milestone")).toHaveCount(5);
-  await expect(page.locator(".milestone.reached").first()).toBeVisible();
+  await expect(page.locator(".milestone.reached")).toHaveText("10");
+  await expect(page.locator(".milestone.reached")).toBeVisible();
 
   // The lamp shows up in the activity history.
   await expect(page.locator(".activity-item")).toHaveCount(1);
