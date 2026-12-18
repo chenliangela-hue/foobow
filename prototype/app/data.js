@@ -132,7 +132,7 @@ window.FOOBOW_DATA = {
       category: "Learning",
       categoryKey: "learning",
       text: "Read aloud, share a skill, or pass on a loved book in a shared learning corner.",
-      deedId: "read-to-elder",
+      deedId: "read-aloud",
       ripples: 520,
       lat: 51.7548,
       lng: -1.2544,

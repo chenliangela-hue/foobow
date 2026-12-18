@@ -2,6 +2,10 @@
 
 Last updated: 2026-10-12 17:08 America/Toronto
 
+## Water deeds release · 2026-12-16
+
+Claude and Gemini CLI health checks returned no usable OK response. Keep both off blocking work pending successful checks. Historical load figures below are not live.
+
 ## Current Load
 
 | Agent | 5h Window Used | Weekly Used | Requests Today | Est. Tokens In/Out | Load % | Last Task |

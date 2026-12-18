@@ -82,7 +82,7 @@ function gestures(stage, game, signal, canAct) {
  * button and down/move/up({x,y}), cancel(), destroy() as needed. The caller
  * decides whether to offer a separate record action. No persistence here.
  */
-export function mountDeedScene(target, { id, category, locale = 'en', title, onComplete, onReset }) {
+export function mountDeedScene(target, { id, category, locale = 'en', title, water, onComplete, onReset }) {
   sessions.get(target)?.destroy();
   const create = scenes.get(id);
   if (!create) return null;
@@ -174,7 +174,7 @@ export function mountDeedScene(target, { id, category, locale = 'en', title, onC
       stopMotion();
       stage.remove();
     };
-    game = create({ stage, id, category, locale, t, signal, update, reduced });
+    game = create({ stage, id, category, locale, t, signal, update, reduced, water });
     const activate = gestures(stage, game, signal, canAct);
     action.addEventListener('click', activate, { signal });
     motion.addEventListener('change', () => { if (reduced()) stopMotion(); }, { signal });

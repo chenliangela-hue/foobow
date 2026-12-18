@@ -19,7 +19,7 @@ test('Today starts quietly with one navigation and a reachable check-in', async 
     await page.keyboard.press('Escape');
     await page.locator('#seniorToggle').click();
     await page.locator('#themeToggle').click();
-    for (const target of ['today', 'profile', 'community', 'blessings', 'map', 'deeds']) {
+    for (const target of ['today', 'profile', 'community', 'map']) {
       await page.locator('.nav-item[data-target="' + target + '"]').click();
       await expect(page.locator('#screen-' + target)).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), target).toBeLessThanOrEqual(1);
@@ -27,10 +27,10 @@ test('Today starts quietly with one navigation and a reachable check-in', async 
   });
 });
 
-test('game gallery descriptions follow the selected language', async ({ page }) => {
+test('water choices follow the selected language', async ({ page }) => {
   await withStaticServer(async base => {
-    await page.goto(`${base}/app/?view=rituals`);
-    const descriptions = page.locator('.game-tile small');
+    await page.goto(`${base}/app/?view=water`);
+    const descriptions = page.locator('[data-water]');
     const english = await descriptions.allTextContents();
     for (const locale of ['zh-Hans', 'fr', 'es', 'th', 'ja']) {
       await page.locator('#languageSelect').selectOption(locale);
@@ -46,7 +46,8 @@ test('deed search has a recoverable empty state and Map opens the matching deed'
   await withStaticServer(async base => {
     await page.goto(`${base}/app/`);
     const nav = page.locator('.bottom-nav');
-    await nav.locator('[data-target="deeds"]').click();
+    await nav.locator('[data-target="map"]').click();
+    await page.locator('#openCatalog').click();
     const search = page.getByRole('searchbox', { name: 'Search deeds' });
     await search.fill('zz-no-matching-deed');
     await expect(page.getByText('No deeds match your search.')).toBeVisible();
@@ -60,9 +61,13 @@ test('deed search has a recoverable empty state and Map opens the matching deed'
     await nav.locator('[data-target="map"]').click();
     await page.locator('#spotActionBtn').click();
     await expect(page.locator('#screen-deeds')).toHaveClass(/active/);
-    await expect(search).toHaveValue('');
+    await expect(page.locator('#deedSearchInput')).toHaveValue('');
+    await expect(search).toBeHidden();
     await expect(page.locator('#ritualTitle')).toContainText('Fish Release');
     await expect(page.locator('#ritualTitle')).toBeFocused();
+    await page.locator('#browseDeeds').click();
+    await expect(search).toBeVisible();
+    await expect(page.locator('#deedList [data-deed-id]')).toHaveCount(19);
   });
 });
 

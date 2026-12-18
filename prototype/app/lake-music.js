@@ -82,6 +82,14 @@
   }
 
   for (const button of buttons) button.addEventListener("click", toggle);
+  // Echo the current phrase only when the visitor has started the music.
+  let lastRipple = -Infinity;
+  document.addEventListener("koi-release", () => {
+    if (!session || document.hidden || performance.now() - lastRipple < 450) return;
+    lastRipple = performance.now();
+    const melody = phrases[(phrase + phrases.length - 1) % phrases.length];
+    tone(session, melody[2] + 12, session.ctx.currentTime + .03, false, .12);
+  });
   volume.addEventListener("input", () => {
     if (session) session.bus.gain.setTargetAtTime(volume.valueAsNumber / 300, session.ctx.currentTime, .05);
   });

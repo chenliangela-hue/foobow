@@ -23,7 +23,8 @@ test.beforeEach(async ({ page }) => {
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await page.locator(".app-shell").waitFor();
-  await page.locator(".bottom-nav .nav-item[data-target='deeds']").click();
+  await page.locator(".bottom-nav .nav-item[data-target='map']").click();
+  await page.locator("#openCatalog").click();
   await expect(page.locator("#screen-deeds")).toHaveClass(/active/);
 });
 
@@ -183,9 +184,12 @@ test("world journeys support location-aware virtual fish releases in the US and 
   await page.keyboard.press("Enter");
   await expect(page.locator("#spotName")).toContainText("Lake Merritt");
   await expect(page.locator("#embeddedOsmViewport")).toBeVisible();
-  await expect(page.locator('.deck-deed-btn[data-deed="release-fish"]')).toHaveClass(/active/);
+  await expect(page.locator("#spotActionBtn")).toContainText("Fish Release");
 
-  await page.locator("#performMapDeedBtn").click();
+  await page.locator("#spotActionBtn").click();
+  await expect(page.locator("#deedPlace")).toContainText("Lake Merritt");
+  await page.locator("#performRitual").click();
+  await page.locator("#returnMap").click();
   await expect(merritt.locator(".journey-count")).toContainText("1 virtual deed");
   await page.reload();
   await page.locator('.bottom-nav .nav-item[data-target="map"]').click();
@@ -280,14 +284,16 @@ test.skip("Kyoto offers a motion pause and one completion when a drifting lanter
 test("Deeds preserves the saved garden after retiring the seedling game", async ({ page }) => {
   await page.evaluate(() => localStorage.setItem("foobow.kindnessGarden", JSON.stringify([{ species: "bamboo" }])));
   await page.reload();
-  await page.locator(".bottom-nav .nav-item[data-target='deeds']").click();
+  await page.locator(".bottom-nav .nav-item[data-target='map']").click();
+  await page.locator("#openCatalog").click();
   await expect(page.locator("#kindnessGardenShelf")).toBeVisible();
   await expect(page.locator("#gardenPlantsGrid .garden-plant-item")).toHaveText(/Bamboo/);
   await expect(page.locator("#draggableSeed")).toHaveCount(0);
 });
 
 test.skip("sanctuary night lantern release game soars skyward and updates persistent profile lights", async ({ page }) => {
-  await page.locator(".bottom-nav .nav-item[data-target='deeds']").click();
+  await page.locator(".bottom-nav .nav-item[data-target='map']").click();
+  await page.locator("#openCatalog").click();
   
   // Select blessing deed to show blessing layer with sanctuary lantern sky
   const blessingDeed = page.locator(".deed-item[data-deed-id='anonymous-blessing']").first();

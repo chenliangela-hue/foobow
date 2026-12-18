@@ -4,12 +4,40 @@ const radians = Math.PI / 180;
 const place = (name, x, y, angle = 0, size = 1) =>
   `<use href="#pond-${name}" transform="translate(${x} ${y}) rotate(${angle}) scale(${size})"/>`;
 
-function pond() {
+function banks(kind) {
+  if (kind === 'river') {
+    return `<g data-riverbed>
+      ${repeat(24,i=>place('stone', 334+Math.sin(i*3)*32, i*6, 11*i, .45+(i%4)/4))}
+      ${repeat(9,i=>place('reed',345+i*4,18,100+i*10, .72+i%4*.21))}
+      ${repeat(12,i=>`<path d="M${40+i*23} -5q-42 50 -16 102t-17 144" stroke="#edfff7" stroke-width="${i%3+.45}" fill="none" opacity=".14" stroke-dasharray="2 13 45 18"/>`)}
+      ${repeat(6,i=>`<g transform="translate(${65+i*38} ${40+i*17%45}) rotate(${i*62})"><path d="M-10 0Q1 -12 11 1Q2 10 -10 0" fill="${i%2?'#d48e4c':'#f2c461'}"/><path d="M-12 0L7 0" stroke="#8d5638"/></g>`)}
+    </g>`;
+  }
+  if (kind === 'sea') {
+    return `<g data-seabed>
+      <path fill="#e4cc9a" opacity=".72" d="M-5 180Q90 190 158 286T340 335H-5Z"/>
+      ${repeat(7,i=>`<path d="M-5 ${136+i*10} Q80 ${132+i*11} 161 ${235+i*8}T365 ${295+i*8}" stroke="#fffde0" stroke-width="${i%3+1}" opacity=".32" fill="none"/>`)}
+      ${repeat(6,i=>`<g transform="translate(${148+i*28} ${300+i*19%28}) rotate(${i*31}) scale(${.45+i%3*.2})">
+        ${repeat(5,j=>`<path transform="rotate(${72*j})" d="M-4 2 Q-4 -5 0 -15 Q4 -6 4 2Z" fill="#e67b52" stroke="#ffd897" stroke-width=".6"/>`)}
+      </g>`)}
+      ${repeat(9,i=>place('stone',335+i*19%45,12+i*13,21*i,1.2))}
+      <g transform="translate(365 105)" stroke-linecap="round" fill="none">
+        ${repeat(6,i=>`<g transform="rotate(${-79+i*14}) scale(${.65+.3*Math.sin(i*5)})" stroke="${i%2?'#ffc799':'#e47b63'}">
+          <path d="M0 0Q-5 -20 3 -34T0 -73M2 -33Q-15 -45 -12 -57M4 -47Q19 -52 16 -67" stroke-width="5"/>
+          <path d="M-10 -47L-21 -53M4 -60L-5 -66M14 -56L24 -60" stroke-width="3"/>
+        </g>`)}
+      </g>
+    </g>`;
+  }
+  return '';
+}
+
+function pond(kind) {
   return `<svg viewBox="0 0 360 330" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="pond-deep" x2=".54" y2="1">
-      <stop stop-color="#b6d7b4"/><stop offset=".32" stop-color="#50a29b"/>
-      <stop offset=".75" stop-color="#1d656a"/><stop offset="1" stop-color="#143e47"/>
+      <stop stop-color="#b6d7b4"/><stop offset=".32" stop-color="${kind==='sea'?'#42babd':kind==='river'?'#80ad8c':'#50a29b'}"/>
+      <stop offset=".75" stop-color="${kind==='sea'?'#12688b':'#1d656a'}"/><stop offset="1" stop-color="#143e47"/>
     </linearGradient>
     <radialGradient id="pond-glow">
       <stop stop-color="#fff8c7"/><stop offset="1" stop-color="#e1f7ca" stop-opacity="0"/>
@@ -96,6 +124,8 @@ function pond() {
     [295,335,8,.96],[297,300,10,.51],[359,334,6,1.2]].map(p => place('stone', ...p)).join('')}
   ${[-88,-67,-50,-30,-12,7,34].map((a,i) => place('reed',343,341,a,1.15+i%3*.4)).join('')}
   ${[56,78,97,124,151].map((a,i) => place('reed',-5,-7,a,1.1+i%4*.31)).join('')}
+  ${banks(kind)}
+  <g data-lilies opacity="${kind==='lake'?1:0}">
   ${place('pad',325,21,42,1.38)}${place('pad',278,42,126,.9)}${place('pad',347,62,-14,.78)}
   ${place('pad',21,138,-82,.76)}${place('pad',48,119,104,.46)}
   <g transform="translate(309 58)">
@@ -105,6 +135,7 @@ function pond() {
     <circle r="6" fill="#e78c33"/>
     ${repeat(10,i => `<circle cx="${5.7*Math.sin(i*.628)}" cy="${5.7*Math.cos(i*.628)}" r="1.4" fill="#ffdf64"/>`)}
     <circle r="3" fill="#ffcd4b"/>
+  </g>
   </g>
   <g transform="translate(65 266)">
     <g fill="none" stroke="#e8f3da" opacity=".43">
@@ -190,6 +221,7 @@ function swim(fish, elapsed) {
   const kick = Math.sin(46 * t - 12 * t * t) * (1 - t);
   const yaw = Math.atan2(bend * (1 - 2 * glide), Math.hypot(pool[0] - start.x, pool[1] - start.y));
   const scale = fish.size * Math.min(1, .74 + 3 * t);
+  fish.pose = { x, y, heading: angle + yaw + 5 * kick * radians, scale };
   body.setAttribute('transform', `translate(${x} ${y}) rotate(${(angle + yaw) / radians + 5 * kick}) scale(${scale})`);
   tail.setAttribute('transform', `rotate(${32 * kick + 7 * Math.sign(bend)})`);
   if (ripple) {
@@ -205,12 +237,22 @@ function swim(fish, elapsed) {
   return t < 1;
 }
 
-export default function fish({ stage, t, signal, update, reduced }) {
-  stage.innerHTML = pond();
+export default function fish({ stage, t, signal, update, reduced, water }) {
+  const habitat = water?.kind || water?.habitat || 'lake';
+  stage.innerHTML = pond(habitat);
   const basket = stage.querySelector('[data-next-koi]');
   const layer = stage.querySelector('[data-water-school]');
   const touch = stage.querySelector('[data-water-touch]');
   const school = [];
+  let addModel;
+  stage.dataset.habitat = habitat;
+  if (!reduced()) {
+    import('./koi-3d.mjs').then(({createShoal}) => {
+      if (signal.aborted || reduced()) return;
+      addModel = createShoal(stage, water, signal);
+      if (addModel) school.forEach(addModel);
+    }).catch(() => { stage.removeAttribute('data-three'); });
+  }
   let pressed;
   let frame;
   let count = 0;
@@ -255,16 +297,22 @@ export default function fish({ stage, t, signal, update, reduced }) {
     }
     const distance = Math.hypot(pool[0] - start.x, pool[1] - start.y);
     school.push({
-      body, tail: body.querySelector('[data-tail]'), start, pool, ripple, born: performance.now(),
+      index: count, body, tail: body.querySelector('[data-tail]'), start, pool, ripple, born: performance.now(),
       bend: (count % 2 ? 1 : -1) * Math.min(distance, 70), size: [.99,.87,.95][count % 3],
     });
     count++;
+    stage.dispatchEvent(new CustomEvent('koi-release', { bubbles: true }));
     basket.innerHTML = koi(count);
     if (!frame) draw(performance.now());
     else swim(school.at(-1), 0);
+    addModel?.(school.at(-1));
     if (count === 3) {
       update({ count, hint: t('Your koi are swimming. Release another if you like.', '锦鲤已游开。想再放一条，轻点水面就好。', 'Vos carpes nagent. Vous pouvez en libérer une autre.', 'Tus carpas ya nadan. Puedes soltar otra si quieres.', 'ปลาคาร์ปกำลังว่ายน้ำ ปล่อยเพิ่มได้ตามใจชอบ', '鯉が泳いでいます。もう一匹放すこともできます。') });
-    } else if (count < 3) update({ count });
+    } else if (count === 1) {
+      update({ count, hint: t('One slips away. Swipe to guide the next.', '一尾游远。轻划水面，为下一尾引路。', 'Le premier s’éloigne. Glissez pour guider le suivant.', 'Uno se aleja. Desliza para guiar al siguiente.', 'ตัวแรกว่ายออกไป ปัดเพื่อนำทางตัวต่อไป', '一匹が泳ぎ出しました。指で次の鯉を導きましょう。') });
+    } else if (count === 2) {
+      update({ count, hint: t('Where will the third koi swim?', '第三尾锦鲤，会游向哪里？', 'Où ira la troisième carpe ?', '¿Adónde irá el tercer pez?', 'ตัวที่สามจะว่ายไปทางไหน', '三匹目はどこへ泳ぐでしょう。') });
+    }
   }
 
   function move({ x, y }) {

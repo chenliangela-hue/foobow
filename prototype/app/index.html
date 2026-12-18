@@ -11,7 +11,6 @@
     <link rel="stylesheet" href="storybook-rituals.css">
     <link rel="stylesheet" href="peace-games.css">
     <link rel="stylesheet" href="experience.css">
-    <link rel="stylesheet" href="quiet-games.css">
     <link rel="stylesheet" href="deed-studio.css">
     <link rel="stylesheet" href="deed-scenes.css">
     <link rel="stylesheet" href="atlas.css">
@@ -63,9 +62,7 @@
 
         <nav class="bottom-nav" id="topNav" aria-label="Primary">
           <button class="nav-item top-nav-item active" type="button" data-target="today" aria-current="page">Today</button>
-          <button class="nav-item top-nav-item" type="button" data-target="blessings">Games</button>
           <button class="nav-item top-nav-item" type="button" data-target="map">Map</button>
-          <button class="nav-item top-nav-item" type="button" data-target="deeds">Deeds</button>
           <button class="nav-item top-nav-item" type="button" data-target="community">Community</button>
           <button class="nav-item top-nav-item" type="button" data-target="profile">Profile</button>
         </nav>
@@ -135,9 +132,9 @@
 
           <section class="experience-feature" aria-labelledby="experience-feature-title">
             <div class="experience-feature-art" aria-hidden="true"></div>
-            <div><h3 id="experience-feature-title" data-experience="games">Quiet Worlds</h3>
-              <p data-experience="gamesCopy">Choose a small world to spend a moment in.</p>
-              <a class="experience-action" href="?view=rituals" data-experience="browse">Browse games</a>
+            <div><h3 id="experience-feature-title" data-i18n="waterTitle">Map of kindness</h3>
+              <p data-i18n="virtualWater">Choose water for a symbolic release.</p>
+              <a class="experience-action" href="?view=water" data-i18n="chooseWater">Choose water</a>
             </div>
           </section>
 
@@ -187,16 +184,7 @@
           </section>
         </section>
 
-        <section class="screen" id="screen-blessings" aria-labelledby="games-gallery-title">
-          <section class="games-gallery" aria-labelledby="games-gallery-title">
-            <h2 id="games-gallery-title" tabindex="-1" data-experience="games">Quiet Worlds</h2>
-            <p data-experience="gamesCopy">Choose a small world to spend a moment in.</p>
-            <div class="games-gallery-grid">
-              <button class="game-tile game-tile-stream" type="button" disabled data-quiet-puzzle="stream"><span class="game-tile-art" aria-hidden="true"></span><span><strong>After the Rain</strong><small data-i18n="streamGameCopy">Turn channels to bring spring water to a pond.</small></span></button>
-              <button class="game-tile game-tile-herbarium" type="button" disabled data-quiet-puzzle="herbarium"><span class="game-tile-art" aria-hidden="true"></span><span><strong>The Herbarium</strong><small data-i18n="herbariumGameCopy">Find six pairs in a cabinet of botanical tiles.</small></span></button>
-              <button class="game-tile game-tile-mosaic" type="button" disabled data-quiet-puzzle="mosaic"><span class="game-tile-art" aria-hidden="true"></span><span><strong>Courtyard Mosaic</strong><small data-i18n="mosaicGameCopy">Fit four ceramic pieces into one square tray.</small></span></button>
-            </div>
-          </section>
+        <section class="screen" id="screen-blessings" aria-labelledby="blessings-title">
           <div class="section-heading">
             <div>
               <p class="eyebrow" data-i18n="blessingsEyebrow">Blessings · 祈福</p>
@@ -682,6 +670,41 @@
         </section>
 
         <section class="screen" id="screen-map" aria-labelledby="map-title">
+          <section class="atlas-map">
+            <header>
+              <h2 id="map-title" data-i18n="waterTitle">Map of kindness</h2>
+              <div class="map-modes">
+                <button id="mapModeGlobalBtn" aria-pressed="true" data-i18n="places">Places</button>
+                <button id="mapModeOsmBtn" aria-pressed="false" data-i18n="chooseWater">Choose water</button>
+              </div>
+            </header>
+            <div id="worldMapSurface" class="village-map">
+              <img src="../assets/lake/village.webp" alt="">
+              <button class="atlas-pin" data-spot-id="east-lake" data-i18n="pin0" aria-label="East Lake good deed spot"></button>
+              <button class="atlas-pin" data-spot-id="toronto-crosswalk" data-i18n="pin1" aria-label="Toronto crosswalk good deed spot"></button>
+              <button class="atlas-pin" data-spot-id="amazon-grove" data-i18n="pin2" aria-label="Amazon restoration good deed spot"></button>
+              <button class="atlas-pin" data-spot-id="night-corridor" data-i18n="pin3" aria-label="Night walk good deed spot"></button>
+              <button class="atlas-pin" data-spot-id="reading-room" data-i18n="readTogether" aria-label="Shared reading room good deed spot"></button>
+            </div>
+            <div id="embeddedOsmViewport" hidden>
+              <div class="water-tools"><button data-water="lake" data-i18n="waterLake">Lake</button><button data-water="river" data-i18n="waterRiver">River</button><button data-water="sea" data-i18n="waterSea">Sea</button></div>
+              <div class="water-frame">
+                <div id="waterTiles" tabindex="0" role="group" aria-describedby="waterHelp"></div>
+                <span id="waterPin" aria-hidden="true"></span>
+                <div class="water-zoom"><button id="waterPlus" aria-label="Zoom in">+</button><button id="waterMinus" aria-label="Zoom out">−</button></div>
+                <a class="water-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+              </div>
+              <p id="waterHelp" role="status"></p>
+            </div>
+            <div class="spot-detail">
+              <div><h3 id="spotName"></h3><p id="spotText"></p></div>
+              <button class="primary-action" id="spotActionBtn"></button>
+            </div>
+            <div class="map-catalog">
+              <div class="layer-row" id="mapLayerRow" aria-label="Map category filters"></div>
+              <button id="openCatalog" data-i18n="navDeeds">Deeds</button>
+            </div>
+          </section>
           <section class="world-journeys" aria-labelledby="worldJourneysTitle">
             <div class="world-journeys-heading">
               <div>
@@ -694,145 +717,10 @@
             <div class="journey-sources" id="journeySources"></div>
             <p class="journey-safety-note" id="journeySafetyNote" data-i18n="mapJourneySafety">Every release here is entirely virtual. No animals are moved, purchased, or introduced into real ecosystems.</p>
           </section>
-          <div class="map-stage">
-            <div class="map-copy">
-              <div class="map-title-row">
-                <div>
-                  <p class="eyebrow" data-i18n="mapEyebrow">World map</p>
-                  <h2 id="map-title" data-i18n="mapTitle">Explore places that need a little light.</h2>
-                </div>
-                <div class="map-view-switcher" role="group" aria-label="Map view mode">
-                  <button class="map-view-btn active" id="mapModeGlobalBtn" type="button" data-mode="global">🌐 Living Global View</button>
-                  <button class="map-view-btn" id="mapModeOsmBtn" type="button" data-mode="osm">🗺️ OpenStreetMap Sanctuary</button>
-                </div>
-              </div>
-            </div>
-            <div class="world-map" id="worldMapSurface" aria-label="Stylized good deed world map">
-              <div class="map-global-globe-wrap" id="mapGlobalGlobeWrap" aria-hidden="true">
-                <img src="../assets/foobow/objects/earth-globe-3d.png" alt="" class="map-globe-img">
-                <div class="map-global-overlay-glow"></div>
-              </div>
-              <div class="map-embedded-osm-viewport" id="embeddedOsmViewport" aria-hidden="true" hidden>
-                <div class="embedded-osm-tiles" id="embeddedOsmTiles"></div>
-                <div class="sanctuary-ripple-wave" id="sanctuaryRippleWave" aria-hidden="true"></div>
-                <div class="embedded-osm-center-pin">🪷</div>
-                <div class="buddhist-compass-rose" id="buddhistCompassRose" title="Dharma Compass · ☸️" aria-hidden="true">☸️</div>
-                <div class="sanctuary-quick-jump" id="sanctuaryQuickJump" role="group" aria-label="Sanctuary quick jump">
-                  <button class="sanctuary-quick-chip active" type="button" data-spot-id="east-lake">🐟 East Lake</button>
-                  <button class="sanctuary-quick-chip" type="button" data-spot-id="lake-merritt">🇺🇸 Lake Merritt</button>
-                  <button class="sanctuary-quick-chip" type="button" data-spot-id="lake-biwa">🇯🇵 Lake Biwa</button>
-                  <button class="sanctuary-quick-chip" type="button" data-spot-id="toronto-crosswalk">👵 Toronto</button>
-                  <button class="sanctuary-quick-chip" type="button" data-spot-id="amazon-grove">🌱 Amazon</button>
-                  <button class="sanctuary-quick-chip" type="button" data-spot-id="night-corridor">🏮 Kyoto</button>
-                  <button class="sanctuary-quick-chip" type="button" data-spot-id="reading-room">📖 Oxford</button>
-                </div>
-                <div class="embedded-osm-controls">
-                  <button class="embedded-ctrl-btn" id="osmZoomInBtn" type="button" aria-label="Zoom in" title="Zoom in">+</button>
-                  <button class="embedded-ctrl-btn" id="osmZoomOutBtn" type="button" aria-label="Zoom out" title="Zoom out">−</button>
-                </div>
-                <div class="embedded-osm-attribution">© OpenStreetMap contributors · Mindful Cartography</div>
-              </div>
-              <div class="map-anim-overlay" id="mapAnimOverlay" aria-hidden="true"></div>
-              <button class="map-pin lake active" type="button" data-spot-id="east-lake" aria-label="East Lake good deed spot" aria-pressed="true">
-                <span class="pin-pulse" aria-hidden="true"></span>
-                <span class="pin-symbol" aria-hidden="true">🐟</span>
-                <span class="pin-name-badge">East Lake</span>
-              </button>
-              <button class="map-pin street" type="button" data-spot-id="toronto-crosswalk" aria-label="Toronto crosswalk good deed spot" aria-pressed="false">
-                <span class="pin-pulse" aria-hidden="true"></span>
-                <span class="pin-symbol" aria-hidden="true">👵</span>
-                <span class="pin-name-badge">Toronto</span>
-              </button>
-              <button class="map-pin forest" type="button" data-spot-id="amazon-grove" aria-label="Amazon restoration good deed spot" aria-pressed="false">
-                <span class="pin-pulse" aria-hidden="true"></span>
-                <span class="pin-symbol" aria-hidden="true">🌱</span>
-                <span class="pin-name-badge">Amazon</span>
-              </button>
-              <button class="map-pin lantern" type="button" data-spot-id="night-corridor" aria-label="Night walk good deed spot" aria-pressed="false">
-                <span class="pin-pulse" aria-hidden="true"></span>
-                <span class="pin-symbol" aria-hidden="true">🏮</span>
-                <span class="pin-name-badge">Kyoto</span>
-              </button>
-              <button class="map-pin reading" type="button" data-spot-id="reading-room" aria-label="Shared reading room good deed spot" aria-pressed="false">
-                <span class="pin-pulse" aria-hidden="true"></span>
-                <span class="pin-symbol" aria-hidden="true">📖</span>
-                <span class="pin-name-badge">Oxford</span>
-              </button>
-              <canvas class="globe-particles-canvas" id="globeParticlesCanvas" aria-hidden="true"></canvas>
-            </div>
-          </div>
-          <section class="spot-detail">
-            <div class="section-heading">
-              <p class="eyebrow" id="spotCategory">Animal kindness</p>
-              <span class="soft-pill" id="spotRipples">1,280 ripples</span>
-            </div>
-            <h3 id="spotName">East Lake, Wuhan</h3>
-            <p id="spotText">Release a digital fish into the lake and add one ripple to the shared kindness map.</p>
-            
-            <div class="sanctuary-hud-card" id="sanctuaryHudCard">
-              <div class="hud-item">
-                <span class="hud-label" data-i18n="sanctuaryCoordinates">Coordinates</span>
-                <strong class="hud-val" id="hudCoords">30.5539° N, 114.3644° E</strong>
-              </div>
-              <div class="hud-divider" aria-hidden="true"></div>
-              <div class="hud-item">
-                <span class="hud-label" data-i18n="sanctuaryEnvironment">Biosphere</span>
-                <strong class="hud-val" id="hudBiosphere">Freshwater wetland sanctuary</strong>
-              </div>
-            </div>
-
-            <div class="map-kindness-stream-bar" id="mapKindnessStreamBar" aria-label="Live global kindness stream">
-              <span class="stream-dot" aria-hidden="true"></span>
-              <strong class="stream-title" data-i18n="mapKindnessTickerTitle">Live Stream</strong>:
-              <span class="stream-text" id="mapStreamText">Wuhan: Lotus Lake released 28 digital koi · 1m ago</span>
-            </div>
-
-            <section class="map-deck-panel" aria-labelledby="mapDeckTitle">
-              <p class="deck-action-title" id="mapDeckTitle" data-i18n="mapDeckTitle">Choose & perform deed at this sanctuary</p>
-              <div class="deed-deck-grid" id="deedDeckGrid">
-                <button type="button" class="deck-deed-btn active" data-deed="release-fish">
-                  <span class="deck-btn-icon">🐟</span>
-                  <div class="deck-btn-text">
-                    <strong data-i18n="deckDeedFish">Compassionate Fish Release</strong>
-                    <small data-i18n="deckDeedFishDesc">Release swimming koi</small>
-                  </div>
-                </button>
-                <button type="button" class="deck-deed-btn" data-deed="light-lantern">
-                  <span class="deck-btn-icon">🏮</span>
-                  <div class="deck-btn-text">
-                    <strong data-i18n="deckDeedLantern">Light Lantern</strong>
-                    <small data-i18n="deckDeedLanternDesc">Send blessing lamp</small>
-                  </div>
-                </button>
-                <button type="button" class="deck-deed-btn" data-deed="feed-birds">
-                  <span class="deck-btn-icon">🕊️</span>
-                  <div class="deck-btn-text">
-                    <strong data-i18n="deckDeedBirds">Feed Birds</strong>
-                    <small data-i18n="deckDeedBirdsDesc">Scatter gentle grains</small>
-                  </div>
-                </button>
-                <button type="button" class="deck-deed-btn" data-deed="plant-tree">
-                  <span class="deck-btn-icon">🌿</span>
-                  <div class="deck-btn-text">
-                    <strong data-i18n="deckDeedTree">Plant Seedling</strong>
-                    <small data-i18n="deckDeedTreeDesc">Sprout green virtue</small>
-                  </div>
-                </button>
-              </div>
-              <button class="map-perform-btn" id="performMapDeedBtn" type="button" data-i18n="performMapDeed">
-                🌊 Perform Deed Here (+5 Merit)
-              </button>
-            </section>
-
-            <div class="spot-actions-wrap" style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; margin-bottom: 8px;">
-              <button class="primary-action" id="spotActionBtn" type="button" data-i18n="matchDeedBtn">Open matching deed →</button>
-              <button class="text-button" id="openLiveMapBtn" type="button" data-i18n="liveMapOpen">🌐 Live OpenStreetMap Sanctuary</button>
-            </div>
-            <div class="layer-row" id="mapLayerRow" aria-label="Map category filters"></div>
-          </section>
         </section>
 
         <section class="screen" id="screen-deeds" aria-labelledby="deeds-title">
+          <div class="map-return"><button id="returnMap" data-i18n="returnMap">Back to map</button><span id="deedPlace"></span></div>
           <header class="deed-toolbar">
             <div class="deed-toolbar-heading">
               <h2 id="deeds-title" data-i18n="deedsTitle">Good deeds</h2>
@@ -1253,42 +1141,6 @@
       </div>
     </dialog>
 
-    <dialog id="liveMapDialog" class="zen-dialog live-map-dialog">
-      <div class="dialog-body map-dialog-body">
-        <div class="dialog-header">
-          <div>
-            <p class="eyebrow" id="liveMapEyebrow">OpenStreetMap · Buddhist Sanctuary View</p>
-            <h2 id="liveMapTitle">East Lake Sanctuary (30.5539° N, 114.3644° E)</h2>
-          </div>
-          <button class="icon-close-btn" id="closeLiveMapTopBtn" type="button" aria-label="Close live map">✕</button>
-        </div>
-        <div class="live-map-viewport" id="liveMapViewport" aria-label="Live OpenStreetMap sanctuary tiles">
-          <div class="live-map-tiles" id="liveMapTiles"></div>
-          <div class="live-map-center-marker" aria-hidden="true">
-            <span class="live-map-pulse-aura"></span>
-            <span class="live-map-lotus-pin">🪷</span>
-          </div>
-          <div class="live-map-controls">
-            <button class="map-ctrl-btn" id="liveMapZoomIn" type="button" aria-label="Zoom in">+</button>
-            <button class="map-ctrl-btn" id="liveMapZoomOut" type="button" aria-label="Zoom out">−</button>
-          </div>
-          <div class="live-map-osm-attribution">
-            © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors · Mindful Cartography
-          </div>
-        </div>
-        <div class="live-map-meta">
-          <div class="live-map-meta-row">
-            <span class="soft-pill" id="liveMapRipples">1,280 ripples dedicated</span>
-            <span class="coord-pill" id="liveMapCoords">📍 30.5539° N, 114.3644° E</span>
-          </div>
-          <p class="live-map-desc" id="liveMapDesc">Freshwater aquatic sanctuary & wetland biosphere.</p>
-        </div>
-        <div class="dialog-actions">
-          <button class="primary-action" id="dedicateLiveRippleBtn" type="button" data-i18n="liveMapDedicate">Dedicate Ripple to this Sanctuary (+1)</button>
-          <button class="text-button" id="closeLiveMapBtn" type="button" data-i18n="liveMapClose">Close</button>
-        </div>
-      </div>
-    </dialog>
 
     <dialog id="chantsDialog" class="zen-dialog chants-dialog">
       <div class="dialog-body chants-dialog-body">
@@ -1436,31 +1288,12 @@
     <script src="auth.js"></script>
     <script src="ritual-engine.js"></script>
     <script src="storybook-rituals.js"></script>
+    <script src="water-map.js"></script>
     <script src="app.js"></script>
     <script src="peace-garden.js"></script>
     <script src="peace-games.js"></script>
     <script src="community.js"></script>
-    <dialog id="quietPuzzle" class="quiet-puzzle" aria-labelledby="puzzleTitle" aria-describedby="puzzleInstructions" lang="en">
-      <div class="puzzle-side">
-        <form method="dialog" class="puzzle-exit"><button type="submit">Back to games</button></form>
-        <div class="puzzle-bloom" aria-hidden="true"></div>
-      </div>
-      <div class="puzzle-play">
-        <h2 id="puzzleTitle" tabindex="-1"></h2>
-        <p id="puzzleInstructions"></p>
-        <div class="puzzle-palette"></div>
-        <div class="puzzle-board"></div>
-        <p class="puzzle-status" role="status"></p>
-        <button id="puzzleNext" type="button"></button>
-        <div class="puzzle-actions">
-          <button id="puzzleUndo" type="button" hidden>Undo last piece</button>
-          <button type="button" data-lake-song aria-pressed="false">Play music</button>
-          <button id="puzzleRestart" type="button">New board</button>
-        </div>
-      </div>
-    </dialog>
     <script src="lake-music.js"></script>
     <script src="experience.js"></script>
-    <script type="module" src="quiet-games.mjs"></script>
   </body>
 </html>

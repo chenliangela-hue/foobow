@@ -32,14 +32,14 @@ test("Enter CTA links into the app at /app/", async ({ page }) => {
   expect(href).toBe("/app/");
 });
 
-test("homepage exposes a localized direct path to Quiet Moments", async ({ page }) => {
-  await expect(page.locator("#quietPreviewTitle")).toHaveText("Quiet Worlds");
+test("homepage exposes a localized direct path to map deeds", async ({ page }) => {
+  await expect(page.locator("#quietPreviewTitle")).toHaveText("Map of kindness");
   await expect(page.locator(".quiet-preview-rituals")).toBeVisible();
-  await expect(page.locator("#quietMomentsCta")).toHaveAttribute("href", "/app/?view=rituals");
+  await expect(page.locator("#quietMomentsCta")).toHaveAttribute("href", "/app/?view=map");
 
   await page.selectOption("#langSelect", "zh-Hans");
-  await expect(page.locator("#quietPreviewTitle")).toHaveText("静谧小世界");
-  await expect(page.locator("#quietMomentsCta")).toContainText("浏览游戏");
+  await expect(page.locator("#quietPreviewTitle")).toHaveText("善行地图");
+  await expect(page.locator("#quietMomentsCta")).toContainText("探索地图");
 });
 
 test("localized landing header fits a narrow phone", async ({ page }) => {
@@ -133,7 +133,7 @@ for (const mode of ["reduced", "no GPU"]) {
       await expect(float).toBeFocused();
       await expect(page.locator(".hero canvas")).toHaveCount(0);
       await page.locator("#quietMomentsCta").click();
-      await expect(page.locator("#games-gallery-title")).toBeVisible();
+      await expect(page.locator("#map-title")).toBeVisible();
     });
   });
 }

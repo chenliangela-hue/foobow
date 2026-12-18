@@ -165,3 +165,12 @@
   .deed-actions button, .deed-leaves i { border-color: ButtonText; }
   .deed-leaves i.filled { background: Highlight; forced-color-adjust: none; }
 }
+
+/* Keep the pond and its touch ripples below the articulated fish. */
+[data-three] [data-water-koi] { opacity:0; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-riverbed] > path { animation: river-flow 8s linear infinite; }
+  [data-seabed] > path:not(:first-child) { animation: sea-tide 7s ease-in-out infinite alternate; }
+  @keyframes river-flow { to { stroke-dashoffset:-78; } }
+  @keyframes sea-tide { to { transform:translateY(9px); opacity:.1; } }
+}

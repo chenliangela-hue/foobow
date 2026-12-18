@@ -28,7 +28,7 @@ test("site serves the landing at root and the app under /app over HTTP", async (
     const data = await fetch(`${baseUrl}/app/data.js`);
     const auth = await fetch(`${baseUrl}/app/auth.js`);
     const js = await fetch(`${baseUrl}/app/app.js`);
-    const quietGames = await fetch(`${baseUrl}/app/quiet-games.mjs`);
+    const waterMap = await fetch(`${baseUrl}/app/water-map.js`);
 
     assert.equal(landing.status, 200);
     assert.equal(landingCss.status, 200);
@@ -37,8 +37,8 @@ test("site serves the landing at root and the app under /app over HTTP", async (
     assert.equal(data.status, 200);
     assert.equal(auth.status, 200);
     assert.equal(js.status, 200);
-    assert.equal(quietGames.status, 200);
-    assert.match(quietGames.headers.get("content-type"), /javascript/);
+    assert.equal(waterMap.status, 200);
+    assert.match(waterMap.headers.get("content-type"), /javascript/);
 
     const landingHtml = await landing.text();
     assert.match(landingHtml, /Foobow/);
@@ -50,7 +50,7 @@ test("site serves the landing at root and the app under /app over HTTP", async (
     assert.match(html, /data\.js/);
     assert.match(html, /auth\.js/);
     assert.match(html, /app\.js/);
-    assert.match(html, /quiet-games\.mjs/);
+    assert.match(html, /water-map\.js/);
     assert.doesNotMatch(html, /<script[^>]+game3d\.js/);
   });
 });

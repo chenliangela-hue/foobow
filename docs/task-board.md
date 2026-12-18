@@ -1,5 +1,13 @@
 # Foobow Task Board
 
+## Map deeds
+
+- [x] #126 Retire the standalone puzzle gallery. Keep old public game links working by opening Map. The catalog and the five illustrated actions share one navigation destination.
+- [x] #127 Select water, release three virtual koi by tap, swipe or keyboard, then optionally record and return. Use the existing Three.js build, native audio and illustrated fallback. The existing OpenStreetMap layer handles user-directed browsing. No additional provider or production dependency.
+- [ ] #128 Verify and release. Run the main browser suite, `npm run test:browser:sanctuary` for map and water cases, and visual checks. On preview and production, confirm visible water, Three.js motion, unchanged credit before recording, return to the map and catalog access. Record results on the [delivery board](https://github.com/users/chenliangela-hue/projects/2).
+
+The new direction supersedes the Quiet Worlds entries below. Recovery is a web revert. No migration is required. Existing local journals, progress and named journey counts remain intact.
+
 ## Daily kindness
 
 [Foobow Web Delivery](https://github.com/users/chenliangela-hue/projects/2) tracks the release and verification evidence.
