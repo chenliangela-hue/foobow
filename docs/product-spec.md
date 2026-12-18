@@ -27,6 +27,12 @@ The product should answer one emotional need: "I want to do one small good thing
 
 ### Map World
 
+The current web experience brings places and deeds together in Map. Choose a labeled action or open the catalog. The former standalone games destination now opens Map.
+
+Choose water opens a geographic map with a lake, river and sea starting point. Drag or use arrow keys to explore, then tap water or press Enter at the center. The starting point determines the visual setting. Water detection uses the standard blue tile fill, so labels, bridges, narrow channels and custom styles can prevent selection. Zoom in or choose a preset. This is a symbolic interaction, never guidance for releasing animals.
+
+Custom coordinates last only in memory. The tile service receives requests for visible map areas. No device location permission is requested. Selecting a place or playing does not record a deed. Visitors can record once after completing the scene, return to the map or write a local reflection.
+
 - Interactive map as the primary product surface.
 - Good-deed spots by location, theme, and campaign.
 - Layers: animal kindness, environment, elder care, emotional support, donations, remembrance, disaster relief.

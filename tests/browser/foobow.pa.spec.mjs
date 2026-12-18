@@ -26,10 +26,10 @@ test("daily ritual, map, deed, community, and profile flows work", async ({ page
   await expect(page.locator("#karmaValue")).toHaveText("4");
 
   await page.getByRole("button", { name: "Map" }).click();
-  await page.getByLabel("Toronto crosswalk good deed spot").click();
+  await page.getByLabel(/Toronto crosswalk/).click();
   await expect(page.locator("#spotName")).toHaveText("Toronto crosswalk");
 
-  await page.locator(".bottom-nav").getByRole("button", { name: "Deeds" }).click();
+  await page.locator("#openCatalog").click();
   await page.locator("#deedList").getByText("Anonymous blessing").first().click();
   await expect(page.locator("#ritualTitle")).toHaveText("Anonymous blessing");
   await expect(page.locator("#karmaValue")).toHaveText("4");
@@ -122,7 +122,7 @@ test("a delayed backdrop does not replace the later selected scene", async ({ pa
     await page.locator(".bottom-nav").getByRole("button", { name: "Map" }).click();
     await mapRequest;
     await expect(page.locator(".light-group .cinematic-backdrop-layer.active")).toHaveAttribute("data-tab", "today");
-    await page.locator(".bottom-nav").getByRole("button", { name: "Deeds" }).click();
+    await page.locator("#openCatalog").click();
     await expect(page.locator(".light-group .cinematic-backdrop-layer.active")).toHaveAttribute("data-tab", "deeds");
   } finally {
     finishMapRequest();
@@ -136,10 +136,10 @@ test("category filters narrow map spots and deed catalog", async ({ page }) => {
   await page.getByRole("button", { name: "Map" }).click();
   await page.locator("#mapLayerRow").getByRole("button", { name: "Elders" }).click();
   await expect(page.locator("#spotName")).toHaveText("Toronto crosswalk");
-  await expect(page.getByLabel("East Lake good deed spot")).toBeHidden();
-  await expect(page.getByLabel("Toronto crosswalk good deed spot")).toBeVisible();
+  await expect(page.getByLabel(/East Lake/)).toBeHidden();
+  await expect(page.getByLabel(/Toronto crosswalk/)).toBeVisible();
 
-  await page.locator(".bottom-nav").getByRole("button", { name: "Deeds" }).click();
+  await page.locator("#openCatalog").click();
   await expect(page.locator("#deedTypeCount")).toHaveText("4 shown");
   await expect(page.getByRole("button", { name: /(?:Help elder cross street|扶老奶奶过马路)/ })).toBeVisible();
 
@@ -148,7 +148,7 @@ test("category filters narrow map spots and deed catalog", async ({ page }) => {
 });
 
 test("keyboard users can reach controls and activate deed cards", async ({ page }) => {
-  const remaining = new Set(["Switch language", "Toggle dark mode", "Browse games", "Calm", "Heavy"]);
+  const remaining = new Set(["Switch language", "Toggle dark mode", "Choose water", "Calm", "Heavy"]);
   for (let index = 0; index < 32 && remaining.size > 0; index += 1) {
     await page.keyboard.press("Tab");
     const label = await page.evaluate(() => document.activeElement?.ariaLabel || document.activeElement?.textContent?.trim());
@@ -156,7 +156,8 @@ test("keyboard users can reach controls and activate deed cards", async ({ page 
   }
   expect([...remaining]).toEqual([]);
 
-  await page.getByRole("button", { name: "Deeds" }).click();
+  await page.locator(".nav-item[data-target=map]").click();
+  await page.locator("#openCatalog").click();
   await page.getByRole("button", { name: /Clean a coastline/ }).focus();
   await page.keyboard.press("Enter");
   await expect(page.locator("#ritualTitle")).toHaveText("Clean a coastline");
@@ -180,7 +181,8 @@ test("senior readability mode enlarges type and persists", async ({ page }) => {
 });
 
 test("soundscape audio control is opt-in, toggles, and survives retuning", async ({ page }) => {
-  await page.getByRole("button", { name: "Deeds" }).click();
+  await page.locator(".nav-item[data-target=map]").click();
+  await page.locator("#openCatalog").click();
   const toggle = page.locator("#soundscapeToggle");
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
   await expect(page.locator("#soundWave")).not.toHaveClass(/playing/);
@@ -200,7 +202,8 @@ test("soundscape audio control is opt-in, toggles, and survives retuning", async
 
   // Reload must never resume audio on its own.
   await page.reload();
-  await page.getByRole("button", { name: "Deeds" }).click();
+  await page.locator(".nav-item[data-target=map]").click();
+  await page.locator("#openCatalog").click();
   await expect(page.locator("#soundscapeToggle")).toHaveAttribute("aria-pressed", "false");
 });
 

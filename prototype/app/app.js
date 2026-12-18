@@ -614,7 +614,9 @@ function renderSelectedDeed() {
   setText("ritualTitle", title);
   setText("ritualDesc", copy[`deed_desc_${key}`] || deed.description);
   setText("deedCategory", categoryLabel(deed.categoryKey));
-  deedSession = { id: deed.id, category: deed.categoryKey, locale, title };
+  if (deedOrigin?.id !== deed.id) deedOrigin = null;
+  setText("deedPlace", deedOrigin?.name || "");
+  deedSession = { id: deed.id, category: deed.categoryKey, locale, title, origin: deedOrigin };
   openDeedPage(deedSession);
 }
 
@@ -663,7 +665,7 @@ async function openDeedPage(session) {
       setText("deedKind", copy.deedScene);
       setDeedRecordState(session, false, copy.deedVirtualNotice);
       session.player = deedScenes.mountDeedScene(stage, {
-        id: session.id, category: session.category, locale: session.locale, title: session.title,
+        id: session.id, category: session.category, locale: session.locale, title: session.title, water: session.origin?.water,
         onComplete: () => setDeedRecordState(session, true, copy.deedCompleteNotice),
         onReset: () => setDeedRecordState(session, false, copy.deedVirtualNotice)
       });
@@ -690,6 +692,11 @@ function recordSelectedDeed() {
   deedSession.canRecord = false;
   const button = document.getElementById("performRitual");
   button.disabled = true;
+  const journey = deedSession.origin?.journey;
+  if (journey) {
+    state.mapJourneys[journey] = Number(state.mapJourneys[journey] || 0) + 1;
+    renderLocationJourneys();
+  }
   logActivity("deed");
   updateKarma(5, button);
   button.hidden = true;
@@ -1020,47 +1027,58 @@ function completeFocusedRitual() {
   renderAll();
 }
 
-function renderSpot(spotId) {
-  const spot = data.spots[spotId] || data.spots["east-lake"];
-  state.selectedSpot = spotId;
+const waterMap = createWaterMap(renderMapChoice);
+let waterMode = false;
+let deedOrigin;
+
+function renderMapChoice() {
+  const spot = data.spots[state.selectedSpot] || data.spots["east-lake"];
   const copy = dictionary();
-  const nameKey = "spot_name_" + spotId.replace(/-/g, "_");
-  const catKey = "spot_category_" + spotId.replace(/-/g, "_");
-  const descKey = "spot_desc_" + spotId.replace(/-/g, "_");
-  setText("spotName", copy[nameKey] || spot.name);
-  setText("spotCategory", copy[catKey] || spot.category);
-  setText("spotText", copy[descKey] || spot.text);
-  const ripplesEl = document.getElementById("spotRipples");
-  if (ripplesEl) {
-    const ripplesWord = copy.statRipples || "ripples";
-    ripplesEl.textContent = `${(spot.ripples || 1000).toLocaleString()} ${ripplesWord}`;
-  }
-  document.querySelectorAll(".map-pin").forEach((pin) => {
-    pin.classList.toggle("active", pin.dataset.spotId === spotId);
-    pin.setAttribute("aria-pressed", String(pin.dataset.spotId === spotId));
+  const id = waterMode ? "release-fish" : spot.deedId;
+  const key = state.selectedSpot.replaceAll("-", "_");
+  const water = waterMap.selection;
+  document.getElementById("spotActionBtn").disabled = waterMode && !waterMap.valid;
+  const title = copy["spot_name_" + key] || spot.name;
+  setText("spotName", waterMode ? (water?.spot === spot ? title + " · " : "") + waterMap.label() : title);
+  setText("spotText", waterMode ? copy.virtualWater : copy["deed_short_" + id.replaceAll("-", "_")] || spot.text);
+  setText("spotActionBtn", copy["deed_title_" + id.replaceAll("-", "_")] || copy.beginKindness);
+  document.querySelectorAll(".atlas-pin").forEach(pin => {
+    pin.setAttribute("aria-pressed", String(pin.dataset.spotId === state.selectedSpot));
+    const place = copy["spot_name_" + pin.dataset.spotId.replaceAll("-", "_")] || data.spots[pin.dataset.spotId].name;
+    pin.setAttribute("aria-label", place + " · " + pin.textContent);
   });
+}
 
-  document.querySelectorAll(".sanctuary-quick-chip").forEach((chip) => {
-    chip.classList.toggle("active", chip.dataset.spotId === spotId);
-  });
-
-  if (typeof currentMapMode !== "undefined" && currentMapMode === "osm") {
-    renderEmbeddedOsmTiles(spot);
-  }
-
-  // Update Sanctuary Telemetry HUD
-  const hudCoords = document.getElementById("hudCoords");
-  if (hudCoords) {
-    hudCoords.textContent = spot.coordinates || "30.5539° N, 114.3644° E";
-  }
-  const hudBiosphere = document.getElementById("hudBiosphere");
-  if (hudBiosphere) {
-    const envKey = "spot_env_" + spotId.replace(/-/g, "_");
-    hudBiosphere.textContent = copy[envKey] || spot.environment || "Freshwater wetland sanctuary";
-  }
-
+function renderSpot(spotId) {
+  state.selectedSpot = spotId;
+  renderMapChoice();
   saveState();
 }
+
+function showWaters(active, spot) {
+  waterMode = active;
+  document.getElementById("worldMapSurface").hidden = active;
+  document.getElementById("embeddedOsmViewport").hidden = !active;
+  document.querySelector(".map-catalog").hidden = active;
+  document.getElementById("mapModeGlobalBtn").setAttribute("aria-pressed", String(!active));
+  document.getElementById("mapModeOsmBtn").setAttribute("aria-pressed", String(active));
+  if (active && (spot || !waterMap.selection)) waterMap.visit("lake", spot);
+  else renderMapChoice();
+}
+
+document.getElementById("mapModeGlobalBtn").onclick = () => showWaters(false);
+document.getElementById("mapModeOsmBtn").onclick = () => showWaters(true);
+document.getElementById("returnMap").onclick = () => {
+  navigateTo("map");
+  document.getElementById("spotActionBtn").focus();
+  document.querySelector(".atlas-map").scrollIntoView({block:"start"});
+};
+document.getElementById("openCatalog").onclick = () => {
+  deedOrigin = null;
+  navigateTo("deeds");
+  window.scrollTo(0,0);
+  document.getElementById("deedSearchInput").focus({preventScroll:true});
+};
 
 function renderLocationJourneys() {
   const grid = document.getElementById("worldJourneyGrid");
@@ -1127,9 +1145,9 @@ function renderMapPins() {
     state.selectedSpot = visibleSpotIds[0] || "east-lake";
   }
 
-  document.querySelectorAll(".map-pin").forEach((pin) => {
+  document.querySelectorAll(".atlas-pin").forEach((pin) => {
     const isVisible = visibleSpotIds.includes(pin.dataset.spotId);
-    pin.classList.toggle("hidden", !isVisible);
+    pin.hidden = !isVisible;
     pin.disabled = !isVisible;
   });
 }
@@ -2315,7 +2333,7 @@ function renderAll() {
 
 function navigateTo(target) {
   document.querySelectorAll(".nav-item").forEach((item) => {
-    const active = item.dataset.target === target;
+    const active = item.dataset.target === (target === "deeds" ? "map" : target);
     item.classList.toggle("active", active);
     if (active) item.setAttribute("aria-current", "page");
     else item.removeAttribute("aria-current");
@@ -2326,15 +2344,12 @@ function navigateTo(target) {
   const dock = document.getElementById("lakeDock");
   if (target === "today") document.querySelector("#screen-today .hero-panel").append(dock);
   else document.querySelector("main").prepend(dock);
+  if (target !== "deeds") deedOrigin = null;
+  document.getElementById("screen-deeds").classList.toggle("from-map", Boolean(deedOrigin));
   if (target === "deeds") renderDeeds();
   else if (deedSession) closeDeedPage();
 
   refreshBackdrop();
-
-  if (target === "map" && typeof currentMapMode !== "undefined" && currentMapMode === "osm") {
-    const spot = data.spots[state.selectedSpot] || data.spots["east-lake"];
-    renderEmbeddedOsmTiles(spot);
-  }
 }
 
 document.querySelectorAll(".nav-item").forEach((button) => {
@@ -2379,188 +2394,9 @@ document.querySelectorAll(".nav-item").forEach((button) => {
   }
 })();
 
-document.querySelectorAll(".map-pin").forEach((pin) => {
+document.querySelectorAll(".atlas-pin").forEach((pin) => {
   pin.addEventListener("click", () => renderSpot(pin.dataset.spotId));
 });
-
-let selectedMapDeedKey = "release-fish";
-
-function selectMapDeed(deedKey) {
-  selectedMapDeedKey = deedKey || "release-fish";
-  document.querySelectorAll(".deck-deed-btn").forEach((button) => {
-    button.classList.toggle("active", button.dataset.deed === selectedMapDeedKey);
-  });
-}
-
-function executeMapDeed(deedKey, customX, customY) {
-  const spot = data.spots[state.selectedSpot] || data.spots["east-lake"];
-  const overlay = document.getElementById("mapAnimOverlay");
-  const worldMap = document.getElementById("worldMapSurface") || document.querySelector(".world-map");
-  const activePin = document.querySelector(`.map-pin[data-spot-id="${state.selectedSpot}"]`);
-
-  let posX = 160;
-  let posY = 120;
-  if (typeof customX === "number" && typeof customY === "number") {
-    posX = customX;
-    posY = customY;
-  } else if (activePin && worldMap) {
-    const mapRect = worldMap.getBoundingClientRect();
-    const pinRect = activePin.getBoundingClientRect();
-    posX = pinRect.left - mapRect.left + pinRect.width / 2;
-    posY = pinRect.top - mapRect.top + pinRect.height / 2;
-  }
-
-  // Audio feedback
-  if (deedKey === "release-fish") {
-    playWaterSplash();
-    window.setTimeout(playZenChime, 250);
-  } else {
-    playZenChime();
-  }
-
-  // Animation visual in overlay
-  if (overlay) {
-    if (deedKey === "release-fish") {
-      const koi = document.createElement("div");
-      koi.className = "map-koi-sprite";
-      koi.style.left = `${posX - 28}px`;
-      koi.style.top = `${posY - 28}px`;
-      koi.innerHTML = `
-        <svg viewBox="0 0 60 40" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;">
-          <path d="M12 20 C18 10 38 12 48 20 C38 28 18 30 12 20 Z" fill="#e0533c"/>
-          <path d="M22 14 C28 17 32 17 38 15 C34 22 26 23 22 14 Z" fill="#ffffff" opacity="0.85"/>
-          <circle cx="44" cy="18" r="2" fill="#1b0805"/>
-          <circle cx="44.5" cy="17.5" r="0.6" fill="#fff"/>
-          <path d="M14 20 L2 12 L6 20 L2 28 Z" fill="#e6a15c"/>
-          <path d="M28 13 C32 8 36 8 38 12 Z" fill="#fca311" opacity="0.8"/>
-          <path d="M28 27 C32 32 36 32 38 28 Z" fill="#fca311" opacity="0.8"/>
-        </svg>
-      `;
-      overlay.appendChild(koi);
-      window.setTimeout(() => koi.remove(), 3500);
-
-      [0, 280, 560].forEach((delay) => {
-        window.setTimeout(() => {
-          const rip = document.createElement("div");
-          rip.className = "map-water-ripple";
-          rip.style.left = `${posX}px`;
-          rip.style.top = `${posY}px`;
-          overlay.appendChild(rip);
-          window.setTimeout(() => rip.remove(), 2300);
-        }, delay);
-      });
-    } else if (deedKey === "light-lantern") {
-      state.lightsReleased = (state.lightsReleased ?? 0) + 1;
-      renderStats();
-      const lantern = document.createElement("div");
-      lantern.className = "map-lantern-sprite";
-      lantern.style.left = `${posX}px`;
-      lantern.style.top = `${posY}px`;
-      lantern.innerHTML = `<span style="font-size: 2.2rem; filter: drop-shadow(0 0 10px #ffd97d);">🏮</span>`;
-      overlay.appendChild(lantern);
-      window.setTimeout(() => lantern.remove(), 3700);
-    } else if (deedKey === "feed-birds") {
-      const bird = document.createElement("div");
-      bird.className = "map-bird-sprite";
-      bird.style.left = `${posX}px`;
-      bird.style.top = `${posY}px`;
-      bird.innerHTML = `<span style="font-size: 2rem; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.3));">🕊️</span>`;
-      overlay.appendChild(bird);
-      window.setTimeout(() => bird.remove(), 3300);
-    } else if (deedKey === "plant-tree") {
-      const tree = document.createElement("div");
-      tree.className = "map-tree-sprite";
-      tree.style.left = `${posX}px`;
-      tree.style.top = `${posY}px`;
-      tree.innerHTML = `<span style="font-size: 2.4rem; filter: drop-shadow(0 2px 8px rgba(0,0,0,0.3));">🌱</span>`;
-      overlay.appendChild(tree);
-      window.setTimeout(() => tree.remove(), 3100);
-    }
-
-    const toast = document.createElement("div");
-    toast.className = "map-merit-toast";
-    toast.style.left = `${posX}px`;
-    toast.style.top = `${posY}px`;
-    const dict = dictionary();
-    const meritTitles = {
-      "release-fish": dict.deckDeedFish || "善念放生",
-      "light-lantern": dict.deckDeedLantern || "祈福心灯",
-      "feed-birds": dict.deckDeedBirds || "慈心喂鸟",
-      "plant-tree": dict.deckDeedTree || "共植绿树"
-    };
-    toast.textContent = `${meritTitles[deedKey] || "善行圆满"} · 功德 +5`;
-    overlay.appendChild(toast);
-    window.setTimeout(() => toast.remove(), 2700);
-  }
-
-  spot.ripples = (spot.ripples || 1000) + 1;
-  if (spot.journey) {
-    state.mapJourneys = state.mapJourneys || {};
-    state.mapJourneys[state.selectedSpot] = Number(state.mapJourneys[state.selectedSpot] || 0) + 1;
-    renderLocationJourneys();
-  }
-  const ripplesEl = document.getElementById("spotRipples");
-  if (ripplesEl) {
-    ripplesEl.textContent = `${spot.ripples.toLocaleString()} ripples`;
-    ripplesEl.classList.remove("ripple-bounce");
-    void ripplesEl.offsetWidth;
-    ripplesEl.classList.add("ripple-bounce");
-    window.setTimeout(() => ripplesEl.classList.remove("ripple-bounce"), 450);
-  }
-
-  const performBtn = document.getElementById("performMapDeedBtn");
-  updateKarma(5, performBtn);
-  logActivity("deed");
-  showActionWhisper("deedReflections");
-
-  // Globe auroral pulse
-  if (window.triggerGlobePulse) {
-    window.triggerGlobePulse(posX, posY);
-  }
-
-  // Prepend to live kindness stream
-  if (typeof liveKindnessFeed !== "undefined") {
-    const dict = dictionary();
-    const actionName = (dict["deckDeed" + deedKey.charAt(0).toUpperCase() + deedKey.slice(1).replace(/-([a-z])/g, (_, c) => c.toUpperCase())] || deedKey).toLowerCase();
-    liveKindnessFeed.unshift({
-      loc: spot.name,
-      action: actionName,
-      time: "just now"
-    });
-    if (typeof updateLiveStreamDisplay === "function") {
-      updateLiveStreamDisplay();
-    }
-  }
-
-  saveState();
-}
-
-function setupMapDeck() {
-  const deckBtns = document.querySelectorAll(".deck-deed-btn");
-  deckBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      selectMapDeed(btn.dataset.deed || "release-fish");
-    });
-  });
-
-  const performBtn = document.getElementById("performMapDeedBtn");
-  if (performBtn) {
-    performBtn.addEventListener("click", () => {
-      executeMapDeed(selectedMapDeedKey);
-    });
-  }
-
-  const worldMap = document.getElementById("worldMapSurface");
-  if (worldMap) {
-    worldMap.addEventListener("click", (event) => {
-      if (event.target.closest(".map-pin")) return;
-      const rect = worldMap.getBoundingClientRect();
-      const clickX = event.clientX - rect.left;
-      const clickY = event.clientY - rect.top;
-      executeMapDeed(selectedMapDeedKey, clickX, clickY);
-    });
-  }
-}
 
 function setupLocationJourneys() {
   const grid = document.getElementById("worldJourneyGrid");
@@ -2571,15 +2407,15 @@ function setupLocationJourneys() {
     const spot = spotId ? data.spots[spotId] : null;
     if (!spot) return;
     renderSpot(spotId);
-    selectMapDeed(spot.deedKey || "release-fish");
-    document.getElementById("mapModeOsmBtn")?.click();
+    showWaters(true, spot);
     renderLocationJourneys();
-    card.focus();
-    if (typeof playZenChime === "function") playZenChime();
+    document.getElementById("spotActionBtn").focus();
+    document.querySelector(".atlas-map").scrollIntoView({block:"start"});
   });
 }
 
-function openMatchingDeed(id) {
+function openMatchingDeed(id, origin = null) {
+  deedOrigin = origin;
   const deed = data.deeds.find(item => item.id === id);
   if (!deed) return;
   document.getElementById("deedSearchInput").value = "";
@@ -2593,13 +2429,29 @@ function openMatchingDeed(id) {
   saveState();
   navigateTo("deeds");
   focusDeedStage();
+  if (origin) window.scrollTo({ top: 0, behavior: "instant" });
 }
 
 document.getElementById("spotActionBtn").addEventListener("click", () => {
   const spot = data.spots[state.selectedSpot] || data.spots["east-lake"];
-  openMatchingDeed(spot.deedId);
+  if (waterMode && !waterMap.valid) return;
+  const id = waterMode ? "release-fish" : spot.deedId;
+  openMatchingDeed(id, {
+    id, name: document.getElementById("spotName").textContent,
+    water: waterMode ? waterMap.selection : null,
+    journey: waterMode && waterMap.selection.spot === spot && spot.journey ? state.selectedSpot : null
+  });
 });
-document.getElementById("beginKindness").addEventListener("click", () => openMatchingDeed(selectedPlace));
+document.getElementById("beginKindness").addEventListener("click", () => {
+  if (selectedPlace === "release-fish") {
+    navigateTo("map");
+    showWaters(true);
+    document.getElementById("mapModeOsmBtn").focus({preventScroll: true});
+    window.scrollTo({top: 0, behavior: "instant"});
+  } else {
+    openMatchingDeed(selectedPlace);
+  }
+});
 
 document.getElementById("reflectToday").addEventListener("click", () => {
   navigateTo("today");
@@ -2727,315 +2579,6 @@ document.getElementById("deleteDataButton").addEventListener("click", () => {
   renderAll();
 });
 
-// --- OpenStreetMap Live Sanctuary Cartography ---
-function setupLiveMap() {
-  const liveMapDialog = document.getElementById("liveMapDialog");
-  const openBtn = document.getElementById("openLiveMapBtn");
-  const closeBtn = document.getElementById("closeLiveMapBtn");
-  const closeTopBtn = document.getElementById("closeLiveMapTopBtn");
-  const zoomInBtn = document.getElementById("liveMapZoomIn");
-  const zoomOutBtn = document.getElementById("liveMapZoomOut");
-  const tilesContainer = document.getElementById("liveMapTiles");
-  const dedicateBtn = document.getElementById("dedicateLiveRippleBtn");
-
-  if (!liveMapDialog) return;
-
-  let currentZoom = 14;
-
-  function renderTiles(spot) {
-    if (!spot || !tilesContainer) return;
-    const lat = spot.lat || 30.5539;
-    const lng = spot.lng || 114.3644;
-    const z = currentZoom;
-
-    // Convert lat/lng to OpenStreetMap slippy tile numbers
-    const n = Math.pow(2, z);
-    const tileX = Math.floor(((lng + 180) / 360) * n);
-    const latRad = (lat * Math.PI) / 180;
-    const tileY = Math.floor(
-      ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n
-    );
-
-    const tileUrlTemplate = window.FOOBOW_MAP_TILE_URL || "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
-    const isLightMode = (state.theme === "light") || document.body.classList.contains("theme-light");
-
-    tilesContainer.innerHTML = "";
-    // Create 3x3 grid around the center tile
-    for (let dy = -1; dy <= 1; dy++) {
-      for (let dx = -1; dx <= 1; dx++) {
-        const tx = tileX + dx;
-        const ty = tileY + dy;
-        const img = document.createElement("img");
-        img.className = "osm-tile";
-        img.alt = `Tile ${z}/${tx}/${ty}`;
-        img.loading = "lazy";
-        img.crossOrigin = "anonymous";
-        img.referrerPolicy = "no-referrer-when-downgrade";
-        img.src = tileUrlTemplate.replace("{z}", z).replace("{x}", tx).replace("{y}", ty);
-        img.onerror = () => {
-          // Graceful Buddhist sanctuary vector parchment fallback when offline or external network fails
-          img.src = isLightMode
-            ? `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><rect width="256" height="256" fill="%23f7f3eb" stroke="%23e4dac9"/><circle cx="128" cy="128" r="90" fill="none" stroke="%23dfd4c0" stroke-width="1.5" stroke-dasharray="4 4"/><circle cx="128" cy="128" r="50" fill="none" stroke="%23dfd4c0" stroke-width="1"/><path d="M 0,128 Q 64,110 128,128 T 256,128" fill="none" stroke="%23d8c8ae" stroke-width="1"/><text x="128" y="136" font-family="serif" font-size="20" fill="%23c69b3f" text-anchor="middle">🪷</text><text x="128" y="240" font-family="sans-serif" font-size="9" fill="%239e9484" text-anchor="middle">OSM Sanctuary · ${z}/${tx}/${ty}</text></svg>`
-            : `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><rect width="256" height="256" fill="%23052f31" stroke="%230e5254"/><circle cx="128" cy="128" r="90" fill="none" stroke="%231a696c" stroke-width="1.5" stroke-dasharray="4 4"/><circle cx="128" cy="128" r="50" fill="none" stroke="%231a696c" stroke-width="1"/><text x="128" y="136" font-family="serif" font-size="22" fill="%23efc978" text-anchor="middle">🪷</text><text x="128" y="240" font-family="sans-serif" font-size="9" fill="%2370d6b0" text-anchor="middle">OSM Sanctuary · ${z}/${tx}/${ty}</text></svg>`;
-        };
-        tilesContainer.appendChild(img);
-      }
-    }
-  }
-
-  function updateLiveMapModal() {
-    const spot = data.spots[state.selectedSpot] || data.spots["east-lake"];
-    currentZoom = spot.zoom || 14;
-
-    const title = document.getElementById("liveMapTitle");
-    const ripples = document.getElementById("liveMapRipples");
-    const coords = document.getElementById("liveMapCoords");
-    const desc = document.getElementById("liveMapDesc");
-
-    if (title) title.textContent = spot.sanctuary || spot.name;
-    if (ripples) ripples.textContent = `${(spot.ripples || 1280).toLocaleString()} ripples dedicated`;
-    if (coords) coords.textContent = `📍 ${spot.coordinates || "30.5539° N, 114.3644° E"}`;
-    if (desc) desc.textContent = spot.environment || spot.text;
-
-    renderTiles(spot);
-  }
-
-  if (openBtn) {
-    openBtn.addEventListener("click", () => {
-      updateLiveMapModal();
-      if (typeof liveMapDialog.showModal === "function") {
-        liveMapDialog.showModal();
-      } else {
-        liveMapDialog.setAttribute("open", "");
-      }
-    });
-  }
-
-  function closeLiveMap() {
-    if (typeof liveMapDialog.close === "function") {
-      liveMapDialog.close();
-    } else {
-      liveMapDialog.removeAttribute("open");
-    }
-  }
-
-  if (closeBtn) closeBtn.addEventListener("click", closeLiveMap);
-  if (closeTopBtn) closeTopBtn.addEventListener("click", closeLiveMap);
-
-  if (zoomInBtn) {
-    zoomInBtn.addEventListener("click", () => {
-      if (currentZoom < 18) {
-        currentZoom++;
-        const spot = data.spots[state.selectedSpot] || data.spots["east-lake"];
-        renderTiles(spot);
-      }
-    });
-  }
-
-  if (zoomOutBtn) {
-    zoomOutBtn.addEventListener("click", () => {
-      if (currentZoom > 4) {
-        currentZoom--;
-        const spot = data.spots[state.selectedSpot] || data.spots["east-lake"];
-        renderTiles(spot);
-      }
-    });
-  }
-
-  if (dedicateBtn) {
-    dedicateBtn.addEventListener("click", () => {
-      const spot = data.spots[state.selectedSpot] || data.spots["east-lake"];
-      spot.ripples = (spot.ripples || 1280) + 1;
-      state.karma += 1;
-      pushActivity(`Dedicated a ripple of kindness to ${spot.name}`);
-
-      const ripples = document.getElementById("liveMapRipples");
-      if (ripples) ripples.textContent = `${spot.ripples.toLocaleString()} ripples dedicated`;
-      const spotRipples = document.getElementById("spotRipples");
-      if (spotRipples) spotRipples.textContent = `${spot.ripples.toLocaleString()} ripples`;
-
-      saveState();
-      renderToday();
-      renderMap();
-      renderProfile();
-
-      showActionWhisper(`Dedicated a ripple of kindness to ${spot.name} (+1 karma)`);
-    });
-  }
-}
-
-let currentMapMode = "global";
-let embeddedOsmZoom = 14;
-
-function renderEmbeddedOsmTiles(spot) {
-  const container = document.getElementById("embeddedOsmTiles");
-  if (!spot || !container) return;
-  const lat = spot.lat || 30.5539;
-  const lng = spot.lng || 114.3644;
-  const z = embeddedOsmZoom;
-
-  const n = Math.pow(2, z);
-  const tileX = Math.floor(((lng + 180) / 360) * n);
-  const latRad = (lat * Math.PI) / 180;
-  const tileY = Math.floor(
-    ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n
-  );
-
-  const tileUrlTemplate = window.FOOBOW_MAP_TILE_URL || "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
-  const isLightMode = (state.theme === "light") || document.body.classList.contains("theme-light");
-
-  container.innerHTML = "";
-  for (let dy = -1; dy <= 1; dy++) {
-    for (let dx = -1; dx <= 1; dx++) {
-      const tx = tileX + dx;
-      const ty = tileY + dy;
-      const img = document.createElement("img");
-      img.className = "embedded-osm-tile";
-      img.alt = `Tile ${z}/${tx}/${ty}`;
-      img.loading = "lazy";
-      img.crossOrigin = "anonymous";
-      img.referrerPolicy = "no-referrer-when-downgrade";
-      img.src = tileUrlTemplate.replace("{z}", z).replace("{x}", tx).replace("{y}", ty);
-      img.onerror = () => {
-        img.src = isLightMode
-          ? `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><rect width="256" height="256" fill="%23f7f3eb" stroke="%23e4dac9"/><circle cx="128" cy="128" r="90" fill="none" stroke="%23dfd4c0" stroke-width="1.5" stroke-dasharray="4 4"/><circle cx="128" cy="128" r="50" fill="none" stroke="%23dfd4c0" stroke-width="1"/><path d="M 0,128 Q 64,110 128,128 T 256,128" fill="none" stroke="%23d8c8ae" stroke-width="1"/><text x="128" y="136" font-family="serif" font-size="20" fill="%23c69b3f" text-anchor="middle">🪷</text><text x="128" y="240" font-family="sans-serif" font-size="9" fill="%239e9484" text-anchor="middle">OSM Sanctuary · ${z}/${tx}/${ty}</text></svg>`
-          : `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><rect width="256" height="256" fill="%23052f31" stroke="%230e5254"/><circle cx="128" cy="128" r="90" fill="none" stroke="%231a696c" stroke-width="1.5" stroke-dasharray="4 4"/><circle cx="128" cy="128" r="50" fill="none" stroke="%231a696c" stroke-width="1"/><text x="128" y="136" font-family="serif" font-size="22" fill="%23efc978" text-anchor="middle">🪷</text><text x="128" y="240" font-family="sans-serif" font-size="9" fill="%2370d6b0" text-anchor="middle">OSM Sanctuary · ${z}/${tx}/${ty}</text></svg>`;
-      };
-      container.appendChild(img);
-    }
-  }
-}
-
-function setupEmbeddedMapMode() {
-  const globalBtn = document.getElementById("mapModeGlobalBtn");
-  const osmBtn = document.getElementById("mapModeOsmBtn");
-  const globeWrap = document.getElementById("mapGlobalGlobeWrap");
-  const osmViewport = document.getElementById("embeddedOsmViewport");
-  const zoomIn = document.getElementById("osmZoomInBtn");
-  const zoomOut = document.getElementById("osmZoomOutBtn");
-
-  function setMode(mode) {
-    currentMapMode = mode;
-    if (globalBtn) globalBtn.classList.toggle("active", mode === "global");
-    if (osmBtn) osmBtn.classList.toggle("active", mode === "osm");
-    if (globeWrap) globeWrap.hidden = (mode === "osm");
-    if (osmViewport) osmViewport.hidden = (mode !== "osm");
-
-    if (mode === "osm") {
-      const spot = data.spots[state.selectedSpot] || data.spots["east-lake"];
-      embeddedOsmZoom = spot.zoom || 14;
-      renderEmbeddedOsmTiles(spot);
-    }
-  }
-
-  if (globalBtn) globalBtn.addEventListener("click", () => setMode("global"));
-  if (osmBtn) osmBtn.addEventListener("click", () => setMode("osm"));
-
-  const quickChips = document.querySelectorAll(".sanctuary-quick-chip");
-  quickChips.forEach((chip) => {
-    chip.addEventListener("click", () => {
-      const spotId = chip.dataset.spotId;
-      if (!spotId || !data.spots[spotId]) return;
-      renderSpot(spotId);
-      if (typeof playZenChime === "function") playZenChime();
-      if (typeof spawnFloatingMerit === "function") {
-        spawnFloatingMerit(chip, `📍 ${data.spots[spotId].name.split(",")[0]}`);
-      }
-    });
-  });
-
-  if (zoomIn) {
-    zoomIn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (embeddedOsmZoom < 18) {
-        embeddedOsmZoom++;
-        const spot = data.spots[state.selectedSpot] || data.spots["east-lake"];
-        renderEmbeddedOsmTiles(spot);
-      }
-    });
-  }
-
-  if (zoomOut) {
-    zoomOut.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (embeddedOsmZoom > 4) {
-        embeddedOsmZoom--;
-        const spot = data.spots[state.selectedSpot] || data.spots["east-lake"];
-        renderEmbeddedOsmTiles(spot);
-      }
-    });
-  }
-
-  // Interactive mouse & touch panning for OpenStreetMap sanctuary tiles
-  let isOsmDragging = false;
-  let osmStartX = 0;
-  let osmStartY = 0;
-
-  if (osmViewport) {
-    osmViewport.style.cursor = "grab";
-
-    osmViewport.addEventListener("mousedown", (e) => {
-      if (e.target.closest(".embedded-osm-controls")) return;
-      isOsmDragging = true;
-      osmStartX = e.clientX;
-      osmStartY = e.clientY;
-      osmViewport.style.cursor = "grabbing";
-    });
-
-    window.addEventListener("mousemove", (e) => {
-      if (!isOsmDragging) return;
-      const dx = e.clientX - osmStartX;
-      const dy = e.clientY - osmStartY;
-      if (Math.hypot(dx, dy) > 22) {
-        osmStartX = e.clientX;
-        osmStartY = e.clientY;
-        const spot = data.spots[state.selectedSpot] || data.spots["east-lake"];
-        const factor = 360 / Math.pow(2, embeddedOsmZoom + 8);
-        spot.lng = (spot.lng || 114.3644) - dx * factor;
-        spot.lat = Math.max(-85, Math.min(85, (spot.lat || 30.5539) + dy * factor));
-        renderEmbeddedOsmTiles(spot);
-        const coordsEl = document.getElementById("spotCoords");
-        if (coordsEl) {
-          coordsEl.textContent = `📍 ${spot.lat.toFixed(4)}° N, ${spot.lng.toFixed(4)}° E`;
-        }
-      }
-    });
-
-    window.addEventListener("mouseup", () => {
-      if (isOsmDragging) {
-        isOsmDragging = false;
-        osmViewport.style.cursor = "grab";
-      }
-    });
-
-    osmViewport.addEventListener("touchstart", (e) => {
-      if (e.target.closest(".embedded-osm-controls") || !e.touches[0]) return;
-      isOsmDragging = true;
-      osmStartX = e.touches[0].clientX;
-      osmStartY = e.touches[0].clientY;
-    }, { passive: true });
-
-    window.addEventListener("touchmove", (e) => {
-      if (!isOsmDragging || !e.touches[0]) return;
-      const dx = e.touches[0].clientX - osmStartX;
-      const dy = e.touches[0].clientY - osmStartY;
-      if (Math.hypot(dx, dy) > 22) {
-        osmStartX = e.touches[0].clientX;
-        osmStartY = e.touches[0].clientY;
-        const spot = data.spots[state.selectedSpot] || data.spots["east-lake"];
-        const factor = 360 / Math.pow(2, embeddedOsmZoom + 8);
-        spot.lng = (spot.lng || 114.3644) - dx * factor;
-        spot.lat = Math.max(-85, Math.min(85, (spot.lat || 30.5539) + dy * factor));
-        renderEmbeddedOsmTiles(spot);
-      }
-    }, { passive: true });
-
-    window.addEventListener("touchend", () => {
-      isOsmDragging = false;
-    }, { passive: true });
-  }
-}
-
 function updateDeedFilterEdge() {
   const row = document.getElementById("deedCategoryRow");
   row.toggleAttribute("data-more", row.scrollWidth - row.scrollLeft > row.clientWidth + 1);
@@ -3047,6 +2590,7 @@ function setupDeedStudio() {
   new ResizeObserver(updateDeedFilterEdge).observe(filters);
   document.getElementById("performRitual").addEventListener("click", recordSelectedDeed);
   document.getElementById("browseDeeds").addEventListener("click", () => {
+    document.getElementById("screen-deeds").classList.remove("from-map");
     const chosen = document.querySelector("#deedList .deed-item.selected");
     chosen?.focus({ preventScroll: true });
     chosen?.scrollIntoView({ block: "center" });
@@ -4100,130 +3644,7 @@ function setupSkyLanterns() {
   };
 }
 
-// --- 3. LIVE MAP KINDNESS STREAM & GLOBE AURORAL PARTICLES ----------------
-let liveKindnessFeed = [
-  { loc: "East Lake, Wuhan", action: "released 28 digital koi", time: "1m ago" },
-  { loc: "Arashiyama, Kyoto", action: "planted 15 bamboo shoots", time: "3m ago" },
-  { loc: "Ganga Ghat, Varanasi", action: "floated 42 prayer diyas", time: "5m ago" },
-  { loc: "Mahabodhi, Bodh Gaya", action: "completed 108 mindful breaths", time: "7m ago" },
-  { loc: "Bodleian, Oxford", action: "dedicated 12 study blessings", time: "9m ago" },
-  { loc: "Nara Deer Park", action: "shared quiet peace with wildlife", time: "12m ago" }
-];
-let liveFeedIndex = 0;
-
-function updateLiveStreamDisplay() {
-  const streamText = document.getElementById("mapStreamText");
-  if (!streamText) return;
-  const item = liveKindnessFeed[liveFeedIndex % liveKindnessFeed.length];
-  streamText.textContent = `${item.loc}: ${item.action} · ${item.time}`;
-  streamText.style.animation = "none";
-  void streamText.offsetWidth;
-  streamText.style.animation = "tickerFade 6s ease-in-out infinite";
-}
-
-function setupMapKindnessStream() {
-  updateLiveStreamDisplay();
-  setInterval(() => {
-    liveFeedIndex = (liveFeedIndex + 1) % liveKindnessFeed.length;
-    updateLiveStreamDisplay();
-  }, 5500);
-}
-
-// Globe Auroral Particle Canvas
-let globePulses = [];
-
-function setupGlobeParticlesCanvas() {
-  const canvas = document.getElementById("globeParticlesCanvas");
-  const surface = document.getElementById("worldMapSurface");
-  if (!canvas || !surface) return;
-
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-
-  let width = 0;
-  let height = 0;
-  let dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-  function resize() {
-    const rect = surface.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return;
-    width = rect.width;
-    height = rect.height;
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.scale(dpr, dpr);
-  }
-
-  resize();
-  window.addEventListener("resize", resize);
-
-  // Subtle kindness celestial dust particles
-  const particles = Array.from({ length: 18 }, () => ({
-    x: Math.random(),
-    y: Math.random(),
-    vx: (Math.random() - 0.5) * 0.0003,
-    vy: (Math.random() - 0.5) * 0.0003,
-    r: 1.2 + Math.random() * 1.8,
-    alpha: 0.15 + Math.random() * 0.35,
-    pulseSpeed: 0.03 + Math.random() * 0.03,
-    phase: Math.random() * Math.PI * 2
-  }));
-
-  window.triggerGlobePulse = function(x, y) {
-    resize();
-    globePulses.push({
-      x,
-      y,
-      r: 5,
-      maxR: 120,
-      alpha: 0.8
-    });
-  };
-
-  function renderGlobe() {
-    ctx.clearRect(0, 0, width, height);
-    const isDark = document.body.classList.contains("dark");
-    const color = isDark ? "239, 201, 120" : "46, 125, 107";
-
-    // Dust particles
-    particles.forEach((p) => {
-      p.x = (p.x + p.vx + 1) % 1;
-      p.y = (p.y + p.vy + 1) % 1;
-      p.phase += p.pulseSpeed;
-      const a = p.alpha + Math.sin(p.phase) * 0.15;
-      ctx.fillStyle = `rgba(${color}, ${Math.max(0, a).toFixed(2)})`;
-      ctx.beginPath();
-      ctx.arc(p.x * width, p.y * height, p.r, 0, Math.PI * 2);
-      ctx.fill();
-    });
-
-    // Auroral ripples from deeds
-    for (let i = globePulses.length - 1; i >= 0; i--) {
-      const pulse = globePulses[i];
-      pulse.r += 1.6;
-      const progress = pulse.r / pulse.maxR;
-      const a = pulse.alpha * (1 - progress);
-
-      if (progress >= 1 || a <= 0.01) {
-        globePulses.splice(i, 1);
-        continue;
-      }
-
-      ctx.beginPath();
-      ctx.arc(pulse.x, pulse.y, pulse.r, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(239, 201, 120, ${a.toFixed(2)})`;
-      ctx.lineWidth = 2;
-      ctx.stroke();
-    }
-
-    requestAnimationFrame(renderGlobe);
-  }
-
-  renderGlobe();
-}
-
-// A direct link only chooses the initial page. It never records an action.
+// Retired gallery deep links now open the map.
 const initialView = new URLSearchParams(window.location.search);
 if (initialView.get("view") === "deeds") {
   const requested = data.deeds.find(deed => deed.id === initialView.get("deed"));
@@ -4236,9 +3657,6 @@ if (initialView.get("view") === "deeds") {
 }
 
 setupBlessings();
-setupLiveMap();
-setupEmbeddedMapMode();
-setupMapDeck();
 setupLocationJourneys();
 setupDeedStudio();
 setupImpactDialog();
@@ -4249,18 +3667,13 @@ setupWaterRipples();
 setupAccountAuth();
 setupRedesignInteractions();
 setupSkyLanterns();
-setupMapKindnessStream();
-setupGlobeParticlesCanvas();
-// Public landing links can open the ritual gallery directly without creating
-// a second router or duplicating any ritual state.
 if (initialView.get("view") === "deeds") {
   navigateTo("deeds");
-} else if (initialView.get("view") === "rituals") {
-  navigateTo("blessings");
-  const target = document.getElementById("games-gallery-title");
-  target.focus({ preventScroll: true });
-  target.scrollIntoView({ block: "center" });
+} else if (["map","rituals","water"].includes(initialView.get("view"))) {
+  navigateTo("map");
+  if (initialView.get("view") === "water") showWaters(true);
 }
+
 setupBackdrop();
 
 function getBackdropCdn() {

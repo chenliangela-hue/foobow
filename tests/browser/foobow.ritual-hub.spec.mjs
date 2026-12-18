@@ -184,11 +184,10 @@ test.skip("Quiet Moments responds to mood, locale, and lantern choice", async ({
   await expect.poll(() => page.evaluate(() => localStorage.getItem("foobow.lovingKindnessLantern.v1"))).toBe("1");
 });
 
-test("landing deep link opens the Quiet Moments hub", async ({ page }) => {
-  await page.goto(`${appUrl}?view=rituals`);
-  await expect(page.locator("#screen-blessings")).toBeVisible();
-  await expect(page.locator(".games-gallery")).toBeVisible();
-  await expect(page.locator(".top-nav-item[data-target=blessings]")).toHaveClass(/active/);
+test("retired links return to the map", async ({ page }) => {
+  await page.goto(appUrl + "?view=rituals");
+  await expect(page.locator("#screen-map")).toBeVisible();
+  await expect(page.locator(".games-gallery")).toHaveCount(0);
 });
 
 test.skip("Gratitude Pebble Garden settles three private good moments", async ({ page }) => {
@@ -268,7 +267,7 @@ test.skip("new peace games localize their hubs and instructions", async ({ page 
 
 test("primary screens fit the viewport", async ({ page }) => {
   await expect(page.locator(".experience-feature")).toBeVisible();
-  for (const target of ["blessings", "map", "deeds", "community", "profile", "today"]) {
+  for (const target of ["map", "community", "profile", "today"]) {
     await page.locator(`.bottom-nav [data-target="${target}"]`).click();
     await expect(page.locator(`#screen-${target}`)).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), target).toBeLessThanOrEqual(1);

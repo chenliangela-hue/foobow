@@ -84,12 +84,8 @@ test("today screen visual baseline", async ({ page }) => {
 test("map exploration visual baseline", async ({ page }) => {
   await page.getByRole("button", { name: "Map" }).click();
   await page.locator("#mapLayerRow").getByRole("button", { name: "Environment" }).click();
-  await page.locator("#globeParticlesCanvas").evaluate((canvas) => {
-    canvas.style.visibility = "hidden";
-  });
   await expect(page.locator("#screen-map")).toHaveScreenshot("map-environment-screen.png", {
     animations: "disabled",
-    mask: [page.locator("#mapKindnessStreamBar")],
     maxDiffPixelRatio: 0.006
   });
 });
@@ -102,16 +98,15 @@ test("real-world journey picker visual baseline", async ({ page }) => {
   });
 });
 
-test("storybook ritual gallery visual baseline", async ({ page }) => {
-  await page.locator('.bottom-nav .nav-item[data-target="blessings"]').click();
-  await expect(page.locator(".games-gallery")).toHaveScreenshot("storybook-ritual-gallery.png", {
-    animations: "disabled",
-    maxDiffPixelRatio: 0.008
+test("deed map visual baseline", async ({ page }) => {
+  await page.locator(".nav-item[data-target=map]").click();
+  await expect(page.locator(".atlas-map")).toHaveScreenshot("deed-map.png", {
+    animations: "disabled", maxDiffPixelRatio: 0.006
   });
 });
 
 test.skip("storybook wooden fish ritual visual baseline", async ({ page }) => {
-  await page.locator('.bottom-nav .nav-item[data-target="blessings"]').click();
+  await page.evaluate(() => window.navigateTo('blessings'));
   await page.locator('.games-gallery [data-play-ritual="muyu"]').click();
   await expect(page.locator("#ritualFocusDialog")).toHaveScreenshot("storybook-wooden-fish.png", {
     animations: "disabled",
@@ -127,7 +122,7 @@ const storybookQuietRituals = [
 
 for (const [ritual, label, snapshot] of storybookQuietRituals) {
   test(`storybook ${label} ritual visual baseline`, async ({ page }) => {
-    await page.locator('.bottom-nav .nav-item[data-target="blessings"]').click();
+    await page.evaluate(() => window.navigateTo('blessings'));
     await page.locator(`.quiet-game[data-play-ritual="${ritual}"]`).evaluate(button => button.click());
     await page.waitForTimeout(600);
     await expect(page.locator("#ritualFocusDialog")).toHaveScreenshot(snapshot, {
@@ -138,7 +133,7 @@ for (const [ritual, label, snapshot] of storybookQuietRituals) {
 }
 
 test.skip("gratitude pebble garden visual baseline", async ({ page }) => {
-  await page.locator('.bottom-nav .nav-item[data-target="blessings"]').click();
+  await page.evaluate(() => window.navigateTo('blessings'));
   await page.locator('.games-gallery [data-play-ritual="gratitudeGarden"]').click();
   await page.locator("#gratitudeMoment1").fill("Warm tea before sunrise");
   await page.locator("#gratitudeMoment2").fill("A kind message from a friend");
@@ -153,7 +148,7 @@ test.skip("gratitude pebble garden visual baseline", async ({ page }) => {
 
 test.skip("kindness quest visual baseline", async ({ page }) => {
   await seedSanctuaryRandom(page);
-  await page.locator('.bottom-nav .nav-item[data-target="blessings"]').click();
+  await page.evaluate(() => window.navigateTo('blessings'));
   await page.locator('#quietMomentsHub [data-play-ritual="kindnessQuest"]').evaluate(button => button.click());
   await page.locator("#drawKindnessQuest").click();
   await page.locator("#kindnessMissionCard").evaluate((card) => card.classList.remove("revealing"));
@@ -164,7 +159,7 @@ test.skip("kindness quest visual baseline", async ({ page }) => {
 });
 
 test.skip("five senses grounding garden visual baseline", async ({ page }) => {
-  await page.locator('.bottom-nav .nav-item[data-target="blessings"]').click();
+  await page.evaluate(() => window.navigateTo('blessings'));
   await page.locator('#quietMomentsHub [data-play-ritual="fiveSenses"]').evaluate(button => button.click());
   await page.locator("#noticeSenseBtn").click();
   await expect(page.locator("#ritualFocusDialog")).toHaveScreenshot("five-senses-garden.png", {
@@ -174,7 +169,7 @@ test.skip("five senses grounding garden visual baseline", async ({ page }) => {
 });
 
 test.skip("loving-kindness lantern journey visual baseline", async ({ page }) => {
-  await page.locator('.bottom-nav .nav-item[data-target="blessings"]').click();
+  await page.evaluate(() => window.navigateTo('blessings'));
   await page.locator('#quietMomentsHub [data-play-ritual="lantern"]').evaluate(button => button.click());
   await page.locator("#offerLanternWish").click();
   await page.locator("#offerLanternWish").click();

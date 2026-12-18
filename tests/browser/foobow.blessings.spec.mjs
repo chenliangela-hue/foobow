@@ -16,9 +16,8 @@ test.beforeEach(async ({ page }) => {
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await page.locator(".app-shell").waitFor();
-  // Enter the Blessings screen via the bottom nav (scoped to avoid the
-  // "Blessings" deed-category filter of the same name).
-  await page.locator('.bottom-nav [data-target="blessings"]').click();
+  // Exercise stored devotional rituals independently of retired gallery navigation.
+  await page.evaluate(() => window.navigateTo('blessings'));
   await expect(page.locator("#screen-blessings")).toHaveClass(/active/);
 });
 
@@ -97,7 +96,7 @@ test("kept blessings and lamps persist across reload", async ({ page }) => {
   await expect(page.locator("#lampCount")).toHaveText("1");
 
   await page.reload();
-  await page.locator('.bottom-nav [data-target="blessings"]').click();
+  await page.evaluate(() => window.navigateTo('blessings'));
   await expect(page.locator("#lampCount")).toHaveText("1");
   await page.locator(".bottom-nav .nav-item[data-target='profile']").click();
   await expect(page.locator(".lamp-item").first()).toBeVisible();

@@ -241,12 +241,12 @@ test("OpenStreetMap sanctuary telemetry, coordinate precision, and tile config a
   assert.match(dataJs, /lat:\s*51\.7548/);
   assert.match(dataJs, /lng:\s*-1\.2544/);
 
-  // Verify slippy tile math and dual-theme fallback SVG
-  assert.match(appJs, /tile\.openstreetmap\.org/);
-  assert.match(appJs, /FOOBOW_MAP_TILE_URL/);
-  assert.match(appJs, /referrerPolicy = "no-referrer-when-downgrade"/);
-  assert.match(appJs, /crossOrigin = "anonymous"/);
-  assert.match(appJs, /%23f7f3eb/); // light mode parchment
-  assert.match(appJs, /%23052f31/); // dark mode sanctuary
+  const tiles = await read("prototype/app/water-map.js");
+  assert.match(appJs, /createWaterMap/);
+  assert.match(tiles, /tile\.openstreetmap\.org/);
+  assert.match(tiles, /FOOBOW_MAP_TILE_URL/);
+  assert.match(tiles, /referrerPolicy = "strict-origin-when-cross-origin"/);
+  assert.match(tiles, /crossOrigin = "anonymous"/);
+  assert.match(tiles, /waterOffline/);
 });
 
