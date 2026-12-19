@@ -45,7 +45,7 @@ h1 em { display: block; color: #326553; }
 .offering { position: absolute; left: 53%; bottom: 8%; transform: translateX(-50%); }
 #offer { min-height: 46px; gap: .55rem; border-radius: 99px; padding: .6rem 1.2rem; background: #fffcf0; font-size: 1rem; font-weight: 550; }
 #offer:hover { background: #fff; }
-#lakeScene { position: absolute; width: 15rem; height: 9rem; bottom: calc(8% + 2.3rem); left: 53%; transform: translateX(-50%); pointer-events: none; }
+#lakeScene { position: absolute; width: min(15rem,100%); aspect-ratio:5/3; bottom: calc(8% + 2.3rem); left: 53%; transform: translateX(-50%); pointer-events: none; }
 #lakeScene canvas { width: 100%; height: 100%; }
 .phrase-rotator { position: absolute; width: min(24rem,90vw); bottom: calc(100% + 8.4rem); left: 50%; transform: translateX(-50%); padding: 1rem; background: #fff9ed; font-size: 1rem; text-align: center; border-radius: 1rem; }
 #phraseZh, .zh, .gate-zh, #coupletTagline { font: 500 1.4rem/1.65 var(--serif); }
@@ -75,6 +75,7 @@ main > section.final-cta { padding-block: 0 5rem; }
 h1:is(:lang(th),:lang(ja),:lang(zh-Hans)) { font-size: clamp(2.5rem, 5.35vw, 7rem); line-height: 1.24; }
 @media (min-width: 711px) and (max-width: 1380px) {
   .offering, #lakeScene { left: 73%; }
+  #lakeScene { max-width:54%; }
   .phrase-rotator { width: 35vw; }
 }
 @media (max-width: 1100px) {

@@ -161,7 +161,7 @@ main > .song-dock:has([aria-pressed=false]) { display: none; }
 #spotActionBtn:disabled {opacity:.55;cursor:default;}
 @media(max-width:650px) {
   .water-frame { height:clamp(13rem,31dvh,22rem); }
-  #screen-map .atlas-map:has(#mapModeOsmBtn[aria-pressed=true]) h2 {display:none;}
+  #screen-map .geographic h2 {font-size:1.55rem;}
   #screen-map .spot-detail:has(#spotActionBtn) {gap:.5rem;}
   #screen-map .spot-detail h3 {font-size:1.4rem;}
   #screen-map .spot-detail p, #waterHelp {font-size:.92rem;}
