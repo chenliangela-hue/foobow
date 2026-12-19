@@ -10,13 +10,15 @@ The map is Foobow's primary exploration surface. It must support calm discovery,
 - Mapbox: best polished mobile SDKs, styled maps, performant clustering, and enterprise support, but account setup may require billing information.
 - Google Maps Platform: strongest global POI familiarity and geocoding ecosystem, but visual differentiation and cost control require care.
 
-## Recommended MVP Direction
+## Desktop reset decision
 
-Use OpenStreetMap-derived tiles with MapLibre/Leaflet for the first no-credit-card MVP. This lets Foobow keep moving without Mapbox billing friction while preserving an open, popular map stack.
+Keep the existing visible-tile browser renderer outside mainland China. The region selector can switch to a list of public places with an explicit external Baidu search link. This uses the public place name only, without device location, custom points or private drafts. The chosen region is a browser preference (foobow.region, world or cn). Switching to mainland mode removes visible OSM tiles and suppresses further tile requests. Clearing site storage resets the preference. Never treat UI language as location.
 
-Use Mapbox later only if budget allows and the app needs premium styled maps, native clustering support, or enterprise-grade hosted tile reliability.
+Embedded mainland mapping remains gated by [#135](https://github.com/chenliangela-hue/foobow/issues/135). Verify no-spend authorization, allowed origins, provider attribution, [JSAPI 4.0](https://lbsyun.baidu.com/docs/jsapi/jsapi4/guide/concepts/load), supported [coordinate conversion](https://lbsyun.baidu.com/docs/jsapi/jsapi4/guide/concept/coord), and reachability in mainland China. Keep keys out of the tree. Release only after known points line up. Use the list if the provider fails. Never send private coordinates to an external search URL.
 
-Important constraint: OpenStreetMap data is free, but the public `tile.openstreetmap.org` servers are best-effort community infrastructure. Production traffic should use a compliant hosted OSM-derived tile provider or self-hosted tiles before launch.
+The new markers are approximate public WGS84 reference points for East Lake (existing map preset), [Mo Hill](https://mapcarta.com/zh/W236231355) and [Guiyuan Temple](https://mapcarta.com/W132728732). Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Respect the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/), no prefetch, bulk downloads or caching overrides. Community tiles are best effort. Reassess usage before increasing traffic.
+
+[Leaflet](https://leafletjs.com/download) is a documented, portable BSD alternative with [stable releases](https://www.npmjs.com/package/leaflet) and [active development](https://github.com/Leaflet/Leaflet/releases). Its stable line is older and introducing a second engine adds dependency review, plugin compatibility and retesting without solving mainland access. Retain the tested local projection for these markers. No new map package, account or billing.
 
 ## Foobow Map Layers
 

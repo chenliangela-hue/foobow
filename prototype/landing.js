@@ -5,8 +5,12 @@
   var STORAGE_KEY = "foobow.locale.v1";
 
   function resolveInitialLocale() {
+    var requested = new URLSearchParams(location.search).get("lang");
+    if (requested === "zh") return "zh-Hans";
+    if (I18N.locales.includes(requested)) return requested;
     try {
       var saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) saved = JSON.parse(localStorage.getItem("foobow.prototype.state.v1"))?.language;
       if (saved && I18N.locales.indexOf(saved) !== -1) {
         return saved;
       }
@@ -20,7 +24,7 @@
         return I18N.locales[i];
       }
     }
-    return "en";
+    return "zh-Hans";
   }
 
   function dailyIndex(length) {
@@ -184,6 +188,7 @@
   function init() {
     state.phraseIndex = dailyIndex(I18N.phrases.length);
     buildLangSwitcher();
+    try { localStorage.setItem(STORAGE_KEY, state.locale); } catch { /* Use browser language for this visit. */ }
     render();
     document.getElementById("offer").addEventListener("click", floatLotus);
   }

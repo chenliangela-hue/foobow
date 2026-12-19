@@ -52,6 +52,16 @@ test("localized landing header fits a narrow phone", async ({ page }) => {
   }
 });
 
+test("home fits 200% text across both primary languages", async ({page}) => {
+  await page.setViewportSize({ width:390, height:844 });
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  for (const lang of ["zh-Hans","en"]) {
+    await page.selectOption("#langSelect",lang);
+    await expect(page.locator("#quietMomentsCta")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),lang).toBe(true);
+  }
+});
+
 test("language switcher flips html lang and visible copy across all six locales", async ({ page }) => {
   const cases = [
     { value: "ja", lang: "ja", enter: "Foobow に入る" },

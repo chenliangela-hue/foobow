@@ -28,6 +28,8 @@ test('release in a chosen sea, restart and return without silent rewards', async
     await expect(page.locator('#deedPlace')).toContainText('Sea');
     const stage=page.locator('[data-deed-stage]');
     await expect(stage.locator('[data-seabed]')).toBeVisible();
+    await expect(page.locator('[data-deed-action]')).toContainText('sea bream');
+    await expect(page.locator('#ritualDesc')).toContainText('Pagrus major');
     const hint = page.locator('[data-deed-hint]');
     const first = await hint.textContent();
     await stage.click();
@@ -63,6 +65,10 @@ test('a river remains playable when 3D is unavailable', async ({page}) => {
     for (let i=0;i<3;i++) await page.locator('[data-deed-action]').press('Enter');
     await expect(page.locator('[data-water-koi]')).toHaveCount(3);
     await expect(page.locator('[data-deed-stage] canvas')).toHaveCount(0);
+    await page.locator('#dive').click();
+    await expect(page.locator('#swim [role=status]')).toContainText('Still underwater');
+    await expect(page.locator('#swim canvas')).toHaveCount(0);
+    await page.locator('#surface').click();
     await expect(page.locator('#performRitual')).toBeEnabled();
   });
 });

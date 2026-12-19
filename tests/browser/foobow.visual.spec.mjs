@@ -90,9 +90,26 @@ test("map exploration visual baseline", async ({ page }) => {
   });
 });
 
+// At phone width the entire panel is taller than the space between the two
+// fixed navigation bars. Capture it at the same width with room for both bars.
+async function frameMapPanel(page, selector) {
+  const panel = page.locator(selector);
+  const {width} = page.viewportSize();
+  if (width < 640) {
+    await page.setViewportSize({width, height: 1120});
+    await panel.evaluate(el => el.scrollIntoView({block:"center",behavior:"instant"}));
+    const rect = await panel.boundingBox();
+    const bar = await page.locator(".topbar").boundingBox();
+    const nav = await page.locator("#topNav").boundingBox();
+    expect(rect.y).toBeGreaterThanOrEqual(bar.y + bar.height);
+    expect(rect.y + rect.height).toBeLessThanOrEqual(nav.y);
+  }
+  return panel;
+}
+
 test("real-world journey picker visual baseline", async ({ page }) => {
   await page.locator('.bottom-nav .nav-item[data-target="map"]').click();
-  await expect(page.locator(".world-journeys")).toHaveScreenshot("map-world-journeys.png", {
+  await expect(await frameMapPanel(page, ".world-journeys")).toHaveScreenshot("map-world-journeys.png", {
     animations: "disabled",
     maxDiffPixelRatio: 0.006
   });
@@ -100,7 +117,8 @@ test("real-world journey picker visual baseline", async ({ page }) => {
 
 test("deed map visual baseline", async ({ page }) => {
   await page.locator(".nav-item[data-target=map]").click();
-  await expect(page.locator(".atlas-map")).toHaveScreenshot("deed-map.png", {
+  await page.locator("#mapModeGlobalBtn").click();
+  await expect(await frameMapPanel(page, ".atlas-map")).toHaveScreenshot("deed-map.png", {
     animations: "disabled", maxDiffPixelRatio: 0.006
   });
 });

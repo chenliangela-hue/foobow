@@ -92,3 +92,77 @@ test('music waits for consent and pauses when the page leaves', async ({page}) =
     await expect(play).toHaveAttribute('aria-pressed', 'false');
   });
 });
+
+test('landscape navigation and private reflections survive a return without leaking inputs',async ({page})=>{
+  await withStaticServer(async base=>{
+    await page.goto(base+'/?lang=zh-Hans');
+    await expect(page.locator('#langSelect')).toHaveValue('zh-Hans');
+    await expect(page.locator('#siteNav a')).toHaveCount(5);
+    await expect(page.locator('[data-lake-song]')).toHaveAttribute('aria-pressed','false');
+    await page.locator('#siteNav a').nth(2).click();
+    await expect(page.locator('#screen-wishes')).toBeVisible();
+    await expect(page.locator('#languageSelect')).toHaveValue('zh-Hans');
+    const field=page.locator('#privateWish');
+    await field.fill('private-visit-only');
+    await page.locator('#reflect').click();
+    await expect(page.locator('#wishReply')).not.toBeEmpty();
+    await page.locator('[data-target=profile]').first().click();
+    await page.locator('nav [data-target=wishes]').click();
+    await expect(field).toHaveValue('');
+    expect(await page.evaluate(()=>JSON.stringify([localStorage,sessionStorage,location.href]))).not.toContain('private-visit-only');
+  });
+});
+
+test('landscape places keep a usable list even without a mainland browser key', async ({page})=>{
+  await withStaticServer(async base=>{
+    await page.goto(base+'/app/?view=map');
+    await expect(page.locator('[data-marker]')).toHaveCount(3);
+    await page.locator('[data-marker=temple]').press('Enter');
+    await expect(page.locator('#spotName')).toContainText('Guiyuan');
+    await page.selectOption('#region','cn');
+    await expect(page.locator('#regionStatus')).toContainText('Baidu');
+    await expect(page.locator('#waterTiles img')).toHaveCount(0);
+    await page.locator('[data-visit=lake]').click();
+    await page.locator('#spotActionBtn').click();
+    await expect(page.locator('#deedPlace')).toContainText('East Lake');
+    await page.locator('#returnMap').click();
+    await expect(page.locator('[data-visit=lake]')).toHaveAttribute('aria-pressed','true');
+  });
+});
+
+test('landscape underwater view opens after release, pauses and returns without credit', async ({page})=>{
+  await withStaticServer(async base=>{
+    await page.goto(base+'/app/?view=water');
+    await page.locator('#spotActionBtn').click();
+    const dive=page.locator('#dive');
+    await expect(dive).toBeHidden();
+    for(let i=0;i<3;i++)await page.locator('[data-deed-action]').press('Enter');
+    await dive.click();
+    await expect(page.locator('#swim')).toBeVisible();
+    await expect(page.locator('#swim')).toContainText('Cyprinus rubrofuscus');
+    const pause = page.locator('#swimPause');
+    await expect(page.locator('#swim [role=status]')).not.toContainText('Entering');
+    if (await pause.isVisible()) {
+      await page.keyboard.press('ArrowLeft');
+      await pause.click();
+      await expect(pause).toHaveText('Resume');
+      await pause.click();
+      await expect(pause).toHaveText('Pause');
+      await page.locator('#swim canvas').evaluate(c=>c.dispatchEvent(new Event('webglcontextlost')));
+      await expect(page.locator('#swim [role=status]')).toContainText('Still underwater');
+    }
+    await page.keyboard.press('Escape');
+    await expect(dive).toBeFocused();
+    await expect(page.locator('#performRitual')).toBeEnabled();
+    expect(await page.evaluate(()=>window.state.deeds)).toBe(0);
+    await page.locator('[data-deed-reset]').click();
+    await expect(dive).toBeHidden();
+    await page.emulateMedia({reducedMotion:'reduce'});
+    for (let i=0;i<3;i++) await page.locator('[data-deed-action]').click();
+    await dive.click();
+    await expect(page.locator('#swim [role=status]')).toContainText('Still underwater');
+    await expect(page.locator('#swim canvas')).toHaveCount(0);
+    await page.locator('#surface').click();
+    expect(await page.evaluate(()=>window.state.deeds)).toBe(0);
+  });
+});

@@ -1,3 +1,4 @@
+import { fishView } from './fish-view.mjs';
 // A small holding basket sits in the shallows. All the artwork is local to this scene.
 const repeat = (n, draw) => Array.from({ length: n }, (_, i) => draw(i)).join('');
 const radians = Math.PI / 180;
@@ -165,6 +166,14 @@ function pond(kind) {
 }
 
 // The white, golden and tricolour coats share a silhouette but not their markings.
+function seaBream() {
+  return '<g transform="translate(-23 0)"><path data-tail d="M1 0L-18 -11L-12 0L-18 11Z" fill="#d77770"/></g>' +
+    '<path d="M-26 0Q-4-23 30 0Q-4 23-26 0Z" fill="#eda29a" stroke="#b85b57"/>' +
+    '<path d="M-15 0Q-2-12 21-2Q-2-4-15 0" fill="#fff0d1"/>' +
+    '<path d="M9-8L-7-14L2-7 M9 8L-7 14L2 7" fill="#e47d6f"/>' +
+    '<circle cx="19" cy="-4" r="1.7"/><circle cx="19" cy="4" r="1.7"/>';
+}
+
 function koi(index) {
   const coat = index % 3;
   const red = '<path fill="#e24f2c" d="M16-6Q18-10 25-8T30-2Q27 1 28 6L21 8Q13 3 16-6M-11-9Q-7-4-12 2L-7 8Q-3 12 4 8L8 10L11 3Q4-3 9-8L5-13ZM-17-6L-23-3L-25 1L-20 5L-16 3Z"/>';
@@ -239,6 +248,8 @@ function swim(fish, elapsed) {
 
 export default function fish({ stage, t, signal, update, reduced, water }) {
   const habitat = water?.kind || water?.habitat || 'lake';
+  const marine = habitat === 'sea';
+  const drawFish = marine ? seaBream : koi;
   stage.innerHTML = pond(habitat);
   const basket = stage.querySelector('[data-next-koi]');
   const layer = stage.querySelector('[data-water-school]');
@@ -256,10 +267,10 @@ export default function fish({ stage, t, signal, update, reduced, water }) {
   let pressed;
   let frame;
   let count = 0;
-  basket.innerHTML = koi(count);
+  basket.innerHTML = drawFish(count);
   update({
-    action: t('Release a koi', '放一条锦鲤', 'Libérer une carpe koï', 'Soltar una carpa koi', 'ปล่อยปลาคาร์ป', '鯉を放す'),
-    hint: t('Tap the water to release a koi. Swipe to guide it.', '轻点水面放出锦鲤，滑动可引导方向。', 'Touchez l’eau pour libérer une carpe koï. Glissez pour la guider.', 'Toca el agua para soltar una carpa koi. Desliza para guiarla.', 'แตะผิวน้ำเพื่อปล่อยปลาคาร์ป ปัดเพื่อกำหนดทิศทาง', '水面をタップして鯉を放します。スワイプで泳ぐ方向を選べます。'),
+    action: marine ? t('Release a red sea bream','放一尾真鲷','Libérer une dorade','Soltar un pargo','ปล่อยปลาไท','真鯛を放す') : t('Release a koi', '放一条锦鲤', 'Libérer une carpe koï', 'Soltar una carpa koi', 'ปล่อยปลาคาร์ป', '鯉を放す'),
+    hint: marine ? t('Tap to release a virtual sea bream, or swipe to guide it.','轻点放出虚拟真鲷，轻划引导方向。','Touchez pour libérer une dorade.','Toca para soltar un pargo.','แตะเพื่อปล่อยปลา','タップして真鯛を放します。') : t('Tap the water to release a koi. Swipe to guide it.', '轻点水面放出锦鲤，滑动可引导方向。', 'Touchez l’eau pour libérer une carpe koï. Glissez pour la guider.', 'Toca el agua para soltar una carpa koi. Desliza para guiarla.', 'แตะผิวน้ำเพื่อปล่อยปลาคาร์ป ปัดเพื่อกำหนดทิศทาง', '水面をタップして鯉を放します。スワイプで泳ぐ方向を選べます。'),
     count, total: 3, continueAfterComplete: true,
   });
 
@@ -284,7 +295,7 @@ export default function fish({ stage, t, signal, update, reduced, water }) {
       oldest.body.remove();
       oldest.ripple?.remove();
     }
-    layer.insertAdjacentHTML('beforeend', `<g data-water-koi="${count + 1}">${koi(count)}</g>`);
+    layer.insertAdjacentHTML('beforeend', `<g data-water-koi="${count + 1}">${drawFish(count)}</g>`);
     const body = layer.lastElementChild;
     let ripple;
     if (!reduced()) {
@@ -302,16 +313,18 @@ export default function fish({ stage, t, signal, update, reduced, water }) {
     });
     count++;
     stage.dispatchEvent(new CustomEvent('koi-release', { bubbles: true }));
-    basket.innerHTML = koi(count);
+    basket.innerHTML = drawFish(count);
     if (!frame) draw(performance.now());
     else swim(school.at(-1), 0);
     addModel?.(school.at(-1));
     if (count === 3) {
+      if (marine) return update({count,hint:t('Three sea bream are swimming free.','三尾真鲷游向大海。','Trois dorades nagent librement.','Tres peces nadan libres.','ปลาทั้งสามว่ายอย่างอิสระ','真鯛が三匹泳いでいます。')});
+      fishView(stage,t,signal);
       update({ count, hint: t('Your koi are swimming. Release another if you like.', '锦鲤已游开。想再放一条，轻点水面就好。', 'Vos carpes nagent. Vous pouvez en libérer une autre.', 'Tus carpas ya nadan. Puedes soltar otra si quieres.', 'ปลาคาร์ปกำลังว่ายน้ำ ปล่อยเพิ่มได้ตามใจชอบ', '鯉が泳いでいます。もう一匹放すこともできます。') });
     } else if (count === 1) {
       update({ count, hint: t('One slips away. Swipe to guide the next.', '一尾游远。轻划水面，为下一尾引路。', 'Le premier s’éloigne. Glissez pour guider le suivant.', 'Uno se aleja. Desliza para guiar al siguiente.', 'ตัวแรกว่ายออกไป ปัดเพื่อนำทางตัวต่อไป', '一匹が泳ぎ出しました。指で次の鯉を導きましょう。') });
     } else if (count === 2) {
-      update({ count, hint: t('Where will the third koi swim?', '第三尾锦鲤，会游向哪里？', 'Où ira la troisième carpe ?', '¿Adónde irá el tercer pez?', 'ตัวที่สามจะว่ายไปทางไหน', '三匹目はどこへ泳ぐでしょう。') });
+      update({ count, hint: t('Where will the third fish swim?', '第三尾鱼，会游向哪里？', 'Où ira la troisième carpe ?', '¿Adónde irá el tercer pez?', 'ตัวที่สามจะว่ายไปทางไหน', '三匹目はどこへ泳ぐでしょう。') });
     }
   }
 
