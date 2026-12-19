@@ -6,6 +6,7 @@ const translations = I18N.ui;
 
 let state = loadState();
 window.state = state;
+const wishes = createWishes();
 let focusTimer = null;
 let refreshBackdrop = () => {};
 
@@ -611,8 +612,11 @@ function renderSelectedDeed() {
   const copy = dictionary();
   const key = deed.id.replace(/-/g, "_");
   const title = copy[`deed_title_${key}`] || deed.title;
-  setText("ritualTitle", title);
-  setText("ritualDesc", copy[`deed_desc_${key}`] || deed.description);
+  const site = deedOrigin?.id === 'release-fish' && deed.id === deedOrigin.id ? deedOrigin.water : null;
+  const sea = (site?.kind || site?.habitat) === 'sea';
+  const marineName = ['Red sea bream','真鲷','Dorade japonaise','Pargo japonés','ปลาไท','真鯛'][I18N.locales.indexOf(locale)];
+  setText("ritualTitle", sea ? marineName : title);
+  setText("ritualDesc", sea ? 'Pagrus major · ' + copy.virtualWater : copy[`deed_desc_${key}`] || deed.description);
   setText("deedCategory", categoryLabel(deed.categoryKey));
   if (deedOrigin?.id !== deed.id) deedOrigin = null;
   setText("deedPlace", deedOrigin?.name || "");
@@ -1037,11 +1041,21 @@ function renderMapChoice() {
   const id = waterMode ? "release-fish" : spot.deedId;
   const key = state.selectedSpot.replaceAll("-", "_");
   const water = waterMap.selection;
+  setText("mapModeOsmBtn", ["Real map","地理地图","Carte réelle","Mapa real","แผนที่จริง","実地図"][I18N.locales.indexOf(normalizeLocale(state.language))]);
   document.getElementById("spotActionBtn").disabled = waterMode && !waterMap.valid;
   const title = copy["spot_name_" + key] || spot.name;
   setText("spotName", waterMode ? (water?.spot === spot ? title + " · " : "") + waterMap.label() : title);
   setText("spotText", waterMode ? copy.virtualWater : copy["deed_short_" + id.replaceAll("-", "_")] || spot.text);
   setText("spotActionBtn", copy["deed_title_" + id.replaceAll("-", "_")] || copy.beginKindness);
+  if (waterMode && water?.place && waterMap.valid) {
+    const zh = normalizeLocale(state.language) === "zh-Hans";
+    setText("spotText", {
+      lake: zh ? "一尾锦鲤，游入湖光。体验虚拟放流，随后潜入水下。" : "Guide three virtual koi into the light, then swim beside them.",
+      hill: zh ? "在山间许下植树心愿，记录一次虚拟种植。" : "Mark a symbolic planting in the hills.",
+      temple: zh ? "随山水静坐片刻。这里是私人静坐空间。" : "Take a private pause in a landscape inspired by the temple."
+    }[water.place.id]);
+    setText("spotActionBtn", water.place.action[zh ? 1 : 0]);
+  }
   document.querySelectorAll(".atlas-pin").forEach(pin => {
     pin.setAttribute("aria-pressed", String(pin.dataset.spotId === state.selectedSpot));
     const place = copy["spot_name_" + pin.dataset.spotId.replaceAll("-", "_")] || data.spots[pin.dataset.spotId].name;
@@ -1055,17 +1069,34 @@ function renderSpot(spotId) {
   saveState();
 }
 
-function showWaters(active, spot) {
+function showWaters(active, spot, initial = "lake") {
   waterMode = active;
   document.getElementById("worldMapSurface").hidden = active;
   document.getElementById("embeddedOsmViewport").hidden = !active;
-  document.querySelector(".map-catalog").hidden = active;
+  document.querySelector(".atlas-map").classList.toggle("geographic",active);
   document.getElementById("mapModeGlobalBtn").setAttribute("aria-pressed", String(!active));
   document.getElementById("mapModeOsmBtn").setAttribute("aria-pressed", String(active));
-  if (active && (spot || !waterMap.selection)) waterMap.visit("lake", spot);
+  if (active && (spot || !waterMap.selection)) waterMap.visit(initial, spot);
   else renderMapChoice();
 }
 
+function openStillness() {
+  const zh = normalizeLocale(state.language) === "zh-Hans";
+  const room = document.createElement("dialog");
+  room.className = "stillness";
+  room.setAttribute("aria-label", zh ? "独自静坐" : "Solo meditation");
+  room.innerHTML = "<h2></h2><p></p><form method='dialog'><button></button></form>";
+  room.querySelector("h2").textContent = zh ? "归元寺 · 静坐" : "Guiyuan · Sit awhile";
+  room.querySelector("p").textContent = zh ? "轻轻呼吸。想离开时，随时都可以。" : "Notice one breath. Stay for as long as you like.";
+  room.querySelector("button").textContent = zh ? "返回地图" : "Back to map";
+  room.onclose = () => room.remove();
+  document.body.append(room);
+  room.showModal();
+}
+
+function openAtlas() {
+  showWaters(true, null, "places");
+}
 document.getElementById("mapModeGlobalBtn").onclick = () => showWaters(false);
 document.getElementById("mapModeOsmBtn").onclick = () => showWaters(true);
 document.getElementById("returnMap").onclick = () => {
@@ -1165,6 +1196,7 @@ function renderCategoryFilters() {
       button.dataset.categoryId = category.id;
       button.setAttribute("aria-pressed", String(state.activeCategory === category.id));
       button.addEventListener("click", () => {
+        if (containerId === "mapLayerRow" && waterMode) showWaters(false);
         state.activeCategory = category.id;
         saveState();
         renderAll();
@@ -2303,6 +2335,7 @@ function renderAll() {
   document.body.classList.toggle("senior-mode", Boolean(state.settings.seniorMode));
   document.getElementById("seniorToggle").setAttribute("aria-pressed", String(Boolean(state.settings.seniorMode)));
   applyTranslations();
+  wishes.render(normalizeLocale(state.language));
   renderDailyThought();
   renderAlmanac();
   renderSoundscapeToggle();
@@ -2332,6 +2365,7 @@ function renderAll() {
 }
 
 function navigateTo(target) {
+  if (target !== "wishes") wishes.clear();
   document.querySelectorAll(".nav-item").forEach((item) => {
     const active = item.dataset.target === (target === "deeds" ? "map" : target);
     item.classList.toggle("active", active);
@@ -2355,6 +2389,7 @@ function navigateTo(target) {
 document.querySelectorAll(".nav-item").forEach((button) => {
   button.addEventListener("click", () => {
     navigateTo(button.dataset.target);
+    if (button.dataset.target === "map" && !waterMap.selection) openAtlas();
     window.scrollTo({ top: 0, behavior: "instant" });
   });
 });
@@ -2435,7 +2470,9 @@ function openMatchingDeed(id, origin = null) {
 document.getElementById("spotActionBtn").addEventListener("click", () => {
   const spot = data.spots[state.selectedSpot] || data.spots["east-lake"];
   if (waterMode && !waterMap.valid) return;
-  const id = waterMode ? "release-fish" : spot.deedId;
+  const place = waterMode ? waterMap.selection.place : null;
+  if (place?.id === "temple") return openStillness();
+  const id = waterMode ? place?.deed || "release-fish" : spot.deedId;
   openMatchingDeed(id, {
     id, name: document.getElementById("spotName").textContent,
     water: waterMode ? waterMap.selection : null,
@@ -2546,6 +2583,7 @@ if (volumeSlider) {
 
 document.getElementById("languageSelect").addEventListener("change", (event) => {
   state.language = normalizeLocale(event.target.value);
+  try { localStorage.setItem("foobow.locale.v1", state.language); } catch { /* Session only */ }
   saveState();
   renderAll();
 });
@@ -3646,15 +3684,19 @@ function setupSkyLanterns() {
 
 // Retired gallery deep links now open the map.
 const initialView = new URLSearchParams(window.location.search);
+try {
+  const preferred = localStorage.getItem("foobow.locale.v1");
+  if (I18N.locales.includes(preferred)) state.language = preferred;
+} catch { /* Use the in-memory preference. */ }
 if (initialView.get("view") === "deeds") {
   const requested = data.deeds.find(deed => deed.id === initialView.get("deed"));
   if (requested) {
     state.activeCategory = requested.categoryKey;
     state.selectedDeed = requested.id;
   }
-  const locale = initialView.get("lang");
-  if (locale === "zh" || I18N.locales.includes(locale)) state.language = normalizeLocale(locale);
 }
+const requestedLocale = initialView.get("lang");
+if (requestedLocale === "zh" || I18N.locales.includes(requestedLocale)) state.language = normalizeLocale(requestedLocale);
 
 setupBlessings();
 setupLocationJourneys();
@@ -3669,8 +3711,11 @@ setupRedesignInteractions();
 setupSkyLanterns();
 if (initialView.get("view") === "deeds") {
   navigateTo("deeds");
+} else if (["wishes","profile","community"].includes(initialView.get("view"))) {
+  navigateTo(initialView.get("view"));
 } else if (["map","rituals","water"].includes(initialView.get("view"))) {
   navigateTo("map");
+  if (initialView.get("view") === "map") openAtlas();
   if (initialView.get("view") === "water") showWaters(true);
 }
 

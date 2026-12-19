@@ -100,6 +100,7 @@ test("real-world journey picker visual baseline", async ({ page }) => {
 
 test("deed map visual baseline", async ({ page }) => {
   await page.locator(".nav-item[data-target=map]").click();
+  await page.locator("#mapModeGlobalBtn").click();
   await expect(page.locator(".atlas-map")).toHaveScreenshot("deed-map.png", {
     animations: "disabled", maxDiffPixelRatio: 0.006
   });

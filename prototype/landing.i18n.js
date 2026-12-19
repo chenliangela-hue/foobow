@@ -19,10 +19,11 @@ window.FOOBOW_LANDING_I18N = {
 
   // Top-navigation links (anchor to landing sections).
   navLinks: [
-    { href: "#worlds", label: { en: "Quiet Worlds", "zh-Hans": "静谧小世界", fr: "Mondes paisibles", es: "Mundos tranquilos", th: "โลกอันสงบ", ja: "静かな世界" } },
-    { href: "#gates", label: { en: "Kindness", "zh-Hans": "善门", fr: "Portes", es: "Puertas", th: "ประตู", ja: "門" } },
-    { href: "#how", label: { en: "How it works", "zh-Hans": "步骤", fr: "Parcours", es: "Camino", th: "ขั้นตอน", ja: "歩み" } },
-    { href: "#wisdom", label: { en: "Wisdom", "zh-Hans": "箴言", fr: "Sagesse", es: "Sabiduría", th: "ปัญญา", ja: "言葉" } }
+    { href: "#top", label: { en: "Home", "zh-Hans": "首页", fr:"Accueil", es:"Inicio", th:"หน้าแรก", ja:"ホーム" } },
+    { href: "/app/?view=map", label: { en:"Map", "zh-Hans":"善行地图", fr:"Carte", es:"Mapa", th:"แผนที่", ja:"地図" } },
+    { href: "/app/?view=wishes", label: { en:"Wishes", "zh-Hans":"心愿", fr:"Vœux", es:"Deseos", th:"อธิษฐาน", ja:"願い" } },
+    { href: "/app/?view=community", label: { en:"Community", "zh-Hans":"同行", fr:"Communauté", es:"Comunidad", th:"ชุมชน", ja:"交流" } },
+    { href: "/app/?view=profile", label: { en:"Profile", "zh-Hans":"我的", fr:"Profil", es:"Perfil", th:"โปรไฟล์", ja:"マイページ" } }
   ],
 
   ui: {
@@ -74,9 +75,9 @@ window.FOOBOW_LANDING_I18N = {
         "Foobow 把微小而象征性的善意，变成安静的每日仪式，给你一份心安。温柔地行善——从不承诺好运。",
       brandTag: "行善有善报，种善因，收善果。",
       heroKicker: "虚拟善缘的陪伴",
-      heroTitle: "留一点时间",
-      heroEnd: "给自己。",
-      heroSubtitle: "选一个地方，做一件小小的善事。",
+      heroTitle: "心安处，",
+      heroEnd: "自有山水",
+      heroSubtitle: "听一段清音，或去远方做一件小善事。",
       floatLotus: "放一朵莲花",
       wisdom: "阅读全部祝福",
       play: "选择水域",

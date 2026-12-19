@@ -1,133 +1,95 @@
-# Foobow Product Spec
+# Foobow 福报 · Product requirements
 
-## Product Summary
+## Product decision
 
-Foobow is a map-based virtual good deed app for people who want a small daily ritual of kindness, comfort, and social warmth. Users explore the world, complete symbolic good deeds, collect gentle progress, and optionally support verified real-world causes through donations, sponsorships, ads, or subscription.
+A person opens Foobow after a hard day and hears silence. They can put on music, find a quiet place on a map, do something kind, pause with a question or leave someone a blessing. They can leave feeling a little lighter without creating an account or earning anything.
 
-The product should answer one emotional need: "I want to do one small good thing and feel a little lighter today."
+This reset supersedes earlier MVP priorities, the games gallery, and plans that put scores, donations, check-ins or rankings on the critical path. Preserve existing journals, locale choices, history, accessibility settings and old links. The [delivery board](https://github.com/users/chenliangela-hue/projects/2) records what has actually shipped.
 
-## Target Audience
+**First audience.** People looking for a private pause, including visitors in mainland China and people who want to offer or receive kindness. Design the desktop web app first in Simplified Chinese and English. Preserve existing translations and language switching. Maintain narrow-screen usability now. Defer native work and dedicated mobile art direction until desktop acceptance.
 
-- People seeking daily emotional comfort, reflection, or ritual.
-- Users who enjoy map exploration, collection, and light gamification.
-- People who want low-pressure anonymous social interaction.
-- Donors who prefer small, transparent, verified giving.
-- Families, schools, teams, and communities that want shared kindness challenges.
+## A visit
 
-## Product Principles
+1. Arrive at a quiet, contemporary Chinese landscape. One prominent invitation, 探索善行地图, leads to the real map. Sound starts only on request. The visitor can also pause here, open a reflection or go straight to their history.
+2. Select a marked place or the equivalent keyboard-accessible list item. Show the name, place type, available action and an honest preview. The same place stays selected on return. Mark unavailable experiences as such.
+3. At a lake or river, meet a particular fish. Guide it away, then look out through its eyes beneath the surface. Let the visitor linger or leave at any time. Show the selected place and species, and distinguish an artistic reconstruction from live footage.
+4. Ask once whether to record a symbolic deed. Anyone can skip, replay, return or write privately. No real animal release, verified impact, payment, post or ranking follows from play.
 
-- Symbolic actions should be calming, short, and respectful.
-- Gamification should motivate without shame, addiction, or moral superiority.
-- Real donations must be transparent and separated from virtual karma.
-- Users can stay anonymous, private, or quiet.
-- Social design should reduce drama: low-pressure reactions, strong reporting, and minimal public comparison.
-- The app should support multiple languages and cultures without implying one universal definition of virtue.
+Success means a newcomer can find the map in one action, explain what a marker offers, finish a visit without help and exit without sharing. Ask in voluntary usability sessions whether they felt calmer and in control. Avoid optimizing for session length, streaks or volume of deeds.
 
-## Core Components
+## Information architecture
 
-### Map World
+Working names can change without changing links or stored keys. Keep five top-level destinations and a persistent, optional music control. Expose submenus through labeled links or local navigation usable by touch and keyboard.
 
-The current web experience brings places and deeds together in Map. Choose a labeled action or open the catalog. The former standalone games destination now opens Map.
+| Destination | Visitor intent | Contents |
+| --- | --- | --- |
+| 首页 · Home | Take a breath | Landscape, daily suggestion, quiet music, private mood check-in |
+| 善行地图 · Map | Do something kind somewhere | Water, mountain, temple, accessible place list, all deeds |
+| 心愿 · Wishes | Offer a blessing or reflect | 祈福, request kindness, calendar, traditions, personal reflection |
+| 同行 · Community | Find company | Blessing wall and supportive responses today, optional posts later |
+| 我的 · Profile | Revisit a moment | Activity status, history, private journal, accessibility, language and privacy |
 
-Choose water opens a geographic map with a lake, river and sea starting point. Drag or use arrow keys to explore, then tap water or press Enter at the center. The starting point determines the visual setting. Water detection uses the standard blue tile fill, so labels, bridges, narrow channels and custom styles can prevent selection. Zoom in or choose a preset. This is a symbolic interaction, never guidance for releasing animals.
+## Place and activity contract
 
-Custom coordinates last only in memory. The tile service receives requests for visible map areas. No device location permission is requested. Selecting a place or playing does not record a deed. Visitors can record once after completing the scene, return to the map or write a local reflection.
+One place record owns a stable ID, bilingual name, public coordinate with declared datum, kind, activity, availability, scene and provenance. A marker and its list alternative open the same action. Visible map tiles, location permissions and accounts must never be prerequisites for a curated visit. Use no device location by default. No storing or publishing custom points. Do not infer religion or home region from language.
 
-- Interactive map as the primary product surface.
-- Good-deed spots by location, theme, and campaign.
-- Layers: animal kindness, environment, elder care, emotional support, donations, remembrance, disaster relief.
-- Famous places and cultural moments can host special rituals.
-- Global heatmap shows collective action without exposing private users.
+- **Mainland China** — plan for Baidu Maps JSAPI 4.0 under an approved, origin-restricted browser key with no new spending. Verify quota and authorization, coordinate alignment, attribution, local network availability and failure recovery before enabling it. Allow explicit region selection. A map failure leaves a working place list and a clear explanation.
+- **Elsewhere** — keep the existing geographic map with visible attribution. Request only visible tiles, honor caching and limit public tile use to permitted traffic. Show the illustrated collection as a separate browsing option. Avoid treating rendered tile colors as authoritative geography.
+- **Water** — freshwater koi first. Distinguish river current, still lake and sea. Name a marine species for salt water. A custom point inherits the chosen setting until there is verified habitat data. No advice to release real animals. The first-person view must move through depth, respond to the visitor, support pause and exit, and preserve the release state. Reduced motion, no WebGL or context loss must leave a usable alternative.
+- **Mountain** — select a planting site, loosen soil, plant and water a virtual sapling. Return to the same grove. No real planting claim.
+- **Temple** — preview a respectful, clearly labeled representative interior. Later choose a vacant cushion, sit in silence or with optional bells, leave and release the seat. Until shared occupancy exists, solo practice is explicitly private. Never simulate other visitors.
 
-### Daily Ritual
+Future shared cushions need authenticated or scoped anonymous sessions, server time, one atomic lease per seat, short expiry, renewal while present and release on exit. Handle concurrent claims, stale clients and disconnects. Show occupancy only. Test two competing browsers, timeout recovery and unauthorized release before labeling a room shared. No such database change is part of the first milestone.
 
-- Mood check-in: calm, anxious, lonely, grateful, hopeful, heavy.
-- Daily recommended deed based on mood and recent activity.
-- Reflection prompt after completion.
-- Gentle streaks with no punishment language.
-- Personal karma journal.
+## Wishes and traditions
 
-### Virtual Good Deeds
+Offer secular reflection first and label traditions individually. Nothing here predicts an outcome, diagnoses a person, decides a life choice or guarantees luck. No paywalls around anxiety. A visitor can ask for kindness quietly or write a blessing for someone else. Never silently publish either.
 
-- Virtual 放生: release a digital fish into a selected lake or river.
-- 扶老奶奶过马路: guide an elderly person safely across a virtual street.
-- 云喂流浪猫狗: feed a virtual stray animal.
-- 捡垃圾净化地图: clean litter from a park, beach, street, or riverbank.
-- 点亮回家路: light a streetlamp for someone walking alone.
-- 让座: offer a seat in a virtual bus or subway scene.
-- 送伞: send a virtual umbrella on a rainy map scene.
-- 种树/浇水: plant or water trees in shared digital forests.
-- 送祝福: send anonymous encouragement or blessings.
-- 献花: place flowers for caregivers, volunteers, ancestors, victims, or public heroes.
-- 云助学: sponsor symbolic learning supplies, optionally linked to real donations.
-- 灾区点灯: light candles or support verified relief campaigns.
+| Group | Direction |
+| --- | --- |
+| 祈福 · Blessings | Offer a wish, light a symbolic lamp, gratitude or remembrance. Keep drafts private. |
+| 今日黄历 · Calendar | Calendar and seasonal reflection. Identify time zone, date source and convention before offering traditional almanac calculations. |
+| 求灵签、占卜 · Lots and symbols | A voluntarily drawn prompt, context and a question to ponder. No certain answer. |
+| 求八字、周公解梦、宝宝起名 · Life and family | Explain conventions, dream imagery and name meanings. Minimize personal inputs. No child profiles or judgments about destiny. |
+| Optional traditions | Explore a Taoist-inspired quiet sitting, Buddhist loving-kindness, or a Catholic evening Examen with specific attribution and cultural review. Include a secular path. Limit the collection to these agreed traditions and Chinese folk practices. |
 
-### Gamification
+Personal questions, birth information, dream text and names stay in session memory and clear on exit. No analytics payloads, server requests, URLs, public feeds or automatic journal entries containing these inputs. Provide a clear reset. A future decision to retain any of them requires separate approval.
 
-- Karma points, badges, levels, map stamps, and seasonal collectibles.
-- Category rankings: animal kindness, environment, elder care, emotional support, donation support, explorer.
-- City, team, and global missions.
-- Seasonal campaigns: New Year blessings, exam season, Earth Day cleanup, winter warmth, Qingming remembrance, disaster relief.
-- Quiet mode hides ranking participation for users who prefer private progress.
+## Community and personal history
 
-### Social
+Keep browsing separate from posting. Later, design an image-led editorial feed with private drafts, deliberate publication, preview, audience controls, reporting, blocking, removal and moderation. Rankings are deferred. If revisited, require explicit participation, tamper-resistant server events, no sensitive location or belief disclosure and a complete opt-out. Reuse existing ranking planning. Never label a person morally better.
 
-- Anonymous blessing wall.
-- Kindness chains: users continue another person's good deed.
-- Friends, family, school, company, or city groups.
-- Reactions: bless, support, thank you, same feeling.
-- Report, block, mute, and moderation tools.
-- Comments should be optional and tightly moderated.
+Profile distinguishes local and synced data, recorded and unrecorded visits, and symbolic and verified outcomes. Preserve existing saved entries. Do not invent counts, imply anonymous actions sync, or change existing account authorization. Donation, advertising, sponsorship, wallet, monetization and new rankings are out of this redesign.
 
-### Profile
+## Delivery and acceptance
 
-- Avatar or symbolic companion.
-- Deed history and personal impact map.
-- Karma journal.
-- Badge collection and map stamps.
-- Donation history and receipts.
-- Privacy mode: public, friends-only, anonymous, private.
-- Language, notification, accessibility, and theme settings.
+| Order | Increment | Evidence required |
+| --- | --- | --- |
+| 0 | PRD and visual prototypes | Desktop arrival, real-map layout and underwater concept with navigation, controls and art direction |
+| 1 | Home and five destinations | One action to map, localized routes, music by choice, visible focus, useful back paths, private reflection |
+| 2 | Place-driven map | Real geographic markers and list agree for water, mountain and temple. A failed provider leaves the list. Mainland activation has a separate release gate. |
+| 3 | Complete one water visit | Interact, release, enter a steerable fish perspective, pause, return, optionally record once. Verify on desktop and narrow web, keyboard, reduced motion and loss of graphics. |
+| 4 | Acceptance | Review screenshots at 1440, tablet and 390 widths, zoom and text wrapping. Run regression, API, data and visual checks, preview and live review. Record gaps and rollback on the board. |
+| Later | Planting, shared meditation, expanded traditions, community, mobile refinement | Separate issues. Each feature earns its own interaction, accessibility, evidence and privacy review before launch. |
 
-### Monetization
+Use the existing web shell, music engine and lazy Three.js renderer. Richer authored environments can use Blender and optimized glTF when specific assets justify the download. Keep the fish camera optional, bounded and disposable. Avoid unrequested motion, audio or dependence on network fonts. Measure render and load behavior before attributing performance to a framework. Revert the scoped web release to recover the previous UI without a data migration.
 
-- Optional micro-donations to verified causes.
-- Sponsored missions and donation matching.
-- Ad-supported free tier with no interruption inside rituals.
-- Paid subscription for ad-free use, premium themes, deeper personal insights, family/group features, and historical map views.
-- The app must never imply that payment buys luck, virtue, forgiveness, or guaranteed karma.
+## Desktop design concepts
 
-### Enterprise Standards
+[Landscape home](atlas-concepts/home.webp) · [Place selector](atlas-concepts/map.webp) · [Underwater view](atlas-concepts/dive.webp)
 
-- Multi-language support.
-- Dark and light mode.
-- Accessibility support.
-- Account security.
-- Notification controls.
-- Privacy controls.
-- Content moderation.
-- Data export and delete account.
-- Donation transparency.
-- Age-sensitive experience.
+These original concept frames establish the visual direction. Map labels are illustrative. Production uses geographic data and a real-time renderer.
 
-## Navigation Model
+## Enterprise Standards and continuity
 
-- Today: check-in, recommended deed, daily progress.
-- Map: explore good-deed spots and campaigns.
-- Deeds: browse available virtual actions.
-- Community: blessing wall, kindness chains, group missions.
-- Profile: journal, badges, stats, donations, settings.
+- **Map World and Virtual Good Deeds** keep the existing catalog and saved locations available alongside geographic browsing. Treat public coordinates and a visitor's temporary selection differently. Only an explicit confirmation writes to the established journal.
+- **Daily Ritual** remains an optional way to check in, choose a suggestion or simply listen. Gamification stays secondary. No loss messages, compulsory streaks or rewards for revealing private information.
+- **Social** controls must preserve anonymous use, reporting, blocking and moderation. Profile needs accessible settings, deletion and data export before new types of personal data are retained.
+- **Monetization** remains outside the first milestone. Donation transparency requires a named recipient, verification, fees and receipts. No claim that spending changes a blessing or earns spiritual merit.
+- **Multi-language support** preserves existing locales. Validate Simplified Chinese and English first and flag translation gaps before expansion. Dark and light mode, keyboard navigation, readable contrast and reduced motion are continuing requirements. No third-party logging of sensitive questions.
 
-## MVP
+## Design references
 
-The first useful product should include:
-
-- Daily mood check-in.
-- Map screen with sample good-deed spots.
-- Three deeds: virtual 放生, 扶老奶奶过马路, anonymous blessing.
-- Karma progress and badges.
-- Personal profile and journal preview.
-- Anonymous blessing wall.
-- Optional donation prompt.
-- Multi-language toggle and dark/light mode.
-
+- [Baidu coordinate conventions](https://lbsyun.baidu.com/docs/jsapi/jsapi4/guide/concept/coord) and [OpenStreetMap tile policy](https://operations.osmfoundation.org/policies/tiles/).
+- [USGS koi profile](https://nas.er.usgs.gov/Queries/FactSheet.aspx?SpeciesID=3294) for the freshwater interpretation and [FishBase](https://www.fishbase.se/Fieldguide/FieldGuideSummary.php?c_code=392&genusname=Pagrus&speciesname=major) for the marine red sea bream.
+- [Hong Kong Intangible Cultural Heritage Office](https://www.icho.hk/tc/web/icho/representative_list_wongtaisin.html) for local religious and charitable context and [Ignatian Spirituality](https://www.ignatianspirituality.com/ignatian-prayer/the-examen/) for the Catholic reflection option. Use original copy, respect differences and avoid claims of religious authority.

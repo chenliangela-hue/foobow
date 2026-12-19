@@ -8,7 +8,7 @@
     <meta property="og:title" content="Foobow · 福报" />
     <meta property="og:description" content="Gentle good, done gently — a calm daily ritual for your peace of mind." />
     <meta property="og:type" content="website" />
-    <link rel="preload" as="image" href="assets/lake/dawn.webp" />
+    <link rel="preload" as="image" href="assets/lake/arrival.webp" />
     <link rel="stylesheet" href="assets/lake/type.css" />
     <link rel="stylesheet" href="landing.css" />
   </head>
@@ -16,27 +16,27 @@
     <header class="site-header">
       <a class="brand" href="#top" aria-label="Foobow 福报 home">
         <img src="assets/lake/lotus.svg" alt="" width="42" height="36" />
-        <span class="brand-word">Foobow</span>
+        <span class="brand-word"><span lang="zh-Hans">福报 </span>Foobow</span>
       </a>
       <nav class="site-nav" id="siteNav" aria-label="Sections"></nav>
       <div class="header-actions">
+        <button type="button" id="headerEnter" data-lake-song aria-pressed="false">听音乐</button>
+        <input id="lakeVolume" type="range" min="0" max="100" value="24" hidden>
         <div class="lang-switch">
           <label class="visually-hidden" for="langSelect" id="langSwitchLabel">Language</label>
           <select id="langSelect" aria-labelledby="langSwitchLabel"></select>
         </div>
-        <a class="btn btn-primary btn-sm btn-gold" id="headerEnter" href="/app/" data-i18n="enter">Enter Foobow</a>
       </div>
     </header>
 
     <main id="top">
       <section class="hero" aria-labelledby="invitation">
-        <img class="lake" fetchpriority="high" src="assets/lake/dawn.webp" alt="" />
+        <img class="lake" fetchpriority="high" src="assets/lake/arrival.webp" alt="" />
         <div class="hero-content">
           <h1 id="invitation"><span data-i18n="heroTitle">A little more</span> <em data-i18n="heroEnd">peace.</em></h1>
           <p class="hero-sub" data-i18n="heroSubtitle">Choose a place for a small act of kindness.</p>
           <div class="hero-actions">
-            <a class="btn" id="enterCta" href="/app/" data-i18n="enter">Enter Foobow</a>
-            <a class="games-link" id="quietMomentsCta" href="/app/?view=map" data-i18n="quietCta">Explore the map</a>
+            <a class="btn" id="quietMomentsCta" href="/app/?view=map" data-i18n="quietCta">Explore the map</a>
           </div>
         </div>
         <div id="lakeScene" aria-hidden="true"></div>
@@ -53,12 +53,13 @@
         <div class="quiet-preview-copy">
           <h2 id="quietPreviewTitle" data-i18n="quietTitle">Map of kindness</h2>
           <p data-i18n="quietBody">Release a virtual fish in a river, lake or sea. No real animals are moved.</p>
+          <a class="btn" id="enterCta" href="/app/" data-i18n="enter">Enter Foobow</a>
           <a class="btn" href="/app/?view=water" data-i18n="play">Choose water</a>
         </div>
         <div class="quiet-preview-rituals" aria-hidden="true">
           <img src="assets/lake/stream.webp" alt="">
           <img src="assets/lake/village.webp" alt="">
-          <img src="assets/lake/dawn.webp" alt="">
+          <img src="assets/lake/arrival.webp" alt="">
         </div>
       </section>
 
@@ -100,5 +101,6 @@
 
     <script src="landing.i18n.js"></script>
     <script src="landing.js"></script>
+    <script src="app/lake-music.js"></script>
   </body>
 </html>

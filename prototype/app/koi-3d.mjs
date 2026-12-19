@@ -27,7 +27,8 @@ export function createShoal(stage, water, signal) {
   const ivory = new MeshStandardMaterial({color:0xfff0ce,roughness:.36});
   const ink = new MeshStandardMaterial({color:0x192738});
   const silk = new MeshStandardMaterial({color:0xffda93,side:DoubleSide,transparent:true,opacity:.84});
-  const shades = [0xeb5425,0xf2a833,0x344967].map(color=>new MeshStandardMaterial({color,roughness:.42}));
+  const marine = (water?.kind || water?.habitat) === 'sea';
+  const shades = (marine ? [0xf5a49a,0xef9580,0xfdb592] : [0xeb5425,0xf2a833,0x344967]).map(color=>new MeshStandardMaterial({color,roughness:.42}));
   const shadow = new MeshBasicMaterial({color:0x002835,transparent:true,opacity:.25,depthWrite:false});
   const school = new Map();
   function piece(parent,geometry,material,x,y,z,l,w,h) {
@@ -42,10 +43,15 @@ export function createShoal(stage, water, signal) {
     const stripe=shades[fish.index%3];
     const shade=piece(scene,ball,shadow,0,0,-16,31,8,.1);
     scene.add(body);
-    piece(body,ball,ivory,6,0,0,23,8,7);
-    piece(body,ball,stripe,18,0,2,8,6,4.4);
-    piece(body,ball,stripe,2,-2,3,8,5,4.2);
-    piece(body,ball,ivory,-10,0,0,14,5,4.5);
+    if (marine) {
+      piece(body,ball,stripe,5,0,0,23,9,6);
+      piece(body,ball,ivory,1,0,5,15,2,1.3);
+    } else {
+      piece(body,ball,ivory,6,0,0,23,8,7);
+      piece(body,ball,stripe,18,0,2,8,6,4.4);
+      piece(body,ball,stripe,2,-2,3,8,5,4.2);
+      piece(body,ball,ivory,-10,0,0,14,5,4.5);
+    }
     const fins=[];
     for (const side of [-1,1]) {
       piece(body,ball,ink,21,side*5,3,1.75,1.55,1.5);
@@ -77,7 +83,7 @@ export function createShoal(stage, water, signal) {
   scene.add(motes);
   function draw(now) {
     frame=0;
-    if (disposed || document.hidden || motion.matches) return;
+    if (disposed || document.hidden || motion.matches || document.querySelector("#swim[open]")) return;
     const time = now * .001 * current;
     for (let i=0;i<motes.count;i++) {
       const glimmer = .5+.5*Math.sin(time+i*3.7);
@@ -138,6 +144,7 @@ export function createShoal(stage, water, signal) {
   canvas.addEventListener('webglcontextlost',dispose,{signal});
   motion.addEventListener('change',wake,{signal});
   document.addEventListener('visibilitychange',wake,{signal});
+  document.addEventListener("surface",wake,{signal});
   renderer.setSize(720,660,false);
   canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
   stage.append(canvas);

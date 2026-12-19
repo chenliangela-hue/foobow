@@ -1,5 +1,11 @@
 // Still Water. Four eight-second phrases, with room for the tail of each note.
 (() => {
+  const home = document.getElementById("langSelect");
+  const homeLabels = {
+    en: ["Play music", "Pause music", "Volume"], "zh-Hans": ["听音乐","暂停音乐","音量"],
+    fr: ["Musique","Pause","Volume"], es: ["Música","Pausa","Volumen"],
+    ja: ["音楽","一時停止","音量"], th: ["ฟังเพลง","หยุดเพลง","เสียง"]
+  };
   const phrases = [
     [50, 69, 73, 76, 73, 69],
     [45, 64, 69, 71, 73, 69],
@@ -42,12 +48,13 @@
   }
 
   function render() {
+    const words = home ? (homeLabels[home.value] || homeLabels.en) : null;
     for (const button of buttons) {
-      button.textContent = dictionary()[session ? "pauseSong" : "playSong"];
+      button.textContent = words ? words[session ? 1 : 0] : dictionary()[session ? "pauseSong" : "playSong"];
       button.setAttribute("aria-pressed", String(Boolean(session)));
       button.disabled = !Audio;
     }
-    volume.setAttribute("aria-label", dictionary().songVolume);
+    volume.setAttribute("aria-label", words ? words[2] : dictionary().songVolume);
     volume.hidden = !session;
   }
 
@@ -70,8 +77,8 @@
       bus.gain.value = volume.valueAsNumber / 300;
       bus.connect(ctx.destination);
       session = {ctx, bus, next: 0};
-      if (soundscapePlaying) document.getElementById("soundscapeToggle").click();
-      if (!getSanskritAudioEl().paused) toggleChantPlayback();
+      if (!home && soundscapePlaying) document.getElementById("soundscapeToggle").click();
+      if (!home && !getSanskritAudioEl().paused) toggleChantPlayback();
       render();
       await ctx.resume();
       if (session?.ctx === ctx) schedule(session);
@@ -93,11 +100,12 @@
   volume.addEventListener("input", () => {
     if (session) session.bus.gain.setTargetAtTime(volume.valueAsNumber / 300, session.ctx.currentTime, .05);
   });
-  document.getElementById("languageSelect").addEventListener("change", render);
-  document.getElementById("soundscapeToggle").addEventListener("click", () => {
+  (home || document.getElementById("languageSelect")).addEventListener("change", render);
+  if (home) document.addEventListener("DOMContentLoaded", render);
+  document.getElementById("soundscapeToggle")?.addEventListener("click", () => {
     if (soundscapePlaying) stop();
   });
-  getSanskritAudioEl().addEventListener("play", stop);
+  if (!home) getSanskritAudioEl().addEventListener("play", stop);
   document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
   window.addEventListener("pagehide", stop);
   render();

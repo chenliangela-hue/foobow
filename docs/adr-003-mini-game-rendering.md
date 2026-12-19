@@ -58,7 +58,7 @@ The two pages share the scene controller in `prototype/assets/lake/scene.mjs`. T
 For the bundled module, install exact `three@0.187.0` and `esbuild@0.28.2` in an isolated staging directory, audit it, then bundle this entry as ESM using `esbuild entry.js --bundle --minify --format=esm --outfile=lake.js`. Copy the output and upstream MIT license to `prototype/assets/lake/three/`.
 
 ```js
-export { WebGLRenderer, Scene, OrthographicCamera, Group, Mesh, MeshStandardMaterial, MeshBasicMaterial, HemisphereLight, DirectionalLight, SphereGeometry, PlaneGeometry, RingGeometry, DoubleSide, Color, Vector3, InstancedMesh, Object3D } from 'three';
+export { WebGLRenderer, Scene, OrthographicCamera, PerspectiveCamera, CanvasTexture, SRGBColorSpace, FogExp2, Group, Mesh, MeshStandardMaterial, MeshBasicMaterial, HemisphereLight, DirectionalLight, SphereGeometry, PlaneGeometry, RingGeometry, DoubleSide, Color, Vector3, InstancedMesh, Object3D } from 'three';
 ```
 
 The lake and game illustrations are original generated artwork. The local fonts are Fontsource 5.3.1 latin WOFF2 subsets of Cormorant Garamond 500 regular and italic, and DM Sans variable weight. Their OFL notices live alongside the files. No font server is required on these entry pages.
@@ -73,3 +73,9 @@ Local checks exercised the landing interaction, all six screens and three puzzle
 - **PixiJS 8.23.0 (MIT)** fits illustrated 2D worlds and sprite effects. Its WebGL renderer is the production baseline, with WebGPU a candidate for testing. [Package](https://www.npmjs.com/package/pixi.js) · [Rendering guide](https://pixijs.download/dev/docs/rendering.html)
 
 Keep the shipped puzzle mechanics and controls in semantic HTML. Before choosing a renderer, measure startup, frame time, asset size and memory on the same puzzle or spatial scene. Test touch, keyboard, reduced motion, and recovery after a lost graphics context. This research does not change the proposed ADR status.
+
+## Desktop underwater visit
+
+Use the same [Three.js](https://github.com/mrdoob/three.js/) MIT release and the existing WebGL2 path. Rebuilt the tree-shaken module using the entry above. The exact npm build dependencies had zero reported advisories at build time. [PerspectiveCamera](https://threejs.org/docs/pages/PerspectiveCamera.html) supplies a bounded first-person pan with a near shoal and a distant illustrated plane. The surface animation sleeps while submerged. The new original landscape and underwater WebP files are environment art, never evidence of the appearance of a particular lake. Abort the scene on exit, lost graphics or a change to reduced motion. Retain the playable surface, optional recording and an underwater still when WebGL is unavailable. No renderer or location data goes to a new service.
+
+[Three on npm](https://www.npmjs.com/package/three) is actively maintained with examples, tests and frequent releases. Keep the audited revision pinned and check renderer compatibility before upgrades. A Blender or glTF pipeline is optional for future environments. Adding another renderer or shipping a full modeling stack to the browser is unnecessary for this bounded visit.

@@ -63,6 +63,7 @@
         <nav class="bottom-nav" id="topNav" aria-label="Primary">
           <button class="nav-item top-nav-item active" type="button" data-target="today" aria-current="page">Today</button>
           <button class="nav-item top-nav-item" type="button" data-target="map">Map</button>
+          <button class="nav-item top-nav-item" type="button" data-target="wishes">Wishes</button>
           <button class="nav-item top-nav-item" type="button" data-target="community">Community</button>
           <button class="nav-item top-nav-item" type="button" data-target="profile">Profile</button>
         </nav>
@@ -669,6 +670,19 @@
           <p class="safety-note" data-i18n="calmSafety">This is symbolic comfort only. It does not guarantee luck, virtue, health, or real-world impact.</p>
         </section>
 
+        <section class="screen" id="screen-wishes" aria-labelledby="wishes-title">
+          <div class="wish-room">
+            <h2 id="wishes-title"></h2>
+            <p></p>
+            <div class="wish-options"></div>
+            <label id="wishLabel" for="privateWish"></label>
+            <textarea id="privateWish" rows="3" maxlength="400" autocomplete="off" spellcheck="false" aria-describedby="wishPrivacy"></textarea>
+            <small id="wishPrivacy"></small>
+            <div><button id="reflect" class="primary-action" type="button"></button><button id="clearWish" type="button"></button></div>
+            <output aria-live="polite" id="wishReply"></output>
+          </div>
+        </section>
+
         <section class="screen" id="screen-map" aria-labelledby="map-title">
           <section class="atlas-map">
             <header>
@@ -687,9 +701,16 @@
               <button class="atlas-pin" data-spot-id="reading-room" data-i18n="readTogether" aria-label="Shared reading room good deed spot"></button>
             </div>
             <div id="embeddedOsmViewport" hidden>
+              <div class="place-list"></div>
+              <div class="region-line">
+                <select id="region" aria-label="Map region"><option value="world">World · OSM</option><option value="cn">中国大陆 · 百度地图</option></select>
+                <a id="baiduPlace" target="_blank" rel="noopener noreferrer" hidden></a>
+                <small id="regionStatus" role="status"></small>
+              </div>
               <div class="water-tools"><button data-water="lake" data-i18n="waterLake">Lake</button><button data-water="river" data-i18n="waterRiver">River</button><button data-water="sea" data-i18n="waterSea">Sea</button></div>
               <div class="water-frame">
                 <div id="waterTiles" tabindex="0" role="group" aria-describedby="waterHelp"></div>
+                <div id="geoMarkers"></div>
                 <span id="waterPin" aria-hidden="true"></span>
                 <div class="water-zoom"><button id="waterPlus" aria-label="Zoom in">+</button><button id="waterMinus" aria-label="Zoom out">−</button></div>
                 <a class="water-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
@@ -697,6 +718,7 @@
               <p id="waterHelp" role="status"></p>
             </div>
             <div class="spot-detail">
+              <img class="place-photo" src="../assets/lake/arrival.webp" alt="">
               <div><h3 id="spotName"></h3><p id="spotText"></p></div>
               <button class="primary-action" id="spotActionBtn"></button>
             </div>
@@ -1288,6 +1310,7 @@
     <script src="auth.js"></script>
     <script src="ritual-engine.js"></script>
     <script src="storybook-rituals.js"></script>
+    <script src="wishes.js"></script>
     <script src="water-map.js"></script>
     <script src="app.js"></script>
     <script src="peace-garden.js"></script>
