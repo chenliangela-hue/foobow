@@ -8,6 +8,7 @@ Follow the [approved visit and architecture](east-lake-v3.md) and [Web Delivery 
 - In review — #143 regional map and architecture, #144 home appearance, #145 single Kohaku encounter and #146 browser memories and portrait cards.
 - Blocked — #135 needs authorization, a restricted Baidu browser key and evidence from mainland China.
 - Todo — #147 art, audio and device acceptance. Keep #134 open through hosted and live review.
+- [Draft #148](https://github.com/chenliangela-hue/foobow/pull/148) at e60c7dd passed eight focused Chrome tests. Hosted review covered the Chinese home, map, release, underwater pause and return across desktop, phone and tablet widths. Earlier local runs passed 48 node and 60 Chrome cases. Reviewed the winter home screenshots and fixed their calendar date. The native audit flagged plist through simple-plist. A forced Expo downgrade needs separate review.
 
 ## Desktop reset
 

@@ -19,6 +19,8 @@ async function resetPrototype(page) {
 }
 
 test("landing hero visual baseline", async ({ page }) => {
+  // Compare the same monthly landscape even when the calendar changes.
+  await page.clock.setFixedTime(new Date("2026-12-21T12:00:00Z"));
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(landingUrl);
   await page.evaluate(() => localStorage.clear());
