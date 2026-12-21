@@ -1,5 +1,14 @@
 # Foobow Task Board
 
+## PRD v3 · East Lake
+
+Follow the [approved visit and architecture](east-lake-v3.md) and [Web Delivery project](https://github.com/users/chenliangela-hue/projects/2).
+
+- Complete — #142 verified the private archive and all 61 media files.
+- In review — #143 regional map and architecture, #144 home appearance, #145 single Kohaku encounter and #146 browser memories and portrait cards.
+- Blocked — #135 needs authorization, a restricted Baidu browser key and evidence from mainland China.
+- Todo — #147 art, audio and device acceptance. Keep #134 open through hosted and live review.
+
 ## Desktop reset
 
 [Product requirements](product-spec.md) · [Foobow Web Delivery](https://github.com/users/chenliangela-hue/projects/2) owns live status.

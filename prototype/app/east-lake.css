@@ -1,0 +1,79 @@
+/* A single horizon, with the controls on the near bank. */
+#screen-deeds.from-map:has([data-east-lake]) { gap:.55rem; }
+#screen-deeds #deedRitualPreview[data-east-lake] {
+  display:block; padding:0; overflow:hidden; border:0; border-radius:1.3rem; background:#0a3536;
+}
+#deedRitualPreview[data-east-lake]::before { content:none; }
+#deedRitualPreview[data-east-lake] .deed-caption {
+  position:absolute; z-index:2; inset:0 auto auto 0; width:min(75%,32rem); padding:clamp(1rem,3vw,2.6rem);
+  text-align:left; pointer-events:none;
+}
+#deedRitualPreview[data-east-lake] #ritualTitle { margin:0; color:#183d36; font:500 clamp(1.8rem,3.8vw,4.25rem)/1.1 var(--serif); text-wrap:balance; }
+#deedRitualPreview[data-east-lake] #ritualDesc { color:#244b43; margin:.6rem 0; font:500 .96rem/1.5 var(--sans); letter-spacing:.055em; }
+[data-east-lake] #ritualScene, [data-east-lake] [data-deed-scene] { width:100%; gap:0; }
+[data-east-lake] [data-deed-stage] {
+  aspect-ratio:auto; min-height:clamp(19rem,54svh,42rem); border-radius:0;
+  background:linear-gradient(#fce7cf,#c5d7cb 38%,#3f8980 65%,#0a3536);
+}
+.inlet, .shoal, .shoal canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.inlet {
+  background:linear-gradient(110deg,#fcf0ddcf,transparent 48%),url(../assets/lake/arrival.webp) 76% 65% / cover;
+  height:72%; mask-image:linear-gradient(#000 61%,transparent);
+}
+.shoal { background:linear-gradient(transparent 46%,#165d5b5e 63%,#0a3536),radial-gradient(ellipse at 64% 74%,#e9ffcd55,transparent 40%); }
+.shoal::after { content:""; position:absolute; inset:42% 0 0;
+  background:repeating-radial-gradient(ellipse 70% 22% at 58% 4%,transparent 0 6%,#e9ffd434 7%,transparent 8% 13%);
+  mask-image:linear-gradient(90deg,transparent,#0005,transparent); }
+.paper-koi { position:absolute; width:clamp(7.4rem,27%,17rem); left:var(--fish-x,55%); top:var(--fish-y,64%);
+  transform:translate(-50%,-50%) rotate(-12deg); filter:drop-shadow(6px 12px 6px #06353770); }
+[data-shore=live] .paper-koi { display:none; }
+.water-ring { position:absolute; opacity:0; width:44%; aspect-ratio:1; border:3px solid #fff9d5; outline:1px solid #fff4c88a; outline-offset:.75rem; border-radius:50%; }
+[data-east-lake] .deed-measure, [data-east-lake] .deed-actions [aria-disabled=true],
+[data-east-lake] #deedNotice:empty { display:none; }
+#deedRitualPreview[data-east-lake] #browseDeeds { margin:0 auto .5rem; display:flex; min-height:44px; color:#d4e2dc; }
+[data-east-lake] .deed-readout { display:block; min-height:auto; text-align:center; padding:.45rem 1rem; color:#fff6de; }
+[data-east-lake] .deed-actions { display:flex; justify-content:center; align-items:center; gap:.65rem; flex-wrap:wrap; padding:.85rem 1rem 1.4rem; }
+[data-east-lake] .deed-actions button { width:auto; border-radius:2rem; }
+[data-east-lake] [data-complete=true] .deed-actions { display:contents; }
+[data-east-lake] [data-complete=true] { grid-template-columns:1fr auto auto 1fr; padding-bottom:1rem; }
+[data-east-lake] [data-complete=true] :is([data-deed-stage],.deed-readout) { grid-column:1/-1; }
+[data-east-lake] [data-complete=true] .deed-readout { padding-bottom:.9rem; }
+[data-east-lake] [data-complete=true] [data-deed-reset] { grid-column:3; grid-row:3; margin-right:1rem; }
+[data-east-lake] #dive { grid-column:2; grid-row:3; margin:0 .6rem 0 1rem; }
+#deedRitualPreview[data-east-lake] .deed-footer { margin:0; border:none; padding:0; display:block; }
+#lakeKeepsake:not([hidden]) { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:.25rem .75rem; padding:0 1rem 1rem; }
+#lakeKeepsake small { flex-basis:100%; text-align:center; color:#d8e8dd; }
+#lakeKeepsake button, #visits button, #wishCard, #postcard button { min-height:44px; font:600 1rem/1.35 var(--sans); padding:.55rem 1rem; color:inherit; background:none; border:1px solid #829f92; border-radius:1.6rem; cursor:pointer; }
+#lakeKeepsake button { border:none; text-decoration:underline; text-underline-offset:5px; color:#ffe1ad; }
+#lakeKeepsake button:disabled { color:#ccddda; text-decoration:none; cursor:default; }
+#lakeAlbum { grid-column:1/-1; }
+#albumPrivacy, #albumStatus { display:block; margin:.55rem 0; }
+#visits > div { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; padding:.7rem 0; border-top:1px solid var(--line); }
+#visits span { flex:1 1 15rem; }
+#visits button:hover, #wishCard:hover { background:#7eb69b33; }
+#wishCard { margin-top:.7rem; }
+#postcard { max-width:min(92vw,50rem); width:100%; max-height:90dvh; margin:auto; color:#143a32; background:#fcf9ef; border:none; padding:clamp(1rem,3vw,2rem); border-radius:1.4rem; }
+#postcard[open] { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:1.4rem; align-items:center; }
+#postcard::backdrop { background:#05251fc4; backdrop-filter:blur(5px); }
+#postcard canvas { width:100%; height:auto; border-radius:.5rem; }
+#postcard form { display:grid; gap:.7rem; }
+#postcard h2 { font:500 2rem/1.1 var(--serif); margin:0 0 1rem; }
+#postcard input { min-width:0; width:100%; border:1px solid #79988c; border-radius:.5rem; background:white; color:#13322d; font-size:1rem; padding:.8rem; }
+#postcard output { color:#903c2b; }
+#postcard #saveCard { color:white; background:#1a4f45; }
+#postcard button:disabled { opacity:.6; cursor:default; }
+body:has(#postcard[open]) { overflow:hidden; }
+.water-frame.tiles-unavailable { background:linear-gradient(#fff9e48c,#d3ece2aa),url(../assets/lake/arrival.webp) center/cover; }
+.water-frame.tiles-unavailable .water-credit { visibility:hidden; }
+@media(max-width:640px) {
+  #postcard[open] { grid-template-columns:1fr; gap:.8rem; }
+  #postcard canvas { max-height:35dvh; object-fit:contain; }
+  #postcard h2 { font-size:1.4rem; margin:0; }
+  [data-east-lake] [data-deed-stage] { min-height:clamp(19rem,47svh,32rem); }
+  [data-east-lake] [data-complete=true] { grid-template-columns:1fr minmax(0,auto) auto 1fr; }
+  [data-east-lake] #dive { font-size:.94rem; padding:.6rem; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  #swim[open] { animation:waterline .85s ease-out both; }
+  @keyframes waterline { from {clip-path:inset(98% 0 0);opacity:.4;} to {clip-path:inset(0);opacity:1;} }
+}

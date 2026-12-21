@@ -10,7 +10,7 @@ function createWaterMap(onChange) {
   };
   // Approximate public viewpoints in WGS84. Both controls select the very same record.
   const places = [
-    {id:"lake", lat:presets.lake[0], lng:presets.lake[1], name:["East Lake","东湖"], action:["Release a koi","放流锦鲤"], deed:"release-fish", kind:"lake"},
+    {id:"lake", lat:presets.lake[0], lng:presets.lake[1], name:["East Lake","东湖"], action:["Meet a Kohaku koi","与红白锦鲤相遇"], deed:"release-fish", kind:"lake"},
     {id:"hill", lat:30.551, lng:114.4124, name:["Mo Hill","磨山"], action:["Plant a virtual tree","种一棵虚拟树"], deed:"plant-tree"},
     {id:"temple", lat:30.54775, lng:114.25371, name:["Guiyuan Temple","归元寺"], action:["Sit in silence","静坐片刻"]}
   ];
@@ -35,6 +35,7 @@ function createWaterMap(onChange) {
     try { localStorage.setItem("foobow.region", region.value); } catch { /* Keep working in memory. */ }
     for (const tile of tiles.values()) tile.remove();
     tiles.clear();
+    frame.classList.remove("tiles-unavailable");
     select(choice?.place || places[0],true);
   };
 
@@ -45,7 +46,7 @@ function createWaterMap(onChange) {
     frame.hidden = mainland();
     if (recenter || !center) {
       zoom = host.clientWidth < 620 ? 11 : 12;
-      center = project(30.551,114.334);
+      center = project(place.lat,place.lng);
     }
     draw();
     onChange();
@@ -117,9 +118,11 @@ function createWaterMap(onChange) {
           tile.onerror = () => {
             if (!tile.isConnected) return;
             tile.hidden = true;
+            updateAvailability();
             message = "waterOffline";
             label();
           };
+          tile.onload = () => { if (tile.isConnected) updateAvailability(); };
           tile.src = url.replace("{z}",zoom).replace("{x}",wrap(x,n)).replace("{y}",y);
           host.append(tile);
           tiles.set(key,tile);
@@ -132,6 +135,7 @@ function createWaterMap(onChange) {
       tile.remove();
       tiles.delete(key);
     }
+    updateAvailability();
     for (const {marker,place} of markers) {
       const pt = project(place.lat,place.lng);
       const x = wrap(pt.x-center.x+size()/2,size())-size()/2+host.clientWidth/2;
@@ -144,6 +148,10 @@ function createWaterMap(onChange) {
     pin.style.left = dx + host.clientWidth/2 + "px";
     pin.style.top = point.y-top + "px";
     pin.hidden = Boolean(choice.place) || !valid || Math.abs(dx)>host.clientWidth/2 || Math.abs(point.y-center.y)>host.clientHeight/2;
+  }
+
+  function updateAvailability() {
+    frame.classList.toggle("tiles-unavailable", tiles.size > 0 && [...tiles.values()].every(tile => tile.hidden));
   }
 
   function visit(kind, spot) {

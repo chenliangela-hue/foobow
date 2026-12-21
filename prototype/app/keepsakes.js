@@ -1,0 +1,119 @@
+// Browser-only album. Do not pass app state, draft text, coordinates or account details to the card.
+const keepsakes = (() => {
+  const key = "foobow.visits.v1";
+  const byId = id => document.getElementById(id);
+  const copy = {
+    fish:["Kohaku koi","红白锦鲤","Carpe koï Kohaku","Koi Kohaku","ปลาคาร์ปโคฮากุ","紅白の錦鯉"],
+    invite:["Meet a Kohaku koi in the shallows. Let it swim free, then see the lake through its eyes.","在浅水边与一尾红白锦鲤相遇。送它游远，再随它潜入湖底。","Rencontrez une carpe koï, puis explorez le lac à travers ses yeux.","Conoce a un koi y contempla el lago a través de sus ojos.","พบปลาคาร์ปแล้วมองทะเลสาบผ่านดวงตาของมัน","浅瀬で紅白の錦鯉に出会い、その目で湖を眺めます。"],
+    arrive:["Visit East Lake","走近东湖","Visiter le lac de l’Est","Visitar el Lago del Este","เยือนทะเลสาบตะวันออก","東湖を訪ねる"],
+    virtual:["Virtual release","虚拟放流","Remise à l’eau virtuelle","Liberación virtual","ปล่อยปลาเสมือนจริง","バーチャル放流"],
+    album:["My visits","我的足迹","Mes visites","Mis visitas","การมาเยือนของฉัน","私の足あと"],
+    privacy:["Only in this browser. Visible to others who use it.","仅保存在此浏览器。共用浏览器的人也可见。","Visible par toute personne utilisant ce navigateur uniquement.","Solo en este navegador. Quienes lo usan pueden verlo.","บันทึกในเบราว์เซอร์นี้เท่านั้น ผู้ใช้ร่วมกันมองเห็นได้","このブラウザだけに保存。共用する人にも見えます。"],
+    save:["Save here","保存在本机","Garder ici","Guardar aquí","เก็บไว้ที่นี่","ここに保存"],
+    saved:["Saved in this browser","已保存在此浏览器","Enregistré ici","Guardado aquí","บันทึกแล้ว","保存しました"],
+    failed:["This browser could not save changes. Try again or make a card.","此浏览器未能保存更改。请重试，或制作心意卡。","Enregistrement impossible. Réessayez ou créez une carte.","No se pudo guardar. Reintenta o crea una tarjeta.","บันทึกไม่ได้ ลองอีกครั้งหรือสร้างการ์ด","保存できません。再試行するかカードを作ってください。"],
+    card:["Make a card","制作心意卡","Créer une carte","Crear tarjeta","สร้างการ์ด","カードを作る"],
+    remove:["Remove","移除","Retirer","Quitar","ลบ","削除"],
+    back:["Revisit","重访","Revenir","Volver","ไปอีกครั้ง","再訪する"],
+    east:["East Lake","东湖","Lac de l’Est","Lago del Este","ทะเลสาบตะวันออก","東湖"]
+  };
+  const locale = () => normalizeLocale(state.language);
+  const text = name => copy[name][["en","zh-Hans","fr","es","th","ja"].indexOf(locale())] || copy[name][0];
+  const panel = byId("lakeKeepsake");
+  const keep = byId("keepVisit");
+  const list = byId("visits");
+  function read() {
+    const rows = JSON.parse(localStorage.getItem(key) ?? "[]");
+    // Never overwrite a newer or damaged schema with a partial read.
+    if (!Array.isArray(rows) || !rows.every(row => row?.place === "lake" && row.fish === "kohaku" &&
+        row.version === 1 && row.activity === "release-fish" && Object.keys(row).length === 5 &&
+        typeof row.date === "string" && /^\d{4}-\d\d-\d\d$/.test(row.date) &&
+        new Date(row.date).toISOString().startsWith(row.date))) throw new Error("Unknown album format");
+    return rows;
+  }
+  function card(visit, source) {
+    const lang = locale();
+    import("./postcard.mjs").then(({openCard}) => {
+      if (source.getClientRects().length && !document.querySelector("#postcard")) {
+        openCard(lang, visit ? text("east")+" · "+text("virtual") : "");
+      }
+    }).catch(() => {
+      const message = source.closest("#lakeAlbum") ? "albumStatus" : visit ? "keepResult" : "wishReply";
+      byId(message).textContent = text("failed");
+    });
+  }
+  byId("wishCard").onclick = e => card(false,e.currentTarget);
+  byId("makeCard").onclick = e => card(true,e.currentTarget);
+  function offer() {
+    const now = new Date();
+    const date = [now.getFullYear(),now.getMonth()+1,now.getDate()].map(n=>String(n).padStart(2,"0")).join("-");
+    const visit = { place:"lake", activity:"release-fish", fish:"kohaku", version:1, date };
+    panel.hidden = false;
+    byId("makeCard").textContent = text("card");
+    byId("keepResult").textContent = text("privacy");
+    function saved(done) {
+      keep.disabled = done;
+      keep.textContent = text(done ? "saved" : "save");
+    }
+    try { saved(read().some(row=>row.date===date)); } catch { saved(false); }
+    keep.onclick = () => {
+      try {
+        const rows = read();
+        if (!rows.some(row=>row.date===date)) localStorage.setItem(key, JSON.stringify([visit,...rows]));
+        saved(true);
+        byId("keepResult").textContent = text("saved");
+      } catch { byId("keepResult").textContent = text("failed"); }
+    };
+  }
+  function revisit() {
+    navigateTo("map");
+    showWaters(true);
+    waterMap.visit("places");
+    byId("spotActionBtn").click();
+  }
+  function render() {
+    byId("wishCard").textContent = text("card");
+    byId("albumTitle").textContent = text("album");
+    byId("albumPrivacy").textContent = text("privacy");
+    const status = byId("albumStatus");
+    status.textContent = "";
+    list.replaceChildren();
+    const button = (label,action) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = text(label);
+      b.onclick = action;
+      return b;
+    };
+    try {
+      const rows = read();
+      const format = new Intl.DateTimeFormat(locale(),{dateStyle:"medium", timeZone:"UTC"});
+      for (const {date} of rows) {
+        const row = document.createElement("div");
+        const label = document.createElement("span");
+        label.textContent = text("east")+" · "+text("fish")+" · "+format.format(new Date(date));
+        const visit = button("back",revisit);
+        visit.dataset.revisit = "";
+        const forget = button("remove",()=>{
+          try {
+            const next = read().filter(item=>item.date!==date);
+            if (next.length) localStorage.setItem(key,JSON.stringify(next));
+            else localStorage.removeItem(key);
+            render();
+            list.querySelector("button")?.focus();
+          } catch { status.textContent = text("failed"); }
+        });
+        forget.dataset.forget = "";
+        row.append(label,visit,button("card",e=>card(true,e.currentTarget)),forget);
+        list.append(row);
+      }
+    } catch { status.textContent = text("failed"); }
+    if (!list.childElementCount) list.append(button("arrive",()=>{
+      navigateTo("map");
+      showWaters(true);
+      waterMap.visit("places");
+      byId("spotActionBtn").focus();
+    }));
+  }
+  return {render,offer,text,end() { panel.hidden = true; keep.onclick = null; }};
+})();

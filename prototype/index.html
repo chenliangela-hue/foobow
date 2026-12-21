@@ -8,9 +8,10 @@
     <meta property="og:title" content="Foobow · 福报" />
     <meta property="og:description" content="Gentle good, done gently — a calm daily ritual for your peace of mind." />
     <meta property="og:type" content="website" />
-    <link rel="preload" as="image" href="assets/lake/arrival.webp" />
+    <script src="appearance.js"></script>
     <link rel="stylesheet" href="assets/lake/type.css" />
     <link rel="stylesheet" href="landing.css" />
+    <link rel="stylesheet" href="landscape.css" />
   </head>
   <body>
     <header class="site-header">
@@ -31,7 +32,8 @@
 
     <main id="top">
       <section class="hero" aria-labelledby="invitation">
-        <img class="lake" fetchpriority="high" src="assets/lake/arrival.webp" alt="" />
+        <img class="lake" fetchpriority="high" alt="" />
+        <noscript><img class="lake" src="assets/lake/arrival.webp" alt=""></noscript>
         <div class="hero-content">
           <h1 id="invitation"><span data-i18n="heroTitle">A little more</span> <em data-i18n="heroEnd">peace.</em></h1>
           <p class="hero-sub" data-i18n="heroSubtitle">Choose a place for a small act of kindness.</p>
@@ -40,6 +42,21 @@
           </div>
         </div>
         <div id="lakeScene" aria-hidden="true"></div>
+        <button id="landscapeButton" type="button" aria-haspopup="dialog">
+          <svg viewBox="0 0 36 24" width="36" height="24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+            <circle cx="24" cy="6" r="3"/><path d="M1 17 12 5l10 12m-4-4 4-3 8 7M2 19h32M8 22h16"/>
+          </svg><span></span>
+        </button>
+        <dialog id="landscapes" aria-labelledby="landscapeTitle">
+          <form method="dialog">
+            <h2 id="landscapeTitle"></h2>
+            <img id="landscapePreview" alt="">
+            <label><span></span><select id="cadence"></select></label>
+            <label><span></span><select id="season"></select></label>
+            <label><span></span><select id="appearance"></select></label>
+            <div><button value="cancel" type="button" id="cancelLandscape"></button><button class="btn" id="applyLandscape"></button></div>
+          </form>
+        </dialog>
         <div class="offering">
           <button id="offer" type="button"><img class="orb" src="assets/lake/lotus.svg" alt="" width="25" height="22" /><span data-i18n="floatLotus">Float a lotus</span></button>
           <blockquote class="phrase-rotator" aria-live="polite" aria-atomic="true" hidden>
@@ -100,6 +117,7 @@
     </footer>
 
     <script src="landing.i18n.js"></script>
+    <script src="landscape.js"></script>
     <script src="landing.js"></script>
     <script src="app/lake-music.js"></script>
   </body>

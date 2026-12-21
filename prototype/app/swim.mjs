@@ -39,7 +39,7 @@ function skin(gold) {
   return texture;
 }
 
-function swimmer(gold) {
+export function swimmer(gold) {
   const group = new Group();
   function piece(parent, geometry, material, x, y, z, sx, sy, sz) {
     const part = new Mesh(geometry,material);

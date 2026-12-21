@@ -613,14 +613,19 @@ function renderSelectedDeed() {
   const key = deed.id.replace(/-/g, "_");
   const title = copy[`deed_title_${key}`] || deed.title;
   const site = deedOrigin?.id === 'release-fish' && deed.id === deedOrigin.id ? deedOrigin.water : null;
+  const encounter = site?.place?.id === "lake";
   const sea = (site?.kind || site?.habitat) === 'sea';
   const marineName = ['Red sea bream','真鲷','Dorade japonaise','Pargo japonés','ปลาไท','真鯛'][I18N.locales.indexOf(locale)];
   setText("ritualTitle", sea ? marineName : title);
   setText("ritualDesc", sea ? 'Pagrus major · ' + copy.virtualWater : copy[`deed_desc_${key}`] || deed.description);
+  if (encounter) {
+    setText("ritualTitle", title + " · " + keepsakes.text("fish"));
+    setText("ritualDesc", keepsakes.text("virtual"));
+  }
   setText("deedCategory", categoryLabel(deed.categoryKey));
   if (deedOrigin?.id !== deed.id) deedOrigin = null;
   setText("deedPlace", deedOrigin?.name || "");
-  deedSession = { id: deed.id, category: deed.categoryKey, locale, title, origin: deedOrigin };
+  deedSession = { id: deed.id, category: deed.categoryKey, locale, title, origin: deedOrigin, encounter };
   openDeedPage(deedSession);
 }
 
@@ -628,6 +633,8 @@ function closeDeedPage() {
   const old = deedSession;
   deedSession = null;
   old?.player?.destroy();
+  keepsakes.end();
+  document.getElementById("deedRitualPreview").removeAttribute("data-east-lake");
   document.getElementById("ritualScene").replaceChildren();
   document.getElementById("ritualDedication").hidden = true;
   document.getElementById("reflectToday").hidden = true;
@@ -637,6 +644,13 @@ function closeDeedPage() {
 
 function setDeedRecordState(session, allowed, notice) {
   if (session !== deedSession) return;
+  if (session.encounter) {
+    if (allowed && session.player) keepsakes.offer();
+    else keepsakes.end();
+    // This visit has a separate, optional local memory, never a karma receipt.
+    setText("deedNotice", allowed && !session.player ? notice : "");
+    return;
+  }
   session.canRecord = allowed;
   setText("deedNotice", notice);
   const button = document.getElementById("performRitual");
@@ -651,6 +665,7 @@ async function openDeedPage(session) {
   const stage = document.getElementById("ritualScene");
   const copy = dictionary();
   page.dataset.deedId = session.id;
+  page.toggleAttribute("data-east-lake", session.encounter);
   page.dataset.kind = "loading";
   setText("deedKind", "");
   setText("deedNotice", "");
@@ -669,7 +684,7 @@ async function openDeedPage(session) {
       setText("deedKind", copy.deedScene);
       setDeedRecordState(session, false, copy.deedVirtualNotice);
       session.player = deedScenes.mountDeedScene(stage, {
-        id: session.id, category: session.category, locale: session.locale, title: session.title, water: session.origin?.water,
+        id: session.id, category: session.category, locale: session.locale, title: session.encounter ? keepsakes.text("fish") : session.title, water: session.origin?.water,
         onComplete: () => setDeedRecordState(session, true, copy.deedCompleteNotice),
         onReset: () => setDeedRecordState(session, false, copy.deedVirtualNotice)
       });
@@ -1050,11 +1065,12 @@ function renderMapChoice() {
   if (waterMode && water?.place && waterMap.valid) {
     const zh = normalizeLocale(state.language) === "zh-Hans";
     setText("spotText", {
-      lake: zh ? "一尾锦鲤，游入湖光。体验虚拟放流，随后潜入水下。" : "Guide three virtual koi into the light, then swim beside them.",
+      lake: keepsakes.text("invite"),
       hill: zh ? "在山间许下植树心愿，记录一次虚拟种植。" : "Mark a symbolic planting in the hills.",
       temple: zh ? "随山水静坐片刻。这里是私人静坐空间。" : "Take a private pause in a landscape inspired by the temple."
     }[water.place.id]);
     setText("spotActionBtn", water.place.action[zh ? 1 : 0]);
+    if (water.place.id === "lake") setText("spotActionBtn", keepsakes.text("arrive"));
   }
   document.querySelectorAll(".atlas-pin").forEach(pin => {
     pin.setAttribute("aria-pressed", String(pin.dataset.spotId === state.selectedSpot));
@@ -2336,6 +2352,7 @@ function renderAll() {
   document.getElementById("seniorToggle").setAttribute("aria-pressed", String(Boolean(state.settings.seniorMode)));
   applyTranslations();
   wishes.render(normalizeLocale(state.language));
+  keepsakes.render();
   renderDailyThought();
   renderAlmanac();
   renderSoundscapeToggle();
@@ -2365,6 +2382,7 @@ function renderAll() {
 }
 
 function navigateTo(target) {
+  if (target === "profile") keepsakes.render();
   if (target !== "wishes") wishes.clear();
   document.querySelectorAll(".nav-item").forEach((item) => {
     const active = item.dataset.target === (target === "deeds" ? "map" : target);
@@ -2556,6 +2574,7 @@ document.getElementById("blessingForm").addEventListener("submit", (event) => {
 
 document.getElementById("themeToggle").addEventListener("click", () => {
   state.theme = state.theme === "dark" ? "light" : "dark";
+  lakeAppearance.save({ ...lakeAppearance.choice, mode:state.theme });
   saveState();
   renderAll();
 });
@@ -3684,6 +3703,14 @@ function setupSkyLanterns() {
 
 // Retired gallery deep links now open the map.
 const initialView = new URLSearchParams(window.location.search);
+state.theme = lakeAppearance.resolve().light;
+lakeAppearance.system.addEventListener("change", () => {
+  if (lakeAppearance.choice.mode === "system") {
+    state.theme = lakeAppearance.resolve().light;
+    document.body.classList.toggle("dark", state.theme === "dark");
+    refreshBackdrop();
+  }
+});
 try {
   const preferred = localStorage.getItem("foobow.locale.v1");
   if (I18N.locales.includes(preferred)) state.language = preferred;

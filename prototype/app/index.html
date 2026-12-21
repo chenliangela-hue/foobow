@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="deed-studio.css">
     <link rel="stylesheet" href="deed-scenes.css">
     <link rel="stylesheet" href="atlas.css">
+    <link rel="stylesheet" href="east-lake.css">
   </head>
   <body>
     <div class="cinematic-backdrop cinematic-backdrop-container" id="backdropContainer" aria-hidden="true">
@@ -680,6 +681,7 @@
             <small id="wishPrivacy"></small>
             <div><button id="reflect" class="primary-action" type="button"></button><button id="clearWish" type="button"></button></div>
             <output aria-live="polite" id="wishReply"></output>
+            <button type="button" id="wishCard"></button>
           </div>
         </section>
 
@@ -781,6 +783,11 @@
             <div id="ritualScene"></div>
             <footer class="deed-footer">
               <p id="deedNotice"></p>
+              <div id="lakeKeepsake" hidden>
+                <button id="keepVisit" type="button"></button>
+                <button id="makeCard" type="button"></button>
+                <small id="keepResult" role="status"></small>
+              </div>
               <button class="primary-action" id="performRitual" type="button" data-i18n="deedRecord" hidden disabled>Record a symbolic deed</button>
               <p id="ritualDedication" role="status" tabindex="-1" hidden></p>
               <button type="button" class="primary-action" id="reflectToday" data-i18n="reflect" hidden>Write a reflection</button>
@@ -958,6 +965,12 @@
             </div>
           </div>
 
+          <section class="panel" id="lakeAlbum" aria-labelledby="albumTitle">
+            <h3 id="albumTitle"></h3>
+            <p id="albumPrivacy"></p>
+            <div id="visits"></div>
+            <small id="albumStatus" role="status"></small>
+          </section>
           <section class="panel account-card" id="accountCard" aria-labelledby="accountCardTitle">
             <div class="account-card-header">
               <div class="account-badge-row">
@@ -1311,6 +1324,8 @@
     <script src="ritual-engine.js"></script>
     <script src="storybook-rituals.js"></script>
     <script src="wishes.js"></script>
+    <script src="../appearance.js"></script>
+    <script src="keepsakes.js"></script>
     <script src="water-map.js"></script>
     <script src="app.js"></script>
     <script src="peace-garden.js"></script>

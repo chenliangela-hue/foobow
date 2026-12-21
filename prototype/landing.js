@@ -178,6 +178,7 @@
 
   function render() {
     applyText();
+    renderLandscape(state.locale);
     buildNav();
     buildGates();
     buildSteps();
