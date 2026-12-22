@@ -12,7 +12,7 @@ const SAVE = 'foobow.visits.v1', CALL_AT = { x: .02, z: -.12 };
 const seedLake = () => [createKoi({ x: -1.15, z: -2.5, y: -.55, heading: .4, seed: 1, home: { x: -.7, z: -2.45, r: .95 } }), createKoi({ x: 1.6, z: -7, y: -1.1, heading: -1.2, seed: 2 }), createKoi({ x: -1.4, z: -8, y: -1, heading: -1.8, seed: 3 })];
 
 let visit = createVisit({ reduced: calm.matches }), koi = seedLake(), gaze = { yaw: 0, pitch: 0, aimYaw: 0, aimPitch: 0 };
-let locale = pickLocale(params.get('lang') || localStorage.getItem('foobow.language') || navigator.language), stage = null, governor = createGovernor(), evening = 0, moment = null, kept = false, still = false;
+let locale = pickLocale(params.get('lang') || localStorage.getItem('foobow.locale.v1') || navigator.language), stage = null, governor = createGovernor(), evening = 0, moment = null, kept = false, still = false;
 // No score in this public copy: put a cleared track's URL here (rights: #147). Water and ripple sounds need no file.
 const MUSIC = null, sound = createSound(MUSIC), t = k => COPY[locale][k];
 
@@ -79,7 +79,7 @@ $('keep').addEventListener('click', () => {
 $('card').addEventListener('click', async () => { const { drawCard } = await import('./card.mjs'), art = await drawCard(moment || $('still'), COPY[locale], locale), url = art.toDataURL('image/png'); $('cardImage').src = url; $('cardImage').alt = `${t('wish')} ${t('cardLine')}`; $('cardSave').href = url; $('cardBox').showModal(); });
 $('cardClose').addEventListener('click', () => $('cardBox').close());
 LOCALES.forEach(l => $('lang').add(new Option(NAMES[l], l))); $('lang').value = locale;
-$('lang').addEventListener('change', e => { locale = pickLocale(e.target.value); try { localStorage.setItem('foobow.language', locale); } catch { /* private mode */ } present(); });
+$('lang').addEventListener('change', e => { locale = pickLocale(e.target.value); try { localStorage.setItem('foobow.locale.v1', locale); } catch { /* private mode */ } present(); });
 
 // ---------------------------------------------------------------- hands
 const lake = $('lake'), scene = $('scene'); let drag = null, trail = 0;

@@ -80,7 +80,7 @@ node tests/play.browser.mjs speed
 1. Copy the folder without `tests`, `tools` and `review` into `prototype/play/<game>/`, beside `courtyard` and `lamp`. It has no build step. Move its tests into the repository's `tests/` so CI runs them.
 2. Link to it with `?from=/path/to/map`. Only same-site paths are accepted. Back and 返回地图 then return there.
 3. Kept visits are stored in `localStorage` under `foobow.visits.v1` as `{ place, fish, activity, version, date }`. Check this against the format used in `foobow-v3` before joining.
-4. Language is shared through `foobow.language`.
+4. Language is shared through `foobow.locale.v1`.
 5. Check the site's content security policy for module scripts, `blob:` and `data:` images.
 6. Release through the usual branch, pull request, checks and preview in `AGENTS.md`.
 

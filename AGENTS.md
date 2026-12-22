@@ -47,4 +47,16 @@ The owner approved `samples/koi-release` on 22 December 2026 as the quality stan
 6. Meet the budgets on integrated graphics, measured with the sample's `speed` scenario: 95% of frames under 20 ms at 1440 x 900, first download under 8 MiB. Report real numbers, including misses.
 7. Pass by mouse, touch and keyboard, with reduced motion, with still pictures, after a lost graphics context, in six languages, and at 1440, 1280, 820 and 390 pixels wide.
 8. This repository is public. Never commit files from the private design pack, reference videos, or any art, model or music without recorded rights. New dependencies need the owner's approval.
-9. Do not change the site's navigation or menus in a game pull request.
+9. Do not change the site's navigation or menus in a game pull request, except to open the game's own entry.
+
+## Site Structure Standard
+
+The owner approved `samples/site-structure` on 22 December 2026 as the standard for every menu, sub-menu and page on the website. These rules apply to any agent that changes navigation or adds a page.
+
+1. Read `samples/site-structure/HANDOFF.md` before changing navigation or adding a page. Start with the prompt in `samples/PROMPT-structure.md`.
+2. The five destinations, their order and their groups are fixed. Ask the owner before moving, renaming or removing any of them. New pages go into an existing group.
+3. The whole site is one list. Menus, the contents page, addresses and back links are built from it. Do not write a menu by hand.
+4. Visitors never see an unfinished page. Unfinished pages stay `waiting` and appear only in the plan view.
+5. Do not delete or hide an existing feature because the menus have no place for it. List it and ask the owner.
+6. Existing addresses keep working. Never put a wish, typed text, a location or an account detail in an address or in storage.
+7. Every page passes in six languages, by mouse, touch and keyboard, day and night, from 360 to 1440 pixels wide.

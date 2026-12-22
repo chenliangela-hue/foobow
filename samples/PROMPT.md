@@ -1,6 +1,8 @@
 # Prompt for building the next game
 
-Copy the block below into ChatGPT (Codex). Replace the two values in angle brackets from the table. Use one conversation and one pull request per game.
+Move the site structure in first, with [PROMPT-structure.md](PROMPT-structure.md). Games open from its menus.
+
+Then copy the block below into ChatGPT (Codex). Replace the two values in angle brackets from the table. Use one conversation and one pull request per game.
 
 ```text
 Build the Foobow game: <GAME>. Tracker issue: <ISSUE>.
@@ -22,7 +24,7 @@ Work in this order and stop at each STOP:
 6. Run every check in HANDOFF.md. Open a draft pull request with the pictures, the preview link, the measured numbers and what is still weak. STOP and wait for my approval.
 
 Rules:
-- Work on a new branch. Leave samples/koi-release unchanged. Do not touch navigation or menus.
+- Work on a new branch. Leave samples/koi-release unchanged. Do not touch navigation or menus, except to change this game's own entry from `waiting` to `ready`.
 - One game only. No placeholder art presented as finished.
 - Say plainly what you did not test.
 ```
