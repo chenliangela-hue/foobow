@@ -47,7 +47,7 @@ So: a new session for every task, high effort, never maximum. Start nothing new 
 | --- | --- |
 | A task's reading | Only the files its brief names. A new session starts with `AGENTS.md`, not with old records |
 | A conversation | One task. Never return to a very long one: each turn pays for its history |
-| A game in the browser | First download under 8 MiB. Under 400 MB of graphics memory at 1440 x 900 and top quality; the koi uses about 350 MB. Six visits in a row use no more than one, and most of it is free ten seconds after leaving |
+| A game in the browser | First download under 8 MiB. Graphics memory no higher than the koi release. Measured in Chromium at 1440 x 900: about 350 MB at the lowest quality (level 4), 430 MB at level 1, and 650 MB at the highest (level 0), which only strong graphics cards with sharp screens start at. At 390 x 844: 290 MB at level 4, 410 MB at level 1. Six visits in a row use no more than one, and most of it is free ten seconds after leaving |
 | The visitor's device | Settings and saved visits only. One record per visit, under 200 bytes. No pictures, no typed text |
 | Test pictures and results | In a temporary folder, removed after the review |
 | Working copies | Removed once their pull request is merged |
