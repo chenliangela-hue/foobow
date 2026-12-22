@@ -4,13 +4,12 @@ This repo is managed by a three-agent coding team: Codex, Claude Code, and Gemin
 
 ## Orchestration Rule
 
-Codex is the default orchestrator, reviewer, and integration owner. Codex must not consume the whole work budget when other approved coding agents are available. Before assigning or starting meaningful work, check `USAGE_DASHBOARD.md`, `docs/task-board.md`, and the current git state.
+Claude Code plans, writes the checks, assigns and validates. Codex builds tasks that a check can decide. The owner approves looks, menu placement and releases. Follow [docs/team-workflow.md](docs/team-workflow.md), which holds the task queue. If Claude Code is unavailable, Codex may coordinate by the same rules.
 
 ## Usage Rotation
 
-- Do not assign new heavy implementation, research, or documentation work to an agent at or above 80% load.
-- When Codex is at or above 80%, Codex should focus on orchestration, task decomposition, diff review, test verification, and final acceptance.
-- Assign architecture, product review, and documentation planning to Claude Code when it is below 60% and its CLI returns a short health-check prompt.
+- Check usage before every task. At or above 70% of a window, assign only small tasks. At or above 90%, assign nothing new.
+- Start a new session for each task, at high effort. Do not use the maximum setting.
 - Assign implementation alternatives, high-volume refactors, fixture expansion, and exploratory QA ideas to Gemini when it is below 70% and its CLI returns a short health-check prompt.
 - If Claude Code or Gemini times out, hits a quota/429, or cannot run because of sandbox/auth issues, record that in `USAGE_DASHBOARD.md` and do not put blocking-path work on that agent until a health check succeeds.
 - Never send secrets, `.env.local` values, API keys, tokens, private customer data, or payment data to external AI tools.
