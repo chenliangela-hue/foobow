@@ -27,7 +27,7 @@ test("daily ritual, map, deed, community, and profile flows work", async ({ page
 
   await page.getByRole("button", { name: "Map" }).click();
   await expect(page.locator('[data-marker="lake"]')).toBeVisible();
-  await page.getByRole("button", { name: "Places", exact: true }).click();
+  await page.getByRole("button", { name: "Village", exact: true }).click();
   await page.getByLabel(/Toronto crosswalk/).click();
   await expect(page.locator("#spotName")).toHaveText("Toronto crosswalk");
 

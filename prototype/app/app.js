@@ -594,6 +594,8 @@ function focusDeedStage() {
 function renderSelectedDeed() {
   const deed = data.deeds.find(item => item.id === state.selectedDeed);
   if (!deed) return;
+  if (document.getElementById("screen-deeds").classList.contains("active") &&
+      new URLSearchParams(location.search).get("view") === "deeds") visitor.record("deeds",true);
   document.querySelectorAll("#deedList .deed-item").forEach((item) => {
     const chosen = item.dataset.deedId === deed.id;
     item.classList.toggle("selected", chosen);

@@ -1,6 +1,17 @@
 import { WebGLRenderer, OrthographicCamera, Scene, DirectionalLight, HemisphereLight,
-  Mesh, MeshBasicMaterial, PlaneGeometry, CanvasTexture } from "../assets/lake/three/lake.js";
+  Group, Mesh, MeshBasicMaterial, PlaneGeometry, CanvasTexture } from "../assets/lake/three/lake.js";
 import { swimmer } from "./swim.mjs";
+import { lakeSurface } from "./lake-surface.mjs";
+
+const foreshortening=.6;
+
+export function shoreDepth(y,heading,size,height) {
+  // Project the tail and outstretched fins into the shallow part of the
+  // painting. During a tight turn the whole fish must fit below the bank.
+  const reach=Math.hypot(1.58*Math.sin(heading),.57*Math.cos(heading));
+  const margin=reach*foreshortening*size/height;
+  return Math.min(.985-margin,Math.max(.53+margin,y));
+}
 
 // Leave the ripples at the tail's previous world positions. A short pool
 // bounds both the number of transparent layers and the GPU resources.
@@ -38,7 +49,7 @@ function wakeTrail(scene) {
       item.born=last=time;
       item.width=size;
       item.strength=Math.min(.84,speed*.77);
-      item.ring.position.set(fish.x-Math.cos(angle)*size,fish.y-Math.sin(angle)*size,90);
+      item.ring.position.set(fish.x-Math.cos(angle)*size,fish.y-Math.sin(angle)*size*foreshortening,90);
     }
     for (const item of pool) {
       const age=(time-item.born)/1.65;
@@ -64,7 +75,11 @@ export function shore(stage,signal,onFailure) {
   sun.position.set(-3,5,4);
   const fish=swimmer(false);
   const trail=wakeTrail(scene);
-  scene.add(new HemisphereLight(0xfff7df,0x3f817d,1.9),sun,fish.group);
+  const waves=lakeSurface(scene);
+  const surface=new Group();
+  surface.scale.y=foreshortening;
+  surface.add(fish.group);
+  scene.add(new HemisphereLight(0xfff7df,0x3f817d,1.9),sun,surface);
   const mask=document.createElement("canvas");
   mask.width=mask.height=96;
   const brush=mask.getContext("2d");
@@ -113,15 +128,18 @@ export function shore(stage,signal,onFailure) {
       size=p.initialSize+((step===1?1.14:.32)-p.initialSize)*glide;
     }
     phase+=dt*beat;
-    const s=Math.min(width*.138,height*.206)*size;
-    fish.group.position.set((x-.5)*width,(.5-y)*height+Math.sin(elapsed)*2,0);
-    fish.group.rotation.set(1.14+.06*Math.sin(phase*.52),0,angle+.048*Math.sin(phase),"ZXY");
-    fish.group.scale.setScalar(s);
+    const s=Math.min(width*.12,height*.2)*size;
+    const heading=angle+.048*Math.sin(phase);
+    const depth=shoreDepth(y,heading,s,height);
+    surface.position.set((x-.5)*width,(.5-depth)*height,0);
+    fish.group.rotation.set(1.14+.06*Math.sin(phase*.52),0,heading,"ZXY");
+    fish.group.scale.set(s,s*1.17,s*1.27);
     fish.flex(phase);
     const speed=dt>0 ? Math.hypot((x-previousX)*width,(y-previousY)*height)/(dt*s) : 0;
-    trail(elapsed,fish.group.position,angle,s,speed);
-    shadow.position.set(fish.group.position.x+9,fish.group.position.y-10,-95);
-    shadow.rotation.z=angle;
+    trail(elapsed,surface.position,heading,s,speed);
+    waves(elapsed,width,height);
+    shadow.position.set(surface.position.x+9,surface.position.y-10,-95);
+    shadow.rotation.z=Math.atan2(foreshortening*Math.sin(heading),Math.cos(heading));
     shadow.scale.set(3*s,.85*s,1);
     sun.intensity=1.86+.24*Math.sin(elapsed*1.26);
     try {renderer.render(scene,camera);} catch {onFailure();return;}

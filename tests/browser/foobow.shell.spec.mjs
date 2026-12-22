@@ -82,6 +82,29 @@ test('editorial reading and the browser album work without an account',async ({p
   });
 });
 
+test('a private reflection keeps its place across language and theme changes only',async ({page})=>{
+  await withStaticServer(async base=>{
+    await page.goto(base+'/app/?view=wishes&lang=en');
+    const note=page.locator('#privateWish'), reply=page.locator('#wishReply');
+    await note.fill('test-only reflection');
+    await page.locator('#reflect').click();
+    await expect(reply).toContainText('Who comes to mind');
+    await page.locator('#themeToggle').click();
+    await expect(reply).toContainText('Who comes to mind',{timeout:1500});
+    for (const [language,prompt] of Object.entries({'zh-Hans':'想把这句话',fr:'À qui',es:'¿En quién',th:'นึกถึงใคร',ja:'誰の顔'})) {
+      await page.selectOption('#languageSelect',language);
+      await expect(note).toHaveValue('test-only reflection');
+      await expect(reply).toContainText(prompt);
+      await expect(page.locator('#wishPrivacy')).not.toContainText('Writing is optional');
+    }
+    await page.locator('#topNav [data-target=profile]').click();
+    await page.goBack();
+    await expect(note).toHaveValue('');
+    await expect(reply).toBeEmpty();
+    expect(await page.evaluate(()=>JSON.stringify(localStorage))).not.toContain('test-only reflection');
+  });
+});
+
 test('all five destinations fit the six supported languages',async ({page})=>{
   await withStaticServer(async base=>{
     await page.goto(base+'/app/?view=wishes');

@@ -6,7 +6,7 @@
 
 - Implemented on draft #148 — #150 shared navigation, map and list, writing, editorial stories and local album. #152 procedural fins, wake, camera and optional underwater music treatment. Review on the hosted build before closing.
 - In progress — #154 collection preview, change, recovery and rollback. Separate painted night scenes and clearance remain open.
-- Next — #153 rigged fish review. Keep #155 additional habitats behind the first verified encounter.
+- In progress — #153 original rig study. A local Blender 5.3.1 export reimported with 8 joints, 12,304 triangles and four clips. Hardware, materials and comparison under the app camera remain open. Keep #155 additional habitats behind the first verified encounter.
 - Blocked — #135 mainland access, #149 native audit. Keep #134 open until release evidence is complete.
 
 ## PRD v3 · East Lake

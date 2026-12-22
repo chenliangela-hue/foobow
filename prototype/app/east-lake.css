@@ -10,6 +10,9 @@
 }
 #deedRitualPreview[data-east-lake] #ritualTitle { margin:0; color:#183d36; font:500 clamp(1.8rem,3.8vw,4.25rem)/1.1 var(--serif); text-wrap:balance; }
 #deedRitualPreview[data-east-lake] #ritualDesc { color:#244b43; margin:.6rem 0; font:500 .96rem/1.5 var(--sans); letter-spacing:.055em; }
+#deedRitualPreview[data-east-lake] #ritualTitle:focus-visible {
+  outline:0; box-shadow:-4px 0 #983b2b; padding-inline-start:.35em;
+}
 [data-east-lake] #ritualScene, [data-east-lake] [data-deed-scene] { width:100%; gap:0; }
 [data-east-lake] [data-deed-stage] {
   aspect-ratio:auto; min-height:clamp(19rem,54svh,42rem); border-radius:0;
@@ -40,7 +43,7 @@
 [data-east-lake] [data-complete=true] .deed-readout { padding-bottom:.9rem; }
 [data-east-lake] [data-complete=true] [data-deed-reset] { grid-column:3; grid-row:3; margin-right:1rem; }
 [data-east-lake] #dive { grid-column:2; grid-row:3; margin:0 .6rem 0 1rem; }
-#deedRitualPreview[data-east-lake] .deed-footer { margin:0; border:none; padding:0; display:block; }
+#deedRitualPreview[data-east-lake] .deed-footer { margin:0 auto; width:100%; border:none; padding:0; display:block; }
 #lakeKeepsake:not([hidden]) { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:.25rem .75rem; padding:0 1rem 1rem; }
 #lakeKeepsake small { flex-basis:100%; text-align:center; color:#d8e8dd; }
 #lakeKeepsake button, #visits button, #wishCard, #postcard button { min-height:44px; font:600 1rem/1.35 var(--sans); padding:.55rem 1rem; color:inherit; background:none; border:1px solid #829f92; border-radius:1.6rem; cursor:pointer; }

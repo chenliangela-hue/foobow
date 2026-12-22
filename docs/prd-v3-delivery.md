@@ -42,6 +42,10 @@ The night treatment still uses a color grade. Separate authored pairs, soundtrac
 
 ## Art and motion review
 
+Keep the top of the fish below the far bank at every heading. The local renderer projects the body onto the near water, with a separate wave mesh above it. Check the wake behind the tail and clip edges at 390 and 1280 pixels. The timeline and water use the same clock, which stops offscreen and during a dive.
+
+The original Blender study derives from the procedural fish. It reuses its generated surface and fin maps. The review GLB is 561,868 bytes with eight joints, six material groups and embedded textures. A fresh import preserved Idle, Approach, Brake and Coast. At the middle of each clip at least one vertex moved by more than 30 mm. The largest first-to-last displacement rounded to 0.00000 mm. This checks motion and seam positions only. Check orientation, gill motion, water lighting, natural turning, draw cost and device memory under the real camera before replacing the web mesh.
+
 Use the approved storyboard's beats on pages 32–35. Keep the camera level, frame a recognizable inlet and let visitors set the pace. Compare the [Three.js water study](https://threejs.org/examples/webgl_shaders_ocean.html) at lake scale and [clip blending](https://threejs.org/examples/webgl_animation_skinning_blending.html) for idle, approach, brake and coast. Verify a [glTF import](https://threejs.org/docs/pages/GLTFLoader.html) against Blender source before changing the procedural baseline. No borrowed demo models or reference footage in production. WebGPU remains a comparison until it meets the same fallback and frame requirements.
 
 East Lake uses a generated mesh with independent gills and fins. A pool of six ripples follows the tail and fades over 1.65 seconds. The submerged camera glides forward once, then stays level. Pointer or arrow input changes the view at up to 30 degrees per second. Pause freezes the view. Reduced motion uses an illustration. On a dive the optional lake score fades to a 920 Hz low-pass filter. Returning restores the original tone. Mute never starts audio.

@@ -29,7 +29,7 @@ export function eastLake({stage,t,signal,update,reduced}) {
     if (count>=2) return;
     count++;
     const u=Math.max(.22, Math.min(.78,x/360));
-    const v=Math.max(.52, Math.min(.8,y/330));
+    const v=Math.max(.64, Math.min(.8,y/330));
     ring.style.left = u*100+"%";
     ring.style.top = v*100+"%";
     if (!reduced() && ring.animate) ring.animate([
@@ -37,7 +37,7 @@ export function eastLake({stage,t,signal,update,reduced}) {
       { transform:"translate(-50%,-50%) scale(1,.46)", opacity:0 }
     ], { duration:1700, easing:"ease-out" });
     stage.style.setProperty("--fish-x",count===1 ? u*100+"%" : "76%");
-    stage.style.setProperty("--fish-y",count===1 ? v*100+"%" : "47%");
+    stage.style.setProperty("--fish-y",count===1 ? v*100+"%" : "60%");
     view?.gesture(count,u,v);
     if (count===1) {
       update({count,action:t("Release the koi","送它远游","Libérer la carpe","Soltar al koi","ปล่อยปลาคาร์ป","鯉を放す"),

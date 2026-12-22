@@ -25,7 +25,8 @@ const visitor = (() => {
 
   function title(target) {
     const dest = destinations.find(item => item.screen === (target === "deeds" ? "map" : target));
-    document.title = dest ? dest.label[normalizeLocale(state.language)] + " · Foobow" : "Foobow";
+    document.title = target === "today" ? "Foobow · 福报" :
+      dest ? dest.label[normalizeLocale(state.language)] + " · Foobow" : "Foobow";
   }
 
   function render() {

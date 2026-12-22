@@ -106,7 +106,8 @@ body .app-shell .screen .primary-action:disabled { opacity:.6; filter:none; }
 }
 @media(max-width:620px) {
   .app-shell .app-brand .brand-word { display:none; }
-  body .app-shell .topbar,body.dark .app-shell .topbar { padding-inline:12px; margin-bottom:.85rem; }
+  body .app-shell .topbar,body.dark .app-shell .topbar { grid-template-columns:auto minmax(0,1fr); padding-inline:12px; margin-bottom:.85rem; }
+  body .app-shell .top-actions { min-width:0; max-width:100%; flex-wrap:wrap; justify-content:flex-end; }
   .app-shell .top-actions .lang-select { font-size:.85rem; max-width:5.5rem; margin-inline:0; }
   .app-shell #screen-today .hero-panel { padding-block:.5rem; }
   .app-shell #screen-today #dailyThought { margin-top:.4rem; }
@@ -114,7 +115,7 @@ body .app-shell .screen .primary-action:disabled { opacity:.6; filter:none; }
 }
 @media(max-width:365px) {
   .app-shell .top-actions :is(.profile-trigger,.icon-button), #lakeDock #lakeSong { width:38px; min-width:38px; }
-  .app-shell .top-actions .lang-select { max-width:4.5rem; }
+  .app-shell .top-actions .lang-select { max-width:min(4.5rem,45vw); min-width:0; }
   .app-shell .app-brand img { width:30px; }
 }
 
@@ -208,4 +209,8 @@ body .app-shell main:has(#screen-map.active .geographic) { max-width: 1580px; }
   #screen-map #geoMarkers button { font-size:.76rem; padding:.4rem .5rem; gap:.2rem; }
   #geoMarkers button::before { width:16px; height:16px; }
   .geographic .water-zoom { top:.6rem; right:.6rem; }
+}
+@media(max-width:455px) {
+  #screen-map #geoMarkers button { max-width:84px; white-space:normal; overflow-wrap:anywhere; }
+  #screen-map #geoMarkers button::before { display:none; }
 }

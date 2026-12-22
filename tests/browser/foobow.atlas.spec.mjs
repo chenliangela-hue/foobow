@@ -117,6 +117,14 @@ test('landscape places keep a usable list even without a mainland browser key', 
   await withStaticServer(async base=>{
     await page.goto(base+'/app/?view=map');
     await expect(page.locator('[data-marker]')).toHaveCount(3);
+    for (const marker of await page.locator('[data-marker]').all()) {
+      await expect(marker).toBeVisible();
+      expect(await marker.evaluate(element=>{
+        const point=element.getBoundingClientRect();
+        const map=element.closest('.water-frame').getBoundingClientRect();
+        return point.left >= map.left && point.right <= map.right;
+      })).toBe(true);
+    }
     await page.locator('[data-marker=temple]').press('Enter');
     await expect(page.locator('#spotName')).toContainText('Guiyuan');
     await page.selectOption('#region','cn');

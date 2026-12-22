@@ -198,11 +198,11 @@ export function swim(canvas, backdrop, signal, onFailure) {
     camera.position.set(0,0,.82-1.1*glide*glide*(3-2*glide));
     camera.rotation.set(pitch,yaw,0,'YXZ');
     light.intensity=1.85+.41*Math.sin(1.47*t);
-    const spread=Math.min(1,camera.aspect/.95);
+    const spread=Math.min(1,camera.aspect/1.21);
     school.forEach(({group,flex},i)=>{
       const side=i?-1:1;
       const cycle=t*(i ? .32 : .38)+i*2.5;
-      const z=-4.2-i*2-.85*Math.sin(cycle);
+      const z=-4.85-i*1.4-.64*Math.sin(cycle);
       group.position.set(side*(1.09+.22*spread+.41*Math.cos(cycle))*spread,
         (i ? .43 : -.27)+.38*Math.sin(.64*t+i),z);
       group.rotation.set(.08*Math.sin(t+i), (i ? 0 : Math.PI)-side*(.48+.34*Math.sin(cycle)),.09*Math.cos(t*.65+i));

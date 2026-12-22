@@ -60,10 +60,7 @@ function createWaterMap(onChange) {
     valid = true;
     message = null;
     frame.hidden = mainland() || listMode;
-    if (recenter || !center) {
-      zoom = host.clientWidth < 620 ? 11 : 12;
-      center = project(place.lat,place.lng);
-    }
+    if (recenter || !center) framePlaces(place);
     draw();
     onChange();
   }
@@ -75,6 +72,18 @@ function createWaterMap(onChange) {
     x: (lng + 180) / 360 * size(),
     y: (1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * size()
   });
+  function framePlaces(place) {
+    // Keep the selected point central when there is room for both outer labels.
+    const width = host.clientWidth;
+    zoom = width < 350 ? 10 : width < 655 ? 11 : 12;
+    center = project(place.lat,place.lng);
+    if (!width) return;
+    const points = places.map(p => project(p.lat,p.lng).x);
+    const margin = width < 410 ? 54 : 96;
+    const left = Math.min(...points) + width/2 - margin;
+    const right = Math.max(...points) - width/2 + (width < 410 ? 49 : 78);
+    center.x = Math.max(right, Math.min(left, center.x));
+  }
   const coords = ({x,y}) => ({
     lat: Math.atan(Math.sinh(Math.PI * (1 - 2*y/size()))) * 180/Math.PI,
     lng: wrap(x, size()) / size() * 360 - 180
@@ -261,6 +270,7 @@ function createWaterMap(onChange) {
   function setList(active) {
     listMode = active;
     label();
+    if (!active && choice?.place && !mainland()) framePlaces(choice.place);
     draw();
   }
   return {visit, label, setList, findPlace:id=>places.find(place=>place.id===id),
