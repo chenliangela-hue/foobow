@@ -40,7 +40,7 @@ The next production sprint depends on provider inputs or local environment chang
 The owner approved `samples/koi-release` on 22 December 2026 as the quality standard for every Foobow game. These rules apply to any agent that designs, builds or reviews a game.
 
 1. Before writing code, play the sample and read `samples/koi-release/HANDOFF.md`. Start each game with the prompt in `samples/PROMPT.md`.
-2. Build one game per pull request and keep it in draft. Show the owner pictures of every step and a playable preview. Do not start the next game or release this one until the owner approves it.
+2. Build one game per pull request and keep it in draft. Show the owner finished-quality pictures and a playable preview, never plain-shape drafts. Do not start the next game or release this one until the owner approves it.
 3. Reuse the sample's quality levels, shader loading, culling, light and water. Copy them into the game; leave the sample itself unchanged.
 4. The visitor's gesture must cause a visible effect in the scene, and every state waits for the visitor. No scores, timers, streaks, reward popups or claims of merit.
 5. Interface colours are ink, cream and a thread of gold. Red is only for the koi and the seal. No green buttons or menus.
