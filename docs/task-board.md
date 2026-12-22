@@ -4,8 +4,9 @@
 
 [Delivery order and acceptance criteria](prd-v3-delivery.md) · [Plan #151](https://github.com/chenliangela-hue/foobow/issues/151)
 
-- In progress — #150 unifies navigation, map and list, writing, editorial stories and the local album on draft #148.
-- Next — #154 collection changes, #152 water and camera response, #153 rigged fish. Keep #155 additional habitats behind the first verified encounter.
+- Implemented on draft #148 — #150 shared navigation, map and list, writing, editorial stories and local album. #152 procedural fins, wake, camera and optional underwater music treatment. Review on the hosted build before closing.
+- In progress — #154 collection preview, change, recovery and rollback. Separate painted night scenes and clearance remain open.
+- Next — #153 rigged fish review. Keep #155 additional habitats behind the first verified encounter.
 - Blocked — #135 mainland access, #149 native audit. Keep #134 open until release evidence is complete.
 
 ## PRD v3 · East Lake

@@ -2,6 +2,55 @@ import { WebGLRenderer, OrthographicCamera, Scene, DirectionalLight, HemisphereL
   Mesh, MeshBasicMaterial, PlaneGeometry, CanvasTexture } from "../assets/lake/three/lake.js";
 import { swimmer } from "./swim.mjs";
 
+// Leave the ripples at the tail's previous world positions. A short pool
+// bounds both the number of transparent layers and the GPU resources.
+function wakeTrail(scene) {
+  const film=document.createElement("canvas");
+  film.width=256;
+  film.height=128;
+  const ctx=film.getContext("2d");
+  for (const radius of [45,55]) {
+    const glint=ctx.createLinearGradient(6,0,250,0);
+    glint.addColorStop(0,"#9ecfbe13");
+    glint.addColorStop(.26,"#f7f3c5cc");
+    glint.addColorStop(.57,"#e8fbef24");
+    glint.addColorStop(.86,"#fff2cec7");
+    glint.addColorStop(1,"#bbf3e100");
+    ctx.beginPath();
+    ctx.ellipse(128,64,radius*2,radius,0,0,Math.PI*2);
+    ctx.lineWidth=radius===45?1.6:2.7;
+    ctx.strokeStyle=glint;
+    ctx.stroke();
+  }
+  const map=new CanvasTexture(film);
+  const plane=new PlaneGeometry(1,1);
+  const pool=Array.from({length:6},()=>{
+    const ring=new Mesh(plane,new MeshBasicMaterial({map,transparent:true,depthWrite:false}));
+    ring.visible=false;
+    scene.add(ring);
+    return {ring,born:-Infinity};
+  });
+  let last=-Infinity,index=0;
+  return (time,fish,angle,size,speed)=>{
+    if (speed>.08 && time-last>.29) {
+      const item=pool[index];
+      index=(index+1)%pool.length;
+      item.born=last=time;
+      item.width=size;
+      item.strength=Math.min(.84,speed*.77);
+      item.ring.position.set(fish.x-Math.cos(angle)*size,fish.y-Math.sin(angle)*size,90);
+    }
+    for (const item of pool) {
+      const age=(time-item.born)/1.65;
+      item.ring.visible=age<1;
+      if (!item.ring.visible) continue;
+      const diameter=item.width*(.46+2.15*age);
+      item.ring.scale.set(diameter,diameter*.43,1);
+      item.ring.material.opacity=item.strength*(1-age)**1.55*Math.min(1,age*8);
+    }
+  };
+}
+
 // Project into the visible inlet, so pointer positions survive changes in aspect ratio.
 export function shore(stage,signal,onFailure) {
   const canvas=document.createElement("canvas");
@@ -14,6 +63,7 @@ export function shore(stage,signal,onFailure) {
   const sun=new DirectionalLight(0xfff1ca,2.1);
   sun.position.set(-3,5,4);
   const fish=swimmer(false);
+  const trail=wakeTrail(scene);
   scene.add(new HemisphereLight(0xfff7df,0x3f817d,1.9),sun,fish.group);
   const mask=document.createElement("canvas");
   mask.width=mask.height=96;
@@ -42,6 +92,7 @@ export function shore(stage,signal,onFailure) {
     const dt=previous ? Math.min((now-previous)/1000,.07) : 0;
     previous=now;
     elapsed+=dt;
+    const previousX=x, previousY=y;
     let beat=2.1;
     if (!step) {
       x=.55+.065*Math.sin(elapsed*.44);
@@ -67,6 +118,8 @@ export function shore(stage,signal,onFailure) {
     fish.group.rotation.set(1.14+.06*Math.sin(phase*.52),0,angle+.048*Math.sin(phase),"ZXY");
     fish.group.scale.setScalar(s);
     fish.flex(phase);
+    const speed=dt>0 ? Math.hypot((x-previousX)*width,(y-previousY)*height)/(dt*s) : 0;
+    trail(elapsed,fish.group.position,angle,s,speed);
     shadow.position.set(fish.group.position.x+9,fish.group.position.y-10,-95);
     shadow.rotation.z=angle;
     shadow.scale.set(3*s,.85*s,1);

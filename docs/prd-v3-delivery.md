@@ -34,8 +34,16 @@ The board owns status. Work on the first unblocked item in sequence. Complete a 
 
 Keep the existing static site and the native [History API](https://developer.mozilla.org/en-US/docs/Web/API/History_API/Working_with_the_History_API). [Navigo](https://github.com/krasimir/navigo) offers route matching and [page.js](https://github.com/visionmedia/page.js) supports middleware. Neither justifies a second route dispatcher for these five existing screens. No new runtime dependencies.
 
+## Scene collections and rollback
+
+The appearance record accepts a collection ID alongside the existing theme, cadence and fixed season. The two bundled collections use the site's existing lake paintings (`lake-v1`) and stream and village paintings (`garden-v1`). Preview before applying on the landing page. The album uses the same selection. Missing or unknown IDs resolve to the lake collection. Failed images fall back once to the arrival scene. To withdraw a set, remove its registry entry and keep the default intact. The preference only points to local files and has no effect on the private album or on sound consent.
+
+The night treatment still uses a color grade. Separate authored pairs, soundtrack editions, rights and export approval remain in #154 and #147. A local preview does not grant redistribution rights for the private reference set.
+
 ## Art and motion review
 
 Use the approved storyboard's beats on pages 32–35. Keep the camera level, frame a recognizable inlet and let visitors set the pace. Compare the [Three.js water study](https://threejs.org/examples/webgl_shaders_ocean.html) at lake scale and [clip blending](https://threejs.org/examples/webgl_animation_skinning_blending.html) for idle, approach, brake and coast. Verify a [glTF import](https://threejs.org/docs/pages/GLTFLoader.html) against Blender source before changing the procedural baseline. No borrowed demo models or reference footage in production. WebGPU remains a comparison until it meets the same fallback and frame requirements.
+
+East Lake uses a generated mesh with independent gills and fins. A pool of six ripples follows the tail and fades over 1.65 seconds. The submerged camera glides forward once, then stays level. Pointer or arrow input changes the view at up to 30 degrees per second. Pause freezes the view. Reduced motion uses an illustration. On a dive the optional lake score fades to a 920 Hz low-pass filter. Returning restores the original tone. Mute never starts audio.
 
 For each new scene, check arrival, input, effect, cancellation, return and static alternative. Test one place in the six supported languages, two themes, keyboard, touch, reduced motion, storage denial and renderer failure. Publish only after the [acceptance checks](east-lake-v3.md#acceptance-before-release) pass. Roll back a failed build and collection together. Keep the device album intact.

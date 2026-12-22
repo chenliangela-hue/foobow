@@ -11,26 +11,18 @@ const renderLandscape = (() => {
   const button = byId("landscapeButton");
   const dialog = byId("landscapes");
   const cadence = byId("cadence"), season = byId("season"), mode = byId("appearance");
-  const {choice,seasons,resolve,save,system} = lakeAppearance;
+  const collection = byId("collection");
+  const {choice,seasons,resolve,save,system,paint} = lakeAppearance;
   const main = document.querySelector(".hero .lake");
   const preview = byId("landscapePreview");
   let labels;
-  function paint(img, attributes, settings) {
-    attributes.dataset.season = settings.season;
-    attributes.dataset.light = settings.light;
-    const src = "assets/lake/" + settings.art + ".webp";
-    if (img.getAttribute("src") !== src) img.src = src;
-  }
-  for (const img of [main,preview]) img.onerror = () => {
-    if (!img.src.endsWith("/arrival.webp")) img.src = "assets/lake/arrival.webp";
-  };
   function display() {
     const scene = resolve();
     paint(main, document.documentElement, scene);
     button.querySelector("span").textContent = labels[6+seasons.indexOf(scene.season)];
     button.setAttribute("aria-label",labels[0]+" · "+button.textContent.trim());
   }
-  const draft = () => ({cadence:cadence.value,season:season.value,mode:mode.value});
+  const draft = () => ({cadence:cadence.value,season:season.value,mode:mode.value,collection:collection.value});
   function refresh() {
     const scene = resolve(draft());
     season.disabled = cadence.value !== "fixed";
@@ -38,6 +30,7 @@ const renderLandscape = (() => {
     paint(preview, dialog, scene);
   }
   button.onclick = () => {
+    collection.value = choice.collection;
     cadence.value = choice.cadence;
     season.value = choice.season;
     mode.value = choice.mode;
@@ -50,6 +43,7 @@ const renderLandscape = (() => {
   system.addEventListener("change", () => { display(); if (dialog.open) refresh(); });
   return locale => {
     labels = copy[locale] || copy.en;
+    lakeAppearance.options(collection, locale);
     byId("landscapeTitle").textContent = labels[0];
     byId("cancelLandscape").textContent = labels[14];
     byId("applyLandscape").textContent = labels[15];

@@ -56,6 +56,8 @@
     }
     volume.setAttribute("aria-label", words ? words[2] : dictionary().songVolume);
     volume.hidden = !session;
+    const mute = document.getElementById("swimMute");
+    if (mute) mute.hidden = !session;
   }
 
   function stop() {
@@ -75,8 +77,13 @@
       ctx = new Audio();
       const bus = ctx.createGain();
       bus.gain.value = volume.valueAsNumber / 300;
-      bus.connect(ctx.destination);
-      session = {ctx, bus, next: 0};
+      const water = ctx.createBiquadFilter();
+      water.type = "lowpass";
+      water.frequency.value = 18000;
+      water.Q.value = -4;
+      bus.connect(water);
+      water.connect(ctx.destination);
+      session = {ctx, bus, water, next: 0};
       if (!home && soundscapePlaying) document.getElementById("soundscapeToggle").click();
       if (!home && !getSanskritAudioEl().paused) toggleChantPlayback();
       render();
@@ -89,6 +96,17 @@
   }
 
   for (const button of buttons) button.addEventListener("click", toggle);
+  function changeDepth(below) {
+    if (!session) return;
+    const {ctx,water} = session;
+    water.frequency.setTargetAtTime(below ? 920 : 18000,ctx.currentTime,below ? .22 : .35);
+  }
+  document.addEventListener("submerge", () => {
+    changeDepth(true);
+    render();
+  });
+  document.addEventListener("surface", () => changeDepth(false));
+  document.addEventListener("stop-lake-song", stop);
   // Echo the current phrase only when the visitor has started the music.
   let lastRipple = -Infinity;
   document.addEventListener("koi-release", () => {

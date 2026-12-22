@@ -74,6 +74,16 @@ body:has(#postcard[open]) { overflow:hidden; }
   [data-east-lake] #dive { font-size:.94rem; padding:.6rem; }
 }
 @media(prefers-reduced-motion:no-preference) {
-  #swim[open] { animation:waterline .85s ease-out both; }
-  @keyframes waterline { from {clip-path:inset(98% 0 0);opacity:.4;} to {clip-path:inset(0);opacity:1;} }
+  #swim[open] { animation:waterline 1.4s cubic-bezier(.28,.04,.2,1) both; }
+  @keyframes waterline {
+    from { clip-path:ellipse(81% 21% at 50% 114%); opacity:.45; }
+    to { clip-path:ellipse(116% 156% at 50% 114%); opacity:1; }
+  }
+  #swim canvas { animation:clear-water 1.25s ease-in-out both; }
+  @keyframes clear-water { from {opacity:0;} to {opacity:1;} }
+}
+#swim #surface { margin-right:auto; }
+@media (max-width:620px) {
+  #swim header { gap:.4rem; padding:.75rem; }
+  #swim header button { padding:.65rem .7rem; }
 }

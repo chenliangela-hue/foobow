@@ -44,6 +44,39 @@ test('the landing landscape can be pinned without sound or an early 3D download'
   });
 });
 
+test('scene collections preview, cancel and recover independently from theme and visits', async ({page})=>{
+  await withStaticServer(async base=>{
+    await page.goto(base+'/?lang=en');
+    await page.evaluate(()=>{
+      localStorage.setItem('foobow.appearance.v1',JSON.stringify({cadence:'fixed',season:'spring',mode:'dark',collection:'../missing'}));
+      localStorage.setItem('foobow.visits.v1','[]');
+    });
+    await page.reload();
+    await page.locator('#landscapeButton').click();
+    await expect(page.locator('#collection')).toHaveValue('lake-v1',{timeout:1800});
+    await page.selectOption('#collection','garden-v1');
+    await expect(page.locator('#landscapePreview')).toHaveAttribute('src',/stream\.webp$/);
+    await page.locator('#cancelLandscape').click();
+    await expect(page.locator('.hero .lake')).toHaveAttribute('src',/arrival\.webp$/);
+    await page.locator('#landscapeButton').click();
+    await page.selectOption('#collection','garden-v1');
+    await page.locator('#applyLandscape').click();
+    await page.reload();
+    await expect(page.locator('.hero .lake')).toHaveAttribute('src',/stream\.webp$/);
+    await page.goto(base+'/app/?view=profile&lang=en');
+    await expect(page.locator('#profileCollection')).toHaveValue('garden-v1');
+    await expect(page.locator('.album-cover')).toHaveAttribute('src',/stream\.webp$/);
+    await page.selectOption('#profileCollection','lake-v1');
+    await expect(page.locator('.album-cover')).toHaveAttribute('src',/arrival\.webp$/);
+    await expect(page.locator('body')).toHaveClass(/dark/);
+    await page.selectOption('#profileCollection','garden-v1');
+    await page.route('**/stream.webp', r=>r.abort());
+    await page.goto(base+'/?lang=en');
+    await expect(page.locator('.hero .lake')).toHaveAttribute('src',/arrival\.webp$/);
+    expect(await page.evaluate(()=>localStorage.getItem('foobow.visits.v1'))).toBe('[]');
+  });
+});
+
 test('one virtual guest encounter, optional swim, local only, revisit and remove', async ({page}) => {
   await withStaticServer(async base => {
     await shore(page,base);
@@ -76,6 +109,38 @@ test('one virtual guest encounter, optional swim, local only, revisit and remove
     await expect(page.locator('[data-revisit]')).toHaveCount(0);
     await page.reload();
     expect(await stored()).toBeNull();
+  });
+});
+
+test('opted-in music softens underwater, returns to shore and can be stopped during the dive', async ({page})=>{
+  await page.addInitScript(()=>{
+    const create = AudioContext.prototype.createBiquadFilter;
+    AudioContext.prototype.createBiquadFilter = function(...args) {
+      const filter = create.apply(this,args);
+      window.testCutoff = filter.frequency;
+      return filter;
+    };
+  });
+  await withStaticServer(async base=>{
+    await shore(page,base);
+    const cutoff = ()=>page.evaluate(()=>window.testCutoff?.value ?? 0);
+    expect(await cutoff()).toBe(0);
+    await page.locator('#lakeSong').click();
+    await expect.poll(cutoff,{timeout:2200}).toBeGreaterThan(10000);
+    await release(page);
+    await page.locator('#dive').click();
+    await expect.poll(cutoff).toBeLessThan(1500);
+    await page.locator('#surface').click();
+    await expect.poll(cutoff).toBeGreaterThan(10000);
+    await page.locator('#dive').click();
+    await page.locator('#swimMute').press('Enter');
+    await expect(page.locator('#swimMute')).toBeHidden();
+    await expect(page.locator('#surface')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#lakeSong')).toHaveAttribute('aria-pressed','false');
+    await page.locator('#dive').click();
+    await expect(page.locator('#swimMute')).toBeHidden();
+    await page.keyboard.press('Escape');
   });
 });
 

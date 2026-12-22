@@ -48,6 +48,8 @@ const visitor = (() => {
     }
     for (const option of el("profileTheme").options) option.textContent = t(option.value);
     el("profileTheme").value = lakeAppearance.choice.mode;
+    lakeAppearance.options(el("profileCollection"), locale);
+    updateCover();
     const names = {lakeAlbum:keepsakes.text("album"),preferences:t("display"),pastVisits:t("history"),
       privacySettings:t("privacy"),accountCard:t("account")};
     for (const button of el("profileSections").children) button.textContent = names[button.dataset.section];
@@ -75,6 +77,8 @@ const visitor = (() => {
 
   function restore() {
     ready = false;
+    el("storyReader")?.close();
+    el("postcard")?.close();
     const params = new URLSearchParams(location.search);
     const view = params.get("view");
     const returning = el("screen-deeds").classList.contains("active");
@@ -101,6 +105,11 @@ const visitor = (() => {
     ready = true;
   }
 
+  function updateCover() {
+    const cover = document.querySelector(".album-cover");
+    lakeAppearance.paint(cover,cover,lakeAppearance.resolve(),"../");
+  }
+
   function start() {
     restore();
     window.addEventListener("popstate",restore);
@@ -112,6 +121,10 @@ const visitor = (() => {
       el("map-title").focus({preventScroll:true});
     };
     el("readingSize").onchange = () => el("seniorToggle").click();
+    el("profileCollection").onchange = event => {
+      lakeAppearance.save({collection:event.target.value});
+      updateCover();
+    };
     el("albumChants").onclick = () => el("openChantsHeaderBtn").click();
     el("profileTheme").onchange = event => {
       lakeAppearance.save({...lakeAppearance.choice,mode:event.target.value});
