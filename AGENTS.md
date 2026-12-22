@@ -34,3 +34,17 @@ The next production sprint depends on provider inputs or local environment chang
 - Map provider decision. Default MVP path is OpenStreetMap-derived tiles with MapLibre/Leaflet; Mapbox is optional later if paid/premium styling is approved.
 - Optional Stripe donation mode details.
 - Default local Node upgrade to `20.19.4+`, or consistently using the bundled Node 24 runtime for Prisma.
+
+## Immersive Game Standard
+
+The owner approved `samples/koi-release` on 22 December 2026 as the quality standard for every Foobow game. These rules apply to any agent that designs, builds or reviews a game.
+
+1. Before writing code, play the sample and read `samples/koi-release/HANDOFF.md`. Start each game with the prompt in `samples/PROMPT.md`.
+2. Build one game per pull request and keep it in draft. Show the owner pictures of every step and a playable preview. Do not start the next game or release this one until the owner approves it.
+3. Reuse the sample's quality levels, shader loading, culling, light and water. Copy them into the game; leave the sample itself unchanged.
+4. The visitor's gesture must cause a visible effect in the scene, and every state waits for the visitor. No scores, timers, streaks, reward popups or claims of merit.
+5. Interface colours are ink, cream and a thread of gold. Red is only for the koi and the seal. No green buttons or menus.
+6. Meet the budgets on integrated graphics, measured with the sample's `speed` scenario: 95% of frames under 20 ms at 1440 x 900, first download under 8 MiB. Report real numbers, including misses.
+7. Pass by mouse, touch and keyboard, with reduced motion, with still pictures, after a lost graphics context, in six languages, and at 1440, 1280, 820 and 390 pixels wide.
+8. This repository is public. Never commit files from the private design pack, reference videos, or any art, model or music without recorded rights. New dependencies need the owner's approval.
+9. Do not change the site's navigation or menus in a game pull request.
