@@ -1046,7 +1046,10 @@ function completeFocusedRitual() {
   renderAll();
 }
 
-const waterMap = createWaterMap(renderMapChoice);
+const waterMap = createWaterMap(() => {
+  renderMapChoice();
+  if (document.getElementById("screen-map").classList.contains("active")) visitor.record("map",true);
+});
 let waterMode = false;
 let deedOrigin;
 
@@ -1056,6 +1059,9 @@ function renderMapChoice() {
   const id = waterMode ? "release-fish" : spot.deedId;
   const key = state.selectedSpot.replaceAll("-", "_");
   const water = waterMap.selection;
+  const artwork = waterMode && waterMap.valid ? water?.place?.art : null;
+  const photo = document.querySelector(".spot-detail img");
+  photo.setAttribute("src", artwork || "../assets/lake/arrival.webp");
   setText("mapModeOsmBtn", ["Real map","地理地图","Carte réelle","Mapa real","แผนที่จริง","実地図"][I18N.locales.indexOf(normalizeLocale(state.language))]);
   document.getElementById("spotActionBtn").disabled = waterMode && !waterMap.valid;
   const title = copy["spot_name_" + key] || spot.name;
@@ -1063,13 +1069,9 @@ function renderMapChoice() {
   setText("spotText", waterMode ? copy.virtualWater : copy["deed_short_" + id.replaceAll("-", "_")] || spot.text);
   setText("spotActionBtn", copy["deed_title_" + id.replaceAll("-", "_")] || copy.beginKindness);
   if (waterMode && water?.place && waterMap.valid) {
-    const zh = normalizeLocale(state.language) === "zh-Hans";
-    setText("spotText", {
-      lake: keepsakes.text("invite"),
-      hill: zh ? "在山间许下植树心愿，记录一次虚拟种植。" : "Mark a symbolic planting in the hills.",
-      temple: zh ? "随山水静坐片刻。这里是私人静坐空间。" : "Take a private pause in a landscape inspired by the temple."
-    }[water.place.id]);
-    setText("spotActionBtn", water.place.action[zh ? 1 : 0]);
+    const lang = I18N.locales.indexOf(normalizeLocale(state.language));
+    setText("spotText", water.place.intro?.[lang] || keepsakes.text("invite"));
+    setText("spotActionBtn", water.place.action[lang]);
     if (water.place.id === "lake") setText("spotActionBtn", keepsakes.text("arrive"));
   }
   document.querySelectorAll(".atlas-pin").forEach(pin => {
@@ -1091,9 +1093,11 @@ function showWaters(active, spot, initial = "lake") {
   document.getElementById("embeddedOsmViewport").hidden = !active;
   document.querySelector(".atlas-map").classList.toggle("geographic",active);
   document.getElementById("mapModeGlobalBtn").setAttribute("aria-pressed", String(!active));
-  document.getElementById("mapModeOsmBtn").setAttribute("aria-pressed", String(active));
+  document.getElementById("mapModeOsmBtn").setAttribute("aria-pressed", String(active && !waterMap.listMode));
+  document.getElementById("placeListMode").setAttribute("aria-pressed", String(active && waterMap.listMode));
   if (active && (spot || !waterMap.selection)) waterMap.visit(initial, spot);
   else renderMapChoice();
+  if (document.getElementById("screen-map").classList.contains("active")) visitor.record("map",true);
 }
 
 function openStillness() {
@@ -1114,7 +1118,15 @@ function openAtlas() {
   showWaters(true, null, "places");
 }
 document.getElementById("mapModeGlobalBtn").onclick = () => showWaters(false);
-document.getElementById("mapModeOsmBtn").onclick = () => showWaters(true);
+document.getElementById("mapModeOsmBtn").onclick = () => {
+  waterMap.setList(false);
+  showWaters(true);
+};
+document.getElementById("placeListMode").onclick = () => {
+  waterMap.setList(true);
+  showWaters(true);
+  if (!waterMap.selection?.place) waterMap.visit("places");
+};
 document.getElementById("returnMap").onclick = () => {
   navigateTo("map");
   document.getElementById("spotActionBtn").focus();
@@ -2276,12 +2288,6 @@ function applyTranslations() {
     select.setAttribute("aria-label", copy.langLabel);
   }
 
-  // One responsive navigation bar shares locale and focus across breakpoints.
-  document.querySelectorAll(".nav-item").forEach((item) => {
-    const key = "nav" + item.dataset.target.charAt(0).toUpperCase() + item.dataset.target.slice(1);
-    if (copy[key]) item.textContent = copy[key];
-  });
-
   document.querySelectorAll("[data-i18n]").forEach((node) => {
     node.textContent = copy[node.dataset.i18n];
   });
@@ -2352,6 +2358,7 @@ function renderAll() {
   document.getElementById("seniorToggle").setAttribute("aria-pressed", String(Boolean(state.settings.seniorMode)));
   applyTranslations();
   wishes.render(normalizeLocale(state.language));
+  visitor.render();
   keepsakes.render();
   renderDailyThought();
   renderAlmanac();
@@ -2393,14 +2400,13 @@ function navigateTo(target) {
   document.querySelectorAll(".screen").forEach((screen) => screen.classList.remove("active"));
   const screen = document.getElementById(`screen-${target}`);
   if (screen) screen.classList.add("active");
-  const dock = document.getElementById("lakeDock");
-  if (target === "today") document.querySelector("#screen-today .hero-panel").append(dock);
-  else document.querySelector("main").prepend(dock);
   if (target !== "deeds") deedOrigin = null;
   document.getElementById("screen-deeds").classList.toggle("from-map", Boolean(deedOrigin));
   if (target === "deeds") renderDeeds();
   else if (deedSession) closeDeedPage();
 
+  visitor.title(target);
+  visitor.record(target);
   refreshBackdrop();
 }
 
@@ -2602,6 +2608,7 @@ if (volumeSlider) {
 
 document.getElementById("languageSelect").addEventListener("change", (event) => {
   state.language = normalizeLocale(event.target.value);
+  visitor.record(document.querySelector(".screen.active").id.slice(7),true);
   try { localStorage.setItem("foobow.locale.v1", state.language); } catch { /* Session only */ }
   saveState();
   renderAll();
@@ -3474,7 +3481,7 @@ function renderProfileAccount(user) {
     if (guestView) guestView.hidden = false;
 
     if (profileAvatar) profileAvatar.textContent = "F";
-    if (profileTitle) profileTitle.textContent = "Quiet Helper";
+    if (profileTitle) profileTitle.textContent = ["Quiet Helper","访客","Visiteur","Visitante","ผู้เยี่ยมชม","ゲスト"][I18N.locales.indexOf(normalizeLocale(state.language))];
     if (profileEmail) profileEmail.textContent = dict.profileCopy || "You’re browsing as a guest.";
 
     if (topNavAvatar) topNavAvatar.textContent = "F";
@@ -3736,15 +3743,7 @@ setupWaterRipples();
 setupAccountAuth();
 setupRedesignInteractions();
 setupSkyLanterns();
-if (initialView.get("view") === "deeds") {
-  navigateTo("deeds");
-} else if (["wishes","profile","community"].includes(initialView.get("view"))) {
-  navigateTo(initialView.get("view"));
-} else if (["map","rituals","water"].includes(initialView.get("view"))) {
-  navigateTo("map");
-  if (initialView.get("view") === "map") openAtlas();
-  if (initialView.get("view") === "water") showWaters(true);
-}
+visitor.start();
 
 setupBackdrop();
 

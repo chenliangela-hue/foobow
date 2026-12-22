@@ -10,26 +10,42 @@ function createWaterMap(onChange) {
   };
   // Approximate public viewpoints in WGS84. Both controls select the very same record.
   const places = [
-    {id:"lake", lat:presets.lake[0], lng:presets.lake[1], name:["East Lake","东湖"], action:["Meet a Kohaku koi","与红白锦鲤相遇"], deed:"release-fish", kind:"lake"},
-    {id:"hill", lat:30.551, lng:114.4124, name:["Mo Hill","磨山"], action:["Plant a virtual tree","种一棵虚拟树"], deed:"plant-tree"},
-    {id:"temple", lat:30.54775, lng:114.25371, name:["Guiyuan Temple","归元寺"], action:["Sit in silence","静坐片刻"]}
+    {id:"lake", lat:presets.lake[0], lng:presets.lake[1], deed:"release-fish", kind:"lake",
+      art:"../assets/lake/arrival.webp", name:["East Lake","东湖","Lac de l’Est","Lago del Este","ทะเลสาบตะวันออก","東湖"],
+      action:["Meet a Kohaku koi","与红白锦鲤相遇","Voir la carpe koï","Conocer al koi","พบปลาคาร์ป","紅白の錦鯉に会う"]},
+    {id:"hill", lat:30.551, lng:114.4124, deed:"plant-tree",
+      art:"../assets/lake/stream.webp", name:["Mo Hill","磨山","Mont Mo","Colina Mo","เขาโม่","磨山"],
+      action:["Plant a virtual tree","种一棵虚拟树","Planter un arbre virtuel","Plantar un árbol virtual","ปลูกต้นไม้เสมือนจริง","木を植える"],
+      intro:["Preview a symbolic planting in the hills.","体验预览 · 在山间种下一棵虚拟树。","Aperçu de plantation symbolique.","Vista previa de la plantación virtual.","ทดลองปลูกต้นไม้บนภูเขาแบบเสมือนจริง","山に木を植える体験のプレビューです。"]},
+    {id:"temple", lat:30.54775, lng:114.25371,
+      art:"../assets/lake/dawn.webp", name:["Guiyuan Temple","归元寺","Temple Guiyuan","Templo Guiyuan","วัดกุยหยวน","帰元寺"],
+      action:["Sit in silence","静坐片刻","Se recueillir","Meditar","นั่งสงบ","静かに座る"],
+      intro:["Preview a quiet seat for one, inspired by the temple.","体验预览 · 在寺院山水间独自静坐。","Aperçu d’une pause en solo au temple.","Vista previa de una pausa a solas en el templo.","ทดลองนั่งสมาธิคนเดียวในบรรยากาศวัด","寺院で静かに座る体験のプレビューです。"]}
   ];
   const region = document.getElementById("region");
   const link = document.getElementById("baiduPlace");
   const frame = host.parentElement;
-  const locale = () => normalizeLocale(state.language) === "zh-Hans" ? 1 : 0;
+  const locale = () => I18N.locales.indexOf(normalizeLocale(state.language));
+  let listMode = false;
   try { if (localStorage.getItem("foobow.region") === "cn") region.value = "cn"; } catch { /* Optional preference. */ }
   const mainland = () => region.value === "cn";
   const markers = places.map(place => {
     const marker = document.createElement("button");
     const item = document.createElement("button");
     marker.type = item.type = "button";
+    const img = document.createElement("img");
+    img.alt = "";
+    img.loading = "lazy";
+    img.src = place.art;
+    const name = document.createElement("span");
+    const action = document.createElement("small");
+    item.append(img,name,action);
     marker.dataset.marker = item.dataset.visit = place.id;
     marker.addEventListener("click", () => select(place,false));
     item.addEventListener("click", () => select(place,true));
     document.getElementById("geoMarkers").append(marker);
     document.querySelector(".place-list").append(item);
-    return {place,marker,item};
+    return {place,marker,item,name,action};
   });
   region.onchange = () => {
     try { localStorage.setItem("foobow.region", region.value); } catch { /* Keep working in memory. */ }
@@ -43,7 +59,7 @@ function createWaterMap(onChange) {
     choice = {lat:place.lat, lng:place.lng, kind:place.kind, place};
     valid = true;
     message = null;
-    frame.hidden = mainland();
+    frame.hidden = mainland() || listMode;
     if (recenter || !center) {
       zoom = host.clientWidth < 620 ? 11 : 12;
       center = project(place.lat,place.lng);
@@ -70,20 +86,25 @@ function createWaterMap(onChange) {
     const words = dictionary();
     const cn = mainland();
     const lang = locale();
-    for (const {place,marker,item} of markers) {
-      marker.textContent = item.textContent = place.name[lang];
+    for (const {place,marker,item,name,action} of markers) {
+      marker.textContent = name.textContent = place.name[lang];
+      action.textContent = place.action[lang];
       marker.title = item.title = place.action[lang];
       for (const b of [item,marker]) b.setAttribute("aria-pressed",String(valid && choice?.place === place));
     }
-    region.setAttribute("aria-label",["Map region","地图区域"][lang]);
-    region.options[0].textContent = ["World · OpenStreetMap","全球 · 开放街图"][lang];
-    document.getElementById("regionStatus").textContent = cn ? ["Baidu opens separately. Choose a place here to start.","百度地图在新窗口打开。选择上方地点即可开始。"][lang] : "";
-    frame.hidden = cn;
-    help.hidden = cn;
-    document.querySelector(".water-tools").hidden = cn;
+    region.setAttribute("aria-label",["Map region","地图区域","Région","Región","ภูมิภาค","地域"][lang]);
+    region.options[0].textContent = ["World · OpenStreetMap","全球 · 开放街图","Monde · OpenStreetMap","Mundo · OpenStreetMap","ทั่วโลก · OpenStreetMap","世界 · OpenStreetMap"][lang];
+    region.options[1].textContent = ["Mainland China · Baidu","中国大陆 · 百度地图","Chine · Baidu","China · Baidu","จีน · Baidu","中国本土 · 百度地図"][lang];
+    document.getElementById("regionStatus").textContent = cn ? ["Baidu opens separately. Choose a place here to start.","百度地图在新窗口打开。选择地点即可开始。","Baidu s’ouvre dans une autre fenêtre.","Baidu se abre en otra ventana.","Baidu จะเปิดในหน้าต่างใหม่","百度地図は別の画面で開きます。"][lang] : "";
+    frame.hidden = help.hidden = cn || listMode;
+    frame.parentElement.classList.toggle("list-mode",frame.hidden);
+    document.querySelector(".water-tools").hidden = frame.hidden;
+    document.getElementById("mapModeOsmBtn").hidden = cn;
+    document.getElementById("placeListMode").setAttribute("aria-pressed",String(frame.hidden));
+    document.getElementById("mapModeOsmBtn").setAttribute("aria-pressed",String(!frame.hidden));
     link.hidden = !cn || !choice?.place;
     if (!link.hidden) {
-      link.textContent = ["View on Baidu ↗","在百度地图查看 ↗"][lang];
+      link.textContent = ["View on Baidu ↗","在百度地图查看 ↗","Voir sur Baidu ↗","Ver en Baidu ↗","ดูใน Baidu ↗","百度地図で見る ↗"][lang];
       link.href = "https://map.baidu.com/search/" + encodeURIComponent("武汉" + choice.place.name[1]);
     }
     help.textContent = words[message || "waterHelp"];
@@ -92,7 +113,7 @@ function createWaterMap(onChange) {
       button.setAttribute("aria-pressed", String(valid && button.dataset.water === choice?.kind));
     }
     if (!valid) return words.chooseWater;
-    if (choice.place) return choice.place.name[lang] + [" · Wuhan"," · 武汉"][lang];
+    if (choice.place) return choice.place.name[lang] + " · " + ["Wuhan","武汉","Wuhan","Wuhan","อู่ฮั่น","武漢"][lang];
     const name = choice.kind ? words[choice.kind === "lake" ? "waterLake" : choice.kind === "river" ? "waterRiver" : "waterSea"] : words.chooseWater;
     return name + " · " + choice.lat.toFixed(4) + "°, " + choice.lng.toFixed(4) + "°";
   }
@@ -155,6 +176,7 @@ function createWaterMap(onChange) {
   }
 
   function visit(kind, spot) {
+    if (kind !== "places") listMode = false;
     if (kind === "places" || (mainland() && !spot)) return select(places[0],true);
     const [lat,lng,z] = spot ? [spot.lat, spot.lng, spot.zoom || 13] : presets[kind];
     zoom = z;
@@ -236,5 +258,12 @@ function createWaterMap(onChange) {
   document.getElementById("waterMinus").onclick = () => scale(-1);
   for (const button of document.querySelectorAll("[data-water]")) button.onclick = () => visit(button.dataset.water);
   new ResizeObserver(draw).observe(host);
-  return {visit, label, get valid() { return valid; }, get selection() { return choice; }};
+  function setList(active) {
+    listMode = active;
+    label();
+    draw();
+  }
+  return {visit, label, setList, findPlace:id=>places.find(place=>place.id===id),
+    choosePlace:place=>select(place,true), get listMode(){ return listMode || mainland(); },
+    get valid() { return valid; }, get selection() { return choice; }};
 }

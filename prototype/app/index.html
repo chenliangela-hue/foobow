@@ -15,6 +15,8 @@
     <link rel="stylesheet" href="deed-scenes.css">
     <link rel="stylesheet" href="atlas.css">
     <link rel="stylesheet" href="east-lake.css">
+    <link rel="stylesheet" href="visit.css">
+    <link rel="stylesheet" href="reading.css">
   </head>
   <body>
     <div class="cinematic-backdrop cinematic-backdrop-container" id="backdropContainer" aria-hidden="true">
@@ -58,7 +60,7 @@
       <header class="topbar">
         <a class="app-brand" href="/" aria-label="Foobow home — back to landing page">
           <img src="../assets/lake/lotus.svg" width="38" height="34" alt="">
-          <span class="brand-word">Foobow</span>
+          <span class="brand-word"><span lang="zh-Hans">福报 </span>Foobow</span>
         </a>
 
         <nav class="bottom-nav" id="topNav" aria-label="Primary">
@@ -70,9 +72,15 @@
         </nav>
 
         <div class="top-actions">
+          <div class="song-dock" id="lakeDock">
+            <button type="button" data-lake-song id="lakeSong" aria-pressed="false">Play music</button>
+            <input type="range" id="lakeVolume" min="0" max="100" value="24" aria-label="Music volume" hidden>
+          </div>
           <select class="lang-select" id="languageSelect" aria-label="Switch language"></select>
           <button class="icon-button chants-top-btn" id="openChantsHeaderBtn" type="button" aria-label="Sanskrit Chants & Meditation" title="Sanskrit Chants & Meditation"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4m4-9v14m5-17v20m5-16v12m4-8v4"/></svg></button>
-          <button class="icon-button" id="themeToggle" type="button" aria-label="Toggle dark mode">◐</button>
+          <button class="icon-button" id="themeToggle" type="button" aria-label="Toggle dark mode">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" aria-hidden="true"><path class="moon" d="M20.9 14A9 9 0 0 1 10 3a9.1 9.1 0 1 0 10.9 11Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg>
+          </button>
           <button class="icon-button" id="seniorToggle" type="button" aria-label="Toggle senior readability mode" aria-pressed="false">Aa</button>
           <div class="profile-menu">
             <button class="profile-trigger" id="profileMenuButton" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="profileDropdown" aria-label="Your account menu">
@@ -102,10 +110,7 @@
               <h1 id="today-title" data-i18n="todayTitle">Do one quiet good deed.</h1>
               <p class="daily-thought" id="dailyThought"></p>
             </div>
-            <div class="song-dock" id="lakeDock">
-              <button type="button" data-lake-song id="lakeSong" aria-pressed="false">Play music</button>
-              <input type="range" id="lakeVolume" min="0" max="100" value="24" aria-label="Music volume" hidden>
-            </div>
+            <a href="?view=map" class="primary-action" id="homeExplore"></a>
           </div>
 
           <section class="village" aria-labelledby="invitation">
@@ -690,8 +695,9 @@
             <header>
               <h2 id="map-title" data-i18n="waterTitle">Map of kindness</h2>
               <div class="map-modes">
-                <button id="mapModeGlobalBtn" aria-pressed="true" data-i18n="places">Places</button>
                 <button id="mapModeOsmBtn" aria-pressed="false" data-i18n="chooseWater">Choose water</button>
+                <button id="placeListMode" aria-pressed="false"></button>
+                <button id="mapModeGlobalBtn" aria-pressed="true"></button>
               </div>
             </header>
             <div id="worldMapSurface" class="village-map">
@@ -721,7 +727,7 @@
             </div>
             <div class="spot-detail">
               <img class="place-photo" src="../assets/lake/arrival.webp" alt="">
-              <div><h3 id="spotName"></h3><p id="spotText"></p></div>
+              <div aria-live="polite"><h3 id="spotName"></h3><p id="spotText"></p></div>
               <button class="primary-action" id="spotActionBtn"></button>
             </div>
             <div class="map-catalog">
@@ -886,6 +892,18 @@
         </section>
 
         <section class="screen" id="screen-community" aria-labelledby="community-title">
+          <section class="journal" aria-labelledby="storiesTitle">
+            <header>
+              <div><h2 id="storiesTitle"></h2><p id="storySource"></p></div>
+              <button type="button" id="storyGreeting"></button>
+            </header>
+            <div id="storyShelf"></div>
+            <dialog id="storyReader" aria-labelledby="storyTitle">
+              <form method="dialog"><button id="closeStory"></button></form>
+              <img alt="">
+              <article><h3 id="storyTitle"></h3><p></p></article>
+            </dialog>
+          </section>
           <div class="section-heading">
             <div>
               <p class="eyebrow" data-i18n="communityEyebrow">Community</p>
@@ -956,6 +974,7 @@
         </section>
 
         <section class="screen" id="screen-profile" aria-labelledby="profile-title">
+          <aside class="album-index">
           <div class="profile-head">
             <div class="avatar" id="profileAvatar">F</div>
             <div>
@@ -965,11 +984,30 @@
             </div>
           </div>
 
+            <div id="profileSections">
+              <button type="button" data-section="lakeAlbum"></button>
+              <button type="button" data-section="preferences"></button>
+              <button type="button" data-section="pastVisits"></button>
+              <button type="button" data-section="privacySettings"></button>
+              <button type="button" data-section="accountCard"></button>
+            </div>
+          </aside>
           <section class="panel" id="lakeAlbum" aria-labelledby="albumTitle">
             <h3 id="albumTitle"></h3>
             <p id="albumPrivacy"></p>
+            <img class="album-cover" src="../assets/lake/dawn.webp" alt="" loading="lazy">
             <div id="visits"></div>
             <small id="albumStatus" role="status"></small>
+          </section>
+          <section class="panel" id="preferences" aria-labelledby="preferencesTitle">
+            <h3 id="preferencesTitle"></h3>
+            <label><span id="modeLabel"></span><select id="profileTheme">
+              <option value="system"></option><option value="light"></option><option value="dark"></option>
+            </select></label>
+            <label><span id="readingLabel"></span><input id="readingSize" type="checkbox"></label>
+            <div><button type="button" id="albumSong" data-lake-song aria-pressed="false"></button>
+              <button type="button" id="albumChants"></button>
+            </div>
           </section>
           <section class="panel account-card" id="accountCard" aria-labelledby="accountCardTitle">
             <div class="account-card-header">
@@ -1060,7 +1098,7 @@
             <div class="milestone-row" id="milestoneRow"></div>
           </section>
 
-          <section class="panel">
+          <section class="panel" id="pastVisits">
             <div class="section-heading">
               <h3 data-i18n="activityTitle">Recent activity</h3>
             </div>
@@ -1083,7 +1121,7 @@
               <span>Quiet supporter</span>
             </div>
           </section>
-          <section class="panel settings-panel">
+          <section class="panel settings-panel" id="privacySettings">
             <h3 data-i18n="settingsTitle">Privacy and data</h3>
             <label><input id="settingPrivateJournal" data-setting-key="privateJournal" type="checkbox" checked> <span data-i18n="settingPrivacy">Private journal</span></label>
             <label><input id="settingDonationReceipts" data-setting-key="donationReceipts" type="checkbox" checked> <span data-i18n="settingReceipts">Donation receipts</span></label>
@@ -1323,9 +1361,12 @@
     <script src="auth.js"></script>
     <script src="ritual-engine.js"></script>
     <script src="storybook-rituals.js"></script>
+    <script src="../destinations.js"></script>
+    <script src="visit.js"></script>
     <script src="wishes.js"></script>
     <script src="../appearance.js"></script>
     <script src="keepsakes.js"></script>
+    <script src="stories.js"></script>
     <script src="water-map.js"></script>
     <script src="app.js"></script>
     <script src="peace-garden.js"></script>

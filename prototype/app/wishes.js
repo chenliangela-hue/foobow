@@ -36,7 +36,6 @@ function createWishes() {
   function render(locale) {
     zh = locale === "zh-Hans";
     const name = titles[I18N.locales.indexOf(locale)] || titles[0];
-    document.querySelector("#topNav [data-target=wishes]").textContent = name;
     root.querySelector("h2").textContent = name;
     root.querySelector("p").textContent = zh ? "借传统习俗静思片刻。这里只提供寄语，不做预测或命理推算。" : "These traditions offer prompts for reflection. There are no predictions or personal calculations.";
     root.querySelector("small").textContent = zh ? "可以留空。文字仅自己可见，切换主题或离开即清空。" : "Writing is optional and private. Changing topics or leaving clears your words.";

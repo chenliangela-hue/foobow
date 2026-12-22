@@ -1,5 +1,13 @@
 # Foobow Task Board
 
+## PRD v3 · Application structure
+
+[Delivery order and acceptance criteria](prd-v3-delivery.md) · [Plan #151](https://github.com/chenliangela-hue/foobow/issues/151)
+
+- In progress — #150 unifies navigation, map and list, writing, editorial stories and the local album on draft #148.
+- Next — #154 collection changes, #152 water and camera response, #153 rigged fish. Keep #155 additional habitats behind the first verified encounter.
+- Blocked — #135 mainland access, #149 native audit. Keep #134 open until release evidence is complete.
+
 ## PRD v3 · East Lake
 
 Follow the [approved visit and architecture](east-lake-v3.md) and [Web Delivery project](https://github.com/users/chenliangela-hue/projects/2).

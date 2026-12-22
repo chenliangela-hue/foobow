@@ -17,14 +17,7 @@ window.FOOBOW_LANDING_I18N = {
   // The signature couplet, shown in Chinese under the brand in every locale.
   coupletTagline: "积善德，得福报；种善因，收福果",
 
-  // Top-navigation links (anchor to landing sections).
-  navLinks: [
-    { href: "#top", label: { en: "Home", "zh-Hans": "首页", fr:"Accueil", es:"Inicio", th:"หน้าแรก", ja:"ホーム" } },
-    { href: "/app/?view=map", label: { en:"Map", "zh-Hans":"善行地图", fr:"Carte", es:"Mapa", th:"แผนที่", ja:"地図" } },
-    { href: "/app/?view=wishes", label: { en:"Wishes", "zh-Hans":"心愿", fr:"Vœux", es:"Deseos", th:"อธิษฐาน", ja:"願い" } },
-    { href: "/app/?view=community", label: { en:"Community", "zh-Hans":"同行", fr:"Communauté", es:"Comunidad", th:"ชุมชน", ja:"交流" } },
-    { href: "/app/?view=profile", label: { en:"Profile", "zh-Hans":"我的", fr:"Profil", es:"Perfil", th:"โปรไฟล์", ja:"マイページ" } }
-  ],
+  navLinks: destinations,
 
   ui: {
     en: {

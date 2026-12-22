@@ -78,6 +78,7 @@
     (I18N.navLinks || []).forEach(function (link) {
       var anchor = document.createElement("a");
       anchor.href = link.href;
+      if (link.screen === "today") anchor.setAttribute("aria-current", "page");
       anchor.className = "site-nav-item";
       anchor.textContent = link.label[state.locale] || link.label.en;
       nav.appendChild(anchor);

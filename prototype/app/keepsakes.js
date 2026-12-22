@@ -38,11 +38,13 @@ const keepsakes = (() => {
         openCard(lang, visit ? text("east")+" · "+text("virtual") : "");
       }
     }).catch(() => {
-      const message = source.closest("#lakeAlbum") ? "albumStatus" : visit ? "keepResult" : "wishReply";
+      const message = source.id === "storyGreeting" ? "storySource" :
+        source.closest("#lakeAlbum") ? "albumStatus" : visit ? "keepResult" : "wishReply";
       byId(message).textContent = text("failed");
     });
   }
   byId("wishCard").onclick = e => card(false,e.currentTarget);
+  byId("storyGreeting").onclick = e => card(false,e.currentTarget);
   byId("makeCard").onclick = e => card(true,e.currentTarget);
   function offer() {
     const now = new Date();

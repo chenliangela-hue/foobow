@@ -243,12 +243,12 @@ test("top navigation switches screens and stays in sync on wide viewports", asyn
 
 test("app localizes across all six locales, including nav and safety copy", async ({ page }) => {
   const cases = [
-    { locale: "en", lang: "en", title: "Do one quiet good deed.", nav: "Today" },
-    { locale: "zh-Hans", lang: "zh-Hans", title: "做一件安静的小善事。", nav: "今日" },
-    { locale: "fr", lang: "fr", title: "Faites une bonne action, en silence.", nav: "Aujourd'hui" },
-    { locale: "es", lang: "es", title: "Haz una buena acción, en silencio.", nav: "Hoy" },
-    { locale: "th", lang: "th", title: "ทำความดีเงียบๆ สักอย่าง", nav: "วันนี้" },
-    { locale: "ja", lang: "ja", title: "静かな善いことを、ひとつ。", nav: "今日" }
+    { locale: "en", lang: "en", title: "Do one quiet good deed.", nav: "Home" },
+    { locale: "zh-Hans", lang: "zh-Hans", title: "做一件安静的小善事。", nav: "首页" },
+    { locale: "fr", lang: "fr", title: "Faites une bonne action, en silence.", nav: "Accueil" },
+    { locale: "es", lang: "es", title: "Haz una buena acción, en silencio.", nav: "Inicio" },
+    { locale: "th", lang: "th", title: "ทำความดีเงียบๆ สักอย่าง", nav: "หน้าแรก" },
+    { locale: "ja", lang: "ja", title: "静かな善いことを、ひとつ。", nav: "ホーム" }
   ];
 
   for (const testCase of cases) {

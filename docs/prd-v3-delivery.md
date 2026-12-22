@@ -1,0 +1,41 @@
+# Foobow web delivery
+
+[Approved visit](east-lake-v3.md) · [Milestones #151](https://github.com/chenliangela-hue/foobow/issues/151) · [Project board](https://github.com/users/chenliangela-hue/projects/2)
+
+A guest gets to East Lake in one choice from home, decides when to release a virtual Kohaku, then returns, saves a private memory or makes a separate greeting. A peaceful visit is complete even when the visitor keeps sound off and saves nothing.
+
+## Implementation sequence
+
+The board owns status. Work on the first unblocked item in sequence. Complete a desktop visit before expanding the catalog. Numbers below refer to repository issues.
+
+| Order | Work | Demonstration and exit criteria |
+| --- | --- | --- |
+| 1 | Application structure #150 | Five destinations, language switch, responsive navigation, one in-app player. Move by keyboard through map, wishes, reading and album. Back restores the public place. No draft in the URL or history. |
+| 2 | Home and collections #144, #154 | Switch weekly, monthly and fixed views. Change light independently. Lose a picture and recover. Roll back without losing saved visits. Source and export rights for each pair belong in #147. |
+| 3 | Geography #143, #135 | Map and list share one record. Keep unverified custom points temporary. Exercise unknown and offline paths. Confirm legal usage, provider configuration, mainland availability and marker accuracy separately. |
+| 4 | Interaction #145, #152 | One gesture calls the koi. A second releases it. The fish responds to the ripple, accelerates, glides, and leaves a fading wake. Dive, pause and return with sound and motion independently off. No reward popup. |
+| 5 | Production assets #153, #147, #73 | Review the rigged model, water and plants under the actual camera. Test one sound mix across arrival, underwater and return. Document artist, rights, size and fallback. Confirm frame budgets on hardware before adding a species. |
+| 6 | Memories #146 | Reopen and remove one saved day. Deny storage. Make and cancel a separate card. Check the exported portrait on a second device for privacy, readability and crop. |
+| 7 | Release #149, #134 | Pass required checks on the exact commit, hosted desktop and narrow review, mainland acceptance and first-visitor testing. Use the release checklist. Keep approval and production evidence separate. |
+| 8 | New places #155, #136, #137 | Recommend activities only for suitable habitats. Planting needs a return visit. A shared temple requires server seat leases, expiry, conflict and disconnect tests. |
+| 9 | Other destinations #138, #139, #140 | Review traditional material as optional reflection. Approve moderation, retention, removal and reporting before enabling submissions. Test dedicated mobile compositions after desktop acceptance. |
+| 10 | Optional pilots #88, #71 | Separate consent, identity, idempotent wallet receipts and standing rules. Keep legacy merit separate. No cost, check-in or sharing requirement on the quiet path. |
+
+## Application boundaries
+
+| Module | Responsibility |
+| --- | --- |
+| `destinations.js` | Labels and links shared by the first landscape and the app. Existing `today` ID serves Home and the previous daily journal. |
+| `app/visit.js` | History, focus return, title, display settings and section navigation. Keep saved text, raw coordinates and account data out of route parameters. |
+| `app/water-map.js` | Named viewpoints and a separate temporary water choice. List, pins and preview read the same data. The old village and direct water links remain usable. |
+| `app/app.js` | Existing state, screen lifecycle, deed selection and journal. Keep session teardown here. |
+| `app/wishes.js`, `app/stories.js`, `app/keepsakes.js` | Private reflection, original editorial content and explicitly saved device data. The greeting editor starts fresh. The legacy community composer remains a device-only preview. |
+| `app/east-lake.mjs`, `shore.mjs`, `fish-view.mjs`, `swim.mjs` | Input, fish, camera and rendering. Dispose on exit and let the visitor finish on a still image when graphics fail. |
+
+Keep the existing static site and the native [History API](https://developer.mozilla.org/en-US/docs/Web/API/History_API/Working_with_the_History_API). [Navigo](https://github.com/krasimir/navigo) offers route matching and [page.js](https://github.com/visionmedia/page.js) supports middleware. Neither justifies a second route dispatcher for these five existing screens. No new runtime dependencies.
+
+## Art and motion review
+
+Use the approved storyboard's beats on pages 32–35. Keep the camera level, frame a recognizable inlet and let visitors set the pace. Compare the [Three.js water study](https://threejs.org/examples/webgl_shaders_ocean.html) at lake scale and [clip blending](https://threejs.org/examples/webgl_animation_skinning_blending.html) for idle, approach, brake and coast. Verify a [glTF import](https://threejs.org/docs/pages/GLTFLoader.html) against Blender source before changing the procedural baseline. No borrowed demo models or reference footage in production. WebGPU remains a comparison until it meets the same fallback and frame requirements.
+
+For each new scene, check arrival, input, effect, cancellation, return and static alternative. Test one place in the six supported languages, two themes, keyboard, touch, reduced motion, storage denial and renderer failure. Publish only after the [acceptance checks](east-lake-v3.md#acceptance-before-release) pass. Roll back a failed build and collection together. Keep the device album intact.
