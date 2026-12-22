@@ -1,0 +1,6 @@
+// A tiny static server for this folder. node tools/serve.mjs [port]
+import http from 'node:http'; import { createReadStream, existsSync, statSync } from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.md': 'text/plain; charset=utf-8' };
+export const serve = (port = 0) => new Promise(done => { const s = http.createServer((q, r) => { let f = path.normalize(path.join(root, decodeURIComponent(new URL(q.url, 'http://x').pathname))); if (!f.startsWith(root)) { r.writeHead(403); return r.end(); } if (existsSync(f) && statSync(f).isDirectory()) f = path.join(f, 'index.html'); if (!existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' }); createReadStream(f).pipe(r); }).listen(port, '127.0.0.1', () => done(s)); });
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) { const s = await serve(Number(process.argv[2]) || 4184); console.log(`Open http://127.0.0.1:${s.address().port}/`); }

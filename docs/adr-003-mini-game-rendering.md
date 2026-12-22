@@ -79,3 +79,9 @@ Keep the shipped puzzle mechanics and controls in semantic HTML. Before choosing
 Use the same [Three.js](https://github.com/mrdoob/three.js/) MIT release and the existing WebGL2 path. Rebuilt the tree-shaken module using the entry above. The exact npm build dependencies had zero reported advisories at build time. [PerspectiveCamera](https://threejs.org/docs/pages/PerspectiveCamera.html) supplies a bounded first-person pan with a near shoal and a distant illustrated plane. The surface animation sleeps while submerged. The new original landscape and underwater WebP files are environment art, never evidence of the appearance of a particular lake. Abort the scene on exit, lost graphics or a change to reduced motion. Retain the playable surface, optional recording and an underwater still when WebGL is unavailable. No renderer or location data goes to a new service.
 
 [Three on npm](https://www.npmjs.com/package/three) is actively maintained with examples, tests and frequent releases. Keep the audited revision pinned and check renderer compatibility before upgrades. A Blender or glTF pipeline is optional for future environments. Adding another renderer or shipping a full modeling stack to the browser is unnecessary for this bounded visit.
+
+## December 22 approved 3D standard
+
+The owner played and approved the [East Lake koi release](../samples/koi-release/README.md) as the standard for every Foobow game. For these immersive visits, true 3D with Three.js 0.187.0 on WebGL 2 is now the chosen approach. This replaces the earlier advice to avoid true 3D and to limit it to small enhancements. HTML still carries the words, controls and state, and every visit still needs a still-picture version.
+
+It adds no package to the site. The bundled module is 546 KB and the first visit downloads about 1.1 MB. Measured frame times, including the dive's miss on Intel graphics, are in the sample's README. Native mobile remains a separate decision.
