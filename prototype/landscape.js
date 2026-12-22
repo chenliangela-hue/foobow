@@ -22,7 +22,8 @@ const renderLandscape = (() => {
     button.querySelector("span").textContent = labels[6+seasons.indexOf(scene.season)];
     button.setAttribute("aria-label",labels[0]+" · "+button.textContent.trim());
   }
-  const draft = () => ({cadence:cadence.value,season:season.value,mode:mode.value,collection:collection.value});
+  const soundtrack = byId("soundtrack");
+  const draft = () => ({cadence:cadence.value,season:season.value,mode:mode.value,collection:collection.value,score:soundtrack.value});
   function refresh() {
     const scene = resolve(draft());
     season.disabled = cadence.value !== "fixed";
@@ -31,6 +32,7 @@ const renderLandscape = (() => {
   }
   button.onclick = () => {
     collection.value = choice.collection;
+    soundtrack.value = choice.score;
     cadence.value = choice.cadence;
     season.value = choice.season;
     mode.value = choice.mode;

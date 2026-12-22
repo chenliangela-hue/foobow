@@ -112,6 +112,44 @@ test('one virtual guest encounter, optional swim, local only, revisit and remove
   });
 });
 
+test('changing a score is quiet by default and preserves the visitor’s sound choice',async ({page})=>{
+  await page.addInitScript(()=>{
+    window.notesPlayed=[];
+    const start=OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start=function(...args){
+      window.notesPlayed.push(this.frequency.value);
+      return start.apply(this,args);
+    };
+  });
+  await withStaticServer(async base=>{
+    await page.goto(base+'/app/?view=profile&lang=en');
+    const scores=page.locator('#soundtrack');
+    const play=page.locator('#albumSong');
+    await expect(scores.locator('option')).toHaveCount(3,{timeout:1800});
+    await scores.selectOption('bamboo-v1');
+    expect(await page.evaluate(()=>window.notesPlayed)).toEqual([]);
+    await play.click();
+    await expect.poll(()=>page.evaluate(()=>window.notesPlayed.length)).toBeGreaterThan(0);
+    const first=await page.evaluate(()=>window.notesPlayed.splice(0)[0]);
+    await scores.selectOption('moon-v1');
+    await expect(play).toHaveAttribute('aria-pressed','true');
+    await expect.poll(()=>page.evaluate(()=>window.notesPlayed.length)).toBeGreaterThan(0);
+    expect(await page.evaluate(()=>window.notesPlayed[0])).not.toBe(first);
+    await play.click();
+    await page.reload();
+    await expect(scores).toHaveValue('moon-v1');
+    await expect(play).toHaveAttribute('aria-pressed','false');
+    await page.goto(base+'/?lang=en');
+    await page.locator('#landscapeButton').click();
+    await expect(scores).toHaveValue('moon-v1');
+    await scores.selectOption('lake-v1');
+    await page.locator('#cancelLandscape').click();
+    await page.locator('#landscapeButton').click();
+    await expect(scores).toHaveValue('moon-v1');
+    expect(await page.evaluate(()=>window.notesPlayed)).toEqual([]);
+  });
+});
+
 test('opted-in music softens underwater, returns to shore and can be stopped during the dive', async ({page})=>{
   await page.addInitScript(()=>{
     const create = AudioContext.prototype.createBiquadFilter;

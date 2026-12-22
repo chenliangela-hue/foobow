@@ -86,11 +86,30 @@ test("today screen visual baseline", async ({ page }) => {
 test("map exploration visual baseline", async ({ page }) => {
   await page.getByRole("button", { name: "Map" }).click();
   await page.locator("#mapLayerRow").getByRole("button", { name: "Environment" }).click();
+  await frameScreen(page, "#screen-map");
   await expect(page.locator("#screen-map")).toHaveScreenshot("map-environment-screen.png", {
     animations: "disabled",
     maxDiffPixelRatio: 0.006
   });
 });
+
+// A long region screenshot can capture the sticky toolbar halfway through a
+// card while the previous click scrolls into view. Preserve the tested width,
+// fit the whole panel and assert it clears both navigation bars.
+async function frameScreen(page, selector) {
+  const panel = page.locator(selector);
+  const {width} = page.viewportSize();
+  await page.evaluate(() => document.fonts.ready);
+  const height = Math.ceil((await panel.boundingBox()).height + 320);
+  await page.setViewportSize({width,height});
+  await page.mouse.move(0,0);
+  await page.evaluate(() => window.scrollTo({top:0,behavior:"instant"}));
+  const box = await panel.boundingBox();
+  const header = await page.locator(".topbar").boundingBox();
+  const nav = await page.locator("#topNav").boundingBox();
+  expect(box.y).toBeGreaterThanOrEqual(header.y + header.height);
+  expect(box.y + box.height).toBeLessThanOrEqual(nav.y > box.y ? nav.y : height);
+}
 
 // At phone width the entire panel is taller than the space between the two
 // fixed navigation bars. Capture it at the same width with room for both bars.
@@ -209,6 +228,7 @@ test("dark community visual baseline", async ({ page }) => {
   // shot is not raced by its first render.
   await page.locator("#feedList").waitFor();
   await expect(page.locator(".feed-empty")).toBeVisible();
+  await frameScreen(page, "#screen-community");
 
   // This screen is the most text-dense (feed composer + filters + wall), so
   // cross-machine font antialiasing (local win32 vs the CI windows runner)

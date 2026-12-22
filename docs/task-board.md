@@ -5,7 +5,7 @@
 [Delivery order and acceptance criteria](prd-v3-delivery.md) · [Plan #151](https://github.com/chenliangela-hue/foobow/issues/151)
 
 - Implemented on draft #148 — #150 shared navigation, map and list, writing, editorial stories and local album. #152 procedural fins, wake, camera and optional underwater music treatment. Review on the hosted build before closing.
-- In progress — #154 collection preview, change, recovery and rollback. Separate painted night scenes and clearance remain open.
+- In progress — #154 collection preview, change, recovery and rollback. Three original Web Audio scores share the opt-in player. Separate painted night scenes, listening review and clearance remain open.
 - In progress — #153 original rig study. A local Blender 5.3.1 export reimported with 8 joints, 12,304 triangles and four clips. Hardware, materials and comparison under the app camera remain open. Keep #155 additional habitats behind the first verified encounter.
 - Blocked — #135 mainland access, #149 native audit. Keep #134 open until release evidence is complete.
 

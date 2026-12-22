@@ -1,4 +1,4 @@
-// Still Water. Four eight-second phrases, with room for the tail of each note.
+// One opt-in player. A score change fades the current phrase into a fresh one.
 (() => {
   const home = document.getElementById("langSelect");
   const homeLabels = {
@@ -6,44 +6,53 @@
     fr: ["Musique","Pause","Volume"], es: ["Música","Pausa","Volumen"],
     ja: ["音楽","一時停止","音量"], th: ["ฟังเพลง","หยุดเพลง","เสียง"]
   };
-  const phrases = [
-    [50, 69, 73, 76, 73, 69],
-    [45, 64, 69, 71, 73, 69],
-    [47, 66, 69, 76, 78, 76],
-    [50, 73, 71, 69, 64, 62]
-  ];
   const buttons = document.querySelectorAll("[data-lake-song]");
   const volume = document.getElementById("lakeVolume");
   const Audio = window.AudioContext || window.webkitAudioContext;
   let session;
   let phrase = 0;
 
-  function tone({ctx, bus}, note, at, sustain, level) {
+  function timbres(ctx) {
+    const wave = harmonics => ctx.createPeriodicWave(
+      new Float32Array(harmonics.length),new Float32Array(harmonics)
+    );
+    return {
+      pluck:wave([0,1,.32,.17,.055,.061,.023,.009]),
+      breath:wave([0,1,.095,.14,.012,.03]),
+      drone:wave([0,1,.27,.09,.047])
+    };
+  }
+
+  function tone({ctx, mix, voices}, note, at, sustain, level) {
+    const score=lakeAppearance.score;
     const source = ctx.createOscillator();
+    source.setPeriodicWave(sustain ? voices.drone : score.attack < .08 ? voices.pluck : voices.breath);
     const envelope = ctx.createGain();
     source.frequency.value = 440 * 2 ** ((note - 69) / 12);
     envelope.gain.setValueAtTime(0, at);
-    envelope.gain.linearRampToValueAtTime(level, at + (sustain ? 1.6 : .09));
-    const end = at + (sustain ? 9 : 3.8);
+    envelope.gain.linearRampToValueAtTime(level, at + (sustain ? 1.6 : score.attack));
+    const end = at + (sustain ? score.length+1 : score.decay);
+    envelope.gain.exponentialRampToValueAtTime(level*.15, at+(end-at)*.61);
     envelope.gain.exponentialRampToValueAtTime(.00001, end);
-    source.connect(envelope).connect(bus);
+    source.connect(envelope).connect(mix);
     source.start(at);
     source.stop(end);
   }
 
   function schedule(track) {
     if (track !== session) return;
+    const {phrases,length,times,overtone}=lakeAppearance.score;
     const [root, ...melody] = phrases[phrase];
     phrase = (phrase + 1) % phrases.length;
     const start = Math.max(track.next, track.ctx.currentTime + .05);
     tone(track, root, start, true, .25);
     tone(track, root + 7, start + .32, true, .11);
     melody.forEach((note, index) => {
-      const at = start + [0, 1.4, 2.2, 4, 5.6][index];
-      tone(track, note, at, false, .28);
-      tone(track, note + 12, at + .018, false, .032);
+      const at = start + times[index];
+      tone(track, note, at, false, [.27,.18,.24,.21,.16][index]);
+      tone(track, note + 12, at + .018, false, overtone);
     });
-    track.next = start + 8;
+    track.next = start + length;
     track.timer = setTimeout(() => schedule(track), (track.next - track.ctx.currentTime - .5) * 1000);
   }
 
@@ -83,7 +92,19 @@
       water.Q.value = -4;
       bus.connect(water);
       water.connect(ctx.destination);
-      session = {ctx, bus, water, next: 0};
+      const mix = ctx.createGain();
+      mix.connect(bus);
+      // Opposing, non-recursive reflections leave room between phrases.
+      for (const [seconds,pan,amount] of [[.185,-.46,.17],[.38,.52,.11],[.72,-.21,.055]]) {
+        const delay=ctx.createDelay(1);
+        const gain=ctx.createGain();
+        const side=ctx.createStereoPanner();
+        delay.delayTime.value=seconds;
+        gain.gain.value=amount;
+        side.pan.value=pan;
+        bus.connect(delay).connect(gain).connect(side).connect(water);
+      }
+      session = {ctx, bus, mix, water, voices:timbres(ctx), next: 0};
       if (!home && soundscapePlaying) document.getElementById("soundscapeToggle").click();
       if (!home && !getSanskritAudioEl().paused) toggleChantPlayback();
       render();
@@ -96,6 +117,20 @@
   }
 
   for (const button of buttons) button.addEventListener("click", toggle);
+  document.addEventListener("lake-score", () => {
+    phrase=0;
+    if (!session || session.ctx.state !== "running") return;
+    const {ctx,mix,bus,timer}=session;
+    clearTimeout(timer);
+    mix.gain.setTargetAtTime(0,ctx.currentTime,.15);
+    setTimeout(()=>mix.disconnect(),1200);
+    session.mix=ctx.createGain();
+    session.mix.gain.setValueAtTime(0,ctx.currentTime);
+    session.mix.gain.linearRampToValueAtTime(1,ctx.currentTime+.55);
+    session.mix.connect(bus);
+    session.next=ctx.currentTime;
+    schedule(session);
+  });
   function changeDepth(below) {
     if (!session) return;
     const {ctx,water} = session;
@@ -112,6 +147,7 @@
   document.addEventListener("koi-release", () => {
     if (!session || document.hidden || performance.now() - lastRipple < 450) return;
     lastRipple = performance.now();
+    const {phrases}=lakeAppearance.score;
     const melody = phrases[(phrase + phrases.length - 1) % phrases.length];
     tone(session, melody[2] + 12, session.ctx.currentTime + .03, false, .12);
   });

@@ -10,7 +10,25 @@ const lakeAppearance = (() => {
     ["lake-v1", {art:["arrival","dawn"], name:{en:"East Lake","zh-Hans":"东湖烟波",fr:"Lac de l’Est",es:"Lago del Este",th:"ทะเลสาบตะวันออก",ja:"東湖の波"}}],
     ["garden-v1", {art:["stream","village"], name:{en:"Garden paths","zh-Hans":"溪山花径",fr:"Sentiers du jardin",es:"Jardines",th:"ทางเดินในสวน",ja:"庭の小道"}}]
   ]);
-  const choice = { cadence:"monthly", season:"spring", mode:"system", collection:"lake-v1" };
+  // Original Web Audio arrangements. Timing in seconds, pitches in MIDI notes.
+  const scores = new Map([
+    ["lake-v1", {
+      name:{en:"Still Water","zh-Hans":"静水",fr:"Eau calme",es:"Agua tranquila",th:"ผืนน้ำสงบ",ja:"静かな湖"},
+      length:8, times:[0,1.4,2.2,4,5.6], attack:.09, decay:3.8, overtone:.032,
+      phrases:[[50,69,73,76,73,69],[45,64,69,71,73,69],[47,66,69,76,78,76],[50,73,71,69,64,62]]
+    }],
+    ["bamboo-v1", {
+      name:{en:"Bamboo Rain","zh-Hans":"竹间雨",fr:"Pluie sur le bambou",es:"Lluvia en el bambú",th:"ฝนในกอไผ่",ja:"竹林の雨"},
+      length:7.5, times:[0,.72,2.4,3.12,5.1], attack:.045, decay:2.65, overtone:.046,
+      phrases:[[48,67,72,74,76,72],[43,67,64,62,67,69],[45,69,72,76,74,72],[48,67,64,62,60,55]]
+    }],
+    ["moon-v1", {
+      name:{en:"Reeds in Moonlight","zh-Hans":"芦间月",fr:"Roseaux au clair de lune",es:"Juncos bajo la luna",th:"กออ้อใต้แสงจันทร์",ja:"月と葦"},
+      length:11, times:[0,2.35,4.1,6.45,8.2], attack:.47, decay:5.6, overtone:.016,
+      phrases:[[41,60,65,67,69,67],[45,64,69,72,69,64],[43,62,60,55,60,62],[41,60,57,53,57,60]]
+    }]
+  ]);
+  const choice = { cadence:"monthly", season:"spring", mode:"system", collection:"lake-v1", score:"lake-v1" };
   try {
     const saved = JSON.parse(localStorage.getItem(key));
     if (!saved) {
@@ -18,6 +36,7 @@ const lakeAppearance = (() => {
       if (["dark","light"].includes(legacy)) choice.mode = legacy;
     } else {
       if (collections.has(saved.collection)) choice.collection = saved.collection;
+      if (scores.has(saved.score)) choice.score=saved.score;
       if (["monthly","weekly","fixed"].includes(saved.cadence)) choice.cadence = saved.cadence;
       if (seasons.includes(saved.season)) choice.season = saved.season;
       if (["light","dark","system"].includes(saved.mode)) choice.mode = saved.mode;
@@ -39,12 +58,15 @@ const lakeAppearance = (() => {
     return {season,light,collection,art:plates[variant % plates.length]};
   }
   function options(select, locale) {
-    const items = Array.from(collections, ([id,{name}])=>new Option(name[locale] || name.en, id));
-    select.replaceChildren(...items);
-    select.value = choice.collection;
-    select.previousElementSibling.textContent = ({
-      en:"Collection","zh-Hans":"风景集",fr:"Collection",es:"Colección",th:"ชุดภาพ",ja:"風景集"
-    })[locale] || "Collection";
+    const menus = [
+      [select,collections,choice.collection,{en:"Collection","zh-Hans":"风景集",fr:"Collection",es:"Colección",th:"ชุดภาพ",ja:"風景集"}],
+      [document.getElementById("soundtrack"),scores,choice.score,{en:"Music","zh-Hans":"曲目",fr:"Musique",es:"Música",th:"ดนตรี",ja:"曲目"}]
+    ];
+    for (const [menu,entries,current,title] of menus) {
+      menu.replaceChildren(...Array.from(entries, ([id,{name}])=>new Option(name[locale] || name.en, id)));
+      menu.value=current;
+      menu.previousElementSibling.textContent = title[locale] || title.en;
+    }
   }
   function paint(img, frame, scene, root="") {
     frame.dataset.season = scene.season;
@@ -62,9 +84,12 @@ const lakeAppearance = (() => {
     if (img.getAttribute("src") !== src) img.src = src;
   }
   function save(next) {
+    const previous=choice.score;
     Object.assign(choice,next);
+    if (!scores.has(choice.score)) choice.score="lake-v1";
+    if (previous!==choice.score) document.dispatchEvent(new Event("lake-score"));
     try { localStorage.setItem(key,JSON.stringify(choice)); }
     catch { /* This page keeps the selection until navigation. */ }
   }
-  return { choice, seasons, system, resolve, save, options, paint };
+  return { choice, seasons, system, resolve, save, options, paint, get score(){ return scores.get(choice.score); } };
 })();

@@ -28,7 +28,7 @@ html[data-collection=garden-v1][data-light=light] .hero::before {
 #landscapePreview { display:block; width:100%; height:clamp(5rem,21vh,12rem); object-fit:cover; border-radius:.75rem; margin-bottom:.8rem; }
 #landscapes label, #landscapes form > div { display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; justify-content:space-between; min-height:3.4rem; }
 #landscapes label { border-bottom:1px solid #8885; }
-#landscapes select { font-size:1rem; min-height:44px; background:inherit; color:inherit; text-align:end; }
+#landscapes select { max-width:100%; font-size:1rem; min-height:44px; background:inherit; color:inherit; text-align:end; }
 #landscapes option, #langSelect option { color:#173d36; background:#fffdf4; }
 #landscapes select:disabled { opacity:.7; cursor:default; }
 #landscapes form > div { margin-top:1.25rem; }

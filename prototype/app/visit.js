@@ -122,6 +122,7 @@ const visitor = (() => {
       el("map-title").focus({preventScroll:true});
     };
     el("readingSize").onchange = () => el("seniorToggle").click();
+    el("soundtrack").onchange = event => lakeAppearance.save({score:event.target.value});
     el("profileCollection").onchange = event => {
       lakeAppearance.save({collection:event.target.value});
       updateCover();
