@@ -41,6 +41,17 @@ Measured from eight sessions between 20 and 22 December 2026:
 
 So: a new session for every task, high effort, never maximum. Start nothing new above 70% of a window unless it is small, and nothing at all above 90%. Check before every task with the quota script, and record the cost after.
 
+## Memory and storage
+
+| Where | Limit |
+| --- | --- |
+| A task's reading | Only the files its brief names. A new session starts with `AGENTS.md`, not with old records |
+| A conversation | One task. Never return to a very long one: each turn pays for its history |
+| A game in the browser | First download under 8 MiB. Under 400 MB of graphics memory at 1440 x 900 and top quality; the koi uses about 350 MB. Six visits in a row use no more than one, and most of it is free ten seconds after leaving |
+| The visitor's device | Settings and saved visits only. One record per visit, under 200 bytes. No pictures, no typed text |
+| Test pictures and results | In a temporary folder, removed after the review |
+| Working copies | Removed once their pull request is merged |
+
 ## Queue
 
 Each row starts only when the row above it has passed. Rows marked "together" can overlap.
@@ -50,6 +61,7 @@ Each row starts only when the row above it has passed. Rows marked "together" ca
 | 1 | Koi release inside the app | Codex | Looks like the approved sample at two sizes. Map, language, album, old links and Back all work | #145, #152 |
 | 2 | Site frame: menus, sub-menus, phone bar, contents page around the present screens | Codex | The sample's walk, run on the app. Every old address still opens | #150 |
 | 3 | Map, then Wishes, then Community and Profile, one task each | Codex | Same walk, plus each page's own tests. No feature lost | #150 |
+| 3d | Move the other good deeds and features to their new places. Retire badges and merit points | Codex, two tasks | Every deed opens from the map and from its old address. No merit number on any page in six languages. Saved data unchanged | #150 |
 | 4 | First release | Claude checks | Full suites, preview on real phone sizes, then the live site | #134 |
 | 5a | 观荷 Morning lotus: the falling dewdrop, finished | Claude | The owner approves one picture and the motion | #155 |
 | 5b | Lotus rules, words, map entry, and an album that accepts more than koi (together with 5a) | Codex | Unit tests. Koi visits already saved still show | #155 |
@@ -57,5 +69,5 @@ Each row starts only when the row above it has passed. Rows marked "together" ca
 
 ## Waiting for the owner
 
-- Where the features without a menu place go. The list is in `samples/site-structure/HANDOFF.md`. Needed before task 3.
+- A place for the village map view, support for a verified cause, the community wall, and the `/sanctuary` and `/play` pages. They stay at their present addresses until then.
 - Music rights (#147). Until then the games play water sounds only.

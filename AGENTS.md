@@ -16,13 +16,13 @@ Claude Code plans, writes the checks, assigns and validates. Codex builds tasks 
 
 ## Coordination Loop
 
-1. Audit current state: `USAGE_DASHBOARD.md`, `docs/task-board.md`, `git status --short`, and latest test/CI state when available.
-2. Pick the next unblocked task from `docs/task-board.md`.
+1. Read `git status --short` and the queue in `docs/team-workflow.md`. Do not read `docs/task-board.md` or `USAGE_DASHBOARD.md` in full: they are long records. Search them only for the issue in hand.
+2. Pick the next unblocked task from the queue.
 3. Split the task into agent-sized assignments with clear acceptance criteria.
 4. Route the assignment away from agents above the usage threshold.
 5. Validate all external-agent output locally before integration.
 6. Run the smallest relevant test gate first, then the broader gate when the change affects shared product behavior.
-7. Update the dashboard and task board only when they change materially.
+7. Record a finished task in one line: the queue row, and its GitHub issue.
 
 ## Current Blockers
 
