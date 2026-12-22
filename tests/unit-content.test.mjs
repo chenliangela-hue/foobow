@@ -75,7 +75,7 @@ test("plugin and AI orchestration docs define available tools, roles, rotation, 
 });
 
 test("sprint audit captures next plan and meditation reference opportunities", async () => {
-  const audit = await readText("docs/sprint-audit-and-next-plan.md");
+  const audit = await readText("docs/history/sprint-audit-and-next-plan.md");
   const readme = await readText("README.md");
   const taskBoard = await readText("docs/task-board.md");
   const calmRitual = await readText("docs/calm-ritual-feature-spec.md");
