@@ -20,6 +20,7 @@
     <link rel="stylesheet" href="reading.css">
     <link rel="stylesheet" href="frame/frame.css">
     <link rel="stylesheet" href="wishes.css">
+    <link rel="stylesheet" href="community.css">
     <link rel="stylesheet" href="map.css">
   </head>
   <body>
@@ -896,19 +897,28 @@
           </section>
         </section>
 
-        <section class="screen" id="screen-community" aria-labelledby="community-title">
-          <section class="journal" aria-labelledby="storiesTitle">
-            <header>
-              <div><h2 id="storiesTitle"></h2><p id="storySource"></p></div>
-              <button type="button" id="storyGreeting"></button>
-            </header>
-            <div id="storyShelf"></div>
-            <dialog id="storyReader" aria-labelledby="storyTitle">
-              <form method="dialog"><button id="closeStory"></button></form>
-              <img alt="">
-              <article><h3 id="storyTitle"></h3><p></p></article>
-            </dialog>
-          </section>
+        <section class="screen" id="screen-community" aria-labelledby="storiesTitle">
+<div class="tales">
+  <div id="talesShelf">
+    <header class="tales-band">
+      <div class="tales-land" aria-hidden="true"><img src="../assets/lake/village.webp" alt="" decoding="async"></div>
+      <h2 id="storiesTitle" tabindex="-1"></h2>
+    </header>
+    <div class="tales-line"><p id="storySource"></p><button type="button" id="storyGreeting" class="tales-text"></button></div>
+    <ul id="storyShelf"></ul><!-- <li><a data-frame-go data-story="bench" href="?view=community&page=stories&item=bench"><span class="tales-picture"><img …></span><h3>…</h3></a></li> -->
+  </div>
+  <article id="storyPage" aria-labelledby="storyTitle" hidden>
+    <a id="storyBack" data-frame-go href="?view=community&amp;page=stories"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5m5-5-5 5 5 5"/></svg><span></span></a>
+    <div class="tale-picture"><img alt="" decoding="async"></div>
+    <div class="tale">
+      <h2 id="storyTitle" tabindex="-1"></h2>
+      <p id="storyBody"></p>
+      <a id="storyNext" data-frame-go><small></small><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-5-5 5 5-5 5"/></svg></a>
+    </div>
+  </article>
+</div>
+<details id="kindnessWall">
+  <summary></summary>
           <div class="section-heading">
             <div>
               <p class="eyebrow" data-i18n="communityEyebrow">Community</p>
@@ -976,6 +986,7 @@
               <button type="button">Support</button>
             </article>
           </div>
+</details>
         </section>
 
         <section class="screen" id="screen-profile" aria-labelledby="profile-title">

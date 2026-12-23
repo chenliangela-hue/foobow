@@ -72,12 +72,43 @@ test('editorial reading and the browser album work without an account',async ({p
     await expect(page.locator('[data-story]')).toHaveCount(3);
     const title=page.locator('[data-story]').first();
     await title.press('Enter');
-    await expect(page.locator('#storyReader')).toBeVisible();
-    await page.keyboard.press('Escape');
+    await expect(page.locator('#storyPage')).toBeVisible();
+    await expect(page.locator('#storyTitle')).toHaveText('The dry half of the bench');
+    await expect(page.locator('#storyTitle')).toBeFocused();
+    await expect(page.locator('#storyBody')).toContainText('Rain had just passed over the lake.');
+    await expect(page).toHaveTitle('The dry half of the bench \u00b7 Foobow');
+    await expect(page).toHaveURL(/view=community&page=stories&item=bench/);
+    await expect(page.locator('#kindnessWall')).toBeHidden();
+    await page.locator('#storyNext').focus();
+    // Texts differ in length. Nothing jumps if the page keeps its scroll (wide, the text is centred)
+    // or the reader's link keeps its place on the screen (phone, at the end of a page that grew or shrank).
+    const view=()=>page.locator('#storyNext').evaluate(link=>[scrollY,link.getBoundingClientRect().top]);
+    const before=await view();
+    const jump=async()=>{ const now=await view(); return Math.min(...now.map((value,i)=>Math.abs(value-before[i]))); };
+    await page.locator('#languageSelect').evaluate(select=>{
+      select.value='fr';select.dispatchEvent(new Event('change',{bubbles:true}));
+    });
+    await expect(page).toHaveURL(/item=bench&lang=fr/);
+    await expect(page.locator('#storyTitle')).toHaveText('L\u2019autre moiti\u00e9 du banc');
+    await expect(page.locator('#storyNext')).toBeFocused();
+    expect(await jump()).toBeLessThanOrEqual(1);
+    await page.locator('#profileTheme').evaluate(select=>{
+      select.value='dark';select.dispatchEvent(new Event('change',{bubbles:true}));
+    });
+    await expect(page.locator('body')).toHaveClass(/dark/);
+    await expect(page.locator('#storyNext')).toBeFocused();
+    expect(await jump()).toBeLessThanOrEqual(1);
+    await page.locator('#languageSelect').evaluate(select=>{
+      select.value='en';select.dispatchEvent(new Event('change',{bubbles:true}));
+    });
+    await page.locator('#storyBack').click();
+    await expect(page).toHaveURL(/view=community&page=stories(?:&lang=en)?$/);
+    await expect(page.locator('#storyPage')).toBeHidden();
     await expect(title).toBeFocused();
     await page.locator('#storyGreeting').click();
     await expect(page.locator('#cardCaption')).toHaveValue('');
     await page.keyboard.press('Escape');
+    await expect(page.locator('#storyGreeting')).toBeFocused();
     await page.locator('#topNav [data-target=profile]').click();
     await expect(page.locator('#albumTitle')).toBeInViewport();
     await page.locator('#sub a[href*="page=settings"]').click();
@@ -130,5 +161,47 @@ test('all five destinations fit the six supported languages',async ({page})=>{
         expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),lang+' '+target).toBeLessThanOrEqual(1);
       }
     }
+  });
+});
+
+test('story links keep native new-tab behaviour and browser Back restores the picture link',async ({page,context})=>{
+  await withStaticServer(async base=>{
+    await page.goto(base+'/app/?view=community&lang=en');
+    const link=page.locator('[data-story=bowls]');
+    for(const options of [{modifiers:['Control']},{button:'middle'}]){
+      const [other]=await Promise.all([context.waitForEvent('page'),link.click(options)]);
+      await expect(other).toHaveURL(/view=community&page=stories&item=bowls/);
+      await expect(other.locator('#storyTitle')).toHaveText('Two bowls for the walk home');
+      await other.close();
+      await expect(page.locator('#talesShelf')).toBeVisible();
+    }
+    await link.click();
+    await expect(page.locator('#storyTitle')).toBeFocused();
+    await page.goBack();
+    await expect(link).toBeFocused();
+    await expect(page.locator('#storyPage')).toBeHidden();
+  });
+});
+
+test('Community stories and the folded wall work when storage is refused',async ({page})=>{
+  await page.addInitScript(()=>{
+    for(const key of ['localStorage','sessionStorage']) Object.defineProperty(window,key,{get(){throw new DOMException('Storage refused','SecurityError');}});
+  });
+  await withStaticServer(async base=>{
+    await page.goto(base+'/app/?view=community&page=stories&item=stone&lang=en');
+    await expect(page.locator('#storyTitle')).toHaveText('A stone in the stream');
+    await expect(page.locator('#storyTitle')).toBeFocused();
+    await page.locator('#languageSelect').selectOption('fr');
+    await expect(page).toHaveURL(/item=stone&lang=fr/);
+    await expect(page.locator('#storyTitle')).toHaveText('Une pierre dans le ruisseau');
+    await page.locator('#storyBack').click();
+    await expect(page.locator('[data-story=stone]')).toBeFocused();
+    await expect(page.locator('#kindnessWall')).not.toHaveAttribute('open');
+    await page.locator('#kindnessWall > summary').click();
+    await expect(page.locator('#blessingInput')).toBeVisible();
+    await page.locator('[data-story=bench]').click();
+    await expect(page.locator('#kindnessWall')).toBeHidden();
+    await page.locator('#storyBack').click();
+    await expect(page.locator('#kindnessWall')).toHaveAttribute('open','');
   });
 });

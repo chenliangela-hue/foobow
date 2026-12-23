@@ -43,6 +43,10 @@ const visitor = (() => {
     if (!model) return;
     if (target === "today") { document.title = "Foobow · 福报"; return; }
     const locale = normalizeLocale(state.language);
+    if (target === "community" && current?.view === "community" && current.item) {
+      document.title = stories.headline(locale,current.item) + " · Foobow";
+      return;
+    }
     const place = target === "map" && waterMode && waterMap.valid ? waterMap.selection?.place : null;
     const id = target === "map" ? place?.id || "map" : current?.page || target;
     document.title = (model.words.name(id,locale) || model.words.name("map",locale)) + " · Foobow";
@@ -67,7 +71,7 @@ const visitor = (() => {
     el("profileTheme").value = lakeAppearance.choice.mode;
     lakeAppearance.options(el("profileCollection"), locale);
     updateCover();
-    stories.render(locale);
+    stories.render(locale,current?.view === "community" ? current.item : null,current?.view === "community");
     announce();
   }
 
@@ -85,7 +89,7 @@ const visitor = (() => {
       next = {...target};
     } else {
       const same = current?.view === target;
-      next = {view:target, page:same ? current.page : null, item:null};
+      next = {view:target, page:same ? current.page : null, item:same && target === "community" ? current.item : null};
       if (target === "map") {
         next.setting = current?.view === "map" ? current.setting : null;
         next.mode = waterMap.mode;
@@ -126,7 +130,6 @@ const visitor = (() => {
       return;
     }
     ready = false;
-    el("storyReader")?.close();
     el("postcard")?.close();
     const params = new URLSearchParams(location.search);
     const view = params.get("view");

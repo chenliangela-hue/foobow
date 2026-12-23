@@ -11,6 +11,8 @@ test.beforeEach(async ({ page, appBase }) => {
   await page.locator(".app-shell").waitFor();
   await page.locator(".bottom-nav .nav-item[data-target='community']").click();
   await expect(page.locator("#screen-community")).toHaveClass(/active/);
+  await expect(page.locator("#kindnessWall")).not.toHaveAttribute("open");
+  await page.locator("#kindnessWall > summary").click();
 });
 
 async function composePost(page, { kind, body, tag }) {
@@ -18,6 +20,7 @@ async function composePost(page, { kind, body, tag }) {
   if (tag) await page.locator(`#postTagRow .post-tag[data-tag="${tag}"]`).click();
   await page.locator("#postBody").fill(body);
   await page.locator("#postSubmit").click();
+  await expect(page.locator("#kindnessWall")).toHaveAttribute("open", "");
 }
 
 test("sharing a good deed publishes an app-generated card with an optional note", async ({ page }) => {
@@ -94,6 +97,7 @@ test("posts and replies persist across reload", async ({ page }) => {
 
   await page.reload();
   await page.locator(".bottom-nav .nav-item[data-target='community']").click();
+  await page.locator("#kindnessWall > summary").click();
   await expect(page.locator(".feed-post")).toHaveCount(1);
   await expect(page.locator(".feed-post").first()).toContainText("A quiet good deed to remember.");
   await expect(page.locator(".post-reply-count")).toHaveText("1");

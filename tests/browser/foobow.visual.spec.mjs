@@ -212,6 +212,7 @@ test("dark community visual baseline", async ({ page }) => {
   await page.locator('#sub a[href*="page=settings"]').click();
   await page.locator("#profileTheme").selectOption("dark");
   await page.getByRole("button", { name: "Community" }).click();
+  await page.locator("#kindnessWall > summary").click();
   await page.locator("#blessingInput").fill("May your next step feel lighter.");
   await page.getByRole("button", { name: "Send blessing" }).click();
 

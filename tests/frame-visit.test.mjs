@@ -18,7 +18,7 @@ function node() {
 }
 function visitAt(search) {
   let url = new URL('https://example.test/app/' + search), active = 'today', topic = 0;
-  const ids = new Map(), listeners = new Map(), events = [], writes = [];
+  const ids = new Map(), listeners = new Map(), events = [], writes = [], storyRenders = [];
   const el = id => {if (!ids.has(id)) ids.set(id,node());return ids.get(id);};
   const panels = ['album','settings','privacy','account'].map(page => ({...node(),dataset:{profilePage:page}}));
   panels.push({...node(),id:'saved-wishes',dataset:{profilePage:'album'}});
@@ -34,7 +34,7 @@ function visitAt(search) {
     history:{state:null,pushState(_s,_t,address){writes.push(['push',address]);url=new URL(address,url);},
       replaceState(_s,_t,address){writes.push(['replace',address]);url=new URL(address,url);}},
     window:{addEventListener:(type,fn)=>listeners.set(type,fn),scrollTo(){}},
-    lakeAppearance:{choice:{mode:'system'},options(){},paint(){},resolve(){return {light:'light'};}},stories:{render(){}},
+    lakeAppearance:{choice:{mode:'system'},options(){},paint(){},resolve(){return {light:'light'};}},stories:{render(...args){storyRenders.push(args);},headline:(locale,id)=>`${locale}: ${id}`},
     waterMode:false,waterMap:{valid:true,selection:{place:{id:'lake'}},
       findPlace:id=>site.child(site.destination('map'),id),
       setSetting(value){this.setting=value;if(value && !this.matchesSetting(this.selection.place)) this.selection.place=this.findPlace(value==='water'?'lake':value);},
@@ -48,7 +48,7 @@ function visitAt(search) {
   vm.runInContext(appSource.match(/^function openMatchingDeed\([^]*?^}/m)[0],context);
   vm.runInContext(source+';globalThis.subject=visitor;',context);
   context.subject.start({site,route,words});
-  return {context,panels,events,writes,listeners,get url(){return url;},setURL(value){url=new URL(value,url);}};
+  return {context,panels,events,writes,listeners,storyRenders,get url(){return url;},setURL(value){url=new URL(value,url);}};
 }
 
 test('address moves choose topics, preserve drafts on display changes and emit one event',()=>{
@@ -225,4 +225,39 @@ test('all five village pins select their existing spot and open its existing act
     context.openMapActivity();assert.equal(opened.at(-1),dataContext.window.FOOBOW_DATA.spots[ids[i]].deedId);
   }
   assert.equal(opened.length,5);
+});
+
+test('Community keeps its public story through language and appearance changes',()=>{
+  for (const id of ['bench','bowls','stone']) {
+    const f=visitAt('?view=community&page=stories&item='+id+'&lang=en');
+    assert.deepEqual(f.storyRenders.at(-1),['en',id,true]);
+    assert.equal(f.context.document.title,'en: '+id+' · Foobow');
+    f.context.state.language='fr';
+    f.context.subject.record('community',true);
+    f.context.subject.render();
+    assert.equal(f.url.searchParams.get('item'),id);
+    assert.equal(f.url.searchParams.get('lang'),'fr');
+    assert.deepEqual(f.storyRenders.at(-1),['fr',id,true]);
+    assert.equal(f.context.document.title,'fr: '+id+' · Foobow');
+    const before=f.url.href;
+    f.context.subject.render();
+    assert.equal(f.url.href,before);
+    f.context.subject.record('today');
+    f.context.subject.render();
+    assert.equal(f.url.searchParams.has('item'),false);
+    assert.deepEqual(f.storyRenders.at(-1),['fr',null,false]);
+  }
+});
+
+test('unknown story addresses render the shelf and Back restores a story without writes',()=>{
+  const f=visitAt('?view=community&page=stories&item=unknown');
+  assert.deepEqual(f.storyRenders.at(-1),['en',null,true]);
+  assert.equal(f.context.document.title,'Stories · Foobow');
+  f.context.subject.record({view:'community',page:'stories',item:'bowls'});
+  assert.deepEqual(f.storyRenders.at(-1),['en','bowls',true]);
+  const before=f.writes.length;
+  f.setURL('?view=community&page=stories');
+  f.listeners.get('popstate')({type:'popstate'});
+  assert.deepEqual(f.storyRenders.at(-1),['en',null,true]);
+  assert.equal(f.writes.length,before);
 });

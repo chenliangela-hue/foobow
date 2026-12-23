@@ -87,6 +87,7 @@ test('personal settings and local community draft are clearly labeled', async ({
     await expect(page.getByRole('heading', { name: 'Privacy and data' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Merit progress' })).toBeHidden();
     await nav.locator('[data-target="community"]').click();
+    await page.locator('#kindnessWall > summary').click();
     await expect(page.getByText('Posts in this preview stay on this device.')).toBeVisible();
     await expect(page.getByText('Illustrative preview')).toBeVisible();
   });

@@ -57,6 +57,7 @@ test("daily ritual, map, deed, community, and profile flows work", async ({ page
 
   // Scope to the bottom nav: a "Community" deed-category filter shares the name.
   await page.locator(".bottom-nav").getByRole("button", { name: "Community" }).click();
+  await page.locator("#kindnessWall > summary").click();
   await page.locator("#blessingInput").fill("May your next step feel lighter.");
   await page.getByRole("button", { name: "Send blessing" }).click();
   await expect(page.locator(".blessing p").first()).toHaveText("May your next step feel lighter.");

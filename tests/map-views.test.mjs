@@ -47,8 +47,8 @@ test('map-specific selectors live only in map.css and its stylesheet is last', a
   assert.ok(!styles.includes('map-journeys.css'));
 });
 
-test('every Foobow letter font that the map, menus and wishes name is one the app loads', async () => {
-  const files = ['map.css','frame/frame.css','wishes.css'], css = (await Promise.all(files.map(read))).join('\n');
+test('every Foobow letter font that the map, menus, wishes and community name is one the app loads', async () => {
+  const files = ['map.css','frame/frame.css','wishes.css','community.css'], css = (await Promise.all(files.map(read))).join('\n');
   const loaded = new Set([...css.matchAll(/@font-face\s*\{[^}]*font-family:\s*"([^"]+)"/g)].map(m => m[1]));
   const named = new Set([...css.matchAll(/"([A-Za-z]+ (?:Han|Kana|Thai|Roman))"/g)].map(m => m[1]));
   assert.deepEqual([...named].filter(name => !loaded.has(name)),[]);
