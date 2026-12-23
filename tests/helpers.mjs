@@ -12,6 +12,18 @@ export function hasAll(text, values) {
   return values.filter((value) => !text.includes(value));
 }
 
+// Browsers refuse these ports (Fetch standard, "bad port", those above 1024). The system can hand one out.
+const REFUSED = new Set([1719, 1720, 1723, 2049, 3659, 4045, 4190, 5060, 5061, 6000, 6566, 6665, 6666, 6667, 6668, 6669, 6679, 6697, 10080]);
+
+export async function listenForBrowser(server) {
+  for (;;) {
+    await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const { port } = server.address();
+    if (!REFUSED.has(port)) return port;
+    await new Promise((resolve) => server.close(resolve));
+  }
+}
+
 export async function withStaticServer(callback) {
   const prototypeRoot = new URL("../prototype/", import.meta.url);
   const server = createServer(async (request, response) => {
@@ -37,8 +49,7 @@ export async function withStaticServer(callback) {
     }
   });
 
-  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const { port } = server.address();
+  const port = await listenForBrowser(server);
 
   try {
     return await callback(`http://127.0.0.1:${port}`);
