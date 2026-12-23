@@ -14,7 +14,8 @@ const ICONS = {
 };
 const esc = value => String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 const menuTarget = d => ({view:d.id});
-const link = (r, text, current = false) => `<a data-frame-go href="${esc(route.address(r))}"${current ? ' aria-current="page"' : ''}>${text}</a>`;
+const address = (r, base = '') => base ? base + (route.address(r) === './' ? '?view=today' : route.address(r)) : route.address(r);
+const link = (r, text, current = false, base = '') => `<a data-frame-go href="${esc(address(r,base))}"${current ? ' aria-current="page"' : ''}>${text}</a>`;
 
 export function submenu(r, locale) {
   const d = destination(r.view);
@@ -23,14 +24,15 @@ export function submenu(r, locale) {
   return grouped(d).map(g => `${g.id ? `<h2>${group(g.id,locale)}</h2>` : ''}<ul>${g.pages.map(p => `<li>${link({view:d.id,page:p.id},name(p.id,locale),p.id === r.page)}</li>`).join('')}</ul>`).join('');
 }
 
-export function contentsMarkup(locale, gameAddress) {
-  const li = (r,p) => `<li>${p.kind === 'game' ? `<a href="${esc(gameAddress(p.game))}">${name(p.id,locale)}</a>` : link(r,name(p.id,locale))}</li>`;
-  return SITE.map(d => `<section data-id="${d.id}"><h2>${link(menuTarget(d),name(d.id,locale))}</h2><div class="parts">${d.id === 'map'
-    ? shown(d.pages).map(p => `<div class="part"><h3>${link({view:'map',page:p.id},name(p.id,locale))}</h3><ul>${shown(p.pages || []).map(a => li({view:'map',page:p.id,item:a.id},a)).join('')}</ul></div>`).join('')
+export function contentsMarkup(locale, gameAddress, baseAddress = '') {
+  const localLink = (r,text) => link(r,text,false,baseAddress);
+  const li = (r,p) => `<li>${p.kind === 'game' ? `<a href="${esc(gameAddress(p.game))}">${name(p.id,locale)}</a>` : localLink(r,name(p.id,locale))}</li>`;
+  return SITE.map(d => `<section data-id="${d.id}"><h2>${localLink(menuTarget(d),name(d.id,locale))}</h2><div class="parts">${d.id === 'map'
+    ? shown(d.pages).map(p => `<div class="part"><h3>${localLink({view:'map',page:p.id},name(p.id,locale))}</h3><ul>${shown(p.pages || []).map(a => li({view:'map',page:p.id,item:a.id},a)).join('')}</ul></div>`).join('')
     : grouped(d).map(g => `<div class="part">${g.id ? `<h3>${group(g.id,locale)}</h3>` : ''}<ul>${g.pages.map(p => li({view:d.id,page:p.id},p)).join('')}</ul></div>`).join('')}</div></section>`).join('');
 }
 
-function mount() {
+export function mount({ ordinaryLinks = false, baseAddress = '' } = {}) {
   const $ = id => document.getElementById(id);
   const compact = matchMedia('(max-width: 940px)');
   new ResizeObserver(entries => {
@@ -39,7 +41,7 @@ function mount() {
   }).observe(document.querySelector('.topbar'));
   function showCurrent() {
     if (!compact.matches) return;
-    const now = $('sub').querySelector('[aria-current]');
+    const now = $('sub')?.querySelector('[aria-current]');
     if (now) $('sub').scrollTo({left:now.offsetLeft - $('sub').clientWidth / 2 + now.offsetWidth / 2,behavior:'instant'});
   }
   let lastView, lastLocale;
@@ -47,7 +49,11 @@ function mount() {
     const view = r.view === 'deeds' ? 'map' : r.view;
     const nav = $('topNav');
     if (!nav.children.length) {
-      nav.innerHTML = SITE.map(d => `<button type="button" class="nav-item top-nav-item" data-target="${d.id}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[d.id]}</svg><span></span></button>`).join('');
+      nav.innerHTML = SITE.map(d => {
+        const tag = ordinaryLinks ? 'a' : 'button';
+        const target = ordinaryLinks ? `href="${esc(address(menuTarget(d),baseAddress))}"` : 'type="button"';
+        return `<${tag} ${target} class="nav-item top-nav-item" data-target="${d.id}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[d.id]}</svg><span></span></${tag}>`;
+      }).join('');
     }
     for (const d of SITE) {
       const button = nav.querySelector(`[data-target="${d.id}"]`);
@@ -55,11 +61,14 @@ function mount() {
       button.classList.toggle('active',d.id === view);
       if (d.id === view) button.setAttribute('aria-current','page'); else button.removeAttribute('aria-current');
     }
-    const focused = $('sub').contains(document.activeElement) ? document.activeElement.getAttribute('href') : null;
-    const html = submenu({...r,view},locale);
-    if ($('sub').innerHTML !== html) $('sub').innerHTML = html;
-    $('sub').hidden = !html;
-    $('sub').setAttribute('aria-label',name(view,locale));
+    const sub = $('sub');
+    const focused = sub?.contains(document.activeElement) ? document.activeElement.getAttribute('href') : null;
+    if (sub) {
+      const html = submenu({...r,view},locale);
+      if (sub.innerHTML !== html) sub.innerHTML = html;
+      sub.hidden = !html;
+      sub.setAttribute('aria-label',name(view,locale));
+    }
     $('contentsOpen').querySelector('span').textContent = say('contents',locale);
     $('contentsOpen').setAttribute('aria-label',say('contents',locale));
     $('contentsClose').setAttribute('aria-label',say('close',locale));
@@ -70,15 +79,18 @@ function mount() {
     if (focused) [...$('sub').querySelectorAll('a')].find(a => a.getAttribute('href') === focused)?.focus({preventScroll:true});
     showCurrent();
     if (view !== lastView || locale !== lastLocale) {
-      $('contentsList').innerHTML = contentsMarkup(locale,game => game === 'koi' ? koiReleaseAddress('lake') : './');
+      $('contentsList').innerHTML = contentsMarkup(locale,game => game === 'koi'
+        ? (ordinaryLinks ? $('homeKoi').getAttribute('href') : koiReleaseAddress('lake'))
+        : './',baseAddress);
       lastView = view; lastLocale = locale;
     }
   }
-  document.addEventListener('foobow:visit',event => paint(event.detail));
+  if (ordinaryLinks) document.addEventListener('foobow:home',event => paint({route:{view:'today'},locale:event.detail.locale}));
+  else document.addEventListener('foobow:visit',event => paint(event.detail));
   window.addEventListener('resize',showCurrent);
   document.addEventListener('click',event => {
     const a = event.target.closest('a[data-frame-go]');
-    if (!a || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (ordinaryLinks || !a || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     if ($('contents').open) $('contents').close();
     // visit.js owns the address and calls restore after pushState.
@@ -88,8 +100,12 @@ function mount() {
   $('contentsClose').onclick = () => $('contents').close();
   $('contents').addEventListener('close',() => $('contentsOpen').focus({preventScroll:true}));
   $('contents').onclick = event => { if (event.target === $('contents')) $('contents').close(); };
-  visitor.start({site,route,words});
+  if (ordinaryLinks) paint({route:{view:'today'},locale:document.documentElement.lang});
+  else visitor.start({site,route,words});
   document.documentElement.dataset.frameReady = 'true';
 }
 
-if (typeof document !== 'undefined') mount();
+if (typeof document !== 'undefined') {
+  const script = document.querySelector('script[data-frame-base]');
+  mount(script ? {ordinaryLinks:true,baseAddress:script.dataset.frameBase} : {});
+}

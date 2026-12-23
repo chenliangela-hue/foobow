@@ -100,10 +100,10 @@ test('music waits for consent and pauses when the page leaves', async ({page}) =
 test('landscape navigation and private reflections survive a return without leaking inputs',async ({page})=>{
   await withStaticServer(async base=>{
     await page.goto(base+'/?lang=zh-Hans');
-    await expect(page.locator('#langSelect')).toHaveValue('zh-Hans');
-    await expect(page.locator('#siteNav a')).toHaveCount(5);
+    await expect(page.locator('#languageSelect')).toHaveValue('zh-Hans');
+    await expect(page.locator('#topNav a')).toHaveCount(5);
     await expect(page.locator('[data-lake-song]')).toHaveAttribute('aria-pressed','false');
-    await page.locator('#siteNav a').nth(2).click();
+    await page.locator('#topNav a').nth(2).click();
     await expect(page.locator('#screen-wishes')).toBeVisible();
     await expect(page.locator('#languageSelect')).toHaveValue('zh-Hans');
     const field=page.locator('#privateWish');

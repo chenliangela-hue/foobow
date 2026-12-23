@@ -9,7 +9,8 @@ test.beforeEach(async ({page}) => {
 test('the landscape and app share five destinations, a reachable player and private Back navigation',async ({page})=>{
   await withStaticServer(async base=>{
     await page.goto(base+'/?lang=zh-Hans');
-    const labels=await page.locator('#siteNav a').allTextContents();
+    await expect(page.locator('#topNav a')).toHaveCount(5);
+    const labels=await page.locator('#topNav a span').allTextContents();
     await page.locator('#quietMomentsCta').click();
     await expect(page.locator('#topNav button')).toHaveText(labels);
     await expect(page.locator('#lakeSong')).toBeVisible();

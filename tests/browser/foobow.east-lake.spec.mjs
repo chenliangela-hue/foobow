@@ -44,7 +44,7 @@ test('the landing landscape can be pinned without sound or an early 3D download'
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-season','summer');
     await expect(page.locator('html')).toHaveAttribute('data-light','dark');
-    await expect(page.locator('#headerEnter')).toHaveAttribute('aria-pressed','false');
+    await expect(page.locator('#lakeSong')).toHaveAttribute('aria-pressed','false');
     expect(requests.some(url => url.includes('/three/'))).toBe(false);
     await page.locator('#quietMomentsCta').click();
     await expect(page.locator('body')).toHaveClass(/dark/);

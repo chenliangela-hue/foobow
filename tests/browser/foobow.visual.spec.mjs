@@ -6,7 +6,6 @@ import path from "node:path";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const landingUrl = pathToFileURL(path.resolve(__dirname, "../../prototype/index.html")).toString();
 
 async function resetPrototype(page, appBase) {
   await page.clock.install({ time: new Date("2026-10-12T12:00:00-04:00") });
@@ -17,11 +16,11 @@ async function resetPrototype(page, appBase) {
   await page.locator(".app-shell").waitFor();
 }
 
-test("landing hero visual baseline", async ({ page }) => {
+test("landing hero visual baseline", async ({ page, appBase }) => {
   // Compare the same monthly landscape even when the calendar changes.
   await page.clock.setFixedTime(new Date("2026-12-21T12:00:00Z"));
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto(landingUrl);
+  await page.goto(appBase);
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await page.locator(".hero").waitFor();
@@ -32,17 +31,6 @@ test("landing hero visual baseline", async ({ page }) => {
     animations: "disabled",
     mask: [page.locator(".phrase-rotator")],
     maxDiffPixelRatio: 0.015
-  });
-});
-
-test("landing Quiet Moments preview visual baseline", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto(landingUrl);
-  await page.evaluate(() => localStorage.clear());
-  await page.reload();
-  await expect(page.locator(".quiet-preview")).toHaveScreenshot("landing-quiet-moments.png", {
-    animations: "disabled",
-    maxDiffPixelRatio: 0.006
   });
 });
 

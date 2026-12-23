@@ -43,7 +43,7 @@
   }
 
   function buildLangSwitcher() {
-    var select = document.getElementById("langSelect");
+    var select = document.getElementById("languageSelect");
     select.replaceChildren();
     I18N.locales.forEach(function (code) {
       var option = document.createElement("option");
@@ -63,70 +63,25 @@
     document.title = ui.metaTitle;
     var meta = document.getElementById("metaDescription");
     if (meta) meta.setAttribute("content", ui.metaDescription);
-    document.getElementById("coupletTagline").textContent = I18N.coupletTagline;
+    document.getElementById("coupletTagline").textContent = I18N.coupletTagline.replace("；", "\n");
 
     document.querySelectorAll("[data-i18n]").forEach(function (node) {
       var value = ui[node.dataset.i18n];
       if (typeof value === "string") node.textContent = value;
     });
+    document.querySelectorAll("[data-home]").forEach(function (node) {
+      node.textContent = I18N.home[node.dataset.home][state.locale];
+    });
+    document.getElementById("koiName").textContent =
+      I18N.names.lake[state.locale] + " · " + I18N.names.koi[state.locale];
+    document.getElementById("homeKoi").href = koiReleaseAddress("lake", "/") || "/play/koi-release/";
   }
 
-  function buildNav() {
-    var nav = document.getElementById("siteNav");
-    if (!nav) return;
-    nav.replaceChildren();
-    (I18N.navLinks || []).forEach(function (link) {
-      var anchor = document.createElement("a");
-      anchor.href = link.href;
-      if (link.screen === "today") anchor.setAttribute("aria-current", "page");
-      anchor.className = "site-nav-item";
-      anchor.textContent = link.label[state.locale] || link.label.en;
-      nav.appendChild(anchor);
-    });
-  }
-
-  function buildGates() {
-    var ui = copy();
-    var grid = document.getElementById("gateGrid");
-    grid.replaceChildren();
-    I18N.gates.forEach(function (gate) {
-      var card = document.createElement("article");
-      card.className = "gate-card";
-
-      var badge = document.createElement("span");
-      badge.className = "gate-badge " + (gate.soon ? "soon" : "now");
-      badge.textContent = gate.soon ? ui.comingSoon : ui.available;
-
-      var zh = document.createElement("p");
-      zh.className = "gate-zh";
-      zh.textContent = gate.zh;
-
-      var name = document.createElement("p");
-      name.className = "gate-name";
-      name.textContent = gate.name[state.locale] || gate.name.en;
-
-      var desc = document.createElement("p");
-      desc.className = "gate-desc";
-      desc.textContent = gate.desc[state.locale] || gate.desc.en;
-
-      card.append(badge, zh, name, desc);
-      grid.appendChild(card);
-    });
-  }
-
-  function buildSteps() {
-    var ui = copy();
-    var list = document.getElementById("stepList");
-    list.replaceChildren();
-    (ui.steps || []).forEach(function (step) {
-      var li = document.createElement("li");
-      var h3 = document.createElement("h3");
-      h3.textContent = step.t;
-      var p = document.createElement("p");
-      p.textContent = step.d;
-      li.append(h3, p);
-      list.appendChild(li);
-    });
+  // Keep this small plain-script builder in step with app/app.js (unit tested).
+  function koiReleaseAddress(place, from = "/") {
+    if (location.protocol === "file:" || place !== "lake") return null;
+    const query = new URLSearchParams({ lang: state.locale, from });
+    return "/play/koi-release/?" + query;
   }
 
   function buildPhraseWall() {
@@ -180,11 +135,9 @@
   function render() {
     applyText();
     renderLandscape(state.locale);
-    buildNav();
-    buildGates();
-    buildSteps();
     buildPhraseWall();
     renderRotator();
+    document.dispatchEvent(new CustomEvent("foobow:home", { detail: { locale: state.locale } }));
   }
 
   function init() {
@@ -195,9 +148,6 @@
     document.getElementById("offer").addEventListener("click", floatLotus);
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
-  }
+  // This plain script follows the page markup; do not wait for deferred modules.
+  init();
 })();

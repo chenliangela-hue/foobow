@@ -34,6 +34,10 @@ const GROUPS = {
   account: ['我的账号', 'My account', 'Mon compte', 'Mi cuenta', 'บัญชีของฉัน', 'アカウント']
 };
 export const WORDS = {
+  homeTitle: ['心安处，自有山水', 'A moment by the lake', 'Un moment au bord du lac', 'Un momento junto al lago', 'ช่วงเวลาริมทะเลสาบ', '心安らぐ、湖のほとり'],
+  homeLine: ['听一段水声，或去远方做一件小善事。', 'Listen awhile, or find a place to do something kind.', 'Écoutez un instant, ou trouvez où faire un geste bienveillant.', 'Escucha un rato o busca un lugar para hacer algo amable.', 'ฟังเสียงน้ำสักครู่ หรือหาที่ทำสิ่งดี ๆ', 'しばし水音を聴く。どこかで小さな善いことをする。'],
+  explore: ['探索善行地图', 'Explore the map', 'Explorer la carte', 'Explorar el mapa', 'สำรวจแผนที่', '地図を開く'],
+  now: ['此刻可去', 'Open now', 'Ouvert', 'Abierto ahora', 'ไปได้ตอนนี้', '今行ける場所'],
   contents: ['目录', 'Contents', 'Sommaire', 'Índice', 'สารบัญ', '目次'],
   close: ['关闭', 'Close', 'Fermer', 'Cerrar', 'ปิด', '閉じる'],
   sound: ['听水声', 'Lake sound', 'Son du lac', 'Sonido del lago', 'เสียงทะเลสาบ', '湖の音'],
