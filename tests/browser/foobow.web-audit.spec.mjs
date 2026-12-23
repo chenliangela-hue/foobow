@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { withStaticServer } from '../helpers.mjs';
+import { stillPictures } from './koi-helpers.mjs';
 
 test.beforeEach(async ({ page }) => {
   await page.route(/^https?:\/\/(?!127\.0\.0\.1:)/, route => route.abort());
@@ -43,6 +44,7 @@ test('water choices follow the selected language', async ({ page }) => {
 });
 
 test('deed search has a recoverable empty state and Map opens the matching deed', async ({ page }) => {
+  await stillPictures(page);
   await withStaticServer(async base => {
     await page.goto(`${base}/app/`);
     const nav = page.locator('.bottom-nav');
@@ -60,12 +62,13 @@ test('deed search has a recoverable empty state and Map opens the matching deed'
     await search.fill('zz-no-matching-deed');
     await nav.locator('[data-target="map"]').click();
     await page.locator('#spotActionBtn').click();
-    await expect(page.locator('#screen-deeds')).toHaveClass(/active/);
+    await expect(page).toHaveURL(/\/play\/koi-release\//);
+    await expect(page.locator('#whereFish')).toContainText('Kohaku');
+    await page.locator('#back').click();
     await expect(page.locator('#deedSearchInput')).toHaveValue('');
     await expect(search).toBeHidden();
-    await expect(page.locator('#ritualTitle')).toContainText('Fish Release');
-    await expect(page.locator('#ritualTitle')).toBeFocused();
-    await page.locator('#browseDeeds').click();
+    await expect(page.locator('#spotActionBtn')).toBeVisible();
+    await page.locator('#openCatalog').press('Enter');
     await expect(search).toBeVisible();
     await expect(page.locator('#deedList [data-deed-id]')).toHaveCount(19);
   });

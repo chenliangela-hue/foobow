@@ -85,6 +85,11 @@ const visitor = (() => {
     const returning = el("screen-deeds").classList.contains("active");
     const place = waterMap.findPlace(params.get("place"));
     if (view === "deeds" && place?.deed && place.deed === params.get("deed")) {
+      const address = koiReleaseAddress(place.id);
+      if (address) {
+        location.replace(address);
+        return; // Keep recording disabled until this document has left.
+      }
       showWaters(true);
       waterMap.choosePlace(place);
       el("spotActionBtn").click();

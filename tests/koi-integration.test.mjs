@@ -1,0 +1,159 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile, readdir } from 'node:fs/promises';
+import vm from 'node:vm';
+import { keepsake } from '../prototype/play/koi-release/src/visit.mjs';
+
+const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
+const app = await read('prototype/app/app.js');
+const album = await read('prototype/app/keepsakes.js');
+const visitorSource = await read('prototype/app/visit.js');
+const gamePath = 'prototype/play/koi-release/';
+function declaration(name) {
+  const match = app.match(new RegExp(`^function ${name}\\([^]*?^}`, 'm'));
+  assert.ok(match, `${name} exists`);
+  return match[0];
+}
+function routing(language = 'en', protocol = 'https:') {
+  const assigned = [], replaced = [];
+  const context = vm.createContext({ URLSearchParams, state: { language },
+    normalizeLocale: value => value === 'zh' ? 'zh-Hans' : value,
+    location: { protocol, assign: url => assigned.push(url), replace: url => replaced.push(url) } });
+  vm.runInContext(declaration('koiReleaseAddress'), context);
+  return { context, assigned, replaced };
+}
+for (const language of ['en', 'zh-Hans', 'fr', 'es', 'th', 'ja']) {
+  test(`lake and album addresses preserve ${language} and encode the return address`, () => {
+    const { context } = routing(language);
+    for (const from of ['/app/?view=map&place=lake', '/app/?view=profile']) {
+      const address = context.koiReleaseAddress('lake', from);
+      const url = new URL(address, 'https://example.test');
+      assert.equal(url.pathname, '/play/koi-release/');
+      assert.deepEqual([...url.searchParams], [['lang', language], ['from', from]]);
+      assert.ok(address.includes('from=%2Fapp%2F%3Fview%3D'));
+    }
+  });
+}
+test('other places and file previews retain their existing scenes', () => {
+  for (const place of ['sea', 'river', 'hill', 'temple', 'places', '', undefined]) {
+    assert.equal(routing().context.koiReleaseAddress(place), null);
+  }
+  assert.equal(routing('en', 'file:').context.koiReleaseAddress('lake'), null);
+});
+test('restoring legacy lake links replaces once, never assigns or writes history; hill still opens its deed', () => {
+  for (const [place, deed, protocol] of [
+    ['lake', 'release-fish', 'https:'], ['hill', 'plant-tree', 'https:'], ['lake', 'release-fish', 'file:'],
+    ['sea', 'release-fish', 'https:'], ['lake', 'plant-tree', 'https:']
+  ]) {
+    const { context, assigned, replaced } = routing('ja', protocol);
+    const opened = [], historyWrites = [];
+    const params = new URLSearchParams({ view: 'deeds', place, deed });
+    const places = { lake: { id: 'lake', deed: 'release-fish' }, hill: { id: 'hill', deed: 'plant-tree' },
+      sea: { id: 'sea', deed: 'release-fish' } };
+    const elements = new Map();
+    const click = app.match(/document.getElementById\("spotActionBtn"\).addEventListener\("click", \(\) => {([^]*?)\n}\);/)[1];
+    context.location.search = '?' + params;
+    context.location.href = 'https://example.test/app/?' + params;
+    Object.assign(context, { URL, destinations: [], waterMode: true, deedOrigin: null,
+      data: { spots: { 'east-lake': {} }, deeds: [{ id: deed }] },
+      waterMap: { valid: true, selection: { place: null }, findPlace: id => places[id],
+        choosePlace: value => { context.waterMap.selection.place = value; } },
+      history: { replaceState: (...args) => historyWrites.push(args), pushState: (...args) => historyWrites.push(args) },
+      window: { addEventListener() {} }, showWaters() {},
+      openMatchingDeed: id => opened.push(id),
+      document: { getElementById(id) {
+        if (!elements.has(id)) elements.set(id, { children: [], textContent: place, close() {},
+          classList: { contains: () => false },
+          click: () => vm.runInContext(`(() => {${click}\n})()`, context) });
+        return elements.get(id);
+      } } });
+    vm.runInContext(visitorSource + '\nvisitor.start(); visitor.record("map");', context);
+    const redirects = place === 'lake' && deed === 'release-fish' && protocol !== 'file:';
+    assert.equal(replaced.length, redirects ? 1 : 0, `${place} ${protocol}: replace count`);
+    assert.equal(assigned.length, 0, `${place} ${protocol}: assign count`);
+    if (redirects) {
+      assert.deepEqual(opened, []);
+      assert.deepEqual(historyWrites, [], 'redirect leaves recording disabled');
+      assert.equal(new URL(replaced[0], 'https://example.test').searchParams.get('lang'), 'ja');
+    } else assert.deepEqual(opened, [deed]);
+  }
+  assert.doesNotMatch(app, /redirectKoiRelease/);
+});
+test('lake button and album revisit use the shared route; other buttons keep the old flow', () => {
+  const { context, assigned } = routing('fr');
+  const click = app.match(/document.getElementById\("spotActionBtn"\).addEventListener\("click", \(\) => {([^]*?)\n}\);/)[1];
+  const opened = [];
+  Object.assign(context, { data: { spots: { 'east-lake': { deedId: 'release-fish' } } }, waterMode: true,
+    waterMap: { valid: true, selection: { place: { id: 'lake' } } },
+    openMatchingDeed: (...args) => opened.push(args), openStillness() {},
+    document: { getElementById: () => ({ textContent: 'Sea' }) } });
+  vm.runInContext(`(() => {${click}\n})()`, context);
+  assert.equal(assigned.length, 1);
+  assert.equal(opened.length, 0);
+  for (const place of ['sea', 'river']) {
+    context.waterMap.selection.place = { id: place };
+    vm.runInContext(`(() => {${click}\n})()`, context);
+  }
+  assert.equal(opened.length, 2);
+  context.waterMap.valid = false;
+  vm.runInContext(`(() => {${click}\n})()`, context);
+  assert.equal(assigned.length, 1);
+  const revisit = album.match(/  function revisit\(\) {([^]*?)\n  }/)[1];
+  vm.runInContext(`(() => {${revisit}\n})()`, context);
+  assert.equal(new URL(assigned[1], 'https://example.test').searchParams.get('from'), '/app/?view=profile');
+
+  const preview = routing('en', 'file:');
+  const fallback = [];
+  Object.assign(preview.context, { data: context.data, waterMode: true,
+    waterMap: { valid: true, selection: { place: { id: 'lake' } }, visit: value => fallback.push(value) },
+    openMatchingDeed: () => fallback.push('scene'), navigateTo: value => fallback.push(value),
+    showWaters: value => fallback.push(value),
+    byId: () => ({ click: () => fallback.push('click') }),
+    document: { getElementById: () => ({ textContent: 'Lake', click: () => fallback.push('click') }) } });
+  vm.runInContext(`(() => {${click}\n})()`, preview.context);
+  vm.runInContext(`(() => {${revisit}\n})()`, preview.context);
+  assert.deepEqual(fallback, ['scene', 'map', true, 'places', 'click']);
+  assert.equal(preview.assigned.length, 0);
+});
+test('the real game save handler is accepted by the real album reader and deduplicates the local day', async () => {
+  const main = await read(gamePath + 'src/main.mjs');
+  const save = main.match(/\$\('keep'\).addEventListener\('click', \(\) => {([^]*?)\n}\);/)[1];
+  const reader = album.match(/  function read\(\) {([^]*?)\n  }/)[0];
+  let stored = null;
+  const context = vm.createContext({ keepsake: () => keepsake(new Date(2026, 11, 22, 23, 59)),
+    SAVE: 'foobow.visits.v1', key: 'foobow.visits.v1', present() {},
+    $: () => assert.fail('save must succeed'), localStorage: {
+      getItem(key) { assert.equal(key, 'foobow.visits.v1'); return stored; },
+      setItem(key, value) { assert.equal(key, 'foobow.visits.v1'); stored = value; }
+    } });
+  const saveNow = () => vm.runInContext(`(() => {${save}\n})()`, context);
+  saveNow(); saveNow();
+  vm.runInContext(reader, context);
+  assert.deepEqual(JSON.parse(JSON.stringify(context.read())), [keepsake(new Date(2026, 11, 22))]);
+  context.keepsake = () => keepsake(new Date(2026, 11, 23));
+  saveNow(); saveNow();
+  assert.equal(context.read().length, 2);
+});
+async function files(path) {
+  const entries = await readdir(new URL('../' + path, import.meta.url), { withFileTypes: true });
+  const lists = await Promise.all(entries.map(e => e.isDirectory() ? files(path + e.name + '/') : [path + e.name]));
+  return lists.flat();
+}
+test('the approved sample is copied byte for byte with exactly the requested main edits', async () => {
+  const source = 'samples/koi-release/';
+  const sourceFiles = ['index.html', ...(await files(source + 'src/')).map(p => p.slice(source.length)),
+    ...(await files(source + 'assets/')).map(p => p.slice(source.length)),
+    ...(await files(source + 'vendor/')).map(p => p.slice(source.length))];
+  assert.deepEqual((await files(gamePath)).map(p => p.slice(gamePath.length)).sort(), [...sourceFiles].sort());
+  const custom = new Set(['src/camera-path.mjs', 'src/visit.mjs', 'src/koi-brain.mjs']);
+  for (const path of sourceFiles) {
+    if (custom.has(path)) continue;
+    let expected = await readFile(new URL('../' + source + path, import.meta.url));
+    if (path === 'src/main.mjs') expected = Buffer.from(expected.toString('utf8')
+      .replace('import { poseFor, look, ahead }', 'import { poseFor, look, ahead, guideTarget }')
+      .replace('const s = visit.clock, lead = visit.travel, sway = .95 * Math.min(1, .30 + .45 * innerWidth / innerHeight);', 'const s = visit.clock, lead = visit.travel;')
+      .replace('guide(koi[0], ahead(lead, 3.3 + .35 * Math.sin(s * .23), -.05 + sway * Math.sin(s * .42 + .4), .02 + .14 * Math.sin(s * .19)))', 'guide(koi[0], guideTarget(visit, innerWidth / innerHeight))')
+      .replace('const pose = poseFor(visit, innerWidth / innerHeight),', 'const pose = poseFor(visit, innerWidth / innerHeight, koi[0]),'));
+    assert.deepEqual(await readFile(new URL('../' + gamePath + path, import.meta.url)), expected, path);
+  }
+});

@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { withStaticServer } from '../helpers.mjs';
 import { readFile } from 'node:fs/promises';
+import { stillPictures, phase, enterKoi, releaseKoi as release, diveKoi, surfaceKoi } from './koi-helpers.mjs';
 
 test.beforeEach(async ({page}) => {
   await page.route(/^https?:\/\/(?!127\.0\.0\.1:)/, route => route.abort());
@@ -10,18 +11,25 @@ async function shore(page, base) {
   await page.goto(base + '/app/?view=map&lang=en');
   await page.locator('[data-visit=lake]').click();
   await page.locator('#spotActionBtn').click();
-  await expect(page.locator('#ritualTitle')).toContainText('Kohaku');
-  await expect(page.locator('#dive')).toHaveCount(0);
+  await expect(page).toHaveURL(/\/play\/koi-release\/\?lang=en&from=/);
+  await phase(page, 'arrive');
+  await expect(page.locator('#whereFish')).toContainText('Kohaku');
 }
 
-async function release(page) {
-  const action = page.locator('[data-deed-action]');
-  await action.press('Enter');
-  await expect(action).toContainText('Release');
-  await action.press('Space');
-  await expect(page.locator('#dive')).toBeVisible();
-  await expect(page.locator('#dive')).toBeFocused();
-}
+test('a legacy lake address replaces its history entry without a Back loop', async ({page}) => {
+  await stillPictures(page);
+  await withStaticServer(async base => {
+    await page.goto(base + '/app/?view=map&place=temple&lang=ja');
+    await page.goto(base + '/app/?view=deeds&place=lake&deed=release-fish&lang=ja');
+    await expect(page).toHaveURL(/\/play\/koi-release\/\?lang=ja&from=/);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
+    await page.goBack();
+    await expect(page).toHaveURL(/\/app\/\?view=map&place=temple&lang=ja$/);
+    await expect(page.locator('[data-visit=temple]')).toHaveAttribute('aria-pressed', 'true');
+    await page.goForward();
+    await expect(page).toHaveURL(/\/play\/koi-release\/\?lang=ja&from=/);
+  });
+});
 
 test('the landing landscape can be pinned without sound or an early 3D download', async ({page}) => {
   const requests = [];
@@ -78,33 +86,42 @@ test('scene collections preview, cancel and recover independently from theme and
 });
 
 test('one virtual guest encounter, optional swim, local only, revisit and remove', async ({page}) => {
+  await stillPictures(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await withStaticServer(async base => {
     await shore(page,base);
-    const action = page.locator('[data-deed-action]');
-    await action.press('Enter');
-    await page.locator('[data-deed-reset]').click();
-    await expect(action).not.toContainText('Release');
+    await enterKoi(page);
+    await page.keyboard.press('Escape');
+    await phase(page, 'arrive');
+    await expect(page.locator('#primary')).not.toContainText('Send it on its way');
     await release(page);
     const stored = () => page.evaluate(() => localStorage.getItem('foobow.visits.v1'));
     expect(await stored()).toBeNull();
     await expect(page.locator('#performRitual')).toBeHidden();
-    await page.locator('#dive').click();
-    await expect(page.locator('#swim')).toBeVisible();
+    await diveKoi(page);
     await page.keyboard.press('Escape');
-    await expect(page.locator('#dive')).toBeFocused();
-    await page.locator('#keepVisit').click();
+    if (await page.locator('html').getAttribute('data-phase') === 'rise') await page.locator('#primary').click();
+    await phase(page, 'shore');
+    await expect(page.locator('#farewell')).toBeVisible();
+    await page.locator('#keep').press('Enter');
     const [visit] = JSON.parse(await stored());
     expect(visit).toEqual({place:'lake',fish:'kohaku',activity:'release-fish',version:1,date:expect.stringMatching(/^\d{4}-\d\d-\d\d$/)});
-    await expect(page.locator('#keepVisit')).toBeDisabled();
-    await page.locator('#returnMap').click();
+    await expect(page.locator('#keep')).toBeDisabled();
+    await page.locator('#map').click();
     await expect(page.locator('[data-visit=lake]')).toHaveAttribute('aria-pressed','true');
     await page.goto(base + '/app/?view=profile&lang=en');
+    await expect(page.locator('#visits')).toContainText('Kohaku');
     await page.locator('[data-revisit]').click();
+    expect(new URL(page.url()).searchParams.get('from')).toBe('/app/?view=profile');
     await release(page);
-    await expect(page.locator('#keepVisit')).toBeDisabled();
+    await page.locator('#second').click();
+    await phase(page, 'shore');
+    await page.locator('#keep').click();
+    await expect(page.locator('#keep')).toBeDisabled();
     expect(JSON.parse(await stored())).toHaveLength(1);
+    await page.locator('#map').click();
+    await expect(page).toHaveURL(/\/app\/\?view=profile$/);
     expect(await page.evaluate(()=>window.state.deeds)).toBe(0);
-    await page.locator('nav [data-target=profile]').first().click();
     await page.locator('[data-forget]').click();
     await expect(page.locator('[data-revisit]')).toHaveCount(0);
     await page.reload();
@@ -150,35 +167,43 @@ test('changing a score is quiet by default and preserves the visitor’s sound c
   });
 });
 
-test('opted-in music softens underwater, returns to shore and can be stopped during the dive', async ({page})=>{
+test('opted-in lake sound softens underwater, returns to shore and can be stopped during the dive', async ({page})=>{
+  test.setTimeout(90_000); // draws the real 3D scene, often without a graphics card
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.addInitScript(()=>{
     const create = AudioContext.prototype.createBiquadFilter;
     AudioContext.prototype.createBiquadFilter = function(...args) {
       const filter = create.apply(this,args);
-      window.testCutoff = filter.frequency;
+      (window.testFilters ??= []).push(filter);
       return filter;
     };
   });
   await withStaticServer(async base=>{
     await shore(page,base);
-    const cutoff = ()=>page.evaluate(()=>window.testCutoff?.value ?? 0);
+    const cutoff = ()=>page.evaluate(()=>window.testFilters?.find(f=>f.type==='lowpass')?.frequency.value ?? 0);
     expect(await cutoff()).toBe(0);
-    await page.locator('#lakeSong').click();
+    await page.locator('#sound').click();
     await expect.poll(cutoff,{timeout:2200}).toBeGreaterThan(10000);
     await release(page);
-    await page.locator('#dive').click();
+    await diveKoi(page);
     await expect.poll(cutoff).toBeLessThan(1500);
-    await page.locator('#surface').click();
+    await surfaceKoi(page);
     await expect.poll(cutoff).toBeGreaterThan(10000);
-    await page.locator('#dive').click();
-    await page.locator('#swimMute').press('Enter');
-    await expect(page.locator('#swimMute')).toBeHidden();
-    await expect(page.locator('#surface')).toBeFocused();
-    await page.keyboard.press('Escape');
-    await expect(page.locator('#lakeSong')).toHaveAttribute('aria-pressed','false');
-    await page.locator('#dive').click();
-    await expect(page.locator('#swimMute')).toBeHidden();
-    await page.keyboard.press('Escape');
+    // The rest is about the switch, not the scene: go on with still pictures.
+    await page.locator('#lake').evaluate(c=>c.dispatchEvent(new Event('webglcontextlost',{cancelable:true})));
+    await page.locator('#again').click();
+    await release(page);
+    await diveKoi(page);
+    await page.locator('#sound').press('Enter');
+    await expect(page.locator('#sound')).toHaveAttribute('aria-pressed','false');
+    await expect(page.locator('#sound')).toBeFocused();
+    await surfaceKoi(page);
+    await expect(page.locator('#sound')).toHaveAttribute('aria-pressed','false');
+    await page.locator('#again').click();
+    await release(page);
+    await diveKoi(page);
+    await expect(page.locator('#sound')).toHaveAttribute('aria-pressed','false');
+    await surfaceKoi(page);
   });
 });
 
@@ -189,16 +214,31 @@ test('no storage or motion required, independent portrait, cancellation clears i
   });
   await withStaticServer(async base=>{
     await shore(page,base);
-    await page.locator('[data-deed-stage]').click();
-    await page.locator('[data-deed-action]').click();
-    await expect(page.locator('[data-deed-stage] canvas')).toHaveCount(0);
-    await page.locator('#keepVisit').click();
-    await expect(page.locator('#keepResult')).toContainText('could not');
-    await page.locator('#makeCard').click();
+    await page.goto(page.url()+'&still');
+    await release(page);
+    await page.locator('#second').click();
+    await phase(page, 'shore');
+    await expect(page.locator('html')).not.toHaveClass(/awake/);
+    await expect(page.locator('#still')).toBeVisible();
+    await page.locator('#keep').click();
+    await expect(page.locator('#keepNote')).toContainText('Not saved');
+    await page.locator('#card').click();
+    await expect(page.locator('#cardImage')).toHaveAttribute('src',/^data:image\/png/);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#card')).toBeFocused();
+    await page.locator('#card').click();
+    const [portrait]=await Promise.all([page.waitForEvent('download'),page.locator('#cardSave').click()]);
+    const portraitBytes=await readFile(await portrait.path());
+    expect([portraitBytes.readUInt32BE(16),portraitBytes.readUInt32BE(20)]).toEqual([1200,1600]);
+    await page.keyboard.press('Escape');
+    await page.locator('#map').click();
+    await page.locator('#topNav [data-target=wishes]').click();
+    // The app's editable card still clears cancelled private text.
+    await page.locator('#wishCard').click();
     await page.locator('#cardCaption').fill('A little peace');
     await page.keyboard.press('Escape');
-    await expect(page.locator('#makeCard')).toBeFocused();
-    await page.locator('#makeCard').click();
+    await expect(page.locator('#wishCard')).toBeFocused();
+    await page.locator('#wishCard').click();
     await expect(page.locator('#cardCaption')).toHaveValue('');
     const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#saveCard').click()]);
     const bytes=await readFile(await download.path());

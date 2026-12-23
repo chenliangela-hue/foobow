@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { withStaticServer } from '../helpers.mjs';
+import { stillPictures } from './koi-helpers.mjs';
 
 test.beforeEach(async ({page}) => {
   await page.route(/^https?:\/\/(?!127\.0\.0\.1:)/, route => route.abort());
@@ -32,6 +33,7 @@ test('the landscape and app share five destinations, a reachable player and priv
 });
 
 test('place list, real map and browser history use the same selected record',async ({page})=>{
+  await stillPictures(page);
   await page.emulateMedia({reducedMotion:'reduce'});
   await withStaticServer(async base=>{
     await page.goto(base+'/app/?view=map&place=temple&lang=en');
@@ -44,14 +46,16 @@ test('place list, real map and browser history use the same selected record',asy
     await page.locator('#mapModeOsmBtn').click();
     await expect(page.locator('[data-marker=lake]')).toHaveAttribute('aria-pressed','true');
     await page.locator('#spotActionBtn').click();
-    await expect(page.locator('#ritualTitle')).toContainText('Kohaku');
+    await expect(page).toHaveURL(/\/play\/koi-release\//);
+    await expect(page.locator('#whereFish')).toContainText('Kohaku');
     await page.goBack();
-    await expect(page.locator('#spotActionBtn')).toBeFocused();
+    await expect(page.locator('#spotActionBtn')).toBeVisible();
+    await expect(page.locator('[data-visit=lake]')).toHaveAttribute('aria-pressed','true');
     await page.goForward();
-    await expect(page.locator('#ritualTitle')).toContainText('Kohaku');
+    await expect(page.locator('#whereFish')).toContainText('Kohaku');
     await page.reload();
-    await expect(page.locator('#ritualTitle')).toContainText('Kohaku');
-    await page.locator('#returnMap').click();
+    await expect(page.locator('#whereFish')).toContainText('Kohaku');
+    await page.locator('#back').click();
     await expect(page.locator('[data-visit=lake]')).toHaveAttribute('aria-pressed','true');
   });
 });

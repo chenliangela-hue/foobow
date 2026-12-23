@@ -68,6 +68,8 @@ const keepsakes = (() => {
     };
   }
   function revisit() {
+    const address = koiReleaseAddress("lake", "/app/?view=profile");
+    if (address) return location.assign(address);
     navigateTo("map");
     showWaters(true);
     waterMap.visit("places");

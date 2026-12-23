@@ -2493,10 +2493,18 @@ function openMatchingDeed(id, origin = null) {
   if (origin) window.scrollTo({ top: 0, behavior: "instant" });
 }
 
+function koiReleaseAddress(place, from = "/app/?view=map&place=lake") {
+  if (location.protocol === "file:" || place !== "lake") return null;
+  const query = new URLSearchParams({ lang: normalizeLocale(state.language), from });
+  return "/play/koi-release/?" + query;
+}
+
 document.getElementById("spotActionBtn").addEventListener("click", () => {
   const spot = data.spots[state.selectedSpot] || data.spots["east-lake"];
   if (waterMode && !waterMap.valid) return;
   const place = waterMode ? waterMap.selection.place : null;
+  const address = koiReleaseAddress(place?.id);
+  if (address) return location.assign(address);
   if (place?.id === "temple") return openStillness();
   const id = waterMode ? place?.deed || "release-fish" : spot.deedId;
   openMatchingDeed(id, {
