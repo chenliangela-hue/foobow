@@ -51,6 +51,7 @@ test('deed search has a recoverable empty state and Map opens the matching deed'
     await page.goto(`${base}/app/`);
     const nav = page.locator('.bottom-nav');
     await nav.locator('[data-target="map"]').click();
+    await page.locator('#placeListMode').click();
     await page.locator('#openCatalog').click();
     const search = page.getByRole('searchbox', { name: 'Search deeds' });
     await search.fill('zz-no-matching-deed');
@@ -70,6 +71,7 @@ test('deed search has a recoverable empty state and Map opens the matching deed'
     await expect(page.locator('#deedSearchInput')).toHaveValue('');
     await expect(search).toBeHidden();
     await expect(page.locator('#spotActionBtn')).toBeVisible();
+    await page.locator('#placeListMode').click();
     await page.locator('#openCatalog').press('Enter');
     await expect(search).toBeVisible();
     await expect(page.locator('#deedList [data-deed-id]')).toHaveCount(19);

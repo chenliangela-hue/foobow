@@ -8,7 +8,6 @@
     <script src="visit.js"></script>
     <link rel="stylesheet" href="../assets/lake/type.css">
     <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="map-journeys.css">
     <link rel="stylesheet" href="peace-garden.css">
     <link rel="stylesheet" href="storybook-rituals.css">
     <link rel="stylesheet" href="peace-games.css">
@@ -20,6 +19,7 @@
     <link rel="stylesheet" href="visit.css">
     <link rel="stylesheet" href="reading.css">
     <link rel="stylesheet" href="frame/frame.css">
+    <link rel="stylesheet" href="map.css">
   </head>
   <body>
     <div class="cinematic-backdrop cinematic-backdrop-container" id="backdropContainer" aria-hidden="true">
@@ -665,62 +665,80 @@
         </section>
 
         <section class="screen" id="screen-map" aria-labelledby="map-title">
-          <section class="atlas-map">
-            <header>
-              <h2 id="map-title" data-i18n="waterTitle">Map of kindness</h2>
-              <div class="map-modes">
-                <button id="mapModeOsmBtn" aria-pressed="false" data-i18n="chooseWater">Choose water</button>
-                <button id="placeListMode" aria-pressed="false"></button>
-                <button id="mapModeGlobalBtn" aria-pressed="true"></button>
-              </div>
-            </header>
-            <div id="worldMapSurface" class="village-map">
-              <img src="../assets/lake/village.webp" alt="">
-              <button class="atlas-pin" data-spot-id="east-lake" data-i18n="pin0" aria-label="East Lake good deed spot"></button>
-              <button class="atlas-pin" data-spot-id="toronto-crosswalk" data-i18n="pin1" aria-label="Toronto crosswalk good deed spot"></button>
-              <button class="atlas-pin" data-spot-id="amazon-grove" data-i18n="pin2" aria-label="Amazon restoration good deed spot"></button>
-              <button class="atlas-pin" data-spot-id="night-corridor" data-i18n="pin3" aria-label="Night walk good deed spot"></button>
-              <button class="atlas-pin" data-spot-id="reading-room" data-i18n="readTogether" aria-label="Shared reading room good deed spot"></button>
-            </div>
-            <div id="embeddedOsmViewport" hidden>
-              <div class="place-list"></div>
-              <div class="region-line">
-                <select id="region" aria-label="Map region"><option value="world">World · OSM</option><option value="cn">中国大陆 · 百度地图</option></select>
-                <a id="baiduPlace" target="_blank" rel="noopener noreferrer" hidden></a>
-                <small id="regionStatus" role="status"></small>
-              </div>
-              <div class="water-tools"><button data-water="lake" data-i18n="waterLake">Lake</button><button data-water="river" data-i18n="waterRiver">River</button><button data-water="sea" data-i18n="waterSea">Sea</button></div>
-              <div class="water-frame">
-                <div id="waterTiles" tabindex="0" role="group" aria-describedby="waterHelp"></div>
-                <div id="geoMarkers"></div>
-                <span id="waterPin" aria-hidden="true"></span>
-                <div class="water-zoom"><button id="waterPlus" aria-label="Zoom in">+</button><button id="waterMinus" aria-label="Zoom out">−</button></div>
-                <a class="water-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
-              </div>
-              <p id="waterHelp" role="status"></p>
-            </div>
-            <div class="spot-detail">
-              <img class="place-photo" src="../assets/lake/arrival.webp" alt="">
-              <div aria-live="polite"><h3 id="spotName"></h3><p id="spotText"></p></div>
-              <button class="primary-action" id="spotActionBtn"></button>
-            </div>
-            <div class="map-catalog">
-              <div class="layer-row" id="mapLayerRow" aria-label="Map category filters"></div>
-              <button id="openCatalog" data-i18n="navDeeds">Deeds</button>
-            </div>
-          </section>
-          <section class="world-journeys" aria-labelledby="worldJourneysTitle">
-            <div class="world-journeys-heading">
-              <div>
-                <p class="eyebrow" data-i18n="mapJourneyEyebrow">WORLD JOURNEYS</p>
-                <h3 id="worldJourneysTitle" data-i18n="mapJourneyTitle">Choose a real place. Leave a virtual ripple.</h3>
-              </div>
-              <p data-i18n="mapJourneySubtitle">Travel through living waters in the United States and Japan, then complete a location-aware symbolic deed.</p>
-            </div>
-            <div class="world-journey-grid" id="worldJourneyGrid"></div>
-            <div class="journey-sources" id="journeySources"></div>
-            <p class="journey-safety-note" id="journeySafetyNote" data-i18n="mapJourneySafety">Every release here is entirely virtual. No animals are moved, purchased, or introduced into real ecosystems.</p>
-          </section>
+<!-- Replaces the inside of <section id="screen-map">. Texts shown here are examples: the app fills them in the visitor's language. -->
+<section class="atlas-map" data-mode="painted">
+  <h2 id="map-title" class="sr" data-i18n="waterTitle">Map of kindness</h2>
+
+  <!-- 1 · the painted map: water, hills and roofs drawn by ink-map.mjs, then one pin per place -->
+  <div class="chart" id="paintedMap">
+    <div class="ink-holder" aria-hidden="true"></div>
+    <span class="on-map river" data-at="700,262"></span><span class="on-map city" data-at="676,372"></span>
+    <!-- <button type="button" class="pin" data-paint="lake" data-at="822,392" aria-pressed="true"><i></i><span>East Lake</span></button> -->
+  </div>
+
+  <!-- 2 · the real map, with everything it can do today. When data-paper is set on .atlas-map, #paintedMap is shown with it -->
+  <div class="chart" id="embeddedOsmViewport" hidden>
+    <div class="water-frame">
+      <div id="waterTiles" tabindex="0" role="group" aria-describedby="waterHelp"></div>
+      <div id="geoMarkers"></div>
+      <span id="waterPin" aria-hidden="true"></span>
+      <div class="water-zoom"><button type="button" id="waterPlus" aria-label="Zoom in">+</button><button type="button" id="waterMinus" aria-label="Zoom out">−</button></div>
+      <a class="water-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+    </div>
+    <div class="map-tools">
+      <div class="water-tools"><button type="button" data-water="lake" data-i18n="waterLake">Lake</button><button type="button" data-water="river" data-i18n="waterRiver">River</button><button type="button" data-water="sea" data-i18n="waterSea">Sea</button></div>
+      <p id="waterHelp" role="status"></p>
+      <div class="region-line">
+        <select id="region" aria-label="Map region"><option value="world">World · OSM</option><option value="cn">中国大陆 · 百度地图</option></select>
+        <a id="baiduPlace" target="_blank" rel="noopener noreferrer" hidden></a>
+        <small id="regionStatus" role="status"></small>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 · the village view, as today -->
+  <div class="chart" id="worldMapSurface" hidden>
+    <img src="../assets/lake/village.webp" alt="">
+    <button class="atlas-pin" data-spot-id="east-lake" aria-label="East Lake good deed spot"><span data-i18n="pin0"></span></button>
+    <button class="atlas-pin" data-spot-id="toronto-crosswalk" aria-label="Toronto crosswalk good deed spot"><span data-i18n="pin1"></span></button>
+    <button class="atlas-pin" data-spot-id="amazon-grove" aria-label="Amazon restoration good deed spot"><span data-i18n="pin2"></span></button>
+    <button class="atlas-pin" data-spot-id="night-corridor" aria-label="Night walk good deed spot"><span data-i18n="pin3"></span></button>
+    <button class="atlas-pin" data-spot-id="reading-room" aria-label="Shared reading room good deed spot"><span data-i18n="readTogether"></span></button>
+  </div>
+  <div class="layer-row" id="mapLayerRow" aria-label="Map category filters" hidden></div>
+
+  <div class="map-modes">
+    <button type="button" id="mapModeInkBtn" aria-pressed="true">Map</button>
+    <button type="button" id="placeListMode" aria-pressed="false">Places</button>
+    <button type="button" id="mapModeOsmBtn" aria-pressed="false">Real map</button>
+  </div>
+  <p class="drawn">Drawn by hand, not to scale</p>
+
+  <!-- the chosen place, over the map on wide screens and under it on a phone -->
+  <article class="spot-detail">
+    <div class="pic"><img class="place-photo" src="../assets/lake/arrival.webp" alt=""></div>
+    <div class="about">
+      <div aria-live="polite"><h3 id="spotName"></h3><p class="small" id="spotKind"></p><p id="spotText"></p></div>
+      <button type="button" class="press" id="spotActionBtn"></button>
+      <p class="small" id="spotVirtual"></p>
+    </div>
+  </article>
+
+  <!-- 4 · the list. Its last part is the home of the places beyond Wuhan, the village and all good deeds -->
+  <div class="places" id="placeList" hidden>
+    <ol class="place-list">
+      <!-- <li data-visit="lake"><div class="pic"><img src="../assets/lake/arrival.webp" alt="" loading="lazy"></div><div><h3>East Lake</h3><p class="small">Wuhan · Water</p><p>…</p><button type="button" class="press">Meet a koi</button></div></li> -->
+    </ol>
+    <section class="farther" aria-labelledby="worldJourneysTitle">
+      <h3 id="worldJourneysTitle" data-i18n="mapJourneyTitle"></h3>
+      <p class="small" id="journeySafetyNote" data-i18n="mapJourneySafety"></p>
+      <div id="worldJourneyGrid"><!-- <button type="button" class="far" data-journey-id="lake-biwa"><span><b>Lake Biwa, Shiga</b><small>Japan</small></span><span>fact</span></button> --></div>
+      <button type="button" class="far village-row" id="mapModeGlobalBtn"><img src="../assets/lake/village.webp" alt="" loading="lazy"><span><b>Village</b></span></button>
+      <div class="ends"><button type="button" class="text" id="openCatalog" data-i18n="navDeeds"></button><div class="journey-sources" id="journeySources"></div></div>
+    </section>
+  </div>
+</section>
+
         </section>
 
         <section class="screen" id="screen-deeds" aria-labelledby="deeds-title">

@@ -14,7 +14,7 @@ vm.runInNewContext(await readFile(new URL('../prototype/app/data.js',import.meta
 const locales = ['en','zh-Hans','fr','es','th','ja'];
 function node() {
   return {dataset:{},children:[],options:[],value:'',classList:{contains(){return false;},toggle(){},remove(){}},
-    setAttribute(){},addEventListener(){},focus(){},close(){},append(...nodes){this.children.push(...nodes);}};
+    style:{},querySelector(){return node();},setAttribute(){},addEventListener(){},focus(){},close(){},append(...nodes){this.children.push(...nodes);}};
 }
 function visitAt(search) {
   let url = new URL('https://example.test/app/' + search), active = 'today', topic = 0;
@@ -40,7 +40,7 @@ function visitAt(search) {
       setSetting(value){this.setting=value;if(value && !this.matchesSetting(this.selection.place)) this.selection.place=this.findPlace(value==='water'?'lake':value);},
       matchesSetting(place){return !this.setting || place.id===(this.setting==='water'?'lake':this.setting);},
       choosePlace(place){this.selection.place=place;},setList(value){this.listMode=value;}
-    },showWaters(value){context.waterMode=value;},deedOrigin:null,
+    },showWaters(value,_spot,_initial,mode){context.waterMode=value;context.waterMap.mode=mode || 'painted';},deedOrigin:null,
     wishes:{draft:'',show(next){if (topic!==next)this.draft='';topic=next;}},saveState(){},
     navigateTo(target){active=target;if(target!=='wishes')context.wishes.draft='';context.subject.record(target);},
     renderAll(){context.subject.render();}
@@ -155,6 +155,31 @@ test('filter fallback replaces the pushed address and Back restores in one step'
   assert.equal(all.writes.length,0);
 });
 
+test('changing map views pushes, selecting replaces, and Back restores each mode and selection',()=>{
+  const f=visitAt('?view=map&place=hill&setting=hill');
+  for (const mode of ['list','real','village','painted']) {
+    f.context.waterMap.mode=mode;
+    f.context.subject.record('map');
+    assert.equal(f.writes.at(-1)[0],'push');
+    const parsed=route.parse(f.url.search);
+    assert.equal(parsed.mode,mode);
+    assert.equal(parsed.page,'hill');
+    assert.equal(parsed.setting,'hill');
+  }
+  f.context.subject.record('map',true);
+  f.context.waterMap.selection.place=f.context.waterMap.findPlace('temple');
+  f.context.subject.record('map',true);
+  assert.equal(f.writes.at(-1)[0],'replace');
+  for (const query of ['?view=map&layout=real&place=temple','?view=map&layout=list&place=lake','?view=rituals&place=hill','?view=map&layout=bad&place=temple','?view=water']) {
+    const count=f.writes.length;
+    f.setURL(query);
+    f.listeners.get('popstate')({type:'popstate'});
+    assert.equal(f.writes.length,count);
+    assert.equal(f.context.waterMap.mode,route.parse(query).mode);
+    assert.equal(f.context.waterMap.selection.place.id,route.parse(query).page);
+  }
+});
+
 test('map kind filters cover markers and list, replace a hidden selection and restore All',()=>{
   const ids=new Map(), list=node(), water=['lake','river','sea'].map(kind=>({...node(),dataset:{water:kind}}));
   const el=id=>{if(!ids.has(id))ids.set(id,node());return ids.get(id);};
@@ -163,6 +188,7 @@ test('map kind filters cover markers and list, replace a hidden selection and re
   const context=vm.createContext({
     document:{getElementById:el,createElement:node,querySelector:()=>list,querySelectorAll:()=>water},
     state:{language:'en'},I18N:{locales},normalizeLocale:v=>v,dictionary:()=>({chooseWater:'Choose water',waterHelp:'Help'}),
+    visitor:{say:key=>words.say(key,'en')},keepsakes:{text:()=> 'A visit'},
     localStorage:{getItem(){return null;}},ResizeObserver:class {observe(){}},window:{}
   });
   vm.runInContext(waterSource+';globalThis.map=createWaterMap(()=>map.label());',context);
@@ -182,4 +208,21 @@ test('map kind filters cover markers and list, replace a hidden selection and re
   assert.equal(el('mapModeGlobalBtn').hidden,false);
   map.visit('river');assert.equal(map.selection.kind,'river');
   map.visit('sea');assert.equal(map.selection.kind,'sea');
+});
+
+test('all five village pins select their existing spot and open its existing activity',()=>{
+  const ids=['east-lake','toronto-crosswalk','amazon-grove','night-corridor','reading-room'];
+  const pins=ids.map(id=>({dataset:{spotId:id},addEventListener(_event,fn){this.click=fn;}}));
+  const opened=[],state={selectedSpot:'east-lake'};
+  const context=vm.createContext({data:dataContext.window.FOOBOW_DATA,state,waterMode:false,
+    document:{querySelectorAll:()=>pins,getElementById:()=>({textContent:'Place'})},
+    renderMapChoice(){},saveState(){},koiReleaseAddress:()=>null,openMatchingDeed:id=>opened.push(id)});
+  vm.runInContext(appSource.match(/^function renderSpot\([^]*?^}/m)[0]+'\n'+
+    appSource.match(/^function openMapActivity\([^]*?^}/m)[0]+'\n'+
+    appSource.match(/^document.querySelectorAll\("\.atlas-pin"\).forEach\(\(pin\) => \{[^]*?\n\}\);/m)[0],context);
+  for(const [i,pin] of pins.entries()) {
+    pin.click();assert.equal(state.selectedSpot,ids[i]);
+    context.openMapActivity();assert.equal(opened.at(-1),dataContext.window.FOOBOW_DATA.spots[ids[i]].deedId);
+  }
+  assert.equal(opened.length,5);
 });

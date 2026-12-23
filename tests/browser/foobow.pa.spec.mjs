@@ -31,12 +31,14 @@ test("daily ritual, map, deed, community, and profile flows work", async ({ page
   await page.getByRole("button", { name: "Check in", exact: true }).click();
   await expect(page.locator("#karmaValue")).toHaveText("4");
 
-  await page.getByRole("button", { name: "Map" }).click();
-  await expect(page.locator('[data-marker="lake"]')).toBeVisible();
+  await page.locator("#topNav [data-target=map]").click();
+  await expect(page.locator('[data-paint="lake"]')).toBeVisible();
+  await page.locator("#placeListMode").click();
   await page.getByRole("button", { name: "Village", exact: true }).click();
   await page.getByLabel(/Toronto crosswalk/).click();
   await expect(page.locator("#spotName")).toHaveText("Toronto crosswalk");
 
+  await page.locator("#placeListMode").click();
   await page.locator("#openCatalog").click();
   await page.locator("#deedList").getByText("Anonymous blessing").first().click();
   await expect(page.locator("#ritualTitle")).toHaveText("Anonymous blessing");
@@ -143,6 +145,7 @@ test("a delayed backdrop does not replace the later selected scene", async ({ pa
     await page.locator(".bottom-nav").getByRole("button", { name: "Map" }).click();
     await mapRequest;
     await expect(page.locator(".light-group .cinematic-backdrop-layer.active")).toHaveAttribute("data-tab", "today");
+    await page.locator("#placeListMode").click();
     await page.locator("#openCatalog").click();
     await expect(page.locator(".light-group .cinematic-backdrop-layer.active")).toHaveAttribute("data-tab", "deeds");
   } finally {
@@ -154,12 +157,15 @@ test("a delayed backdrop does not replace the later selected scene", async ({ pa
 });
 
 test("category filters narrow map spots and deed catalog", async ({ page }) => {
-  await page.getByRole("button", { name: "Map" }).click();
+  await page.locator("#topNav [data-target=map]").click();
+  await page.locator("#placeListMode").click();
+  await page.locator("#mapModeGlobalBtn").click();
   await page.locator("#mapLayerRow").getByRole("button", { name: "Elders" }).click();
   await expect(page.locator("#spotName")).toHaveText("Toronto crosswalk");
   await expect(page.getByLabel(/East Lake/)).toBeHidden();
   await expect(page.getByLabel(/Toronto crosswalk/)).toBeVisible();
 
+  await page.locator("#placeListMode").click();
   await page.locator("#openCatalog").click();
   await expect(page.locator("#deedTypeCount")).toHaveText("4 shown");
   await expect(page.getByRole("button", { name: /(?:Help elder cross street|扶老奶奶过马路)/ })).toBeVisible();
@@ -189,6 +195,7 @@ test("keyboard users can reach controls and activate deed cards", async ({ page 
   await expect(page.locator("body")).toHaveClass(/dark/);
 
   await page.locator(".nav-item[data-target=map]").click();
+  await page.locator("#placeListMode").click();
   await page.locator("#openCatalog").click();
   await page.getByRole("button", { name: /Clean a coastline/ }).focus();
   await page.keyboard.press("Enter");
@@ -216,6 +223,7 @@ test("senior readability mode enlarges type and persists", async ({ page }) => {
 
 test("soundscape audio control is opt-in, toggles, and survives retuning", async ({ page }) => {
   await page.locator(".nav-item[data-target=map]").click();
+  await page.locator("#placeListMode").click();
   await page.locator("#openCatalog").click();
   const toggle = page.locator("#soundscapeToggle");
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
@@ -237,6 +245,7 @@ test("soundscape audio control is opt-in, toggles, and survives retuning", async
   // Reload must never resume audio on its own.
   await page.reload();
   await page.locator(".nav-item[data-target=map]").click();
+  await page.locator("#placeListMode").click();
   await page.locator("#openCatalog").click();
   await expect(page.locator("#soundscapeToggle")).toHaveAttribute("aria-pressed", "false");
 });
@@ -430,7 +439,7 @@ test("illustrated screen callouts keep readable contrast in light and dark theme
   expect((await contrastFor("#dailyThought", ".hero-panel")).ratio, "daily thought").toBeGreaterThanOrEqual(4.5);
   expect((await contrastFor(".experience-feature .experience-action", ".experience-feature .experience-action")).ratio, "3D sanctuary entry").toBeGreaterThanOrEqual(4.5);
 
-  await page.getByRole("button", { name: "Map" }).click();
+  await page.locator("#topNav [data-target=map]").click();
   await chooseTheme(page, "dark");
   await page.locator(".spot-detail").evaluate((element) =>
     Promise.all(element.getAnimations().map((animation) => animation.finished.catch(() => undefined)))

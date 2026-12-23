@@ -84,7 +84,7 @@ test('music waits for consent and pauses when the page leaves', async ({page}) =
     await page.locator('#lakeVolume').press('ArrowRight');
     await expect(page.locator('#lakeVolume')).toHaveValue('25');
     await page.locator('.nav-item[data-target="map"]').click();
-    await page.locator('[data-visit=lake]').click();
+    await page.locator('[data-paint=lake]').click();
     await page.locator('#spotActionBtn').click();
     await expect(page).toHaveURL(/\/play\/koi-release\//);
     await expect(page.locator('#sound')).toHaveAttribute('aria-pressed', 'false');
@@ -121,26 +121,28 @@ test('landscape places keep a usable list even without a mainland browser key', 
   await stillPictures(page);
   await withStaticServer(async base=>{
     await page.goto(base+'/app/?view=map');
-    await expect(page.locator('[data-marker]')).toHaveCount(3);
-    for (const marker of await page.locator('[data-marker]').all()) {
+    await expect(page.locator('[data-paint]')).toHaveCount(3);
+    await expect(page.locator('#paintedMap svg')).toBeVisible();
+    for (const marker of await page.locator('[data-paint]').all()) {
       await expect(marker).toBeVisible();
       expect(await marker.evaluate(element=>{
         const point=element.getBoundingClientRect();
-        const map=element.closest('.water-frame').getBoundingClientRect();
+        const map=element.closest('.chart').getBoundingClientRect();
         return point.left >= map.left && point.right <= map.right;
       })).toBe(true);
     }
-    await page.locator('[data-marker=temple]').press('Enter');
+    await page.locator('[data-paint=temple]').press('Enter');
     await expect(page.locator('#spotName')).toContainText('Guiyuan');
+    await page.locator('#mapModeOsmBtn').click();
     await page.selectOption('#region','cn');
     await expect(page.locator('#regionStatus')).toContainText('Baidu');
     await expect(page.locator('#waterTiles img')).toHaveCount(0);
-    await page.locator('[data-visit=lake]').click();
+    await page.locator('[data-paint=lake]').click();
     await page.locator('#spotActionBtn').click();
     await expect(page).toHaveURL(/\/play\/koi-release\//);
     await expect(page.locator('[data-t=place]').first()).toContainText('East Lake');
     await page.locator('#back').click();
-    await expect(page.locator('[data-visit=lake]')).toHaveAttribute('aria-pressed','true');
+    await expect(page.locator('[data-paint=lake]')).toHaveAttribute('aria-pressed','true');
   });
 });
 
@@ -149,7 +151,7 @@ test('landscape underwater view opens after release, pauses and returns without 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await withStaticServer(async base=>{
     await page.goto(base+'/app/?view=water');
-    await page.locator('[data-visit=lake]').click();
+    await page.locator('[data-paint=lake]').click();
     await page.locator('#spotActionBtn').click();
     await phase(page, 'arrive');
     await expect(page.locator('#second')).toBeHidden();

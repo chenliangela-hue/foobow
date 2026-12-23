@@ -303,7 +303,7 @@ button {
 }
 .section-heading,
 .profile-head,
-.layer-row,
+.layer-row:where(#screen-deeds *),
 .badge-row,
 .donation-options {
   display: flex;
@@ -372,7 +372,7 @@ h3 {
   padding-inline: 2px;
 }
 
-.screen.active {
+.screen:where(:not([id="screen-map"])).active {
   display: block;
   animation: screenVividEnter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -404,7 +404,6 @@ h3 {
 .hero-panel,
 .panel,
 .deed-focus,
-.spot-detail,
 .ritual-panel,
 .calm-ritual-card,
 .blessing-form,
@@ -414,8 +413,7 @@ h3 {
 .incense-card,
 .muyu-card,
 .wheel-card,
-.almanac-panel,
-.map-deck-panel {
+.almanac-panel {
   background: rgba(255, 255, 255, 0.85);
   -webkit-backdrop-filter: blur(24px) saturate(140%);
   backdrop-filter: blur(24px) saturate(140%);
@@ -428,7 +426,6 @@ h3 {
 body.dark .hero-panel,
 body.dark .panel,
 body.dark .deed-focus,
-body.dark .spot-detail,
 body.dark .ritual-panel,
 body.dark .calm-ritual-card,
 body.dark .blessing-form,
@@ -438,8 +435,7 @@ body.dark .lamp-card,
 body.dark .incense-card,
 body.dark .muyu-card,
 body.dark .wheel-card,
-body.dark .almanac-panel,
-body.dark .map-deck-panel {
+body.dark .almanac-panel {
   background: rgba(8, 56, 58, 0.68);
   border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
@@ -447,15 +443,14 @@ body.dark .map-deck-panel {
 
 @media (hover: hover) {
   .panel:hover,
-  .hero-panel:hover,
-  .pray-card:hover,
-  .lamp-card:hover,
-  .incense-card:hover,
-  .muyu-card:hover,
-  .wheel-card:hover,
-  .almanac-panel:hover,
-  .deed-focus:hover,
-  .spot-detail:hover {
+.hero-panel:hover,
+.pray-card:hover,
+.lamp-card:hover,
+.incense-card:hover,
+.muyu-card:hover,
+.wheel-card:hover,
+.almanac-panel:hover,
+.deed-focus:hover {
     border-color: rgba(239, 201, 120, 0.38);
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 0 24px rgba(239, 201, 120, 0.12);
   }
@@ -512,7 +507,7 @@ body.dark .map-deck-panel {
   }
 }
 
-button:active:not(:disabled) {
+button:where(:not([id="screen-map"] *)):active:not(:disabled) {
   transform: translateY(0) scale(0.98);
 }
 
@@ -738,7 +733,6 @@ button:active:not(:disabled) {
 
 .panel,
 .deed-focus,
-.spot-detail,
 .ritual-panel,
 .calm-ritual-card,
 .blessing-form,
@@ -835,123 +829,7 @@ body.dark textarea::placeholder {
   color: rgba(255, 250, 240, 0.6);
 }
 
-.map-stage {
-  min-height: 430px;
-  border-radius: 20px;
-  position: relative;
-  overflow: hidden;
-  background:
-    linear-gradient(180deg, rgba(5, 47, 49, 0.78), rgba(7, 56, 58, 0.90)),
-    url('../assets/foobow/backgrounds/world-map-bg.png') center/cover no-repeat;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: var(--shadow);
-}
-
-.map-stage::before,
-.map-stage::after {
-  content: "";
-  position: absolute;
-  border: 1px solid rgba(239, 201, 120, 0.20);
-  border-radius: 45% 55% 50% 50%;
-  background: rgba(220, 181, 114, 0.08);
-}
-
-.map-stage::before {
-  width: 230px;
-  height: 126px;
-  left: -26px;
-  top: 142px;
-  transform: rotate(-17deg);
-}
-
-.map-stage::after {
-  width: 260px;
-  height: 150px;
-  right: -48px;
-  bottom: 60px;
-  transform: rotate(20deg);
-}
-
-.map-copy {
-  position: relative;
-  z-index: 2;
-  padding: 22px;
-  max-width: 330px;
-}
-
-.map-copy .eyebrow {
-  color: #efc978;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
-}
-
-.map-copy h2,
-.map-copy #map-title {
-  color: #ffffff;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
-}
-
-.map-copy p {
-  color: rgba(255, 255, 255, 0.9);
-}
-
-.world-map {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-}
-
-.map-pin {
-  position: absolute;
-  width: 28px;
-  height: 28px;
-  border: 3px solid var(--surface);
-  border-radius: 50% 50% 50% 0;
-  transform: rotate(-45deg);
-  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.26);
-}
-
-.map-pin::after {
-  content: "";
-  position: absolute;
-  inset: 7px;
-  border-radius: 50%;
-  background: var(--surface);
-}
-
-.map-pin.lake {
-  background: var(--lapis);
-  left: 58%;
-  top: 43%;
-}
-
-.map-pin.street {
-  background: var(--coral);
-  left: 25%;
-  top: 36%;
-}
-
-.map-pin.forest {
-  background: var(--saffron);
-  left: 41%;
-  top: 67%;
-}
-
-.map-pin.lantern {
-  background: var(--gold);
-  left: 72%;
-  top: 71%;
-}
-
-.map-pin.active {
-  outline: 8px solid rgba(255, 250, 241, 0.35);
-}
-
-.spot-detail p {
-  color: var(--muted);
-  line-height: 1.45;
-}
-
-.layer-row {
+.layer-row:where(#screen-deeds *) {
   gap: 8px;
   flex-wrap: wrap;
   margin-top: 14px;
@@ -973,7 +851,6 @@ body.dark textarea::placeholder {
   margin: 0 0 12px;
 }
 
-.map-pin.hidden,
 .deed-item.hidden {
   display: none !important;
 }
@@ -1043,12 +920,6 @@ body.dark textarea::placeholder {
 .deed-mark.meal { background: linear-gradient(135deg, var(--saffron), var(--coral)); }
 .deed-mark.hands { background: linear-gradient(135deg, var(--vermilion), var(--gold)); }
 .deed-mark.book { background: linear-gradient(135deg, var(--lapis), var(--lotus)); }
-
-.map-pin.reading {
-  background: var(--lotus);
-  left: 40%;
-  top: 22%;
-}
 
 /* Project-category groups in the deed catalog */
 .deed-group {
@@ -1539,22 +1410,6 @@ dialog::backdrop {
   #screen-blessings > .section-heading,
   #screen-blessings > .safety-note {
     grid-column: 1 / -1;
-  }
-
-  #screen-map.active {
-    display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-    gap: 20px;
-    align-items: start;
-  }
-
-  #screen-map > .map-stage,
-  #screen-map > .spot-detail {
-    min-width: 0;
-  }
-
-  #screen-map .map-stage {
-    min-height: 480px;
   }
 
   #screen-deeds.active {
@@ -3366,56 +3221,6 @@ body.dark .floating-merit {
   line-height: 1.4;
 }
 
-/* --- OpenStreetMap Sanctuary View --- */
-.live-map-dialog {
-  max-width: 520px;
-}
-
-.live-map-viewport {
-  position: relative;
-  width: 100%;
-  height: 250px;
-  border-radius: 12px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  background: #f4efe6;
-}
-
-.live-map-tiles {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  width: 100%;
-  height: 100%;
-  filter: sepia(0.35) hue-rotate(15deg) contrast(0.92) brightness(0.98);
-}
-
-.osm-tile {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.live-map-center-marker {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-  z-index: 3;
-}
-
-.live-map-pulse-aura {
-  position: absolute;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 2px solid var(--gold);
-  background: rgba(198, 155, 63, 0.25);
-  animation: sanctuaryPulse 2.2s infinite ease-out;
-}
 
 @keyframes sanctuaryPulse {
   0% {
@@ -3428,65 +3233,6 @@ body.dark .floating-merit {
   }
 }
 
-.live-map-lotus-pin {
-  font-size: 1.7rem;
-  z-index: 4;
-}
-
-.live-map-controls {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  z-index: 5;
-}
-
-.map-ctrl-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: 6px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 1.25rem;
-  font-weight: 700;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-}
-
-.live-map-osm-attribution {
-  position: absolute;
-  bottom: 4px;
-  right: 6px;
-  font-size: 9px;
-  background: rgba(255, 255, 255, 0.88);
-  padding: 2px 6px;
-  border-radius: 4px;
-  color: #555;
-  z-index: 5;
-}
-
-.live-map-osm-attribution a {
-  color: #333;
-  text-decoration: underline;
-}
-
-.live-map-meta {
-  margin: 6px 0;
-}
-
-.live-map-meta-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 6px;
-}
-
 .coord-pill {
   font-family: monospace;
   font-size: 0.8rem;
@@ -3495,12 +3241,6 @@ body.dark .floating-merit {
   border-radius: 12px;
   border: 1px solid var(--line);
   color: var(--muted);
-}
-
-.live-map-desc {
-  font-size: 0.88rem;
-  color: var(--muted);
-  line-height: 1.4;
 }
 
 .dialog-actions {
@@ -3618,204 +3358,6 @@ body.dark .floating-merit {
   line-height: 1.4;
 }
 
-/* ==========================================================================
-   Interactive In-Map Deed Execution & Sanctuary Animations
-   ========================================================================== */
-.spot-sanctuary-line {
-  color: var(--gold);
-  font-weight: 700;
-  font-size: 0.9rem;
-  margin: 4px 0 2px;
-}
-
-.spot-coord-line {
-  color: var(--muted);
-  font-size: 0.78rem;
-  margin: 2px 0 6px;
-}
-
-/* Enhanced Map Pin with Pulse and Category Symbol */
-.map-pin {
-  position: absolute;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 2px solid var(--gold);
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-  transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 200ms ease;
-  z-index: 10;
-  padding: 0;
-}
-
-.map-pin:hover {
-  transform: scale(1.18);
-  box-shadow: 0 6px 24px rgba(184, 137, 42, 0.6);
-}
-
-.map-pin.active {
-  border-color: #fff;
-  background: var(--ink);
-  color: var(--gold);
-  box-shadow: 0 0 20px var(--gold), 0 0 40px rgba(184, 137, 42, 0.6);
-  transform: scale(1.22);
-  z-index: 20;
-}
-
-.pin-symbol {
-  font-size: 1.15rem;
-  line-height: 1;
-}
-
-.pin-pulse {
-  position: absolute;
-  inset: -8px;
-  border-radius: 50%;
-  border: 2px solid var(--gold);
-  opacity: 0;
-  pointer-events: none;
-  animation: pinPulseRing 2.4s cubic-bezier(0.2, 0.8, 0.4, 1) infinite;
-}
-
-@keyframes pinPulseRing {
-  0% { transform: scale(0.7); opacity: 0.85; }
-  100% { transform: scale(2); opacity: 0; }
-}
-
-.pin-name-badge {
-  position: absolute;
-  bottom: -22px;
-  left: 50%;
-  transform: translateX(-50%);
-  white-space: nowrap;
-  font-size: 0.68rem;
-  font-weight: 700;
-  color: var(--ink);
-  background: color-mix(in srgb, var(--surface) 90%, transparent);
-  padding: 1px 6px;
-  border-radius: 6px;
-  border: 1px solid var(--line);
-  pointer-events: none;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-}
-
-/* Map Animated Overlay */
-.map-anim-overlay {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-  z-index: 25;
-}
-
-/* Swimming Koi on Map */
-.map-koi-sprite {
-  position: absolute;
-  width: 56px;
-  height: 56px;
-  pointer-events: none;
-  filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.45));
-  animation: mapKoiSwimTrajectory 3.4s cubic-bezier(0.25, 1, 0.5, 1) forwards;
-}
-
-@keyframes mapKoiSwimTrajectory {
-  0% { transform: translate(0, 0) scale(0.6) rotate(-25deg); opacity: 0; }
-  15% { opacity: 1; transform: translate(16px, -12px) scale(1) rotate(10deg); }
-  50% { transform: translate(65px, -38px) scale(1.15) rotate(-15deg); }
-  85% { opacity: 1; transform: translate(115px, -22px) scale(0.95) rotate(20deg); }
-  100% { transform: translate(150px, -10px) scale(0.4) rotate(15deg); opacity: 0; }
-}
-
-/* Map Water Concentric Ripples */
-.map-water-ripple {
-  position: absolute;
-  border-radius: 50%;
-  border: 2px solid var(--gold);
-  pointer-events: none;
-  animation: mapWaterRippleExpand 2.2s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
-}
-
-@keyframes mapWaterRippleExpand {
-  0% { width: 10px; height: 10px; opacity: 1; transform: translate(-50%, -50%) scale(0.5); }
-  100% { width: 220px; height: 220px; opacity: 0; transform: translate(-50%, -50%) scale(1.6); }
-}
-
-/* Rising Lotus Lantern on Map */
-.map-lantern-sprite {
-  position: absolute;
-  width: 48px;
-  height: 52px;
-  pointer-events: none;
-  filter: drop-shadow(0 0 16px rgba(255, 200, 80, 0.85));
-  animation: mapLanternRiseFloat 3.6s ease-out forwards;
-}
-
-@keyframes mapLanternRiseFloat {
-  0% { transform: translate(-50%, -50%) scale(0.6); opacity: 0; }
-  15% { opacity: 1; transform: translate(-50%, -60px) scale(1); }
-  70% { opacity: 0.95; transform: translate(calc(-50% + 14px), -180px) scale(0.95); }
-  100% { transform: translate(calc(-50% + 24px), -280px) scale(0.5); opacity: 0; }
-}
-
-/* Flying Birds on Map */
-.map-bird-sprite {
-  position: absolute;
-  width: 40px;
-  height: 40px;
-  pointer-events: none;
-  animation: mapBirdFlight 3.2s ease-out forwards;
-}
-
-@keyframes mapBirdFlight {
-  0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0; }
-  20% { opacity: 1; transform: translate(25px, -45px) scale(1); }
-  80% { opacity: 0.85; transform: translate(130px, -150px) scale(0.85); }
-  100% { transform: translate(190px, -220px) scale(0.3); opacity: 0; }
-}
-
-/* Sprouting Tree / Grove on Map */
-.map-tree-sprite {
-  position: absolute;
-  width: 48px;
-  height: 48px;
-  pointer-events: none;
-  animation: mapTreeSprout 3s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
-}
-
-@keyframes mapTreeSprout {
-  0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0; }
-  25% { opacity: 1; transform: translate(-50%, -50%) scale(1.25); }
-  75% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-  100% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
-}
-
-/* Floating Merit Calligraphy Banner */
-.map-merit-toast {
-  position: absolute;
-  transform: translate(-50%, -100%);
-  white-space: nowrap;
-  font-size: 0.88rem;
-  font-weight: 700;
-  color: #fff;
-  background: linear-gradient(135deg, var(--gold), var(--vermilion));
-  padding: 5px 14px;
-  border-radius: 999px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
-  pointer-events: none;
-  animation: mapMeritFloatRise 2.6s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
-  z-index: 35;
-}
-
-@keyframes mapMeritFloatRise {
-  0% { transform: translate(-50%, 0) scale(0.8); opacity: 0; }
-  15% { transform: translate(-50%, -28px) scale(1.06); opacity: 1; }
-  75% { transform: translate(-50%, -56px) scale(1); opacity: 0.95; }
-  100% { transform: translate(-50%, -84px) scale(0.88); opacity: 0; }
-}
-
 /* Ripple Counter Bounce */
 .ripple-bounce {
   animation: rippleCounterBounce 0.4s ease;
@@ -3825,16 +3367,6 @@ body.dark .floating-merit {
   0% { transform: scale(1); }
   50% { transform: scale(1.25); background: var(--goldGlow); color: var(--gold); }
   100% { transform: scale(1); }
-}
-
-/* In-Map Deed Action Deck */
-.map-deck-panel {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 16px;
-  margin-top: 14px;
-  box-shadow: var(--shadow);
 }
 
 .deck-action-title {
@@ -3901,29 +3433,6 @@ body.dark .floating-merit {
   color: var(--muted);
   line-height: 1.2;
   margin-top: 2px;
-}
-
-.map-perform-btn {
-  width: 100%;
-  min-height: 48px;
-  font-size: 0.92rem;
-  font-weight: 700;
-  background: linear-gradient(135deg, var(--gold), #966b1e);
-  color: #fff;
-  border: 0;
-  border-radius: 12px;
-  box-shadow: 0 4px 16px rgba(184, 137, 42, 0.35);
-  cursor: pointer;
-  transition: all 180ms ease;
-}
-
-.map-perform-btn:hover {
-  box-shadow: 0 6px 20px rgba(184, 137, 42, 0.5);
-  transform: translateY(-1px);
-}
-
-.map-perform-btn:active {
-  transform: scale(0.97);
 }
 
 /* ==========================================================================
@@ -4784,114 +4293,6 @@ body.dark .mini-progress-fill {
   flex: 1;
 }
 
-/* Live Map Viewport */
-.live-map-viewport {
-  position: relative;
-  height: 280px;
-  border-radius: 16px;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: #052f31;
-  margin: 14px 0;
-}
-
-.live-map-tiles {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  filter: sepia(0.35) hue-rotate(15deg) contrast(1.05);
-}
-
-.live-map-tiles img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.live-map-center-marker {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 5;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-}
-
-.live-map-pulse-aura {
-  position: absolute;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(239, 201, 120, 0.4) 0%, transparent 70%);
-  animation: pulse 2s infinite ease-out;
-}
-
-.live-map-lotus-pin {
-  font-size: 2rem;
-  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.6));
-}
-
-.live-map-controls {
-  position: absolute;
-  right: 12px;
-  top: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  z-index: 6;
-}
-
-.map-ctrl-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(7, 46, 47, 0.85);
-  color: #fffaf0;
-  font-size: 1.1rem;
-  font-weight: 700;
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-  transition: all 200ms ease;
-}
-
-.map-ctrl-btn:hover {
-  background: rgba(239, 201, 120, 0.25);
-  color: #ffe7ad;
-}
-
-.live-map-osm-attribution {
-  position: absolute;
-  bottom: 6px;
-  right: 10px;
-  font-size: 0.65rem;
-  color: rgba(255, 250, 240, 0.7);
-  background: rgba(5, 38, 40, 0.75);
-  padding: 2px 8px;
-  border-radius: 4px;
-  z-index: 6;
-}
-
-.live-map-osm-attribution a {
-  color: #ffe7ad;
-  text-decoration: none;
-}
-
-.live-map-meta {
-  margin: 12px 0 16px;
-}
-
-.live-map-meta-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 6px;
-}
-
 .coord-pill {
   font-size: 0.75rem;
   color: #ffe7ad;
@@ -4902,182 +4303,9 @@ body.dark .mini-progress-fill {
   font-family: monospace;
 }
 
-.live-map-desc {
-  font-size: 0.84rem;
-  color: var(--muted);
-  line-height: 1.4;
-}
-
-/* ==========================================================================
-   Map Dual-Mode View Switcher (Sanctuary Mode vs Live OSM Mode)
-   ========================================================================== */
-.map-title-row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-  flex-wrap: wrap;
-}
-
-.map-view-switcher {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px;
-  background: rgba(7, 46, 47, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 999px;
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-}
-
-.map-view-btn {
-  border: none;
-  background: transparent;
-  color: var(--muted);
-  padding: 6px 14px;
-  border-radius: 999px;
-  font-size: 0.82rem;
-  font-weight: 600;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  transition: all 220ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.map-view-btn:hover {
-  color: #fffaf0;
-  background: rgba(239, 201, 120, 0.12);
-}
-
-.map-view-btn.active {
-  color: #072a2b;
-  background: linear-gradient(135deg, #ffe7ad 0%, #efc978 100%);
-  box-shadow: 0 2px 10px rgba(239, 201, 120, 0.35);
-  font-weight: 700;
-}
-
-/* Floating 3D Connected Earth Object */
-.map-global-globe-wrap {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 250px;
-  height: 250px;
-  pointer-events: none;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.map-globe-img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  filter: drop-shadow(0 0 35px rgba(220, 181, 114, 0.35)) drop-shadow(0 0 15px rgba(239, 201, 120, 0.2));
-  animation: globeFloat 8s ease-in-out infinite alternate;
-}
-
-.map-globe-glow {
-  position: absolute;
-  inset: 15px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(220, 181, 114, 0.22) 0%, rgba(239, 201, 120, 0.08) 50%, transparent 70%);
-  pointer-events: none;
-  animation: globeGlowPulse 4s ease-in-out infinite alternate;
-}
-
-@keyframes globeFloat {
-  0% { transform: translateY(-4px) rotate(0deg) scale(0.98); }
-  100% { transform: translateY(6px) rotate(3deg) scale(1.02); }
-}
-
-@keyframes globeGlowPulse {
-  0% { transform: scale(0.92); opacity: 0.55; }
-  100% { transform: scale(1.12); opacity: 0.9; }
-}
-
-/* Real-time Embedded OSM Viewport */
-.map-embedded-osm-viewport {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  border-radius: inherit;
-  overflow: hidden;
-  background: #052f31;
-}
-
-.map-embedded-osm-viewport[hidden] {
-  display: none !important;
-}
-
-.embedded-osm-tiles {
-  position: absolute;
-  inset: -60px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(3, 1fr);
-  cursor: grab;
-  user-select: none;
-  filter: sepia(0.3) hue-rotate(15deg) contrast(1.04) brightness(0.96);
-  transition: transform 180ms ease-out;
-}
-
-.embedded-osm-tiles:active {
-  cursor: grabbing;
-}
-
-.embedded-osm-tile {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.embedded-osm-center-pin {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 10;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-}
-
-.center-pin-halo {
-  position: absolute;
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(239, 201, 120, 0.45) 0%, transparent 70%);
-  animation: pulse 2.2s infinite ease-out;
-}
-
-.center-pin-lotus {
-  font-size: 2.2rem;
-  filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.7));
-  animation: floatLotus 3s ease-in-out infinite alternate;
-}
-
 @keyframes floatLotus {
   0% { transform: translateY(0) scale(1); }
   100% { transform: translateY(-4px) scale(1.05); }
-}
-
-.embedded-osm-controls {
-  position: absolute;
-  right: 12px;
-  top: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  z-index: 12;
 }
 
 .embedded-ctrl-btn {
@@ -5103,23 +4331,6 @@ body.dark .mini-progress-fill {
   color: #ffe7ad;
   border-color: var(--gold);
   transform: scale(1.06);
-}
-
-.embedded-osm-attribution {
-  position: absolute;
-  bottom: 6px;
-  right: 8px;
-  font-size: 0.68rem;
-  color: rgba(255, 250, 240, 0.75);
-  background: rgba(5, 38, 40, 0.88);
-  padding: 2px 8px;
-  border-radius: 4px;
-  z-index: 12;
-}
-
-.embedded-osm-attribution a {
-  color: #ffe7ad;
-  text-decoration: none;
 }
 
 /* ==========================================================================
@@ -5325,16 +4536,12 @@ body.dark .mini-progress-fill {
 /* Reduced Motion Fallbacks */
 @media (prefers-reduced-motion: reduce) {
   .cinematic-backdrop-layer,
-  .screen.active,
-  .map-globe-img,
-  .map-globe-glow,
-  .center-pin-halo,
-  .center-pin-lotus,
-  .elder-pedestrian,
-  .escort-heart,
-  .floating-lotus-lantern,
-  .blessing-streamer,
-  .nature-sparkle {
+.screen:where(:not([id="screen-map"])).active,
+.elder-pedestrian,
+.escort-heart,
+.floating-lotus-lantern,
+.blessing-streamer,
+.nature-sparkle {
     animation: none !important;
     transition: none !important;
     transform: none !important;
@@ -6293,7 +5500,7 @@ body.dark .ring-purple { stroke: #a3d9ff; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .screen.active {
+  .screen:where(:not([id="screen-map"])).active {
     animation: screenSilkFade 350ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
 }
@@ -6449,21 +5656,6 @@ body.dark .sanctuary-hud-card {
   height: 26px;
   background: var(--line);
   opacity: 0.6;
-}
-
-/* Live Global Kindness Stream Ticker */
-.map-kindness-stream-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  margin: 10px 0 14px;
-  font-size: 0.80rem;
-  overflow: hidden;
-  white-space: nowrap;
 }
 
 .stream-dot {
@@ -8052,13 +7244,6 @@ body.dark .buddhist-compass-rose {
   border-color: rgba(135, 96, 42, 0.5);
 }
 
-.presence-badge.stillness {
-  background: rgba(246, 211, 122, 0.35);
-  color: #ffd97d;
-  border-color: rgba(246, 211, 122, 0.8);
-  box-shadow: 0 0 12px rgba(246, 211, 122, 0.5);
-}
-
 .presence-track-visual {
   position: relative;
   height: 6px;
@@ -8109,12 +7294,6 @@ body.dark .buddhist-compass-rose {
   font-size: 0.74rem;
   color: var(--muted);
   font-style: italic;
-}
-
-/* Environment response on Stillness */
-.muyu-card.stillness {
-  border-color: rgba(246, 211, 122, 0.65);
-  box-shadow: 0 0 35px rgba(246, 211, 122, 0.22);
 }
 
 /* 2. Prayer Wheel Inertia, Midground Orbit & Syllables */
@@ -8922,14 +8101,6 @@ body.dark .seedling-card .garden-plant-item { background: rgba(255, 255, 255, .0
 body.dark .mood.selected {
   background: #4b3b20;
   color: #fff3d5;
-}
-
-body.dark .spot-detail {
-  background: var(--card);
-}
-
-body.dark .spot-detail p {
-  color: #f4f1df;
 }
 
 /* Quiet Moments: an editorial ritual gallery with the object as the invitation. */

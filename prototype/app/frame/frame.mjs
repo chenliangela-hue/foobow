@@ -19,7 +19,7 @@ const link = (r, text, current = false, base = '') => `<a data-frame-go href="${
 
 export function submenu(r, locale) {
   const d = destination(r.view);
-  if (r.view === 'map') return `<ul>${[null, ...SETTINGS].map(setting => `<li>${link({view:'map',setting,list:r.list}, say(setting ? SETTING_WORDS[setting] : 'all',locale), (r.setting || null) === setting)}</li>`).join('')}</ul>`;
+  if (r.view === 'map') return `<ul>${[null, ...SETTINGS].map(setting => `<li>${link({view:'map',setting,mode:r.mode,list:r.list}, say(setting ? SETTING_WORDS[setting] : 'all',locale), (r.setting || null) === setting)}</li>`).join('')}</ul>`;
   if (!d || shown(d.pages).length < 2) return '';
   return grouped(d).map(g => `${g.id ? `<h2>${group(g.id,locale)}</h2>` : ''}<ul>${g.pages.map(p => `<li>${link({view:d.id,page:p.id},name(p.id,locale),p.id === r.page)}</li>`).join('')}</ul>`).join('');
 }

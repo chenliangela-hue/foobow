@@ -24,8 +24,10 @@ test('release in a chosen sea, restart and return without silent rewards', async
     await page.goto(base+'/app/?view=map');
     await page.locator('#mapModeOsmBtn').click();
     await page.locator('[data-water=sea]').click();
+    await expect(page.locator('#spotKind')).toHaveText('Sea');
+    const site=await page.locator('#spotName').textContent();
     await page.locator('#spotActionBtn').click();
-    await expect(page.locator('#deedPlace')).toContainText('Sea');
+    await expect(page.locator('#deedPlace')).toHaveText(site);
     const stage=page.locator('[data-deed-stage]');
     await expect(stage.locator('[data-seabed]')).toBeVisible();
     await expect(page.locator('[data-deed-action]')).toContainText('sea bream');

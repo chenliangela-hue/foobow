@@ -68,7 +68,9 @@ test('deed action text remains neutral and readable in both scene themes', async
 
 test('map detail, garden labels and deed control colors use the approved neutral interface palette', async () => {
   const css = await source('styles.css');
-  assert.equal(declaration(bareRules(css).find(rule => rule.selector === 'body.dark .spot-detail').body, 'background'), 'var(--card)');
+  const map=bareRules(await source('map.css'));
+  assert.equal(declaration(map.find(rule=>rule.selector==='.spot-detail').body,'background'),'var(--raised)');
+  assert.equal(declaration(map.find(rule=>rule.selector==='.atlas-map').body,'--raised'),'var(--card)');
   assert.equal(/#4f655e\b|rgba\(53,\s*101,\s*72/i.test(css), false);
   const deed = await source('deed-studio.css');
   assert.equal(/#558173\b|--bg:\s*#(?:14382f|0d2b27)\b/i.test(deed), false);
@@ -84,7 +86,7 @@ test('home hero and account heading expose the shared page background', async ()
 });
 
 test('village controls, markers and water credit use neutral frame colors', async () => {
-  const controls = rules(await source('atlas.css')).filter(rule =>
+  const controls = rules(await source('atlas.css') + await source('map.css')).filter(rule =>
     /\.village-map (?!img)|#geoMarkers|\.water-credit|#waterPin|#waterTiles:focus/.test(rule.selector));
   assert.ok(controls.length >= 10);
   for (const rule of controls) for (const hex of rule.body.match(/#[\da-f]{6}(?:[\da-f]{2})?\b/gi) || []) {
@@ -124,19 +126,17 @@ test('removing retired navigation CSS keeps following senior display rules activ
   }
 });
 
-test('journey notes and card copy retain readable neutral colors on their dark panels', async () => {
-  const journeyRules = rules(await source('map-journeys.css'));
-  for (const rule of journeyRules) {
-    for (const hex of rule.body.match(/#[\da-f]{6}(?:[\da-f]{2})?\b/gi) || []) {
-      assert.equal(green(hex), false, `${rule.selector}: ${hex}`);
-    }
-  }
-  const surfaces = rules(await source('experience.css'))
-    .filter(rule => ['.app-shell #screen-map .world-journeys', '#screen-map .world-journey-card'].includes(rule.selector))
-    .map(rule => rule.body.match(/background:\s*(#[\da-f]{6})/i)[1]);
-  assert.equal(surfaces.length, 2);
-  for (const selector of ['.world-journeys-heading > p', '.journey-copy small', '.journey-sources', '.journey-safety-note']) {
-    const color = journeyRules.find(rule => rule.selector === selector).body.match(/color:\s*(#[\da-f]{6})/i)[1];
-    for (const surface of surfaces) assert.ok(contrast(color, surface) >= 4.5, `${selector}: ${color} on ${surface}`);
+test('journey notes and card copy retain readable neutral colors in both themes', async () => {
+  const mapRules=bareRules(await source('map.css'));
+  const copyRules=mapRules.filter(rule=>/\.far(?: |$)|\.farther|\.journey-sources|\.atlas-map \.small/.test(rule.selector));
+  assert.ok(copyRules.length>=6);
+  for (const rule of copyRules) for (const hex of rule.body.match(/#[\da-f]{6}(?:[\da-f]{2})?\b/gi) || []) assert.equal(green(hex),false,rule.selector);
+  const palettes=bareRules(await source('visit.css'));
+  for (const selector of ['body','body.dark']) {
+    const palette=Object.fromEntries([...palettes.find(rule=>rule.selector===selector).body.matchAll(/--([\w-]+):\s*(#[\da-f]{6})/gi)].map(m=>[m[1],m[2]]));
+    assert.ok(contrast(palette.muted,palette.bg)>=4.5);
+    assert.ok(contrast(palette.ink,palette.bg)>=4.5);
+    for (const target of ['.far small','.journey-sources a','.atlas-map .small']) assert.equal(declaration(copyRules.find(rule=>rule.selector===target).body,'color'),'var(--soft)');
+    assert.equal(declaration(mapRules.find(rule=>rule.selector==='.atlas-map').body,'--soft'),'var(--muted)');
   }
 });

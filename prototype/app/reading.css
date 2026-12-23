@@ -28,7 +28,7 @@
 }
 #screen-wishes #wishCard::after, #storyGreeting::after, #albumChants::after { margin-left:.6em; content:"↗"; }
 #screen-wishes #wishCard:hover, #storyGreeting:hover, #preferences button:hover { text-decoration:underline; text-underline-offset:.32rem; }
-.dark .wish-room::before, .dark :is(.journal,.atlas-map,#lakeAlbum) img:not(#waterTiles img) { filter:saturate(.82) brightness(.81); }
+.dark .wish-room::before, .dark :is(.journal,#lakeAlbum) img { filter:saturate(.82) brightness(.81); }
 
 /* Original stories lead into the legacy device-only notebook. */
 #screen-community > * { grid-column:1/-1; }

@@ -66,8 +66,6 @@
 #postcard #saveCard { color:white; background:#1a4f45; }
 #postcard button:disabled { opacity:.6; cursor:default; }
 body:has(#postcard[open]) { overflow:hidden; }
-.water-frame.tiles-unavailable { background:linear-gradient(#fff9e48c,#d3ece2aa),url(../assets/lake/arrival.webp) center/cover; }
-.water-frame.tiles-unavailable .water-credit { visibility:hidden; }
 @media(max-width:640px) {
   #postcard[open] { grid-template-columns:1fr; gap:.8rem; }
   #postcard canvas { max-height:35dvh; object-fit:contain; }

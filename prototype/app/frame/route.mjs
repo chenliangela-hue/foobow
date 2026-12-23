@@ -15,9 +15,10 @@ export function parse(search = '') {
   if (dest.id === 'map') {
     const old = OLD_DEEDS[q.get('deed')];
     const place = child(dest, old ? old[0] : q.get('place'));
-    r.page = place?.id || null;
+    r.page = original === 'water' ? 'lake' : place?.id || null;
     r.setting = SETTINGS.includes(q.get('setting')) ? q.get('setting') : null;
-    r.list = q.get('layout') === 'list';
+    r.mode = original === 'rituals' ? 'village' : original === 'water' ? 'real' : ['list','real'].includes(q.get('layout')) ? q.get('layout') : 'painted';
+    r.list = r.mode === 'list';
   } else if (dest.pages.length) {
     const page = child(dest, q.get('page')) || shown(dest.pages)[0];
     r.page = page.id; r.item = page.items?.includes(q.get('item')) ? q.get('item') : null;
@@ -27,12 +28,13 @@ export function parse(search = '') {
 
 export function address(r) {
   const q = new URLSearchParams();
-  if (r.view && r.view !== 'today') q.set('view', r.view);
+  if (r.view && r.view !== 'today') q.set('view', r.view === 'map' && r.mode === 'village' ? 'rituals' : r.view);
   if (r.view === 'map') {
     if (SETTINGS.includes(r.setting)) q.set('setting', r.setting);
     if (r.page) q.set('place', r.page);
     if (r.item) q.set('deed', r.item);
-    if (r.list) q.set('layout', 'list');
+    if (r.mode === 'real') q.set('layout', 'real');
+    else if (r.mode === 'list' || (!r.mode && r.list)) q.set('layout', 'list');
   } else if (r.view === 'deeds') {
     if (r.page) q.set('place', r.page);
     if (r.item) q.set('deed', r.item);

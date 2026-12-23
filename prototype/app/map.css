@@ -1,0 +1,109 @@
+/* The map page. One place for all its styles: the older map rules in atlas.css, visit.css, map-journeys.css,
+   east-lake.css and styles.css leave when this arrives. Colours come from the app (visit.css); only the painted map adds its own. */
+@font-face { font-family: "Map Han"; src: url(frame/fonts/map-han.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Map Kana"; src: url(frame/fonts/map-kana.woff2) format("woff2"); font-display: swap; }
+.atlas-map {
+  --map-serif: "Frame Roman", "Frame Thai", "Frame Han", "Map Han", "Songti SC", "Noto Serif SC", STSong, serif;
+  --raised: var(--card); --soft: var(--muted); --hair: color-mix(in srgb, var(--gold) 26%, transparent); --press: #2a2019; --press-ink: #fdf4e3; --press-line: #c89a52; --shade: rgba(74, 48, 18, .16);
+  --land: #f2e7cf; --wash: #e6d6b4; --water: #bcd0ce; --line-water: #94b2b3; --line-shore: #54757b; --hill-top: #3f7f83; --hill-low: #b4c49a; --line-hill: #35544f; --tree: #55785a; --roof: #9a6a48; --line-roof: #58402f;
+  --edge: clamp(20px, 2.6vw, 44px); --card-wide: 352px;
+  position: relative; min-height: max(560px, calc(100dvh - var(--top) - var(--strip) - var(--dock))); overflow: hidden; color: var(--ink); background: var(--land); font-family: var(--map-serif); text-align: start;
+}
+.atlas-map:lang(ja) { --map-serif: "Frame Roman", "Frame Kana", "Map Kana", "Hiragino Mincho ProN", "Yu Mincho", serif; }
+body.dark .atlas-map {
+  --press: #2c231b; --shade: rgba(0, 0, 0, .45);
+  --land: #1a2224; --wash: #243033; --water: #10303b; --line-water: #1f4a57; --line-shore: #4a7f8c; --hill-top: #2f6a73; --hill-low: #21393a; --line-hill: #7fa9a8; --tree: #3c6257; --roof: #a8713f; --line-roof: #d9b98a;
+}
+.atlas-map :is(h3, p, ol) { margin: 0; padding: 0; } .atlas-map ol { list-style: none; } .atlas-map h3 { font-family: inherit; font-weight: 400; color: inherit; text-wrap: balance; }
+.atlas-map button { font: inherit; color: inherit; cursor: pointer; } .atlas-map [hidden] { display: none; }
+.atlas-map .small { font-size: .9375rem; color: var(--soft); }
+.atlas-map :focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 6px; }
+
+/* what fills the page: the painted map, the real map or the village */
+.chart, .chart .ink { position: absolute; inset: 0; width: 100%; height: 100%; }
+.on-map { position: absolute; transform: translate(-50%, -50%); pointer-events: none; color: var(--line-shore); letter-spacing: .22em; }
+.on-map.city { color: var(--soft); font-size: 1.25rem; } :is(:lang(zh), :lang(ja)) .on-map.river { writing-mode: vertical-rl; letter-spacing: .6em; }
+
+.pin, #geoMarkers button, .atlas-pin { position: absolute; display: flex; align-items: center; border: 0; background: none; min-height: 44px; padding: 0; white-space: nowrap; }
+.pin { gap: 4px; margin: -22px 0 0 -22px; } .pin i { width: 44px; height: 44px; display: grid; place-items: center; position: relative; flex: none; }
+.pin.flip { flex-direction: row-reverse; margin-left: 22px; transform: translateX(-100%); }
+.pin i::before, #geoMarkers button::before, .atlas-pin::before { content: ""; width: 14px; height: 14px; box-sizing: content-box; border-radius: 50%; background: var(--raised); border: 3px solid var(--gold); flex: none; }
+.pin span, #geoMarkers button span, .atlas-pin span { padding: 3px 13px 4px; border-radius: 999px; background: var(--raised); color: var(--ink); box-shadow: 0 2px 14px var(--shade); line-height: 1.5; }
+.pin[aria-pressed=true] i::before, #geoMarkers [aria-pressed=true]::before, .atlas-pin[aria-pressed=true]::before { background: var(--seal); border-color: var(--raised); box-shadow: 0 0 0 1.5px var(--seal); }
+.atlas-map :is(.pin, #geoMarkers button, .atlas-pin)[aria-pressed=true] span { background: var(--press); color: var(--press-ink); }
+.pin[aria-pressed=true] i::after { content: ""; position: absolute; inset: 0; border: 1.5px solid var(--seal); border-radius: 50%; opacity: 0; animation: pin-ring 3.6s ease-out infinite; }
+@keyframes pin-ring { 0% { transform: scale(.4); opacity: .8; } 70%, 100% { transform: scale(1.35); opacity: 0; } }
+
+/* the real map: its own streets and names, toned to sit with the paper */
+.water-frame { position: absolute; inset: 0; overflow: hidden; background: var(--water); }
+#waterTiles { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: crosshair; } #waterTiles img { position: absolute; width: 256px; height: 256px; max-width: none; pointer-events: none; filter: sepia(.24) hue-rotate(-14deg) saturate(.66); }
+body.dark #waterTiles img { filter: invert(.9) hue-rotate(180deg) saturate(.55) sepia(.12) brightness(.92); }
+#waterTiles:focus-visible::after { content: "+"; position: absolute; top: 50%; left: 50%; translate: -50% -50%; font-size: 2rem; line-height: 1; color: #2a2019; text-shadow: 0 0 3px #fff; }
+/* three neighbours: the lake speaks upward, the hill and the temple downward, so no name covers another */
+#geoMarkers button { flex-direction: column; gap: 5px; translate: -50% -14px; } #geoMarkers [data-marker=lake] { flex-direction: column-reverse; translate: -50% calc(-100% + 14px); }
+#waterPin { position: absolute; pointer-events: none; translate: -50% -50%; width: 14px; height: 14px; box-sizing: content-box; border: 3px solid var(--raised); border-radius: 50%; background: var(--seal); box-shadow: 0 0 0 1.5px var(--seal), 0 0 0 11px color-mix(in srgb, var(--seal) 18%, transparent); }
+.water-zoom { position: absolute; right: var(--edge); top: 94px; display: grid; border-radius: 999px; background: var(--raised); box-shadow: 0 2px 16px var(--shade); overflow: hidden; } .water-zoom button { width: 48px; height: 48px; border: 0; background: none; font-size: 1.4rem; line-height: 1; } .water-zoom button + button { border-top: 1px solid var(--hair); }
+.water-credit { position: absolute; right: 0; bottom: 0; padding: 2px 10px; font: 400 .8125rem/1.6 system-ui, sans-serif; color: #2a2019; background: #fffaf0e6; }
+.map-tools { position: absolute; left: calc(var(--edge) + var(--card-wide) + 24px); right: var(--edge); bottom: 42px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; pointer-events: none; } .map-tools > * { pointer-events: auto; }
+.water-tools { display: inline-flex; padding: 4px; border-radius: 999px; background: var(--raised); box-shadow: 0 2px 16px var(--shade); } .water-tools button { min-height: 44px; padding: 0 18px; border: 0; background: none; border-radius: 999px; }
+#waterHelp { padding: 5px 16px; border-radius: 22px; background: var(--raised); font-size: .9375rem; line-height: 1.45; max-width: 25rem; box-shadow: 0 2px 16px var(--shade); }
+.region-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-left: auto; } .region-line select { min-height: 44px; max-width: 100%; padding: 0 16px; border: 0; border-radius: 999px; font: inherit; font-size: .9375rem; color: var(--ink); background: var(--raised); box-shadow: 0 2px 16px var(--shade); }
+.region-line a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 18px; border-radius: 999px; background: var(--press); color: var(--press-ink); text-decoration: none; } .region-line small:empty { display: none; }
+.region-line small { max-width: 24rem; line-height: 1.45; padding: 5px 16px; border-radius: 22px; background: var(--raised); font-size: .9375rem; }
+
+/* data-paper: the painted map stands in for the real one, for Baidu visitors and when no tile loads */
+.atlas-map[data-paper] .water-frame, .atlas-map[data-paper=baidu] :is(.water-tools, #waterHelp) { display: none; } .atlas-map[data-paper] #embeddedOsmViewport { pointer-events: none; }
+@media (min-width: 941px) { [data-paper=baidu] .map-tools { bottom: auto; top: 88px; } [data-paper=baidu] .region-line { flex-direction: row-reverse; justify-content: flex-start; } [data-paper=baidu] .region-line small { flex: 0 1 auto; } }
+
+/* the village */
+.atlas-map[data-mode=village] { background: #cfd9cf; } #worldMapSurface > img { width: 100%; height: 100%; object-fit: cover; } body.dark #worldMapSurface > img { filter: brightness(.6) saturate(.8); }
+.atlas-pin { gap: 7px; translate: -14px -50%; min-width: 44px; left: 47%; top: 24%; } .atlas-pin[data-spot-id=toronto-crosswalk] { left: 80%; top: 30%; } .atlas-pin[data-spot-id=amazon-grove] { left: 46%; top: 66%; } .atlas-pin[data-spot-id=night-corridor] { left: 78%; top: 68%; } .atlas-pin[data-spot-id=reading-room] { left: 62%; top: 47%; }
+.atlas-map .layer-row { position: absolute; left: calc(var(--edge) + var(--card-wide) + 24px); right: var(--edge); bottom: 20px; display: flex; flex-wrap: wrap; gap: 8px; } .atlas-map .layer-row button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--raised); box-shadow: 0 2px 16px var(--shade); }
+
+/* three ways to look */
+.map-modes { position: absolute; z-index: 2; right: var(--edge); top: 22px; display: inline-flex; padding: 4px; border-radius: 999px; background: var(--raised); box-shadow: 0 2px 16px var(--shade); } .map-modes button { min-height: 44px; padding: 0 20px; border: 0; background: none; border-radius: 999px; white-space: nowrap; }
+.atlas-map :is(.map-modes, .water-tools, .layer-row) [aria-pressed=true] { background: var(--press); color: var(--press-ink); } body.dark .atlas-map :is(.map-modes, .water-tools, .layer-row) [aria-pressed=true], body.dark .atlas-map [aria-pressed=true] span { box-shadow: inset 0 0 0 1px var(--press-line); }
+.drawn { position: absolute; right: var(--edge); bottom: 16px; font-size: .875rem; color: var(--soft); background: var(--raised); border-radius: 99px; } .atlas-map .drawn { padding: 3px 14px; } .atlas-map:not([data-mode=painted]) .drawn { display: none; }
+
+/* the chosen place */
+.spot-detail { position: absolute; left: var(--edge); top: 22px; width: var(--card-wide); max-height: calc(100% - 44px); overflow: auto; background: var(--raised); border-radius: 14px; box-shadow: 0 14px 50px var(--shade); }
+.spot-detail .pic { height: 196px; -webkit-mask: linear-gradient(#000 60%, transparent); mask: linear-gradient(#000 60%, transparent); } .spot-detail .pic img { width: 100%; height: 100%; object-fit: cover; object-position: 78% 40%; }
+.about { padding: 2px 28px 24px; } #spotName { font-size: 2.25rem; line-height: 1.2; letter-spacing: .04em; overflow-wrap: anywhere; } #spotName.point { font-size: 1.5rem; letter-spacing: 0; } #spotText { margin: 14px 0 18px; line-height: 1.6; } .about > .small { margin-top: 14px; }
+.press { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 52px; padding: 8px 26px; border: 1px solid var(--press-line); border-radius: 999px; line-height: 1.3; }
+.atlas-map .press { background: var(--press); color: var(--press-ink); } .about .press { width: 100%; } .press::after { content: ""; flex: none; width: 17px; height: 11px; background: var(--press-line); -webkit-mask: var(--arrow) center/contain no-repeat; mask: var(--arrow) center/contain no-repeat; } .press:disabled { opacity: .5; cursor: default; }
+.atlas-map { --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 11' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 5.500h15m-4.500-4.500 4.500 4.500-4.500 4.500'/%3E%3C/svg%3E"); }
+
+/* the list */
+.atlas-map[data-mode=list] { background: var(--bg); overflow: visible; min-height: 0; } [data-mode=list] .spot-detail { display: none; } [data-mode=list] .map-modes { position: static; display: flex; width: fit-content; margin: 22px var(--edge) 0 auto; }
+.places { padding: 14px var(--edge) 72px; max-width: 1168px; margin: 0 auto; } .place-list { display: grid; gap: 40px; } .place-list li { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(24px, 4vw, 60px); align-items: center; }
+.place-list .pic { height: 270px; } .place-list img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 45%; border-radius: 14px; } .place-list h3 { font-size: 2rem; line-height: 1.25; } .place-list p:not(.small) { margin: 12px 0 18px; } .place-list .press { width: fit-content; min-width: 220px; }
+.farther { margin-top: 64px; padding-top: 36px; border-top: 1px solid var(--hair); } .farther h3 { font-size: 1.625rem; line-height: 1.3; } .farther > .small { max-width: 46rem; margin: 8px 0 18px; }
+.far { width: 100%; display: grid; grid-template-columns: 1.15fr 1fr; gap: 6px clamp(24px, 4vw, 60px); align-items: center; min-height: 84px; padding: 14px 34px 14px 0; border: 0; border-bottom: 1px solid var(--hair); background: none; text-align: start; position: relative; line-height: 1.5; } .far b { display: block; font-weight: 400; font-size: 1.25rem; } .far small { font-size: .9375rem; color: var(--soft); }
+.far::after { content: ""; position: absolute; right: 4px; top: calc(50% - 5px); width: 17px; height: 11px; background: var(--gold); -webkit-mask: var(--arrow) center/contain no-repeat; mask: var(--arrow) center/contain no-repeat; transition: translate .35s; } .far:hover::after { translate: 4px 0; }
+.village-row { display: flex; gap: 22px; } .village-row img { width: 168px; height: 84px; object-fit: cover; border-radius: 10px; }
+.ends { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 28px; margin-top: 20px; } .ends .text { min-height: 44px; padding: 0; border: 0; background: none; border-bottom: 1px solid var(--gold); } .journey-sources { display: flex; flex-wrap: wrap; gap: 0 22px; } .journey-sources a { min-height: 44px; display: inline-flex; align-items: center; color: var(--soft); font-size: .9375rem; }
+
+@media (max-width: 940px) {
+  .atlas-map { display: flex; flex-direction: column; min-height: 0; background: var(--bg); } #paintedMap, .water-frame, #worldMapSurface { position: relative; inset: auto; height: clamp(280px, 42vh, 420px); flex: none; overflow: hidden; }
+  /* under the map comes the place and its button, then the tools */
+  #embeddedOsmViewport:not([hidden]) { display: contents; } .atlas-map[data-mode=village] { background: var(--bg); }
+  .atlas-pin { flex-direction: column; gap: 4px; translate: -50% -14px; left: 26%; top: 30%; } .atlas-pin[data-spot-id=toronto-crosswalk] { left: 72%; top: 30%; } .atlas-pin[data-spot-id=reading-room] { left: 50%; top: 52%; } .atlas-pin[data-spot-id=amazon-grove] { left: 27%; top: 75%; } .atlas-pin[data-spot-id=night-corridor] { left: 73%; top: 75%; }
+  .on-map { display: none; } .pin span, #geoMarkers span, .atlas-pin span { font-size: .9375rem; }
+  .map-modes { right: 12px; top: 10px; } .map-modes button { padding: 0 15px; font-size: .9375rem; } [data-mode=list] .map-modes { margin: 14px var(--edge) 0; }
+  .water-zoom { right: auto; top: auto; left: 12px; bottom: 12px; display: flex; } .water-zoom button { width: 44px; height: 44px; } .water-zoom button + button { border-top: 0; border-left: 1px solid var(--hair); } .map-tools, .atlas-map .layer-row { position: static; order: 2; padding: 0 var(--edge) 24px; } .region-line { margin: 0; } #waterHelp { background: none; box-shadow: none; padding: 0; max-width: none; } .atlas-map #waterHelp { order: 3; flex-basis: 100%; } .region-line select, .water-tools, .atlas-map .layer-row button { box-shadow: inset 0 0 0 1px var(--hair); }
+  .drawn { position: static; order: 3; background: none; } .atlas-map .drawn { padding: 0 var(--edge) 24px; }
+  .spot-detail { position: static; order: 1; width: auto; max-height: none; border-radius: 0; box-shadow: none; background: none; } .spot-detail .pic { display: none; } .about { padding: 18px var(--edge) 20px; }
+  .places { padding: 18px var(--edge) 48px; } .place-list li { grid-template-columns: 1fr; gap: 14px; } .place-list .pic { height: 210px; } .place-list .press { width: 100%; } .far { grid-template-columns: 1fr; gap: 4px; } .far.village-row { gap: 18px; } .village-row img { width: 112px; height: 72px; }
+}
+@media (prefers-reduced-motion: reduce) { .atlas-map *, .atlas-map *::before, .atlas-map *::after { animation: none !important; transition: none !important; } }
+
+/* Shell sizing and the existing quiet seat. Shared deed filters are scoped above. */
+.atlas-map .sr { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
+/* No transition: with reduced motion every element gets a tiny one, and Safari would show the map narrow first. */
+body .app-shell main:has(> #screen-map.active) { transition:none !important; max-width:none; padding:0; width:100%; }
+body .app-shell #screen-map.active { display:block; margin:0; padding:0; }
+.atlas-map { --top:var(--frame-top-offset,var(--frame-top)); --strip:var(--frame-strip); --dock:var(--frame-dock); }
+.stillness { border:0; color:#2a2019; background:#f4e7d6 url(../assets/lake/arrival.webp) center / cover; text-align:center; width:100vw; height:100dvh; max-width:none; max-height:none; padding:12vh 1rem; margin:0; }
+.stillness h2 { font:500 clamp(2rem,5vw,5rem)/1.17 var(--serif); margin:0; }
+.stillness p { background:#fff6e8d9; padding:.7rem; width:fit-content; margin:1rem auto; border-radius:.6rem; }
+.stillness button { border:none; background:#2a2019; color:#fdf4e3; box-shadow:inset 0 0 0 1px #c89a52; border-radius:2rem; padding:.8rem 1.5rem; min-height:44px; }

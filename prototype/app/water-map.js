@@ -26,7 +26,10 @@ function createWaterMap(onChange) {
   const link = document.getElementById("baiduPlace");
   const frame = host.parentElement;
   const locale = () => I18N.locales.indexOf(normalizeLocale(state.language));
-  let listMode = false, setting = null;
+  let mode = "painted", setting = null;
+  const atlas = document.querySelector(".atlas-map");
+  const painted = document.getElementById("paintedMap");
+  const word = key => visitor.say(key);
   const matchesSetting = place => !setting || (setting === "water" ? place.kind === "lake" : place.id === setting);
   function setSetting(value) {
     setting = ["water","hill","temple"].includes(value) ? value : null;
@@ -34,42 +37,98 @@ function createWaterMap(onChange) {
       button.hidden = Boolean(setting) && (setting !== "water" || button.dataset.water !== "lake");
     }
     document.getElementById("mapModeGlobalBtn").hidden = Boolean(setting);
-    if (setting && (!choice?.place || !matchesSetting(choice.place))) select(places.find(matchesSetting),true);
+    const matchesChoice = choice?.place ? matchesSetting(choice.place) : setting === "water" && Boolean(choice);
+    if (setting && !matchesChoice) select(places.find(matchesSetting),true);
     else { label(); draw(); }
   }
   try { if (localStorage.getItem("foobow.region") === "cn") region.value = "cn"; } catch { /* Optional preference. */ }
   const mainland = () => region.value === "cn";
+  const positions = {lake:"822,392",hill:"908,556",temple:"462,476"};
   const markers = places.map(place => {
     const marker = document.createElement("button");
-    const item = document.createElement("button");
-    marker.type = item.type = "button";
+    marker.type = "button";
+    const markerName = document.createElement("span");
+    marker.append(markerName);
+    const paint = document.createElement("button");
+    paint.type = "button";
+    paint.className = "pin";
+    paint.dataset.paint = place.id;
+    paint.dataset.at = positions[place.id];
+    const paintName = document.createElement("span");
+    paint.append(document.createElement("i"),paintName);
+    painted.append(paint);
+    const item = document.createElement("li");
+    item.dataset.visit = place.id;
+    const pic = document.createElement("div");
+    pic.className = "pic";
     const img = document.createElement("img");
     img.alt = "";
     img.loading = "lazy";
     img.src = place.art;
-    const name = document.createElement("span");
-    const action = document.createElement("small");
-    item.append(img,name,action);
-    marker.dataset.marker = item.dataset.visit = place.id;
+    pic.append(img);
+    const about = document.createElement("div");
+    const name = document.createElement("h3");
+    const kind = document.createElement("p");
+    kind.className = "small";
+    const intro = document.createElement("p");
+    const action = document.createElement("button");
+    action.className = "press";
+    action.type = "button";
+    about.append(name,kind,intro,action);
+    item.append(pic,about);
+    marker.dataset.marker = place.id;
     marker.addEventListener("click", () => select(place,false));
-    item.addEventListener("click", () => select(place,true));
+    paint.addEventListener("click", () => select(place,false));
+    action.addEventListener("click", () => {
+      select(place,true);
+      openMapActivity(action);
+    });
     document.getElementById("geoMarkers").append(marker);
     document.querySelector(".place-list").append(item);
-    return {place,marker,item,name,action};
+    return {place,marker,markerName,paint,paintName,item,name,kind,intro,action};
   });
+  let fitPaint = () => {};
+  import("./ink-map.mjs").then(({mapArt}) => {
+    painted.querySelector(".ink-holder").innerHTML = mapArt();
+    const svg = painted.querySelector("svg");
+    // Fitting and label placement from samples/site-structure/src/pages.mjs wake().
+    fitPaint = () => {
+      const w = painted.clientWidth, h = painted.clientHeight;
+      if (!w || !h) return;
+      const box = w < 700 ? [396, 452 - 330 * h / w, 660, 660 * h / w] : w < 1100 ? [120, 60, 960, 640] : [0, 0, 1200, 760];
+      svg.setAttribute("viewBox",box.join(" "));
+      const k = Math.max(w / box[2], h / box[3]), x0 = box[0] + box[2] / 2 - w / k / 2, y0 = box[1] + box[3] / 2 - h / k / 2;
+      for (const el of painted.querySelectorAll("[data-at]")) {
+        const [x,y] = el.dataset.at.split(",").map(Number), left = (x-x0)*k;
+        el.style.left = left+"px";
+        el.style.top = (y-y0)*k+"px";
+        if (el.matches(".pin")) { el.classList.remove("flip"); el.classList.toggle("flip",left+el.offsetWidth>w); }
+      }
+    };
+    fitPaint();
+    new ResizeObserver(fitPaint).observe(painted);
+    document.fonts?.ready.then(fitPaint);
+  }).catch(() => { /* Place list and real-map controls remain available. */ });
   region.onchange = () => {
     try { localStorage.setItem("foobow.region", region.value); } catch { /* Keep working in memory. */ }
+    clearTiles();
+    // Baidu visitors see the painted map, where a free point has no place.
+    if (mainland() && !choice?.place) return select(places[0],true);
+    // Otherwise the provider never changes selection, view, or history.
+    label();
+    draw();
+  };
+
+  function clearTiles() {
     for (const tile of tiles.values()) tile.remove();
     tiles.clear();
-    frame.classList.remove("tiles-unavailable");
-    select(choice?.place || places[0],true);
-  };
+  }
 
   function select(place, recenter) {
     choice = {lat:place.lat, lng:place.lng, kind:place.kind, place};
     valid = true;
     message = null;
-    frame.hidden = mainland() || listMode;
+    label();
     if (recenter || !center) framePlaces(place);
     draw();
     onChange();
@@ -83,16 +142,18 @@ function createWaterMap(onChange) {
     y: (1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * size()
   });
   function framePlaces(place) {
-    // Keep the selected point central when there is room for both outer labels.
     const width = host.clientWidth;
-    zoom = width < 350 ? 10 : width < 655 ? 11 : 12;
+    const card = document.querySelector(".spot-detail");
+    const covered = width > 940 ? (card?.offsetWidth || 352) + 48 : 0;
+    const available = Math.max(1,width-covered);
+    zoom = available < 350 ? 10 : available < 655 ? 11 : 12;
     center = project(place.lat,place.lng);
     if (!width) return;
     const points = places.map(p => project(p.lat,p.lng).x);
-    const margin = width < 410 ? 54 : 96;
-    const left = Math.min(...points) + width/2 - margin;
-    const right = Math.max(...points) - width/2 + (width < 410 ? 49 : 78);
-    center.x = Math.max(right, Math.min(left, center.x));
+    const margin = available < 410 ? 76 : 96;
+    const left = Math.min(...points) + available/2 - margin;
+    const right = Math.max(...points) - available/2 + (available < 410 ? 49 : 78);
+    center.x = Math.max(right,Math.min(left,center.x)) - covered/2;
   }
   const coords = ({x,y}) => ({
     lat: Math.atan(Math.sinh(Math.PI * (1 - 2*y/size()))) * 180/Math.PI,
@@ -105,24 +166,28 @@ function createWaterMap(onChange) {
     const words = dictionary();
     const cn = mainland();
     const lang = locale();
-    for (const {place,marker,item,name,action} of markers) {
+    for (const {place,marker,markerName,paint,paintName,item,name,kind,intro,action} of markers) {
       item.hidden = !matchesSetting(place);
       marker.hidden = !matchesSetting(place);
-      marker.textContent = name.textContent = place.name[lang];
+      paint.hidden = !matchesSetting(place);
+      markerName.textContent = paintName.textContent = name.textContent = place.name[lang];
+      kind.textContent = placeKind(place);
+      intro.textContent = place.intro?.[lang] || keepsakes.text("invite");
       action.textContent = place.action[lang];
       marker.title = item.title = place.action[lang];
-      for (const b of [item,marker]) b.setAttribute("aria-pressed",String(valid && choice?.place === place));
+      for (const b of [action,marker,paint]) b.setAttribute("aria-pressed",String(valid && choice?.place === place));
     }
     region.setAttribute("aria-label",["Map region","地图区域","Région","Región","ภูมิภาค","地域"][lang]);
     region.options[0].textContent = ["World · OpenStreetMap","全球 · 开放街图","Monde · OpenStreetMap","Mundo · OpenStreetMap","ทั่วโลก · OpenStreetMap","世界 · OpenStreetMap"][lang];
     region.options[1].textContent = ["Mainland China · Baidu","中国大陆 · 百度地图","Chine · Baidu","China · Baidu","จีน · Baidu","中国本土 · 百度地図"][lang];
     document.getElementById("regionStatus").textContent = cn ? ["Baidu opens separately. Choose a place here to start.","百度地图在新窗口打开。选择地点即可开始。","Baidu s’ouvre dans une autre fenêtre.","Baidu se abre en otra ventana.","Baidu จะเปิดในหน้าต่างใหม่","百度地図は別の画面で開きます。"][lang] : "";
-    frame.hidden = help.hidden = cn || listMode;
-    frame.parentElement.classList.toggle("list-mode",frame.hidden);
-    document.querySelector(".water-tools").hidden = frame.hidden;
-    document.getElementById("mapModeOsmBtn").hidden = cn;
-    document.getElementById("placeListMode").setAttribute("aria-pressed",String(frame.hidden));
-    document.getElementById("mapModeOsmBtn").setAttribute("aria-pressed",String(!frame.hidden));
+    syncSurfaces();
+    document.getElementById("mapModeInkBtn").textContent = word("asMap");
+    document.getElementById("placeListMode").textContent = word("asList");
+    document.querySelector(".drawn").textContent = word("drawn");
+    painted.querySelector(".city").textContent = word("city");
+    painted.querySelector(".river").textContent = word("river");
+    fitPaint();
     link.hidden = !cn || !choice?.place;
     if (!link.hidden) {
       link.textContent = ["View on Baidu ↗","在百度地图查看 ↗","Voir sur Baidu ↗","Ver en Baidu ↗","ดูใน Baidu ↗","百度地図で見る ↗"][lang];
@@ -134,13 +199,32 @@ function createWaterMap(onChange) {
       button.setAttribute("aria-pressed", String(valid && button.dataset.water === choice?.kind));
     }
     if (!valid) return words.chooseWater;
-    if (choice.place) return choice.place.name[lang] + " · " + ["Wuhan","武汉","Wuhan","Wuhan","อู่ฮั่น","武漢"][lang];
-    const name = choice.kind ? words[choice.kind === "lake" ? "waterLake" : choice.kind === "river" ? "waterRiver" : "waterSea"] : words.chooseWater;
-    return name + " · " + choice.lat.toFixed(4) + "°, " + choice.lng.toFixed(4) + "°";
+    if (choice.place) return choice.place.name[lang];
+    if (choice.spot) return words["spot_name_" + state.selectedSpot.replaceAll("-","_")] || choice.spot.name;
+    return choice.lat.toFixed(4) + "°, " + choice.lng.toFixed(4) + "°";
+  }
+
+  function placeKind(place) {
+    return word("city") + " · " + word(place.id === "lake" ? "water" : place.id === "hill" ? "hills" : "temples");
+  }
+  function syncSurfaces() {
+    atlas.dataset.mode = mode;
+    const offline = mode === "real" && choice?.place && tiles.size > 0 && [...tiles.values()].every(tile => tile.hidden);
+    const paper = mode === "real" && (mainland() ? "baidu" : offline ? "offline" : null);
+    if (paper) atlas.dataset.paper = paper; else delete atlas.dataset.paper;
+    painted.hidden = mode !== "painted" && !paper;
+    frame.hidden = mode !== "real" || Boolean(paper);
+    document.getElementById("embeddedOsmViewport").hidden = mode !== "real";
+    document.getElementById("placeList").hidden = mode !== "list";
+    document.getElementById("worldMapSurface").hidden = mode !== "village";
+    document.getElementById("mapLayerRow").hidden = mode !== "village";
+    for (const [id,value] of [["mapModeInkBtn","painted"],["placeListMode","list"],["mapModeOsmBtn","real"]]) {
+      document.getElementById(id).setAttribute("aria-pressed",String(mode === value));
+    }
   }
 
   function draw() {
-    if (!center || mainland() || !host.clientWidth) return;
+    if (!center || mainland() || mode !== "real" || !host.clientWidth) return;
     const left = center.x - host.clientWidth/2;
     const top = center.y - host.clientHeight/2;
     const n = 2 ** zoom;
@@ -160,11 +244,11 @@ function createWaterMap(onChange) {
           tile.onerror = () => {
             if (!tile.isConnected) return;
             tile.hidden = true;
-            updateAvailability();
+            syncSurfaces();
             message = "waterOffline";
             label();
           };
-          tile.onload = () => { if (tile.isConnected) updateAvailability(); };
+          tile.onload = () => { if (tile.isConnected) syncSurfaces(); };
           tile.src = url.replace("{z}",zoom).replace("{x}",wrap(x,n)).replace("{y}",y);
           host.append(tile);
           tiles.set(key,tile);
@@ -177,7 +261,7 @@ function createWaterMap(onChange) {
       tile.remove();
       tiles.delete(key);
     }
-    updateAvailability();
+    syncSurfaces();
     for (const {marker,place} of markers) {
       const pt = project(place.lat,place.lng);
       const x = wrap(pt.x-center.x+size()/2,size())-size()/2+host.clientWidth/2;
@@ -192,21 +276,16 @@ function createWaterMap(onChange) {
     pin.hidden = Boolean(choice.place) || !valid || Math.abs(dx)>host.clientWidth/2 || Math.abs(point.y-center.y)>host.clientHeight/2;
   }
 
-  function updateAvailability() {
-    frame.classList.toggle("tiles-unavailable", tiles.size > 0 && [...tiles.values()].every(tile => tile.hidden));
-  }
-
   function visit(kind, spot) {
-    if (kind !== "places") listMode = false;
-    if (kind === "places" || (mainland() && !spot)) return select(places[0],true);
+    if (kind === "places") return select(places[0],true);
     const [lat,lng,z] = spot ? [spot.lat, spot.lng, spot.zoom || 13] : presets[kind];
     zoom = z;
     center = project(lat,lng);
     choice = { lat, lng, kind, spot };
     valid = true;
     message = null;
-    draw();
     label();
+    draw();
     onChange();
   }
   function move(dx,dy) {
@@ -222,7 +301,7 @@ function createWaterMap(onChange) {
     label();
   }
   function choose(x,y) {
-    if (setting && setting !== "water") return;
+    if (mainland() || mode !== "real" || (setting && setting !== "water")) return;
     const tile = [...tiles.values()].find(img => !img.hidden && img.naturalWidth &&
       x>=img.offsetLeft && x<img.offsetLeft+256 && y>=img.offsetTop && y<img.offsetTop+256);
     message = "waterOffline";
@@ -279,14 +358,25 @@ function createWaterMap(onChange) {
   document.getElementById("waterPlus").onclick = () => scale(1);
   document.getElementById("waterMinus").onclick = () => scale(-1);
   for (const button of document.querySelectorAll("[data-water]")) button.onclick = () => visit(button.dataset.water);
-  new ResizeObserver(draw).observe(host);
-  function setList(active) {
-    listMode = active;
+  let framedWidth;
+  new ResizeObserver(() => {
+    // A phone changes only the height when its address bar hides: keep the visitor's own view then.
+    if (mode === "real" && choice?.place && host.clientWidth && host.clientWidth !== framedWidth) framePlaces(choice.place);
+    framedWidth = host.clientWidth || framedWidth;
+    draw();
+  }).observe(host);
+  function setMode(value) {
+    mode = ["painted","list","real","village"].includes(value) ? value : "painted";
+    // After a lost connection, opening the real map asks for its tiles again.
+    if (tiles.size && [...tiles.values()].every(tile => tile.hidden)) {
+      clearTiles();
+      if (message === "waterOffline") message = null;
+    }
     label();
-    if (!active && choice?.place && !mainland()) framePlaces(choice.place);
+    if (mode === "real" && choice?.place && !mainland()) framePlaces(choice.place);
     draw();
   }
-  return {visit, label, setList, setSetting, matchesSetting, findPlace:id=>places.find(place=>place.id===id),
-    choosePlace:place=>select(place,true), get listMode(){ return listMode || mainland(); },
+  return {visit, label, placeKind, setMode, setList:active=>setMode(active ? "list" : "real"), setSetting, matchesSetting, findPlace:id=>places.find(place=>place.id===id),
+    choosePlace:place=>select(place,true), get mode(){ return mode; }, get listMode(){ return mode === "list"; },
     get valid() { return valid; }, get selection() { return choice; }};
 }

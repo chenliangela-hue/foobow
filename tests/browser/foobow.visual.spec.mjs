@@ -117,7 +117,8 @@ async function frameMapPanel(page, selector) {
 
 test("real-world journey picker visual baseline", async ({ page }) => {
   await page.locator('.bottom-nav .nav-item[data-target="map"]').click();
-  await expect(await frameMapPanel(page, ".world-journeys")).toHaveScreenshot("map-world-journeys.png", {
+  await page.locator("#placeListMode").click();
+  await expect(await frameMapPanel(page, ".farther")).toHaveScreenshot("map-world-journeys.png", {
     animations: "disabled",
     maxDiffPixelRatio: 0.006
   });
@@ -125,6 +126,7 @@ test("real-world journey picker visual baseline", async ({ page }) => {
 
 test("deed map visual baseline", async ({ page }) => {
   await page.locator(".nav-item[data-target=map]").click();
+  await page.locator("#placeListMode").click();
   await page.locator("#mapModeGlobalBtn").click();
   await expect(await frameMapPanel(page, ".atlas-map")).toHaveScreenshot("deed-map.png", {
     animations: "disabled", maxDiffPixelRatio: 0.006

@@ -51,7 +51,7 @@ test('restoring legacy lake links replaces once, never assigns or writes history
     const places = { lake: { id: 'lake', deed: 'release-fish' }, hill: { id: 'hill', deed: 'plant-tree' },
       sea: { id: 'sea', deed: 'release-fish' } };
     const elements = new Map();
-    const click = app.match(/document.getElementById\("spotActionBtn"\).addEventListener\("click", \(\) => {([^]*?)\n}\);/)[1];
+    const click = app.match(/function openMapActivity\([^]*?\n}/)[0] + "\nopenMapActivity();";
     context.location.search = '?' + params;
     context.location.href = 'https://example.test/app/?' + params;
     Object.assign(context, { URL, destinations: [], waterMode: true, deedOrigin: null,
@@ -81,7 +81,7 @@ test('restoring legacy lake links replaces once, never assigns or writes history
 });
 test('lake button and album revisit use the shared route; other buttons keep the old flow', () => {
   const { context, assigned } = routing('fr');
-  const click = app.match(/document.getElementById\("spotActionBtn"\).addEventListener\("click", \(\) => {([^]*?)\n}\);/)[1];
+  const click = app.match(/function openMapActivity\([^]*?\n}/)[0] + "\nopenMapActivity();";
   const opened = [];
   Object.assign(context, { data: { spots: { 'east-lake': { deedId: 'release-fish' } } }, waterMode: true,
     waterMap: { valid: true, selection: { place: { id: 'lake' } } },

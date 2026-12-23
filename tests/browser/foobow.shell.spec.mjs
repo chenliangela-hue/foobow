@@ -15,7 +15,7 @@ test('the landscape and app share five destinations, a reachable player and priv
     await expect(page.locator('#topNav button')).toHaveText(labels);
     await expect(page.locator('#lakeSong')).toBeVisible();
     await page.locator('#lakeSong').click();
-    await page.locator('[data-visit=hill]').click();
+    await page.locator('[data-paint=hill]').click();
     await page.locator('[data-target=wishes]').first().press('Enter');
     await expect(page).toHaveURL(/view=wishes/);
     await page.locator('#privateWish').fill('a-private-moment');
@@ -41,8 +41,13 @@ test('place list, real map and browser history use the same selected record',asy
     await expect(page.locator('#spotName')).toContainText('Guiyuan');
     await page.locator('#placeListMode').click();
     await expect(page.locator('.water-frame')).toBeHidden();
-    await expect(page.locator('[data-visit=temple]')).toHaveAttribute('aria-pressed','true');
-    await page.locator('[data-visit=lake]').press('Enter');
+    await expect(page.locator('[data-visit=temple] button')).toHaveAttribute('aria-pressed','true');
+    await page.locator('[data-visit=temple] button').press('Enter');
+    await expect(page.locator('.stillness')).toBeVisible();
+    await page.locator('.stillness button').click();
+    await expect(page.locator('[data-visit=temple] button')).toBeFocused();
+    await page.locator('#mapModeInkBtn').click();
+    await page.locator('[data-paint=lake]').press('Enter');
     await expect(page.locator('#spotName')).toContainText('East Lake');
     await page.locator('#mapModeOsmBtn').click();
     await expect(page.locator('[data-marker=lake]')).toHaveAttribute('aria-pressed','true');
@@ -51,13 +56,13 @@ test('place list, real map and browser history use the same selected record',asy
     await expect(page.locator('#whereFish')).toContainText('Kohaku');
     await page.goBack();
     await expect(page.locator('#spotActionBtn')).toBeVisible();
-    await expect(page.locator('[data-visit=lake]')).toHaveAttribute('aria-pressed','true');
+    await expect(page.locator('[data-paint=lake]')).toHaveAttribute('aria-pressed','true');
     await page.goForward();
     await expect(page.locator('#whereFish')).toContainText('Kohaku');
     await page.reload();
     await expect(page.locator('#whereFish')).toContainText('Kohaku');
     await page.locator('#back').click();
-    await expect(page.locator('[data-visit=lake]')).toHaveAttribute('aria-pressed','true');
+    await expect(page.locator('[data-paint=lake]')).toHaveAttribute('aria-pressed','true');
   });
 });
 

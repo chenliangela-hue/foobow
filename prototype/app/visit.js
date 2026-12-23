@@ -56,8 +56,7 @@ const visitor = (() => {
     }
     title(document.querySelector(".screen.active").id.slice(7));
     el("homeExplore").textContent = t("explore");
-    el("mapModeGlobalBtn").textContent = t("village");
-    el("placeListMode").textContent = t("list");
+    el("mapModeGlobalBtn").querySelector("b").textContent = t("village");
     el("preferencesTitle").textContent = t("display");
     el("modeLabel").textContent = t("mode");
     el("profileTheme").setAttribute("aria-label",t("mode"));
@@ -88,11 +87,11 @@ const visitor = (() => {
       const same = current?.view === target;
       next = {view:target, page:same ? current.page : null, item:null};
       if (target === "map") {
-        next.setting = same ? current.setting : null;
-        next.page = waterMode && waterMap.valid ? waterMap.selection?.place?.id || null : null;
-        next.list = waterMode && waterMap.listMode;
-        // Preserve the existing village address under All.
-        if (!waterMode) next.view = "rituals";
+        next.setting = current?.view === "map" ? current.setting : null;
+        next.mode = waterMap.mode;
+        next.list = next.mode === "list";
+        // All four surfaces keep the same public place and setting.
+        next.page = waterMap.valid ? waterMap.selection?.place?.id || null : null;
       } else if (target === "deeds") {
         next.page = deedOrigin?.water?.place?.id || null;
         next.item = state.selectedDeed;
@@ -142,7 +141,7 @@ const visitor = (() => {
       if (requestedLocale === "zh" || I18N.locales.includes(requestedLocale)) state.language = normalizeLocale(requestedLocale);
     }
     const returning = el("screen-deeds").classList.contains("active");
-    const place = waterMap.findPlace(params.get("place"));
+    const place = waterMap.findPlace(view === "water" ? "lake" : params.get("place"));
     if (view === "deeds" && place?.deed && place.deed === params.get("deed")) {
       const address = koiReleaseAddress(place.id);
       if (address) {
@@ -158,12 +157,9 @@ const visitor = (() => {
       else navigateTo("deeds");
     } else if (["map","water","rituals"].includes(view)) {
       navigateTo("map");
-      showWaters(view !== "rituals",null,view === "water" ? "lake" : "places");
+      showWaters(view !== "rituals",null,"places",current.mode);
       waterMap.setSetting(current.setting);
-      if (view === "map") {
-        waterMap.setList(params.get("layout") === "list");
-        if (place && waterMap.matchesSetting(place) && place !== waterMap.selection?.place) waterMap.choosePlace(place);
-      }
+      if (place && waterMap.matchesSetting(place) && place !== waterMap.selection?.place) waterMap.choosePlace(place);
       // A filter can select a different public place while recording is disabled.
       // Correct this entry, keeping the previous destination one Back away.
       if (current.setting && waterMap.selection?.place && current.page !== waterMap.selection.place.id) {
@@ -222,5 +218,5 @@ const visitor = (() => {
   }
   restore(true);
 
-  return {start,render,record,title,restore, get current(){ return current; }};
+  return {start,render,record,title,restore, say:key=>model?.words.say(key,normalizeLocale(state.language)) || "", get current(){ return current; }};
 })();

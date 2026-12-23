@@ -34,6 +34,12 @@ const GROUPS = {
   account: ['我的账号', 'My account', 'Mon compte', 'Mi cuenta', 'บัญชีของฉัน', 'アカウント']
 };
 export const WORDS = {
+  asMap: ['地图', 'Map', 'Carte', 'Mapa', 'แผนที่', '地図'],
+  asList: ['地点列表', 'Places', 'Lieux', 'Lugares', 'สถานที่', '場所一覧'],
+  virtual: ['虚拟体验', 'A virtual visit', 'Visite virtuelle', 'Visita virtual', 'การเยือนเสมือนจริง', 'バーチャル体験'],
+  drawn: ['手绘示意图，非实际比例', 'Drawn by hand, not to scale', 'Dessin à la main, sans échelle', 'Dibujo a mano, sin escala', 'ภาพวาดด้วยมือ ไม่ตรงมาตราส่วน', '手描きの図。縮尺は実際と異なります'],
+  river: ['长江', 'Yangtze', 'Yangtsé', 'Yangtsé', 'แม่น้ำแยงซี', '長江'],
+  city: ['武汉', 'Wuhan', 'Wuhan', 'Wuhan', 'อู่ฮั่น', '武漢'],
   homeTitle: ['心安处，自有山水', 'A moment by the lake', 'Un moment au bord du lac', 'Un momento junto al lago', 'ช่วงเวลาริมทะเลสาบ', '心安らぐ、湖のほとり'],
   homeLine: ['听一段水声，或去远方做一件小善事。', 'Listen awhile, or find a place to do something kind.', 'Écoutez un instant, ou trouvez où faire un geste bienveillant.', 'Escucha un rato o busca un lugar para hacer algo amable.', 'ฟังเสียงน้ำสักครู่ หรือหาที่ทำสิ่งดี ๆ', 'しばし水音を聴く。どこかで小さな善いことをする。'],
   explore: ['探索善行地图', 'Explore the map', 'Explorer la carte', 'Explorar el mapa', 'สำรวจแผนที่', '地図を開く'],

@@ -9,7 +9,7 @@ test.beforeEach(async ({page}) => {
 
 async function shore(page, base) {
   await page.goto(base + '/app/?view=map&lang=en');
-  await page.locator('[data-visit=lake]').click();
+  await page.locator('[data-paint=lake]').click();
   await page.locator('#spotActionBtn').click();
   await expect(page).toHaveURL(/\/play\/koi-release\/\?lang=en&from=/);
   await phase(page, 'arrive');
@@ -25,7 +25,7 @@ test('a legacy lake address replaces its history entry without a Back loop', asy
     await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
     await page.goBack();
     await expect(page).toHaveURL(/\/app\/\?view=map&place=temple&lang=ja$/);
-    await expect(page.locator('[data-visit=temple]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-paint=temple]')).toHaveAttribute('aria-pressed', 'true');
     await page.goForward();
     await expect(page).toHaveURL(/\/play\/koi-release\/\?lang=ja&from=/);
   });
@@ -48,7 +48,7 @@ test('the landing landscape can be pinned without sound or an early 3D download'
     expect(requests.some(url => url.includes('/three/'))).toBe(false);
     await page.locator('#quietMomentsCta').click();
     await expect(page.locator('body')).toHaveClass(/dark/);
-    await expect(page.locator('[data-visit=lake]')).toHaveAttribute('aria-pressed','true');
+    await expect(page.locator('[data-paint=lake]')).toHaveAttribute('aria-pressed','true');
   });
 });
 
@@ -109,7 +109,7 @@ test('one virtual guest encounter, optional swim, local only, revisit and remove
     expect(visit).toEqual({place:'lake',fish:'kohaku',activity:'release-fish',version:1,date:expect.stringMatching(/^\d{4}-\d\d-\d\d$/)});
     await expect(page.locator('#keep')).toBeDisabled();
     await page.locator('#map').click();
-    await expect(page.locator('[data-visit=lake]')).toHaveAttribute('aria-pressed','true');
+    await expect(page.locator('[data-paint=lake]')).toHaveAttribute('aria-pressed','true');
     await page.goto(base + '/app/?view=profile&lang=en');
     await expect(page.locator('#visits')).toContainText('Kohaku');
     await page.locator('[data-revisit]').click();
@@ -255,9 +255,9 @@ test('mainland preference survives reload, list and Baidu search agree without t
   page.on('request',r=>{if(r.url().includes('tile.openstreetmap.org'))tiles.push(r.url())});
   await page.addInitScript(()=>localStorage.setItem('foobow.region','cn'));
   await withStaticServer(async base=>{
-    await page.goto(base+'/app/?view=map&lang=zh-Hans');
+    await page.goto(base+'/app/?view=map&layout=real&lang=zh-Hans');
     for (const [key,name] of [['hill','磨山'],['temple','归元寺'],['lake','东湖']]) {
-      await page.locator('[data-visit='+key+']').press('Enter');
+      await page.locator('[data-paint='+key+']').press('Enter');
       const dest=new URL(await page.locator('#baiduPlace').getAttribute('href'));
       expect(dest.origin).toBe('https://map.baidu.com');
       expect(decodeURIComponent(dest.pathname)).toBe('/search/武汉'+name);
@@ -266,5 +266,16 @@ test('mainland preference survives reload, list and Baidu search agree without t
     }
     expect(tiles).toHaveLength(0);
     await expect(page.locator('.water-frame')).toBeHidden();
+    const address=page.url();
+    await page.reload();
+    await expect(page.locator('.atlas-map')).toHaveAttribute('data-mode','real');
+    await expect(page.locator('.atlas-map')).toHaveAttribute('data-paper','baidu');
+    await expect(page.locator('#mapModeOsmBtn')).toBeVisible();
+    expect(tiles).toHaveLength(0);
+    expect(page.url()).toBe(address);
+    await page.selectOption('#region','world');
+    await expect(page.locator('.atlas-map')).toHaveAttribute('data-mode','real');
+    expect(page.url()).toBe(address);
+    await expect.poll(()=>tiles.length).toBeGreaterThan(0);
   });
 });
