@@ -3,7 +3,6 @@ function createWishes() {
   const root = document.getElementById("screen-wishes");
   const field = root.querySelector("textarea");
   const reply = root.querySelector("output");
-  const options = root.querySelector(".wish-options");
   const titles = ["Wishes","心愿","Vœux","Deseos","อธิษฐาน","願い"];
   const copy = {
     "zh-Hans": {
@@ -138,7 +137,6 @@ function createWishes() {
     if (selected !== index) clear();
     selected = index;
     const strings = copy[language];
-    [...options.children].forEach((b,i)=>b.setAttribute("aria-pressed", String(i === index)));
     label.textContent = strings.topics[selected];
     read.textContent = index === 3 ? strings.draw : strings.read;
   }
@@ -150,13 +148,6 @@ function createWishes() {
     root.querySelector("p").textContent = strings.intro;
     root.querySelector("small").textContent = strings.privacy;
     root.querySelector("#clearWish").textContent = strings.clear;
-    options.replaceChildren(...strings.topics.map((topic,i)=>{
-      const b = document.createElement("button");
-      b.type = "button";
-      b.textContent = topic;
-      b.onclick = () => select(i);
-      return b;
-    }));
     select(selected);
     showMessage();
   }
@@ -166,5 +157,5 @@ function createWishes() {
   };
   root.querySelector("#clearWish").onclick = () => { clear(); field.focus(); };
   window.addEventListener("pagehide",clear);
-  return { render, clear };
+  return { render, clear, show:select };
 }

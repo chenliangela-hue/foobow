@@ -595,7 +595,7 @@ function renderSelectedDeed() {
   const deed = data.deeds.find(item => item.id === state.selectedDeed);
   if (!deed) return;
   if (document.getElementById("screen-deeds").classList.contains("active") &&
-      new URLSearchParams(location.search).get("view") === "deeds") visitor.record("deeds",true);
+      visitor.current?.view === "deeds") visitor.record("deeds",true);
   document.querySelectorAll("#deedList .deed-item").forEach((item) => {
     const chosen = item.dataset.deedId === deed.id;
     item.classList.toggle("selected", chosen);
@@ -2357,10 +2357,8 @@ function renderAll() {
   document.body.classList.toggle("dark", state.theme === "dark");
   refreshBackdrop();
   document.body.classList.toggle("senior-mode", Boolean(state.settings.seniorMode));
-  document.getElementById("seniorToggle").setAttribute("aria-pressed", String(Boolean(state.settings.seniorMode)));
   applyTranslations();
   wishes.render(normalizeLocale(state.language));
-  visitor.render();
   keepsakes.render();
   renderDailyThought();
   renderAlmanac();
@@ -2388,6 +2386,7 @@ function renderAll() {
   document.getElementById("journalEntry").value = state.journal;
   renderInvitation();
   renderCheckin();
+  visitor.render();
 }
 
 function navigateTo(target) {
@@ -2411,49 +2410,6 @@ function navigateTo(target) {
   visitor.record(target);
   refreshBackdrop();
 }
-
-document.querySelectorAll(".nav-item").forEach((button) => {
-  button.addEventListener("click", () => {
-    navigateTo(button.dataset.target);
-    if (button.dataset.target === "map" && !waterMap.selection) openAtlas();
-    window.scrollTo({ top: 0, behavior: "instant" });
-  });
-});
-
-// Profile menu (top-right): opens on click, closes on outside click or Escape.
-(function setupProfileMenu() {
-  const trigger = document.getElementById("profileMenuButton");
-  const dropdown = document.getElementById("profileDropdown");
-  if (!trigger || !dropdown) return;
-
-  function setOpen(open) {
-    dropdown.hidden = !open;
-    trigger.setAttribute("aria-expanded", String(open));
-  }
-
-  trigger.addEventListener("click", (event) => {
-    event.stopPropagation();
-    setOpen(dropdown.hidden);
-  });
-
-  document.addEventListener("click", (event) => {
-    if (!dropdown.hidden && !dropdown.contains(event.target) && event.target !== trigger) {
-      setOpen(false);
-    }
-  });
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") setOpen(false);
-  });
-
-  const openProfile = document.getElementById("openProfileMenuItem");
-  if (openProfile) {
-    openProfile.addEventListener("click", () => {
-      navigateTo("profile");
-      setOpen(false);
-    });
-  }
-})();
 
 document.querySelectorAll(".atlas-pin").forEach((pin) => {
   pin.addEventListener("click", () => renderSpot(pin.dataset.spotId));
@@ -2586,19 +2542,6 @@ document.getElementById("blessingForm").addEventListener("submit", (event) => {
   updateKarma(2, submitBtn);
   saveState();
   renderBlessings();
-});
-
-document.getElementById("themeToggle").addEventListener("click", () => {
-  state.theme = state.theme === "dark" ? "light" : "dark";
-  lakeAppearance.save({ ...lakeAppearance.choice, mode:state.theme });
-  saveState();
-  renderAll();
-});
-
-document.getElementById("seniorToggle").addEventListener("click", () => {
-  state.settings.seniorMode = !state.settings.seniorMode;
-  saveState();
-  renderAll();
 });
 
 document.getElementById("soundscapeToggle").addEventListener("click", () => {
@@ -3009,7 +2952,7 @@ function setupSanskritPlayer() {
   }
   const miniTrackBtn = document.getElementById("miniPlayerTrackBtn");
   const miniOpenFullBtn = document.getElementById("miniOpenFullBtn");
-  const openHeaderBtn = document.getElementById("openChantsHeaderBtn");
+  const openHeaderBtn = document.getElementById("albumChants");
   const chantsDialog = document.getElementById("chantsDialog");
 
   const openChantsModal = () => {
@@ -3452,11 +3395,6 @@ function renderProfileAccount(user) {
   const profileAvatar = document.getElementById("profileAvatar");
   const profileTitle = document.getElementById("profile-title");
   const profileEmail = document.getElementById("profileUserEmail");
-  const topNavAvatar = document.getElementById("topNavAvatar");
-  const dropdownAvatar = document.getElementById("dropdownAvatar");
-  const dropdownUserName = document.getElementById("dropdownUserName");
-  const dropdownSignOutBtn = document.getElementById("dropdownSignOutBtn");
-  const dropdownAccountNote = document.getElementById("dropdownAccountNote");
 
   if (!isGuest) {
     if (statusLabel) {
@@ -3476,13 +3414,6 @@ function renderProfileAccount(user) {
     if (profileTitle) profileTitle.textContent = currentUser.name || "Quiet Helper";
     if (profileEmail) profileEmail.textContent = currentUser.email || dict.profileCopy || "Cloud synced. Merit safely preserved.";
 
-    if (topNavAvatar) topNavAvatar.textContent = currentUser.avatar || "A";
-    if (dropdownAvatar) dropdownAvatar.textContent = currentUser.avatar || "A";
-    if (dropdownUserName) dropdownUserName.textContent = currentUser.name || "Your merit";
-    if (dropdownSignOutBtn) dropdownSignOutBtn.hidden = false;
-    if (dropdownAccountNote) {
-      dropdownAccountNote.textContent = dict.accountSyncSuccess || "Merit and rituals synced with cloud.";
-    }
   } else {
     if (statusLabel) statusLabel.textContent = dict.accountGuestBadge || "Local Guest Mode";
     if (statusPill) statusPill.classList.add("guest");
@@ -3494,13 +3425,6 @@ function renderProfileAccount(user) {
     if (profileTitle) profileTitle.textContent = ["Quiet Helper","访客","Visiteur","Visitante","ผู้เยี่ยมชม","ゲスト"][I18N.locales.indexOf(normalizeLocale(state.language))];
     if (profileEmail) profileEmail.textContent = dict.profileCopy || "You’re browsing as a guest.";
 
-    if (topNavAvatar) topNavAvatar.textContent = "F";
-    if (dropdownAvatar) dropdownAvatar.textContent = "F";
-    if (dropdownUserName) dropdownUserName.textContent = dict.profileMenuTitle || "Your merit";
-    if (dropdownSignOutBtn) dropdownSignOutBtn.hidden = true;
-    if (dropdownAccountNote) {
-      dropdownAccountNote.textContent = dict.profileMenuNote || "Sign in for a synced account in the Foobow mobile app.";
-    }
   }
 }
 
@@ -3569,16 +3493,6 @@ function setupAccountAuth() {
     signOutBtn.addEventListener("click", async () => {
       await auth.signOut();
       playZenChime();
-    });
-  }
-
-  const dropdownSignOutBtn = document.getElementById("dropdownSignOutBtn");
-  if (dropdownSignOutBtn) {
-    dropdownSignOutBtn.addEventListener("click", async () => {
-      await auth.signOut();
-      playZenChime();
-      const dropdown = document.getElementById("profileDropdown");
-      if (dropdown) dropdown.hidden = true;
     });
   }
 
@@ -3719,7 +3633,6 @@ function setupSkyLanterns() {
 }
 
 // Retired gallery deep links now open the map.
-const initialView = new URLSearchParams(window.location.search);
 state.theme = lakeAppearance.resolve().light;
 lakeAppearance.system.addEventListener("change", () => {
   if (lakeAppearance.choice.mode === "system") {
@@ -3732,15 +3645,6 @@ try {
   const preferred = localStorage.getItem("foobow.locale.v1");
   if (I18N.locales.includes(preferred)) state.language = preferred;
 } catch { /* Use the in-memory preference. */ }
-if (initialView.get("view") === "deeds") {
-  const requested = data.deeds.find(deed => deed.id === initialView.get("deed"));
-  if (requested) {
-    state.activeCategory = requested.categoryKey;
-    state.selectedDeed = requested.id;
-  }
-}
-const requestedLocale = initialView.get("lang");
-if (requestedLocale === "zh" || I18N.locales.includes(requestedLocale)) state.language = normalizeLocale(requestedLocale);
 
 setupBlessings();
 setupLocationJourneys();
@@ -3753,7 +3657,6 @@ setupWaterRipples();
 setupAccountAuth();
 setupRedesignInteractions();
 setupSkyLanterns();
-visitor.start();
 
 setupBackdrop();
 

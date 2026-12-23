@@ -1,0 +1,84 @@
+// The whole site in one list. Menus, sub-menus, the contents page, addresses and back links
+// are all built from it. To add a page or a game, add an entry here and its names in words.mjs.
+// Waiting entries are reserved and never exposed in visitor menus.
+
+export const GAMES = {
+  koi: { folder: '../koi-release/', place: 'lake' }
+};
+
+const waiting = (id, more = {}) => ({ id, kind: 'slot', status: 'waiting', ...more });
+
+export const SITE = [
+  { id: 'today', menu: 'none', art: 'dawn', pages: [] },
+
+  { id: 'map', menu: 'map', art: 'arrival', pages: [
+    { id: 'lake', kind: 'place', status: 'ready', setting: 'water', at: [822, 392], art: 'arrival', pages: [
+      { id: 'koi', kind: 'game', game: 'koi', status: 'ready' },
+      waiting('lotus', { art: 'dawn' }),
+      waiting('listen', { art: 'underwater' })
+    ] },
+    { id: 'hill', kind: 'place', status: 'ready', setting: 'hill', at: [908, 556], art: 'stream', pages: [
+      waiting('tree', { art: 'stream', thing: 'sapling' })
+    ] },
+    { id: 'temple', kind: 'place', status: 'ready', setting: 'temple', at: [462, 476], art: 'dawn', pages: [
+      waiting('cushion', { art: 'rain-room', thing: 'incense' })
+    ] }
+  ] },
+
+  { id: 'wishes', menu: 'side', art: 'rain-room', pages: [
+    { id: 'bless', group: 'heart', kind: 'practice', status: 'ready', topic: 0, scene: 'lamp' },
+    { id: 'kindness', group: 'heart', kind: 'practice', status: 'ready', topic: 1, scene: 'slip' },
+    waiting('card', { group: 'heart', art: 'desk' }),
+    { id: 'almanac', group: 'reflect', kind: 'practice', status: 'ready', topic: 2, scene: 'slip' },
+    { id: 'lot', group: 'reflect', kind: 'practice', status: 'ready', topic: 3, scene: 'slip', draws: [3, 8, 9] },
+    { id: 'dream', group: 'reflect', kind: 'practice', status: 'ready', topic: 5, scene: 'slip' },
+    { id: 'bazi', group: 'reflect', kind: 'practice', status: 'ready', topic: 4, scene: 'slip' },
+    { id: 'names', group: 'reflect', kind: 'practice', status: 'ready', topic: 6, scene: 'slip' },
+    { id: 'symbols', group: 'reflect', kind: 'practice', status: 'ready', topic: 7, scene: 'slip' },
+    waiting('muyu', { group: 'quiet', art: 'rain-room', thing: 'muyu' }),
+    waiting('incense', { group: 'quiet', art: 'rain-room', thing: 'incense' }),
+    waiting('breath', { group: 'quiet', art: 'blue-hour', thing: 'breath' }),
+    waiting('pebbles', { group: 'quiet', art: 'creek', thing: 'pebbles' }),
+    waiting('wheel', { group: 'quiet', art: 'blue-hour', thing: 'wheel' }),
+    waiting('lantern', { group: 'quiet', art: 'blue-hour', thing: 'lamp' })
+  ] },
+
+  { id: 'community', menu: 'tabs', art: 'village', pages: [
+    { id: 'stories', kind: 'stories', status: 'ready', items: ['bench', 'bowls', 'stone'] },
+    waiting('send', { art: 'dawn' }),
+    waiting('together', { art: 'village' }),
+    waiting('standings', { art: 'river' })
+  ] },
+
+  { id: 'profile', menu: 'side', art: 'stream', pages: [
+    { id: 'album', group: 'device', kind: 'album', status: 'ready' },
+    { id: 'settings', group: 'device', kind: 'settings', status: 'ready' },
+    { id: 'privacy', group: 'device', kind: 'privacy', status: 'ready' },
+    waiting('seeds', { group: 'account', art: 'stream' }),
+    waiting('posts', { group: 'account', art: 'desk' }),
+    { id: 'account', group: 'account', kind: 'account', status: 'ready' }
+  ] }
+];
+
+export const SETTINGS = ['water', 'hill', 'temple'];
+
+export const destination = id => SITE.find(d => d.id === id);
+export const shown = pages => pages.filter(p => p.status === 'ready');
+export const child = (parent, id) => shown(parent?.pages || []).find(p => p.id === id);
+
+// Sub-menu entries in order, gathered under their group headings.
+export function grouped(dest) {
+  const groups = [];
+  for (const page of shown(dest.pages)) {
+    const last = groups.at(-1);
+    if (last && last.id === page.group) last.pages.push(page); else groups.push({ id: page.group, pages: [page] });
+  }
+  return groups;
+}
+
+export function* everyPage(site = SITE) {
+  function* walk(pages, trail) { for (const p of pages) { yield { page: p, trail }; yield* walk(p.pages || [], [...trail, p]); } }
+  for (const d of site) yield* walk(d.pages, [d]);
+}
+
+export function tally() { let ready = 0, open = 0; for (const { page } of everyPage()) page.status === 'ready' ? ready++ : open++; return { ready, waiting: open }; }

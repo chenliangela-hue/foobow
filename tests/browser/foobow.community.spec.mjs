@@ -1,18 +1,11 @@
-import { expect, test } from "@playwright/test";
-import { pathToFileURL, fileURLToPath } from "node:url";
-import path from "node:path";
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+import { expect, test } from "./app-fixture.mjs";
 
 // TDD: these specs were written before the community feed existed. They
 // describe the ODD objects — Community Post, Post Reply, Post Reaction,
 // Post Tag — through the behaviour a user can observe.
 
-const appUrl = pathToFileURL(`${path.resolve(__dirname, "../../prototype/app/index.html")}`).toString();
-
-test.beforeEach(async ({ page }) => {
-  await page.goto(appUrl);
+test.beforeEach(async ({ page, appBase }) => {
+  await page.goto(`${appBase}/app/`);
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await page.locator(".app-shell").waitFor();

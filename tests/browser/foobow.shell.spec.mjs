@@ -74,10 +74,10 @@ test('editorial reading and the browser album work without an account',async ({p
     await page.keyboard.press('Escape');
     await page.locator('#topNav [data-target=profile]').click();
     await expect(page.locator('#albumTitle')).toBeInViewport();
-    await page.locator('[data-section=preferences]').click();
+    await page.locator('#sub a[href*="page=settings"]').click();
     await expect(page.locator('#readingSize')).toBeInViewport();
     await page.locator('#readingSize').click();
-    await expect(page.locator('#seniorToggle')).toHaveAttribute('aria-pressed','true');
+    await expect(page.locator('#readingSize')).toBeChecked();
     await page.locator('#profileTheme').selectOption('dark');
     await expect(page.locator('body')).toHaveClass(/dark/);
     await page.reload();
@@ -93,7 +93,11 @@ test('a private reflection keeps its place across language and theme changes onl
     await note.fill('test-only reflection');
     await page.locator('#reflect').click();
     await expect(reply).toContainText('Who comes to mind');
-    await page.locator('#themeToggle').click();
+    await page.locator('#profileTheme').evaluate(select => {
+      select.value = 'dark';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await expect(page.locator('body')).toHaveClass(/dark/);
     await expect(reply).toContainText('Who comes to mind',{timeout:1500});
     for (const [language,prompt] of Object.entries({'zh-Hans':'想把这句话',fr:'À qui',es:'¿En quién',th:'นึกถึงใคร',ja:'誰の顔'})) {
       await page.selectOption('#languageSelect',language);

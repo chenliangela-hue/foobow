@@ -26,7 +26,17 @@ function createWaterMap(onChange) {
   const link = document.getElementById("baiduPlace");
   const frame = host.parentElement;
   const locale = () => I18N.locales.indexOf(normalizeLocale(state.language));
-  let listMode = false;
+  let listMode = false, setting = null;
+  const matchesSetting = place => !setting || (setting === "water" ? place.kind === "lake" : place.id === setting);
+  function setSetting(value) {
+    setting = ["water","hill","temple"].includes(value) ? value : null;
+    for (const button of document.querySelectorAll("[data-water]")) {
+      button.hidden = Boolean(setting) && (setting !== "water" || button.dataset.water !== "lake");
+    }
+    document.getElementById("mapModeGlobalBtn").hidden = Boolean(setting);
+    if (setting && (!choice?.place || !matchesSetting(choice.place))) select(places.find(matchesSetting),true);
+    else { label(); draw(); }
+  }
   try { if (localStorage.getItem("foobow.region") === "cn") region.value = "cn"; } catch { /* Optional preference. */ }
   const mainland = () => region.value === "cn";
   const markers = places.map(place => {
@@ -96,6 +106,8 @@ function createWaterMap(onChange) {
     const cn = mainland();
     const lang = locale();
     for (const {place,marker,item,name,action} of markers) {
+      item.hidden = !matchesSetting(place);
+      marker.hidden = !matchesSetting(place);
       marker.textContent = name.textContent = place.name[lang];
       action.textContent = place.action[lang];
       marker.title = item.title = place.action[lang];
@@ -169,7 +181,7 @@ function createWaterMap(onChange) {
     for (const {marker,place} of markers) {
       const pt = project(place.lat,place.lng);
       const x = wrap(pt.x-center.x+size()/2,size())-size()/2+host.clientWidth/2;
-      marker.hidden = !choice.place || x < 0 || x > host.clientWidth || pt.y < top || pt.y > top+host.clientHeight;
+      marker.hidden = !matchesSetting(place) || !choice.place || x < 0 || x > host.clientWidth || pt.y < top || pt.y > top+host.clientHeight;
       marker.style.left = x + "px";
       marker.style.top = pt.y-top + "px";
     }
@@ -210,6 +222,7 @@ function createWaterMap(onChange) {
     label();
   }
   function choose(x,y) {
+    if (setting && setting !== "water") return;
     const tile = [...tiles.values()].find(img => !img.hidden && img.naturalWidth &&
       x>=img.offsetLeft && x<img.offsetLeft+256 && y>=img.offsetTop && y<img.offsetTop+256);
     message = "waterOffline";
@@ -273,7 +286,7 @@ function createWaterMap(onChange) {
     if (!active && choice?.place && !mainland()) framePlaces(choice.place);
     draw();
   }
-  return {visit, label, setList, findPlace:id=>places.find(place=>place.id===id),
+  return {visit, label, setList, setSetting, matchesSetting, findPlace:id=>places.find(place=>place.id===id),
     choosePlace:place=>select(place,true), get listMode(){ return listMode || mainland(); },
     get valid() { return valid; }, get selection() { return choice; }};
 }

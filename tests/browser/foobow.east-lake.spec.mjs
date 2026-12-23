@@ -72,6 +72,7 @@ test('scene collections preview, cancel and recover independently from theme and
     await page.reload();
     await expect(page.locator('.hero .lake')).toHaveAttribute('src',/stream\.webp$/);
     await page.goto(base+'/app/?view=profile&lang=en');
+    await page.locator('#sub a[href*="page=settings"]').click();
     await expect(page.locator('#profileCollection')).toHaveValue('garden-v1');
     await expect(page.locator('.album-cover')).toHaveAttribute('src',/stream\.webp$/);
     await page.selectOption('#profileCollection','lake-v1');
@@ -121,7 +122,7 @@ test('one virtual guest encounter, optional swim, local only, revisit and remove
     expect(JSON.parse(await stored())).toHaveLength(1);
     await page.locator('#map').click();
     await expect(page).toHaveURL(/\/app\/\?view=profile$/);
-    expect(await page.evaluate(()=>window.state.deeds)).toBe(0);
+    await expect.poll(()=>page.evaluate(()=>window.state?.deeds)).toBe(0);
     await page.locator('[data-forget]').click();
     await expect(page.locator('[data-revisit]')).toHaveCount(0);
     await page.reload();
@@ -140,6 +141,7 @@ test('changing a score is quiet by default and preserves the visitor’s sound c
   });
   await withStaticServer(async base=>{
     await page.goto(base+'/app/?view=profile&lang=en');
+    await page.locator('#sub a[href*="page=settings"]').click();
     const scores=page.locator('#soundtrack');
     const play=page.locator('#albumSong');
     await expect(scores.locator('option')).toHaveCount(3,{timeout:1800});
@@ -244,7 +246,7 @@ test('no storage or motion required, independent portrait, cancellation clears i
     const bytes=await readFile(await download.path());
     expect([bytes.readUInt32BE(16),bytes.readUInt32BE(20)]).toEqual([1080,1350]);
     expect(bytes.includes('A little peace')).toBe(false);
-    expect(await page.evaluate(()=>window.state.deeds)).toBe(0);
+    await expect.poll(()=>page.evaluate(()=>window.state?.deeds)).toBe(0);
   });
 });
 

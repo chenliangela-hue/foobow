@@ -182,6 +182,6 @@ test('landscape underwater view opens after release, pauses and returns without 
     await expect(page.locator('#primary')).toBeHidden();
     await surfaceKoi(page);
     await page.locator('#map').click();
-    expect(await page.evaluate(()=>window.state.deeds)).toBe(0);
+    await expect.poll(()=>page.evaluate(()=>window.state?.deeds)).toBe(0);
   });
 });

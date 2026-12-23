@@ -59,7 +59,7 @@
   function render() {
     const words = home ? (homeLabels[home.value] || homeLabels.en) : null;
     for (const button of buttons) {
-      button.textContent = words ? words[session ? 1 : 0] : dictionary()[session ? "pauseSong" : "playSong"];
+      button.textContent = button.dataset.frameWord || (words ? words[session ? 1 : 0] : dictionary()[session ? "pauseSong" : "playSong"]);
       button.setAttribute("aria-pressed", String(Boolean(session)));
       button.disabled = !Audio;
     }

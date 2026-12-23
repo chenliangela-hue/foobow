@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./app-fixture.mjs";
 
 // Skipped cases exercise the retired web game lineup.
 import { pathToFileURL, fileURLToPath } from "node:url";
@@ -6,13 +6,12 @@ import path from "node:path";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const prototypeUrl = pathToFileURL(path.resolve(__dirname, "../../prototype/app/index.html")).toString();
 const landingUrl = pathToFileURL(path.resolve(__dirname, "../../prototype/index.html")).toString();
 
-async function resetPrototype(page) {
+async function resetPrototype(page, appBase) {
   await page.clock.install({ time: new Date("2026-10-12T12:00:00-04:00") });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto(prototypeUrl);
+  await page.goto(`${appBase}/app/`);
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await page.locator(".app-shell").waitFor();
@@ -72,8 +71,8 @@ test.skip("Incense Courtyard smoke-free scene visual baseline", async ({ page })
 });
 
 test.describe("app screens", () => {
-  test.beforeEach(async ({ page }) => {
-    await resetPrototype(page);
+  test.beforeEach(async ({ page, appBase }) => {
+    await resetPrototype(page, appBase);
   });
 
 test("today screen visual baseline", async ({ page }) => {
@@ -219,7 +218,9 @@ test.skip("loving-kindness lantern journey visual baseline", async ({ page }) =>
 });
 
 test("dark community visual baseline", async ({ page }) => {
-  await page.getByRole("button", { name: "Toggle dark mode" }).click();
+  await page.locator('.nav-item[data-target="profile"]').click();
+  await page.locator('#sub a[href*="page=settings"]').click();
+  await page.locator("#profileTheme").selectOption("dark");
   await page.getByRole("button", { name: "Community" }).click();
   await page.locator("#blessingInput").fill("May your next step feel lighter.");
   await page.getByRole("button", { name: "Send blessing" }).click();

@@ -15,11 +15,13 @@ test('Today starts quietly with one navigation and a reachable check-in', async 
     await page.locator('[data-mood="grateful"]').press('Enter');
     await expect(page.locator('[data-mood="grateful"]')).toHaveClass(/selected/);
     await expect(page.locator('[data-mood="grateful"]')).toBeFocused();
-    await page.locator('#openChantsHeaderBtn').click();
+    await page.locator('.nav-item[data-target="profile"]').click();
+    await page.locator('#sub a[href*="page=settings"]').click();
+    await page.locator('#albumChants').click();
     await expect(page.locator('#chantsDialog')).toBeVisible();
     await page.keyboard.press('Escape');
-    await page.locator('#seniorToggle').click();
-    await page.locator('#themeToggle').click();
+    await page.locator('#readingSize').check();
+    await page.locator('#profileTheme').selectOption('dark');
     for (const target of ['today', 'profile', 'community', 'map']) {
       await page.locator('.nav-item[data-target="' + target + '"]').click();
       await expect(page.locator('#screen-' + target)).toBeVisible();
@@ -79,8 +81,9 @@ test('personal settings and local community draft are clearly labeled', async ({
     await page.goto(`${base}/app/`);
     const nav = page.locator('.bottom-nav');
     await nav.locator('[data-target="profile"]').click();
+    await page.locator('#sub a[href*="page=privacy"]').click();
     await expect(page.getByRole('heading', { name: 'Privacy and data' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Merit progress' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Merit progress' })).toBeHidden();
     await nav.locator('[data-target="community"]').click();
     await expect(page.getByText('Posts in this preview stay on this device.')).toBeVisible();
     await expect(page.getByText('Illustrative preview')).toBeVisible();

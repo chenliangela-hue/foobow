@@ -1,17 +1,12 @@
-import { test, expect } from "@playwright/test";
-import { pathToFileURL, fileURLToPath } from "node:url";
-import path from "node:path";
+import { test, expect } from "./app-fixture.mjs";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const appUrl = pathToFileURL(`${path.resolve(__dirname, "../../prototype/app/index.html")}`).toString();
-
-test.beforeEach(async ({ page }) => {
-  await page.goto(appUrl);
+test.beforeEach(async ({ page, appBase }) => {
+  await page.goto(`${appBase}/app/`);
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await page.locator(".app-shell").waitFor();
   await page.locator(".bottom-nav .nav-item[data-target='profile']").click();
+  await page.locator('#sub a[href*="page=account"]').click();
   await expect(page.locator("#screen-profile")).toHaveClass(/active/);
 });
 
@@ -80,8 +75,8 @@ test.describe("Foobow User Account, SSO & Cloud Sync", () => {
     await expect(syncPill).toBeVisible();
     await expect(syncPill).toContainText("Synced");
 
-    // Top navigation avatar updates
-    await expect(page.locator("#topNavAvatar")).toHaveText("A");
+    // Account avatar reflects the signed-in session.
+    await expect(page.locator("#accountUserAvatar")).toHaveText("A");
 
     // Cloud sync action works
     await page.locator("#accountSyncNowBtn").click();
@@ -112,16 +107,13 @@ test.describe("Foobow User Account, SSO & Cloud Sync", () => {
     const userEmail = page.locator("#accountUserEmail");
     await expect(userEmail).toHaveText("lotus.friend@example.com");
 
-    // Dropdown reflects session
-    await page.locator("#profileMenuButton").click();
-    const dropdown = page.locator("#profileDropdown");
-    await expect(dropdown).toBeVisible();
+    // Account page reflects the session and exposes sign-out.
+    const account = page.locator("#accountCard");
+    await expect(account).toBeVisible();
+    const signOut = page.locator("#accountSignOutBtn");
+    await expect(signOut).toBeVisible();
 
-    const dropdownSignOut = page.locator("#dropdownSignOutBtn");
-    await expect(dropdownSignOut).toBeVisible();
-
-    // Dropdown sign out
-    await dropdownSignOut.click();
+    await signOut.click();
     await expect(loggedInView).toBeHidden();
     await expect(page.locator("#accountGuestView")).toBeVisible();
   });

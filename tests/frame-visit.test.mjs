@@ -1,0 +1,185 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import { readFile } from 'node:fs/promises';
+import * as site from '../prototype/app/frame/site.mjs';
+import * as route from '../prototype/app/frame/route.mjs';
+import * as words from '../prototype/app/frame/words.mjs';
+
+const source = await readFile(new URL('../prototype/app/visit.js',import.meta.url),'utf8');
+const waterSource = await readFile(new URL('../prototype/app/water-map.js',import.meta.url),'utf8');
+const appSource = await readFile(new URL('../prototype/app/app.js',import.meta.url),'utf8');
+const dataContext = {window:{}};
+vm.runInNewContext(await readFile(new URL('../prototype/app/data.js',import.meta.url),'utf8'),dataContext);
+const locales = ['en','zh-Hans','fr','es','th','ja'];
+function node() {
+  return {dataset:{},children:[],options:[],value:'',classList:{contains(){return false;},toggle(){},remove(){}},
+    setAttribute(){},addEventListener(){},focus(){},close(){},append(...nodes){this.children.push(...nodes);}};
+}
+function visitAt(search) {
+  let url = new URL('https://example.test/app/' + search), active = 'today', topic = 0;
+  const ids = new Map(), listeners = new Map(), events = [], writes = [];
+  const el = id => {if (!ids.has(id)) ids.set(id,node());return ids.get(id);};
+  const panels = ['album','settings','privacy','account'].map(page => ({...node(),dataset:{profilePage:page}}));
+  panels.push({...node(),id:'saved-wishes',dataset:{profilePage:'album'}});
+  el('profileTheme').options = ['system','light','dark'].map(value=>({value}));
+  const context = vm.createContext({URL,URLSearchParams,destinations:[],
+    state:{language:'en',lamps:[],settings:{},activeCategory:'all'},I18N:{locales},normalizeLocale:v=>v,
+    data:dataContext.window.FOOBOW_DATA,deedSearchQuery:'',renderCategoryFilters(){},renderMapPins(){},focusDeedStage(){},
+    document:{documentElement:{dataset:{}},title:'',getElementById:el,
+      querySelector:s=>s === '.screen.active' ? {id:'screen-'+active} : s === '.album-cover' ? el('cover') : null,
+      querySelectorAll:()=>panels,dispatchEvent:event=>events.push(event)},
+    CustomEvent:class {constructor(type,{detail}){this.type=type;this.detail=detail;}},
+    location:{get href(){return url.href;},get search(){return url.search;},protocol:'https:'},
+    history:{state:null,pushState(_s,_t,address){writes.push(['push',address]);url=new URL(address,url);},
+      replaceState(_s,_t,address){writes.push(['replace',address]);url=new URL(address,url);}},
+    window:{addEventListener:(type,fn)=>listeners.set(type,fn),scrollTo(){}},
+    lakeAppearance:{choice:{mode:'system'},options(){},paint(){},resolve(){return {light:'light'};}},stories:{render(){}},
+    waterMode:false,waterMap:{valid:true,selection:{place:{id:'lake'}},
+      findPlace:id=>site.child(site.destination('map'),id),
+      setSetting(value){this.setting=value;if(value && !this.matchesSetting(this.selection.place)) this.selection.place=this.findPlace(value==='water'?'lake':value);},
+      matchesSetting(place){return !this.setting || place.id===(this.setting==='water'?'lake':this.setting);},
+      choosePlace(place){this.selection.place=place;},setList(value){this.listMode=value;}
+    },showWaters(value){context.waterMode=value;},deedOrigin:null,
+    wishes:{draft:'',show(next){if (topic!==next)this.draft='';topic=next;}},saveState(){},
+    navigateTo(target){active=target;if(target!=='wishes')context.wishes.draft='';context.subject.record(target);},
+    renderAll(){context.subject.render();}
+  });
+  vm.runInContext(appSource.match(/^function openMatchingDeed\([^]*?^}/m)[0],context);
+  vm.runInContext(source+';globalThis.subject=visitor;',context);
+  context.subject.start({site,route,words});
+  return {context,panels,events,writes,listeners,get url(){return url;},setURL(value){url=new URL(value,url);}};
+}
+
+test('address moves choose topics, preserve drafts on display changes and emit one event',()=>{
+  const f=visitAt('?view=wishes&page=lot&lang=en');
+  assert.equal(f.events.length,1);
+  assert.equal(f.context.subject.current.page,'lot');
+  assert.equal(f.context.document.title,'Draw a lot · Foobow');
+  f.context.wishes.draft='temporary words';
+  f.context.state.language='fr';
+  f.context.subject.record('wishes',true);
+  assert.equal(f.url.searchParams.get('page'),'lot');
+  assert.equal(f.url.searchParams.get('lang'),'fr');
+  assert.equal(f.context.wishes.draft,'temporary words');
+  assert.equal(f.events.length,2);
+  f.context.subject.record({view:'wishes',page:'dream'});
+  assert.equal(f.context.wishes.draft,'');
+  assert.equal(f.events.length,3);
+  assert.equal(f.writes.at(-1)[0],'push');
+});
+
+test('a move the app already made only updates the address, so focus and scroll stay',()=>{
+  const f=visitAt('?view=map&lang=en');
+  let moves=0; const go=f.context.navigateTo; f.context.navigateTo=target=>{moves++;go(target);};
+  f.context.navigateTo('deeds');
+  f.context.state.selectedDeed='winter-birds';
+  f.context.subject.record('deeds',true);
+  assert.equal(moves,1);
+  assert.equal(f.url.searchParams.get('deed'),'winter-birds');
+  assert.equal(f.context.subject.current.item,'winter-birds');
+  f.context.navigateTo('wishes');
+  assert.equal(moves,2);
+  assert.equal(f.context.subject.current.page,'bless');
+  assert.equal(f.context.document.title,'A blessing · Foobow');
+});
+
+test('stored rituals outside the menus have no address of their own',()=>{
+  const f=visitAt('?view=wishes&lang=en'), before=f.url.href;
+  f.context.subject.record('blessings');
+  assert.equal(f.url.href,before);
+  assert.deepEqual(f.writes,[]);
+});
+
+test('Back restores the address without writes and profile pages show only their own panels',()=>{
+  const f=visitAt('?view=profile&page=settings');
+  assert.deepEqual(f.panels.filter(p=>!p.hidden).map(p=>p.dataset.profilePage),['settings']);
+  f.context.subject.record({view:'profile',page:'privacy'});
+  assert.deepEqual(f.panels.filter(p=>!p.hidden).map(p=>p.dataset.profilePage),['privacy']);
+  const count=f.writes.length;
+  f.setURL('?view=profile');
+  f.listeners.get('popstate')({type:'popstate'});
+  assert.equal(f.writes.length,count);
+  assert.equal(f.context.subject.current.page,'album');
+  assert.deepEqual(f.panels.filter(p=>!p.hidden).map(p=>p.dataset.profilePage),['album']);
+  f.context.state.lamps.push({id:'local'});
+  f.context.subject.render();
+  assert.equal(f.panels.at(-1).hidden,false);
+  f.context.subject.record({view:'profile',page:'account'});
+  assert.deepEqual(f.panels.filter(p=>!p.hidden).map(p=>p.dataset.profilePage),['account']);
+});
+
+test('leaving a section removes its page/filter keys and clears private wishes',()=>{
+  const f=visitAt('?view=wishes&page=lot');
+  f.context.wishes.draft='private';
+  f.context.subject.record({view:'community'});
+  assert.equal(f.url.searchParams.has('page'),false);
+  assert.equal(f.url.searchParams.has('setting'),false);
+  assert.equal(f.context.wishes.draft,'');
+  assert.equal(f.context.subject.current.view,'community');
+});
+
+test('a deed bookmark restores its own category before opening and after redraw',()=>{
+  const f=visitAt('?view=deeds&deed=winter-birds&lang=zh-Hans');
+  assert.equal(f.context.state.activeCategory,'animals');
+  assert.equal(f.context.state.selectedDeed,'winter-birds');
+  f.context.subject.restore();
+  assert.equal(f.context.state.activeCategory,'animals');
+});
+
+test('opening a deed from the All catalog keeps the visitor chosen category',()=>{
+  const f=visitAt('');
+  f.context.openMatchingDeed('winter-birds');
+  assert.equal(f.context.state.activeCategory,'all');
+  assert.equal(f.context.state.selectedDeed,'winter-birds');
+  assert.equal(f.url.searchParams.get('deed'),'winter-birds');
+});
+
+test('Home keeps the approved brand title in every language',()=>{
+  for (const locale of locales) assert.equal(visitAt('?lang='+locale).context.document.title,'Foobow · 福报');
+});
+
+test('filter fallback replaces the pushed address and Back restores in one step',()=>{
+  const f=visitAt('?view=map&place=lake&lang=en');
+  f.context.subject.record({view:'map',setting:'hill'});
+  assert.equal(f.url.searchParams.get('setting'),'hill');
+  assert.equal(f.url.searchParams.get('place'),'hill');
+  assert.deepEqual(f.writes.map(write=>write[0]),['push','replace']);
+  assert.equal(f.events.length,2);
+  f.setURL('?view=map&place=lake&lang=en');
+  f.listeners.get('popstate')({type:'popstate'});
+  assert.equal(f.context.waterMap.selection.place.id,'lake');
+  assert.equal(f.writes.length,2);
+  const all=visitAt('?view=map');
+  assert.equal(all.url.searchParams.has('place'),false);
+  assert.equal(all.writes.length,0);
+});
+
+test('map kind filters cover markers and list, replace a hidden selection and restore All',()=>{
+  const ids=new Map(), list=node(), water=['lake','river','sea'].map(kind=>({...node(),dataset:{water:kind}}));
+  const el=id=>{if(!ids.has(id))ids.set(id,node());return ids.get(id);};
+  const frame=node();frame.parentElement=node();el('waterTiles').parentElement=frame;el('waterTiles').clientWidth=0;
+  el('region').value='world';el('region').options=[node(),node()];
+  const context=vm.createContext({
+    document:{getElementById:el,createElement:node,querySelector:()=>list,querySelectorAll:()=>water},
+    state:{language:'en'},I18N:{locales},normalizeLocale:v=>v,dictionary:()=>({chooseWater:'Choose water',waterHelp:'Help'}),
+    localStorage:{getItem(){return null;}},ResizeObserver:class {observe(){}},window:{}
+  });
+  vm.runInContext(waterSource+';globalThis.map=createWaterMap(()=>map.label());',context);
+  const map=context.map;
+  map.visit('places');
+  map.choosePlace(map.findPlace('hill'));
+  for (const [filter,place] of [['water','lake'],['hill','hill'],['temple','temple']]) {
+    map.setSetting(filter);
+    assert.equal(map.selection.place.id,place);
+    assert.deepEqual(list.children.filter(n=>!n.hidden).map(n=>n.dataset.visit),[place]);
+    assert.deepEqual(el('geoMarkers').children.filter(n=>!n.hidden).map(n=>n.dataset.marker),[place]);
+    assert.equal(el('mapModeGlobalBtn').hidden,true);
+  }
+  map.setSetting(null);
+  assert.equal(list.children.filter(n=>!n.hidden).length,3);
+  assert.ok(water.every(n=>!n.hidden));
+  assert.equal(el('mapModeGlobalBtn').hidden,false);
+  map.visit('river');assert.equal(map.selection.kind,'river');
+  map.visit('sea');assert.equal(map.selection.kind,'sea');
+});

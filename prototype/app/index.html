@@ -4,6 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Foobow · 福报</title>
+    <script src="../destinations.js"></script>
+    <script src="visit.js"></script>
     <link rel="stylesheet" href="../assets/lake/type.css">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="map-journeys.css">
@@ -17,6 +19,7 @@
     <link rel="stylesheet" href="east-lake.css">
     <link rel="stylesheet" href="visit.css">
     <link rel="stylesheet" href="reading.css">
+    <link rel="stylesheet" href="frame/frame.css">
   </head>
   <body>
     <div class="cinematic-backdrop cinematic-backdrop-container" id="backdropContainer" aria-hidden="true">
@@ -59,49 +62,21 @@
     <div class="app-shell">
       <header class="topbar">
         <a class="app-brand" href="/" aria-label="Foobow home — back to landing page">
-          <img src="../assets/lake/lotus.svg" width="38" height="34" alt="">
-          <span class="brand-word"><span lang="zh-Hans">福报 </span>Foobow</span>
+          <svg viewBox="0 0 52 44" aria-hidden="true"><path d="M26 35C14 25 17 13 26 3c9 10 12 22 0 32Z"/><path d="M26 35C10 33 7 21 7 12c6 1 10 4 12 8m7 15c16-2 19-14 19-23-6 1-10 4-12 8M9 23l-7-1q5 18 24 14 19 4 24-14l-7 1"/></svg>
+          <span lang="zh-Hans">福报</span> <span>Foobow</span>
         </a>
-
-        <nav class="bottom-nav" id="topNav" aria-label="Primary">
-          <button class="nav-item top-nav-item active" type="button" data-target="today" aria-current="page">Today</button>
-          <button class="nav-item top-nav-item" type="button" data-target="map">Map</button>
-          <button class="nav-item top-nav-item" type="button" data-target="wishes">Wishes</button>
-          <button class="nav-item top-nav-item" type="button" data-target="community">Community</button>
-          <button class="nav-item top-nav-item" type="button" data-target="profile">Profile</button>
-        </nav>
-
+        <nav class="bottom-nav" id="topNav" aria-label="Primary"></nav>
         <div class="top-actions">
+          <button id="contentsOpen" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h8"/></svg><span>Contents</span></button>
           <div class="song-dock" id="lakeDock">
             <button type="button" data-lake-song id="lakeSong" aria-pressed="false">Play music</button>
             <input type="range" id="lakeVolume" min="0" max="100" value="24" aria-label="Music volume" hidden>
           </div>
           <select class="lang-select" id="languageSelect" aria-label="Switch language"></select>
-          <button class="icon-button chants-top-btn" id="openChantsHeaderBtn" type="button" aria-label="Sanskrit Chants & Meditation" title="Sanskrit Chants & Meditation"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4m4-9v14m5-17v20m5-16v12m4-8v4"/></svg></button>
-          <button class="icon-button" id="themeToggle" type="button" aria-label="Toggle dark mode">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" aria-hidden="true"><path class="moon" d="M20.9 14A9 9 0 0 1 10 3a9.1 9.1 0 1 0 10.9 11Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg>
-          </button>
-          <button class="icon-button" id="seniorToggle" type="button" aria-label="Toggle senior readability mode" aria-pressed="false">Aa</button>
-          <div class="profile-menu">
-            <button class="profile-trigger" id="profileMenuButton" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="profileDropdown" aria-label="Your account menu">
-              <span class="avatar-mini" id="topNavAvatar" aria-hidden="true">F</span>
-            </button>
-            <div class="profile-dropdown" id="profileDropdown" role="menu" aria-labelledby="profileMenuButton" hidden>
-              <div class="profile-card">
-                <span class="avatar-lg" id="dropdownAvatar" aria-hidden="true">F</span>
-                <div>
-                  <p class="profile-name" id="dropdownUserName" data-i18n="profileMenuTitle">Your merit</p>
-                  <p class="profile-sub" id="profileMenuStats"></p>
-                </div>
-              </div>
-              <button class="menu-link" id="openProfileMenuItem" type="button" role="menuitem" data-i18n="profileMenuOpen">Open profile</button>
-              <button class="menu-link sso-shortcut-btn" id="dropdownSignOutBtn" type="button" role="menuitem" data-i18n="accountSignOut" hidden>Sign out</button>
-              <p class="menu-note" id="dropdownAccountNote" data-i18n="profileMenuNote">Sign in for a synced account in the Foobow mobile app.</p>
-            </div>
-          </div>
         </div>
       </header>
-
+      <div id="frameBody">
+        <nav id="sub" aria-label="Pages"></nav>
       <main>
         <p role="status" id="storageNotice" data-i18n="storageNotice" hidden></p>
         <section class="screen active" id="screen-today" aria-labelledby="today-title">
@@ -680,7 +655,6 @@
           <div class="wish-room">
             <h2 id="wishes-title"></h2>
             <p></p>
-            <div class="wish-options"></div>
             <label id="wishLabel" for="privateWish"></label>
             <textarea id="privateWish" rows="3" maxlength="400" autocomplete="off" spellcheck="false" aria-describedby="wishPrivacy"></textarea>
             <small id="wishPrivacy"></small>
@@ -974,7 +948,7 @@
         </section>
 
         <section class="screen" id="screen-profile" aria-labelledby="profile-title">
-          <aside class="album-index">
+          <aside class="album-index" data-profile-page="account">
           <div class="profile-head">
             <div class="avatar" id="profileAvatar">F</div>
             <div>
@@ -984,26 +958,19 @@
             </div>
           </div>
 
-            <div id="profileSections">
-              <button type="button" data-section="lakeAlbum"></button>
-              <button type="button" data-section="preferences"></button>
-              <button type="button" data-section="pastVisits"></button>
-              <button type="button" data-section="privacySettings"></button>
-              <button type="button" data-section="accountCard"></button>
-            </div>
           </aside>
-          <section class="panel" id="lakeAlbum" aria-labelledby="albumTitle">
+          <section class="panel" id="lakeAlbum" data-profile-page="album" aria-labelledby="albumTitle">
             <h3 id="albumTitle"></h3>
             <p id="albumPrivacy"></p>
             <img class="album-cover" alt="" loading="lazy">
             <div id="visits"></div>
             <small id="albumStatus" role="status"></small>
           </section>
-          <section class="panel" id="preferences" aria-labelledby="preferencesTitle">
+          <section class="panel" id="preferences" data-profile-page="settings" aria-labelledby="preferencesTitle">
             <h3 id="preferencesTitle"></h3>
             <div><label for="profileCollection"></label><select id="profileCollection"></select></div>
             <div><label for="soundtrack"></label><select id="soundtrack"></select></div>
-            <label><span id="modeLabel"></span><select id="profileTheme">
+            <label><span id="modeLabel"></span><select id="profileTheme" aria-label="Toggle dark mode">
               <option value="system"></option><option value="light"></option><option value="dark"></option>
             </select></label>
             <label><span id="readingLabel"></span><input id="readingSize" type="checkbox"></label>
@@ -1011,7 +978,7 @@
               <button type="button" id="albumChants"></button>
             </div>
           </section>
-          <section class="panel account-card" id="accountCard" aria-labelledby="accountCardTitle">
+          <section class="panel account-card" id="accountCard" data-profile-page="account" aria-labelledby="accountCardTitle">
             <div class="account-card-header">
               <div class="account-badge-row">
                 <span class="auth-status-pill" id="accountStatusPill">
@@ -1082,13 +1049,14 @@
 
               <p class="account-guest-notice" data-i18n="accountGuestNotice">Your actions are currently stored safely on this device. Sign in anytime to preserve them in the cloud.</p>
             </div>
+              <button class="text-button" id="donateButton" type="button" data-i18n="donate">Donate</button>
           </section>
-          <div class="stat-grid">
+          <div class="stat-grid" hidden>
             <div><strong id="deedCount">42</strong><span data-i18n="statDeeds">deeds</span></div>
             <div><strong id="profileLightsCount">14</strong><span data-i18n="statLightsReleased">lights released</span></div>
           </div>
 
-          <section class="panel progress-panel">
+          <section class="panel progress-panel" hidden>
             <div class="section-heading">
               <h3 data-i18n="progressTitle">Merit progress</h3>
               <span class="soft-pill" id="progressNext"></span>
@@ -1100,22 +1068,21 @@
             <div class="milestone-row" id="milestoneRow"></div>
           </section>
 
-          <section class="panel" id="pastVisits">
+          <section class="panel" id="pastVisits" data-profile-page="album">
             <div class="section-heading">
               <h3 data-i18n="activityTitle">Recent activity</h3>
             </div>
             <ul class="activity-list" id="activityList"></ul>
           </section>
 
-          <section class="panel" id="saved-wishes" aria-labelledby="saved-wishes-title" hidden>
+          <section class="panel" id="saved-wishes" data-profile-page="album" aria-labelledby="saved-wishes-title" hidden>
             <h3 id="saved-wishes-title" data-experience="savedWishes">Saved wishes</h3>
             <ul class="lamp-list" id="lampList"></ul>
           </section>
 
-          <section class="panel">
+          <section class="panel" hidden>
             <div class="section-heading">
               <h3 data-i18n="badgesTitle">Badges</h3>
-              <button class="text-button" id="donateButton" type="button" data-i18n="donate">Donate</button>
             </div>
             <div class="badge-row">
               <span>7-day ritual</span>
@@ -1123,7 +1090,7 @@
               <span>Quiet supporter</span>
             </div>
           </section>
-          <section class="panel settings-panel" id="privacySettings">
+          <section class="panel settings-panel" id="privacySettings" data-profile-page="privacy">
             <h3 data-i18n="settingsTitle">Privacy and data</h3>
             <label><input id="settingPrivateJournal" data-setting-key="privateJournal" type="checkbox" checked> <span data-i18n="settingPrivacy">Private journal</span></label>
             <label><input id="settingDonationReceipts" data-setting-key="donationReceipts" type="checkbox" checked> <span data-i18n="settingReceipts">Donation receipts</span></label>
@@ -1134,6 +1101,7 @@
           </section>
         </section>
       </main>
+      </div>
 
       <p class="action-whisper" id="actionWhisper" role="status" aria-live="polite"></p>
 
@@ -1160,6 +1128,8 @@
       </aside>
 
     </div>
+
+    <dialog id="contents" aria-labelledby="contentsOpen"><button id="contentsClose" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button><div id="contentsList"></div></dialog>
 
     <dialog id="impactDialog" class="zen-dialog">
       <div class="dialog-body ethical-support-body">
@@ -1363,8 +1333,6 @@
     <script src="auth.js"></script>
     <script src="ritual-engine.js"></script>
     <script src="storybook-rituals.js"></script>
-    <script src="../destinations.js"></script>
-    <script src="visit.js"></script>
     <script src="wishes.js"></script>
     <script src="../appearance.js"></script>
     <script src="keepsakes.js"></script>
@@ -1376,5 +1344,6 @@
     <script src="community.js"></script>
     <script src="lake-music.js"></script>
     <script src="experience.js"></script>
+    <script type="module" src="frame/frame.mjs"></script>
   </body>
 </html>

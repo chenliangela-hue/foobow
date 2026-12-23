@@ -290,7 +290,7 @@ test("prototype exposes the required app screens and controls", async () => {
     "screen-community",
     "screen-profile",
     "languageSelect",
-    "themeToggle",
+    "profileTheme",
     "calm-ritual-title",
     "soundscapeRow",
     "focusProgress",

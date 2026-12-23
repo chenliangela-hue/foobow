@@ -1,20 +1,26 @@
-import { expect, test } from "@playwright/test";
-import { pathToFileURL, fileURLToPath } from "node:url";
-import path from "node:path";
+import { test, expect } from "./app-fixture.mjs";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+// Retune the existing preference without changing the active scene.
+async function chooseTheme(page, mode) {
+  await page.locator("#profileTheme").evaluate((select, value) => {
+    select.value = value;
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  }, mode);
+}
 
-const prototypeUrl = pathToFileURL(`${path.resolve(__dirname, "../../prototype/app/index.html")}`).toString();
+async function openDisplaySettings(page) {
+  await page.locator('.nav-item[data-target="profile"]').click();
+  await page.locator('#sub a[href*="page=settings"]').click();
+}
 
-test.beforeEach(async ({ page }) => {
-  await page.goto(prototypeUrl);
+test.beforeEach(async ({ page, appBase }) => {
+  await page.goto(`${appBase}/app/`);
   await page.evaluate(() => localStorage.clear());
   await page.reload();
 });
 
 test("daily ritual, map, deed, community, and profile flows work", async ({ page }) => {
-  await expect(page).toHaveTitle("Foobow · 福报");
+  await expect(page).toHaveTitle("Foobow \u00b7 \u798f\u62a5");
   const brand = page.getByRole("link", { name: /Foobow home/ });
   await expect(brand).toBeVisible();
   await expect(brand).toHaveAttribute("href", "/");
@@ -35,7 +41,16 @@ test("daily ritual, map, deed, community, and profile flows work", async ({ page
   await page.locator("#deedList").getByText("Anonymous blessing").first().click();
   await expect(page.locator("#ritualTitle")).toHaveText("Anonymous blessing");
   await expect(page.locator("#karmaValue")).toHaveText("4");
-  await page.getByRole("button", { name: "Record a symbolic deed" }).click();
+  const activity = page.locator('[data-deed-scene="anonymous-blessing"]');
+  const record = page.getByRole("button", { name: "Record a symbolic deed" });
+  await expect(record).toBeHidden();
+  for (let gesture = 0; gesture < 3; gesture += 1) {
+    await activity.locator("[data-deed-action]").press("Enter");
+  }
+  await expect(activity).toHaveAttribute("data-complete", "true");
+  await expect(page.locator("#karmaValue")).toHaveText("4");
+  await expect(record).toBeEnabled();
+  await record.click();
   await expect(page.locator("#karmaValue")).toHaveText("9");
 
   // Scope to the bottom nav: a "Community" deed-category filter shares the name.
@@ -48,21 +63,25 @@ test("daily ritual, map, deed, community, and profile flows work", async ({ page
   await expect(page.locator("button", { hasText: "Reported for review" }).first()).toBeDisabled();
 
   await page.getByRole("button", { name: "Profile" }).click();
+  await page.locator('#sub a[href*="page=privacy"]').click();
   await expect(page.locator("#exportDataButton")).toBeVisible();
   await expect(page.locator("#deleteDataButton")).toBeVisible();
 
+  await page.locator('#sub a[href*="page=account"]').click();
   await page.getByRole("button", { name: "Donate" }).click();
   await expect(page.locator("#impactDialog")).toHaveJSProperty("open", true);
   await expect(page.locator("#impactDialog")).toContainText("does not buy luck, virtue, or guaranteed karma");
 });
 
 test("theme, language, and local persistence work", async ({ page }) => {
-  await page.getByRole("button", { name: "Toggle dark mode" }).click();
+  await openDisplaySettings(page);
+  await page.locator("#profileTheme").selectOption("dark");
   await expect(page.locator("body")).toHaveClass(/dark/);
 
   await page.selectOption("#languageSelect", "zh-Hans");
   await expect(page.locator("html")).toHaveAttribute("lang", "zh-Hans");
 
+  await page.locator('.nav-item[data-target="today"]').click();
   await page.locator("#journalEntry").fill("A private note that should persist.");
   await page.reload();
   await expect(page.locator("#journalEntry")).toHaveValue("A private note that should persist.");
@@ -88,13 +107,13 @@ test("only the selected page and appearance request a backdrop", async ({ page }
   await expect(page.locator(".dark-group [data-tab=today] img")).toBeAttached();
   expect([...requested]).toEqual(["tab-today-dark.png", "tab-map-dark.png"]);
 
-  await page.getByRole("button", { name: "Toggle dark mode" }).click();
+  await chooseTheme(page, "light");
   const lightMap = page.locator(".light-group .cinematic-backdrop-layer.active[data-tab=map] img");
   await expect(lightMap).toHaveJSProperty("complete", true);
   expect([...requested]).toEqual(["tab-today-dark.png", "tab-map-dark.png", "tab-map-light.png"]);
 });
 
-test("a corrupt CDN backdrop falls back to the bundled page image", async ({ page }) => {
+test("a corrupt CDN backdrop falls back to the bundled page image", async ({ page, appBase }) => {
   await page.evaluate(() => localStorage.setItem("foobow_cdn_url", "https://cdn.example.test/foobow/"));
   await page.route("https://cdn.example.test/foobow/backgrounds/tab-today-light.png", route =>
     route.fulfill({ contentType: "image/png", body: "not a decodable image" }));
@@ -102,7 +121,7 @@ test("a corrupt CDN backdrop falls back to the bundled page image", async ({ pag
   await page.reload();
   await cdnRequest;
   const today = page.locator(".light-group .cinematic-backdrop-layer.active[data-tab=today] img");
-  await expect(today).toHaveAttribute("src", /^file:.*\/backgrounds\/tab-today-light\.png$/);
+  await expect(today).toHaveAttribute("src", `${appBase}/assets/foobow/backgrounds/tab-today-light.png`);
   await expect(today).toHaveJSProperty("complete", true);
 });
 
@@ -150,13 +169,24 @@ test("category filters narrow map spots and deed catalog", async ({ page }) => {
 });
 
 test("keyboard users can reach controls and activate deed cards", async ({ page }) => {
-  const remaining = new Set(["Switch language", "Toggle dark mode", "Choose water", "Calm", "Heavy"]);
+  const remaining = new Set(["Language", "Choose water", "Calm", "Heavy"]);
   for (let index = 0; index < 32 && remaining.size > 0; index += 1) {
     await page.keyboard.press("Tab");
     const label = await page.evaluate(() => document.activeElement?.ariaLabel || document.activeElement?.textContent?.trim());
     remaining.delete(label);
   }
   expect([...remaining]).toEqual([]);
+
+  await page.locator('.nav-item[data-target="profile"]').focus();
+  await page.keyboard.press("Enter");
+  await page.locator('#sub a[href*="page=settings"]').focus();
+  await page.keyboard.press("Enter");
+  await page.locator("#profileTheme").focus();
+  await expect(page.locator("#profileTheme")).toBeFocused();
+  await page.keyboard.press("End");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#profileTheme")).toHaveValue("dark");
+  await expect(page.locator("body")).toHaveClass(/dark/);
 
   await page.locator(".nav-item[data-target=map]").click();
   await page.locator("#openCatalog").click();
@@ -166,19 +196,21 @@ test("keyboard users can reach controls and activate deed cards", async ({ page 
 });
 
 test("senior readability mode enlarges type and persists", async ({ page }) => {
-  const toggle = page.getByRole("button", { name: "Toggle senior readability mode" });
-  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await openDisplaySettings(page);
+  const toggle = page.locator("#readingSize");
+  await expect(toggle).not.toBeChecked();
 
   await toggle.click();
   await expect(page.locator("body")).toHaveClass(/senior-mode/);
-  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await expect(toggle).toBeChecked();
   const fontSize = await page.evaluate(() => getComputedStyle(document.body).fontSize);
   expect(Number.parseFloat(fontSize)).toBeGreaterThan(16);
 
   await page.reload();
   await expect(page.locator("body")).toHaveClass(/senior-mode/);
 
-  await page.getByRole("button", { name: "Toggle senior readability mode" }).click();
+  await openDisplaySettings(page);
+  await page.locator("#readingSize").uncheck();
   await expect(page.locator("body")).not.toHaveClass(/senior-mode/);
 });
 
@@ -220,15 +252,15 @@ test("Today karma is a progress display and the daily check-in earns karma", asy
   await expect(karma).toHaveText(String(initialKarma + 4));
 });
 
-test("profile menu opens, shows merit, and can open the profile screen", async ({ page }) => {
-  await expect(page.locator("#profileDropdown")).toBeHidden();
-  await page.locator("#profileMenuButton").click();
-  await expect(page.locator("#profileDropdown")).toBeVisible();
-  await expect(page.locator("#profileMenuStats")).not.toBeEmpty();
-
-  await page.locator("#openProfileMenuItem").click();
+test("profile navigation opens the album and account without retired merit panels", async ({ page }) => {
+  await expect(page.locator("#screen-profile")).not.toHaveClass(/active/);
+  await page.locator('.nav-item[data-target="profile"]').click();
+  await expect(page.locator("#lakeAlbum")).toBeVisible();
+  await expect(page.locator(".progress-panel")).toBeHidden();
+  await page.locator('#sub a[href*="page=account"]').click();
   await expect(page.locator("#screen-profile")).toHaveClass(/active/);
-  await expect(page.locator("#profileDropdown")).toBeHidden();
+  await expect(page.locator("#accountCard")).toBeVisible();
+  await expect(page.locator("#lakeAlbum")).toBeHidden();
 });
 
 test("top navigation switches screens and stays in sync on wide viewports", async ({ page }) => {
@@ -298,12 +330,14 @@ test("text stays readable in all four theme combinations", async ({ page }) => {
       };
     });
 
-  const dark = page.getByRole("button", { name: "Toggle dark mode" });
-  const senior = page.getByRole("button", { name: "Toggle senior readability mode" });
+  await openDisplaySettings(page);
+  const dark = page.locator("#profileTheme");
+  const senior = page.locator("#readingSize");
+  await dark.selectOption("light");
 
   for (const combo of ["light", "light+senior", "dark+senior", "dark"]) {
     if (combo === "light+senior") await senior.click();
-    if (combo === "dark+senior") await dark.click();
+    if (combo === "dark+senior") await dark.selectOption("dark");
     if (combo === "dark") await senior.click();
 
     const ratios = await measure();
@@ -314,7 +348,7 @@ test("text stays readable in all four theme combinations", async ({ page }) => {
 
 test("core design tokens meet WCAG contrast thresholds", async ({ page }) => {
   const ratios = await page.evaluate(() => {
-    const styles = getComputedStyle(document.documentElement);
+    const styles = getComputedStyle(document.body);
     const token = (name) => styles.getPropertyValue(name).trim();
     const hexToRgb = (hex) => {
       const normalized = hex.replace("#", "");
@@ -397,7 +431,7 @@ test("illustrated screen callouts keep readable contrast in light and dark theme
   expect((await contrastFor(".experience-feature .experience-action", ".experience-feature .experience-action")).ratio, "3D sanctuary entry").toBeGreaterThanOrEqual(4.5);
 
   await page.getByRole("button", { name: "Map" }).click();
-  await page.getByRole("button", { name: "Toggle dark mode" }).click();
+  await chooseTheme(page, "dark");
   await page.locator(".spot-detail").evaluate((element) =>
     Promise.all(element.getAnimations().map((animation) => animation.finished.catch(() => undefined)))
   );

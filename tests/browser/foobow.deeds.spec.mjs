@@ -1,25 +1,18 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./app-fixture.mjs";
 import { withStaticServer } from "../helpers.mjs";
 
 // Skipped cases exercise the retired web game lineup.
-import { pathToFileURL, fileURLToPath } from "node:url";
-import path from "node:path";
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 // TDD: written before the catalog was expanded and grouped. Describes the
 // ODD "Deed Type" catalog organised into project categories (a Project
 // Category groups reusable Deed Types the way kindness apps like BeKind and
 // the Great Kindness Challenge group their idea lists).
 
-const appUrl = pathToFileURL(`${path.resolve(__dirname, "../../prototype/app/index.html")}`).toString();
-
 const PROJECT_CATEGORIES = ["animals", "elders", "environment", "community", "learning"];
 const TOTAL_DEEDS = 19;
 
-test.beforeEach(async ({ page }) => {
-  await page.goto(appUrl);
+test.beforeEach(async ({ page, appBase }) => {
+  await page.goto(`${appBase}/app/`);
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await page.locator(".app-shell").waitFor();
@@ -68,7 +61,7 @@ test("group headers are localized", async ({ page }) => {
 });
 
 test("the pond releases one koi per gesture and records only on request", async ({ page, hasTouch }) => {
-  // Modules are served over HTTP; file previews above still cover the offline catalog.
+  // The catalog and playable activity both run from an HTTP origin.
   await page.route(/^https?:\/\/(?!127\.0\.0\.1:)/, route => route.abort());
   await withStaticServer(async base => {
     await page.goto(base + "/app/?view=deeds");
@@ -188,6 +181,13 @@ test("world journeys support location-aware virtual fish releases in the US and 
 
   await page.locator("#spotActionBtn").click();
   await expect(page.locator("#deedPlace")).toContainText("Lake Merritt");
+  const activity = page.locator('[data-deed-scene="release-fish"]');
+  await expect(page.locator("#performRitual")).toBeHidden();
+  for (let gesture = 0; gesture < 3; gesture += 1) {
+    await activity.locator("[data-deed-action]").press("Enter");
+  }
+  await expect(activity).toHaveAttribute("data-complete", "true");
+  await expect(page.locator("#performRitual")).toBeEnabled();
   await page.locator("#performRitual").click();
   await page.locator("#returnMap").click();
   await expect(merritt.locator(".journey-count")).toContainText("1 virtual deed");
@@ -335,6 +335,4 @@ test.skip("koi release is available from the keyboard", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(page.locator("#ritualScene")).toHaveClass(/completed/);
 });
-
-
 

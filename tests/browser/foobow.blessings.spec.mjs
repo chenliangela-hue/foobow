@@ -1,18 +1,11 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./app-fixture.mjs";
 
 // Skipped cases exercise the retired web game lineup.
-import { pathToFileURL, fileURLToPath } from "node:url";
-import path from "node:path";
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-const appUrl = pathToFileURL(`${path.resolve(__dirname, "../../prototype/app/index.html")}`).toString();
 
 const openStoredRitual = (page, ritual) => page.locator(`#quietMomentsHub [data-play-ritual="${ritual}"]`).evaluate(button => button.click());
 
-test.beforeEach(async ({ page }) => {
-  await page.goto(appUrl);
+test.beforeEach(async ({ page, appBase }) => {
+  await page.goto(`${appBase}/app/`);
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await page.locator(".app-shell").waitFor();
@@ -74,7 +67,9 @@ test("profile records progress and a running activity history", async ({ page })
   await expect(page.locator("#progressNext")).not.toBeEmpty();
   await expect(page.locator(".milestone")).toHaveCount(5);
   await expect(page.locator(".milestone.reached")).toHaveText("10");
-  await expect(page.locator(".milestone.reached")).toBeVisible();
+  // Milestones are still recorded, but the owner retired them from the profile.
+  await expect(page.locator(".milestone.reached")).toHaveCount(1);
+  await expect(page.locator(".milestone.reached")).toBeHidden();
 
   // The lamp shows up in the activity history.
   await expect(page.locator(".activity-item")).toHaveCount(1);
@@ -297,6 +292,4 @@ test.skip("Muyu keyboard activation counts once per key", async ({ page }) => {
   await page.keyboard.press("Space");
   await expect(page.locator("#muyuCount")).toHaveText("2");
 });
-
-
 

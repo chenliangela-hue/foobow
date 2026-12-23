@@ -16,9 +16,6 @@
 #screen-wishes .wish-room h2, .journal #storiesTitle, .app-shell #screen-profile #albumTitle {
   color:var(--ink); font:550 clamp(2.5rem,4vw,3.5rem)/1.12 var(--serif); margin:0;
 }
-#screen-wishes .wish-options { display:flex; flex-wrap:wrap; gap:.38rem; }
-.wish-options button { padding:.45rem .85rem; border-radius:.42rem; font-size:1rem; }
-.wish-options button:hover:not([aria-pressed=true]) { background:var(--paper-tint); }
 #screen-wishes .wish-room label { font:600 1.8rem/1.25 var(--serif); margin-top:.6rem; }
 #screen-wishes #privateWish { min-height:7rem; background:var(--surface); padding:1rem; }
 #screen-wishes #wishPrivacy { font-size:.94rem; }
@@ -74,13 +71,14 @@
 
 /* Account data and legacy progress stay below the browser album. */
 #screen-profile.active { align-items:start; gap:1.5rem 1rem; }
-#screen-profile > :is(.panel,.stat-grid,.account-card) { grid-column:4/-1; scroll-margin-top:1rem; }
+#screen-profile > :is(.panel,.stat-grid,.account-card) { grid-column:1/-1; scroll-margin-top:1rem; }
 #screen-profile > .panel { border-radius:.6rem; }
 #screen-profile > .panel:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
-#screen-profile .album-index { grid-column:1/4; grid-row:1/15; position:sticky; top:6rem; padding-right:1rem; }
+#screen-profile .album-index { grid-column:1/-1; }
 #screen-profile .profile-head {
   display:flex; gap:1rem; flex-wrap:wrap; align-items:center; padding:1rem 0; margin:0 0 1rem;
   border:0; background:transparent; box-shadow:none; border-radius:0;
+  backdrop-filter:none; -webkit-backdrop-filter:none;
 }
 #screen-profile .profile-head > div { min-width:0; overflow-wrap:anywhere; }
 #screen-profile .profile-head #profileAvatar {
@@ -89,12 +87,6 @@
 #screen-profile .profile-head .eyebrow { display:none; }
 #screen-profile .profile-head h2 { font:600 1.7rem/1.2 var(--serif); color:var(--ink); margin:0; }
 #screen-profile .profile-head p { font:400 .91rem/1.5 var(--sans); color:var(--muted); margin:.3rem 0 0; }
-#profileSections { display:grid; gap:.3rem; }
-#profileSections button {
-  color:var(--ink); background:none; font:500 1.05rem/1.4 var(--sans);
-  text-align:left; padding:.65rem .75rem; min-height:44px; border:0; border-radius:.4rem;
-}
-#profileSections button:hover, #profileSections button[aria-current] { color:var(--accent); background:var(--paper-tint); }
 #screen-profile #lakeAlbum {
   background:transparent; padding:.65rem 0 1.5rem; display:flex; flex-wrap:wrap;
   align-items:center; gap:.8rem 1rem;
@@ -117,12 +109,10 @@
 #screen-profile .stat-grid { display:grid; grid-template-columns:1fr 1fr; }
 #screen-profile .stat-grid > div { color:var(--ink); background:var(--paper-tint); box-shadow:none; border-radius:.55rem; }
 @media(max-width:920px) {
-  #screen-profile .album-index { position:static; padding:0; grid-column:1/-1; grid-row:1; }
+  #screen-profile .album-index { grid-column:1/-1; }
   #screen-profile > :is(.panel,.stat-grid,.account-card) { grid-column:1/-1; }
   #screen-profile .profile-head { padding:0; margin-bottom:.5rem; }
   #screen-profile .profile-head #profileAvatar { width:3.3rem; height:3.3rem; }
-  #profileSections { display:flex; gap:.25rem; flex-wrap:wrap; }
-  #profileSections button { padding:.45rem .55rem; font-size:.93rem; }
   #screen-profile #albumPrivacy { margin:0; max-width:100%; }
   #screen-wishes .wish-room { grid-template-columns:minmax(0,1fr); gap:.85rem; }
   #screen-wishes .wish-room::before { grid-row:1; grid-column:1; height:clamp(6rem,18vh,12rem); background-position:center 47%; }
