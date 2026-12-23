@@ -210,7 +210,7 @@ test.skip("loving-kindness lantern journey visual baseline", async ({ page }) =>
 test("dark community visual baseline", async ({ page }) => {
   await page.locator('.nav-item[data-target="profile"]').click();
   await page.locator('#sub a[href*="page=settings"]').click();
-  await page.locator("#profileTheme").selectOption("dark");
+  await page.locator("#profileTheme [value=dark]").check();
   await page.getByRole("button", { name: "Community" }).click();
   await page.locator("#kindnessWall > summary").click();
   await page.locator("#blessingInput").fill("May your next step feel lighter.");

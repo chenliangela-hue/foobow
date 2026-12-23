@@ -388,7 +388,7 @@ function renderProfileActivity() {
     const when = document.createElement("time");
     when.className = "activity-when";
     when.dateTime = new Date(entry.at).toISOString();
-    when.textContent = new Date(entry.at).toLocaleDateString();
+    when.textContent = new Date(entry.at).toLocaleDateString(normalizeLocale(state.language), { dateStyle: "long" });
     li.append(dot, text, when);
     list.append(li);
   });
@@ -2303,17 +2303,10 @@ function applyTranslations() {
   if (typeof renderChantsPlaylist === "function") {
     renderChantsPlaylist();
   }
-  if (typeof renderProfileAccount === "function") {
-    renderProfileAccount();
-  }
+  profile.account();
   if (typeof updateMuyuGoal === "function") {
     updateMuyuGoal();
   }
-}
-
-function renderSettings() {
-  document.getElementById("settingPrivateJournal").checked = state.settings.privateJournal;
-  document.getElementById("settingDonationReceipts").checked = state.settings.donationReceipts;
 }
 
 function renderAlmanac() {
@@ -2358,10 +2351,9 @@ function renderAll() {
   renderLamps();
   renderProgress();
   renderProfileActivity();
-  renderProfileAccount();
+  profile.account();
   // The community feed lives in community.js, which loads after this module.
   if (typeof renderCommunityFeed === "function") renderCommunityFeed();
-  renderSettings();
   renderFocusSession();
   if (typeof renderKindnessGarden === "function") renderKindnessGarden();
   updateMuyuGoal();
@@ -2549,35 +2541,6 @@ document.getElementById("languageSelect").addEventListener("change", (event) => 
   visitor.record(document.querySelector(".screen.active").id.slice(7),true);
   try { localStorage.setItem("foobow.locale.v1", state.language); } catch { /* Session only */ }
   saveState();
-  renderAll();
-});
-
-["settingPrivateJournal", "settingDonationReceipts"].forEach((id) => {
-  document.getElementById(id).addEventListener("change", (event) => {
-    const key = event.target.dataset.settingKey;
-    state.settings[key] = event.target.checked;
-    saveState();
-  });
-});
-
-document.getElementById("exportDataButton").addEventListener("click", () => {
-  const payload = JSON.stringify(state, null, 2);
-  const blob = new Blob([payload], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = "foobow-local-data.json";
-  anchor.click();
-  URL.revokeObjectURL(url);
-});
-
-document.getElementById("deleteDataButton").addEventListener("click", () => {
-  const confirmed = window.confirm("Delete local prototype data on this device?");
-  if (!confirmed) return;
-  localStorage.removeItem(storageKey);
-  selectedPlace = undefined;
-  state = structuredClone(data.defaultState);
-  window.state = state;
   renderAll();
 });
 
@@ -3361,64 +3324,12 @@ function setupWaterRipples() {
   });
 }
 
-function renderProfileAccount(user) {
-  const auth = window.FoobowAuth;
-  const currentUser = user || (auth ? auth.getUser() : null);
-  if (!currentUser) return;
-
-  const dict = dictionary();
-  const isGuest = currentUser.isGuest;
-
-  const statusLabel = document.getElementById("accountStatusLabel");
-  const statusPill = document.getElementById("accountStatusPill");
-  const syncPill = document.getElementById("accountSyncPill");
-  const loggedInView = document.getElementById("accountLoggedInView");
-  const guestView = document.getElementById("accountGuestView");
-  const accountUserAvatar = document.getElementById("accountUserAvatar");
-  const accountUserName = document.getElementById("accountUserName");
-  const accountUserEmail = document.getElementById("accountUserEmail");
-  const profileAvatar = document.getElementById("profileAvatar");
-  const profileTitle = document.getElementById("profile-title");
-  const profileEmail = document.getElementById("profileUserEmail");
-
-  if (!isGuest) {
-    if (statusLabel) {
-      const providerLabel = currentUser.provider ? currentUser.provider.charAt(0).toUpperCase() + currentUser.provider.slice(1) : "SSO";
-      statusLabel.textContent = `${providerLabel} Verified`;
-    }
-    if (statusPill) statusPill.classList.remove("guest");
-    if (syncPill) syncPill.hidden = false;
-    if (loggedInView) loggedInView.hidden = false;
-    if (guestView) guestView.hidden = true;
-
-    if (accountUserAvatar) accountUserAvatar.textContent = currentUser.avatar || "A";
-    if (accountUserName) accountUserName.textContent = currentUser.name || "Kind Soul";
-    if (accountUserEmail) accountUserEmail.textContent = currentUser.email || "";
-
-    if (profileAvatar) profileAvatar.textContent = currentUser.avatar || "A";
-    if (profileTitle) profileTitle.textContent = currentUser.name || "Quiet Helper";
-    if (profileEmail) profileEmail.textContent = currentUser.email || dict.profileCopy || "Cloud synced. Merit safely preserved.";
-
-  } else {
-    if (statusLabel) statusLabel.textContent = dict.accountGuestBadge || "Local Guest Mode";
-    if (statusPill) statusPill.classList.add("guest");
-    if (syncPill) syncPill.hidden = true;
-    if (loggedInView) loggedInView.hidden = true;
-    if (guestView) guestView.hidden = false;
-
-    if (profileAvatar) profileAvatar.textContent = "F";
-    if (profileTitle) profileTitle.textContent = ["Quiet Helper","访客","Visiteur","Visitante","ผู้เยี่ยมชม","ゲスト"][I18N.locales.indexOf(normalizeLocale(state.language))];
-    if (profileEmail) profileEmail.textContent = dict.profileCopy || "You’re browsing as a guest.";
-
-  }
-}
-
 function setupAccountAuth() {
   const auth = window.FoobowAuth;
   if (!auth) return;
 
   auth.onAuthStateChanged((user) => {
-    renderProfileAccount(user);
+    profile.account(user);
   });
 
   const googleBtn = document.getElementById("ssoGoogleBtn");

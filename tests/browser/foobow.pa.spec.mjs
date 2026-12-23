@@ -2,10 +2,10 @@ import { test, expect } from "./app-fixture.mjs";
 
 // Retune the existing preference without changing the active scene.
 async function chooseTheme(page, mode) {
-  await page.locator("#profileTheme").evaluate((select, value) => {
-    select.value = value;
-    select.dispatchEvent(new Event("change", { bubbles: true }));
-  }, mode);
+  await page.locator(`#profileTheme [value=${mode}]`).evaluate(input => {
+    input.checked = true;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  });
 }
 
 async function openDisplaySettings(page) {
@@ -78,7 +78,7 @@ test("daily ritual, map, deed, community, and profile flows work", async ({ page
 
 test("theme, language, and local persistence work", async ({ page }) => {
   await openDisplaySettings(page);
-  await page.locator("#profileTheme").selectOption("dark");
+  await page.locator("#profileTheme [value=dark]").check();
   await expect(page.locator("body")).toHaveClass(/dark/);
 
   await page.selectOption("#languageSelect", "zh-Hans");
@@ -163,7 +163,7 @@ test("category filters narrow map spots and deed catalog", async ({ page }) => {
   await page.locator("#mapModeGlobalBtn").click();
   await page.locator("#mapLayerRow").getByRole("button", { name: "Elders" }).click();
   await expect(page.locator("#spotName")).toHaveText("Toronto crosswalk");
-  await expect(page.getByLabel(/East Lake/)).toBeHidden();
+  await expect(page.locator("#screen-map").getByLabel(/East Lake/)).toBeHidden();
   await expect(page.getByLabel(/Toronto crosswalk/)).toBeVisible();
 
   await page.locator("#placeListMode").click();
@@ -188,11 +188,11 @@ test("keyboard users can reach controls and activate deed cards", async ({ page 
   await page.keyboard.press("Enter");
   await page.locator('#sub a[href*="page=settings"]').focus();
   await page.keyboard.press("Enter");
-  await page.locator("#profileTheme").focus();
-  await expect(page.locator("#profileTheme")).toBeFocused();
-  await page.keyboard.press("End");
-  await page.keyboard.press("Enter");
-  await expect(page.locator("#profileTheme")).toHaveValue("dark");
+  await page.locator("#profileTheme [value=light]").focus();
+  await expect(page.locator("#profileTheme [value=light]")).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator("#profileTheme [value=dark]")).toBeChecked();
+  await expect(page.locator("#profileTheme [value=dark]")).toBeFocused();
   await expect(page.locator("body")).toHaveClass(/dark/);
 
   await page.locator(".nav-item[data-target=map]").click();
@@ -205,7 +205,7 @@ test("keyboard users can reach controls and activate deed cards", async ({ page 
 
 test("senior readability mode enlarges type and persists", async ({ page }) => {
   await openDisplaySettings(page);
-  const toggle = page.locator("#readingSize");
+  const toggle = page.locator("#readingSize [value=large]");
   await expect(toggle).not.toBeChecked();
 
   await toggle.click();
@@ -218,7 +218,7 @@ test("senior readability mode enlarges type and persists", async ({ page }) => {
   await expect(page.locator("body")).toHaveClass(/senior-mode/);
 
   await openDisplaySettings(page);
-  await page.locator("#readingSize").uncheck();
+  await page.locator("#readingSize [value=regular]").check();
   await expect(page.locator("body")).not.toHaveClass(/senior-mode/);
 });
 
@@ -341,14 +341,14 @@ test("text stays readable in all four theme combinations", async ({ page }) => {
     });
 
   await openDisplaySettings(page);
-  const dark = page.locator("#profileTheme");
-  const senior = page.locator("#readingSize");
-  await dark.selectOption("light");
+  const dark = page.locator("#profileTheme [value=dark]");
+  const senior = page.locator("#readingSize [value=large]");
+  await page.locator("#profileTheme [value=light]").check();
 
   for (const combo of ["light", "light+senior", "dark+senior", "dark"]) {
     if (combo === "light+senior") await senior.click();
-    if (combo === "dark+senior") await dark.selectOption("dark");
-    if (combo === "dark") await senior.click();
+    if (combo === "dark+senior") await dark.check();
+    if (combo === "dark") await page.locator("#readingSize [value=regular]").check();
 
     const ratios = await measure();
     expect.soft(ratios.ink, `${combo}: ink on surface`).toBeGreaterThanOrEqual(4.5);

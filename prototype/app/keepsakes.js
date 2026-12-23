@@ -7,7 +7,8 @@ const keepsakes = (() => {
     invite:["Meet a Kohaku koi in the shallows. Let it swim free, then see the lake through its eyes.","在浅水边与一尾红白锦鲤相遇。送它游远，再随它潜入湖底。","Rencontrez une carpe koï, puis explorez le lac à travers ses yeux.","Conoce a un koi y contempla el lago a través de sus ojos.","พบปลาคาร์ปแล้วมองทะเลสาบผ่านดวงตาของมัน","浅瀬で紅白の錦鯉に出会い、その目で湖を眺めます。"],
     arrive:["Visit East Lake","走近东湖","Visiter le lac de l’Est","Visitar el Lago del Este","เยือนทะเลสาบตะวันออก","東湖を訪ねる"],
     virtual:["Virtual release","虚拟放流","Remise à l’eau virtuelle","Liberación virtual","ปล่อยปลาเสมือนจริง","バーチャル放流"],
-    album:["My visits","我的足迹","Mes visites","Mis visitas","การมาเยือนของฉัน","私の足あと"],
+    album:["My visits","我的足迹","Mes visites","Mis visitas","การเยือนของฉัน","訪れた記録"],
+    none:["No visits kept yet. The map is a good place to start.","还没有留下足迹。去地图看看吧。","Aucune visite gardée. Commencez par la carte.","Aún no hay visitas. Empieza por el mapa.","ยังไม่มีการเยือน เริ่มจากแผนที่ได้เลย","まだ記録はありません。地図から始めましょう。"],
     privacy:["Only in this browser. Visible to others who use it.","仅保存在此浏览器。共用浏览器的人也可见。","Visible par toute personne utilisant ce navigateur uniquement.","Solo en este navegador. Quienes lo usan pueden verlo.","บันทึกในเบราว์เซอร์นี้เท่านั้น ผู้ใช้ร่วมกันมองเห็นได้","このブラウザだけに保存。共用する人にも見えます。"],
     save:["Save here","保存在本机","Garder ici","Guardar aquí","เก็บไว้ที่นี่","ここに保存"],
     saved:["Saved in this browser","已保存在此浏览器","Enregistré ici","Guardado aquí","บันทึกแล้ว","保存しました"],
@@ -82,21 +83,29 @@ const keepsakes = (() => {
     const status = byId("albumStatus");
     status.textContent = "";
     list.replaceChildren();
-    const button = (label,action) => {
+    const button = (label,action,style="keep-text") => {
       const b = document.createElement("button");
       b.type = "button";
+      b.className = style;
       b.textContent = text(label);
       b.onclick = action;
       return b;
     };
     try {
       const rows = read();
-      const format = new Intl.DateTimeFormat(locale(),{dateStyle:"medium", timeZone:"UTC"});
+      const format = new Intl.DateTimeFormat(locale(),{dateStyle:"long", timeZone:"UTC"});
       for (const {date} of rows) {
         const row = document.createElement("div");
-        const label = document.createElement("span");
-        label.textContent = text("east")+" · "+text("fish")+" · "+format.format(new Date(date));
-        const visit = button("back",revisit);
+        const label = document.createElement("div");
+        const title = document.createElement("h3");
+        const when = document.createElement("time");
+        const acts = document.createElement("div");
+        title.textContent = text("east")+" · "+text("fish");
+        when.dateTime = date;
+        when.textContent = format.format(new Date(date))+" · "+text("virtual");
+        label.append(title,when);
+        // Only the newest visit, the one in the picture, has the strong button.
+        const visit = button("back",revisit,list.childElementCount ? "keep-text" : "keep-press");
         visit.dataset.revisit = "";
         const forget = button("remove",()=>{
           try {
@@ -108,16 +117,23 @@ const keepsakes = (() => {
           } catch { status.textContent = text("failed"); }
         });
         forget.dataset.forget = "";
-        row.append(label,visit,button("card",e=>card(true,e.currentTarget)),forget);
+        acts.className = "keep-acts";
+        acts.append(visit,button("card",e=>card(true,e.currentTarget)),forget);
+        row.append(label,acts);
         list.append(row);
       }
     } catch { status.textContent = text("failed"); }
-    if (!list.childElementCount) list.append(button("arrive",()=>{
-      navigateTo("map");
-      showWaters(true);
-      waterMap.visit("places");
-      byId("spotActionBtn").focus();
-    }));
+    if (!list.childElementCount) {
+      const none = document.createElement("p");
+      none.textContent = text("none");
+      if (!status.textContent) list.append(none);
+      list.append(button("arrive",()=>{
+        navigateTo("map");
+        showWaters(true);
+        waterMap.visit("places");
+        byId("spotActionBtn").focus();
+      },"keep-press"));
+    }
   }
   return {render,offer,text,end() { panel.hidden = true; keep.onclick = null; }};
 })();

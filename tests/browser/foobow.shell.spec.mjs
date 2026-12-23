@@ -92,8 +92,9 @@ test('editorial reading and the browser album work without an account',async ({p
     await expect(page.locator('#storyTitle')).toHaveText('L\u2019autre moiti\u00e9 du banc');
     await expect(page.locator('#storyNext')).toBeFocused();
     expect(await jump()).toBeLessThanOrEqual(1);
-    await page.locator('#profileTheme').evaluate(select=>{
-      select.value='dark';select.dispatchEvent(new Event('change',{bubbles:true}));
+    await page.locator('#profileTheme [value=dark]').evaluate(input => {
+      input.checked = true;
+      input.dispatchEvent(new Event('change', {bubbles:true}));
     });
     await expect(page.locator('body')).toHaveClass(/dark/);
     await expect(page.locator('#storyNext')).toBeFocused();
@@ -113,9 +114,9 @@ test('editorial reading and the browser album work without an account',async ({p
     await expect(page.locator('#albumTitle')).toBeInViewport();
     await page.locator('#sub a[href*="page=settings"]').click();
     await expect(page.locator('#readingSize')).toBeInViewport();
-    await page.locator('#readingSize').click();
-    await expect(page.locator('#readingSize')).toBeChecked();
-    await page.locator('#profileTheme').selectOption('dark');
+    await page.locator('#readingSize [value=large]').check();
+    await expect(page.locator('#readingSize [value=large]')).toBeChecked();
+    await page.locator('#profileTheme [value=dark]').check();
     await expect(page.locator('body')).toHaveClass(/dark/);
     await page.reload();
     await expect(page.locator('body')).toHaveClass(/dark/);
@@ -130,9 +131,9 @@ test('a private reflection keeps its place across language and theme changes onl
     await note.fill('test-only reflection');
     await page.locator('#reflect').click();
     await expect(reply).toContainText('Who comes to mind');
-    await page.locator('#profileTheme').evaluate(select => {
-      select.value = 'dark';
-      select.dispatchEvent(new Event('change', { bubbles: true }));
+    await page.locator('#profileTheme [value=dark]').evaluate(input => {
+      input.checked = true;
+      input.dispatchEvent(new Event('change', {bubbles:true}));
     });
     await expect(page.locator('body')).toHaveClass(/dark/);
     await expect(reply).toContainText('Who comes to mind',{timeout:1500});

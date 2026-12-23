@@ -18,11 +18,10 @@ function node() {
 }
 function visitAt(search) {
   let url = new URL('https://example.test/app/' + search), active = 'today', topic = 0;
-  const ids = new Map(), listeners = new Map(), events = [], writes = [], storyRenders = [];
+  const ids = new Map(), listeners = new Map(), events = [], writes = [], storyRenders = [], profileRenders = [];
   const el = id => {if (!ids.has(id)) ids.set(id,node());return ids.get(id);};
   const panels = ['album','settings','privacy','account'].map(page => ({...node(),dataset:{profilePage:page}}));
   panels.push({...node(),id:'saved-wishes',dataset:{profilePage:'album'}});
-  el('profileTheme').options = ['system','light','dark'].map(value=>({value}));
   const context = vm.createContext({URL,URLSearchParams,destinations:[],
     state:{language:'en',lamps:[],settings:{},activeCategory:'all'},I18N:{locales},normalizeLocale:v=>v,
     data:dataContext.window.FOOBOW_DATA,deedSearchQuery:'',renderCategoryFilters(){},renderMapPins(){},focusDeedStage(){},
@@ -34,7 +33,7 @@ function visitAt(search) {
     history:{state:null,pushState(_s,_t,address){writes.push(['push',address]);url=new URL(address,url);},
       replaceState(_s,_t,address){writes.push(['replace',address]);url=new URL(address,url);}},
     window:{addEventListener:(type,fn)=>listeners.set(type,fn),scrollTo(){}},
-    lakeAppearance:{choice:{mode:'system'},options(){},paint(){},resolve(){return {light:'light'};}},stories:{render(...args){storyRenders.push(args);},headline:(locale,id)=>`${locale}: ${id}`},
+    profile:{render(){profileRenders.push(context.state.language);}},stories:{render(...args){storyRenders.push(args);},headline:(locale,id)=>`${locale}: ${id}`},
     waterMode:false,waterMap:{valid:true,selection:{place:{id:'lake'}},
       findPlace:id=>site.child(site.destination('map'),id),
       setSetting(value){this.setting=value;if(value && !this.matchesSetting(this.selection.place)) this.selection.place=this.findPlace(value==='water'?'lake':value);},
@@ -48,7 +47,7 @@ function visitAt(search) {
   vm.runInContext(appSource.match(/^function openMatchingDeed\([^]*?^}/m)[0],context);
   vm.runInContext(source+';globalThis.subject=visitor;',context);
   context.subject.start({site,route,words});
-  return {context,panels,events,writes,listeners,storyRenders,get url(){return url;},setURL(value){url=new URL(value,url);}};
+  return {context,panels,events,writes,listeners,storyRenders,profileRenders,get url(){return url;},setURL(value){url=new URL(value,url);}};
 }
 
 test('address moves choose topics, preserve drafts on display changes and emit one event',()=>{
@@ -93,6 +92,7 @@ test('stored rituals outside the menus have no address of their own',()=>{
 
 test('Back restores the address without writes and profile pages show only their own panels',()=>{
   const f=visitAt('?view=profile&page=settings');
+  assert.deepEqual(f.profileRenders,['en']);
   assert.deepEqual(f.panels.filter(p=>!p.hidden).map(p=>p.dataset.profilePage),['settings']);
   f.context.subject.record({view:'profile',page:'privacy'});
   assert.deepEqual(f.panels.filter(p=>!p.hidden).map(p=>p.dataset.profilePage),['privacy']);

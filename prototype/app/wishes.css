@@ -3,8 +3,8 @@
    samples/site-structure. */
 @font-face { font-family: "Wish Han"; src: url(frame/fonts/wish-han.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Wish Kana"; src: url(frame/fonts/wish-kana.woff2) format("woff2"); font-display: swap; }
-main:has(#screen-wishes.active) { max-width: none; padding: 0; transition: none !important; } /* reduced motion gives every element a tiny transition, and Safari would show the page narrow first */
-body:has(#screen-wishes.active) .app-shell { padding-bottom: var(--frame-dock); transition: none !important; }
+main:has(#screen-wishes.active) { max-width: none; padding: 0; }
+body:has(#screen-wishes.active) .app-shell { padding-bottom: var(--frame-dock); }
 body:has(#screen-wishes.active) :is(.cinematic-backdrop-container, .zen-mountain-backdrop, .zen-ambient-embers) { display: none; } /* plain paper, like the sample */
 #screen-wishes.active { display: block; padding: 0; }
 .wish-room {

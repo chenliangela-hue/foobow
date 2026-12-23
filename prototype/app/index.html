@@ -21,6 +21,8 @@
     <link rel="stylesheet" href="frame/frame.css">
     <link rel="stylesheet" href="wishes.css">
     <link rel="stylesheet" href="community.css">
+    <link rel="stylesheet" href="large-text.css">
+    <link rel="stylesheet" href="profile.css">
     <link rel="stylesheet" href="map.css">
   </head>
   <body>
@@ -990,109 +992,85 @@
         </section>
 
         <section class="screen" id="screen-profile" aria-labelledby="profile-title">
-          <aside class="album-index" data-profile-page="account">
-          <div class="profile-head">
-            <div class="avatar" id="profileAvatar">F</div>
-            <div>
-              <p class="eyebrow" data-i18n="profileEyebrow">Profile</p>
-              <h2 id="profile-title">Quiet Helper</h2>
-              <p id="profileUserEmail" data-i18n="profileCopy">You’re browsing as a guest.</p>
-            </div>
-          </div>
+<div class="keep">
+  <section id="lakeAlbum" data-profile-page="album" aria-labelledby="albumTitle">
+    <header class="keep-head"><h2 id="albumTitle" tabindex="-1"></h2><p id="albumPrivacy"></p></header>
+    <img class="album-cover" alt="" decoding="async">
+    <div id="visits"></div>
+    <p id="albumStatus" class="keep-said" role="status"></p>
+  </section>
+  <section id="saved-wishes" class="keep-more" data-profile-page="album" aria-labelledby="saved-wishes-title" hidden>
+    <h3 id="saved-wishes-title" data-experience="savedWishes">Saved wishes</h3>
+    <ul class="lamp-list" id="lampList"></ul>
+  </section>
+  <section id="pastVisits" class="keep-more" data-profile-page="album" aria-labelledby="activityTitle">
+    <h3 id="activityTitle" data-i18n="activityTitle">Recent activity</h3>
+    <ul class="activity-list" id="activityList"></ul>
+  </section>
 
-          </aside>
-          <section class="panel" id="lakeAlbum" data-profile-page="album" aria-labelledby="albumTitle">
-            <h3 id="albumTitle"></h3>
-            <p id="albumPrivacy"></p>
-            <img class="album-cover" alt="" loading="lazy">
-            <div id="visits"></div>
-            <small id="albumStatus" role="status"></small>
-          </section>
-          <section class="panel" id="preferences" data-profile-page="settings" aria-labelledby="preferencesTitle">
-            <h3 id="preferencesTitle"></h3>
-            <div><label for="profileCollection"></label><select id="profileCollection"></select></div>
-            <div><label for="soundtrack"></label><select id="soundtrack"></select></div>
-            <label><span id="modeLabel"></span><select id="profileTheme" aria-label="Toggle dark mode">
-              <option value="system"></option><option value="light"></option><option value="dark"></option>
-            </select></label>
-            <label><span id="readingLabel"></span><input id="readingSize" type="checkbox"></label>
-            <div><button type="button" id="albumSong" data-lake-song aria-pressed="false"></button>
-              <button type="button" id="albumChants"></button>
-            </div>
-          </section>
-          <section class="panel account-card" id="accountCard" data-profile-page="account" aria-labelledby="accountCardTitle">
-            <div class="account-card-header">
-              <div class="account-badge-row">
-                <span class="auth-status-pill" id="accountStatusPill">
-                  <span class="auth-status-dot"></span>
-                  <span id="accountStatusLabel" data-i18n="accountGuestBadge">Local Guest Mode</span>
-                </span>
-                <span class="auth-sync-pill" id="accountSyncPill" hidden>
-                  <span class="sync-icon">☁</span>
-                  <span data-i18n="accountSyncBadge">Cloud Synced</span>
-                </span>
-              </div>
-              <h3 id="accountCardTitle" data-i18n="accountCardTitle">Sanctuary Account & Sync</h3>
-              <p class="account-card-sub" id="accountCardSubtitle" data-i18n="accountCardSubtitle">Sign in with Google, Apple, or Email to keep your merit and rituals safely synced across devices.</p>
-            </div>
+  <section id="preferences" class="keep-page" data-profile-page="settings" aria-labelledby="preferencesTitle">
+    <h2 id="preferencesTitle" tabindex="-1"></h2>
+    <form id="choices">
+      <fieldset id="profileTheme"></fieldset>
+      <fieldset id="readingSize"></fieldset>
+      <fieldset id="profileCollection"></fieldset>
+      <fieldset id="soundtrack"></fieldset>
+      <div class="keep-acts">
+        <button type="button" id="albumSong" class="keep-press" data-lake-song aria-pressed="false"></button>
+        <button type="button" id="albumChants" class="keep-text"></button>
+      </div>
+    </form>
+  </section>
 
-            <!-- View for Signed-In Users -->
-            <div class="account-logged-in-view" id="accountLoggedInView" hidden>
-              <div class="account-user-banner">
-                <div class="account-user-avatar" id="accountUserAvatar">A</div>
-                <div class="account-user-details">
-                  <strong class="account-user-name" id="accountUserName">Alex Tan</strong>
-                  <span class="account-user-email" id="accountUserEmail">demo@foobow.local</span>
-                </div>
-              </div>
-              <div class="account-actions-row">
-                <button class="account-btn secondary" id="accountSyncNowBtn" type="button">
-                  <span aria-hidden="true">🔄</span> <span data-i18n="accountSyncNow">Sync now</span>
-                </button>
-                <button class="account-btn outline" id="accountSignOutBtn" type="button" data-i18n="accountSignOut">Sign out</button>
-              </div>
-              <p class="account-sync-message" id="accountSyncMessage" role="status" aria-live="polite" hidden></p>
-            </div>
+  <section id="privacySettings" class="keep-page" data-profile-page="privacy" aria-labelledby="privacyTitle">
+    <h2 id="privacyTitle" tabindex="-1"></h2>
+    <p id="privacyLine" class="keep-lead"></p>
+    <ul id="keptHere"></ul>
+    <div class="keep-acts">
+      <button type="button" id="exportDataButton" class="keep-press"></button>
+      <button type="button" id="clearVisits" class="keep-text"></button>
+      <button type="button" id="deleteDataButton" class="keep-text"></button>
+    </div>
+    <p id="privacySaid" class="keep-said" role="status"></p>
+  </section>
 
-            <!-- View for Guest / Signed-Out Users -->
-            <div class="account-guest-view" id="accountGuestView">
-              <div class="sso-btn-stack">
-                <button class="sso-btn sso-btn-google" id="ssoGoogleBtn" type="button">
-                  <svg class="sso-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+  <section id="accountCard" class="keep-page" data-profile-page="account" aria-labelledby="profile-title">
+    <header class="keep-who">
+      <span id="profileAvatar" aria-hidden="true">F</span>
+      <div><h2 id="profile-title" tabindex="-1">Quiet Helper</h2><p id="profileUserEmail"></p></div>
+    </header>
+    <p id="accountStatusLabel" hidden></p>
+    <p id="accountSyncPill" hidden data-i18n="accountSyncBadge">Cloud Synced</p>
+    <div id="accountLoggedInView" hidden>
+      <div class="keep-acts">
+        <button type="button" id="accountSyncNowBtn" class="keep-press" data-i18n="accountSyncNow" hidden>Sync now</button>
+        <button type="button" id="accountSignOutBtn" class="keep-press" data-i18n="accountSignOut">Sign out</button>
+      </div>
+      <p id="accountSyncMessage" class="keep-said" role="status" hidden></p>
+    </div>
+    <div id="accountGuestView">
+      <h3 id="accountCardTitle"></h3>
+      <p id="accountPreview"></p>
+      <div class="keep-doors">
+        <button type="button" id="ssoGoogleBtn"><svg class="sso-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
                     <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.8-2.4 3.65v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.14z"/>
                     <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.24v3.15C3.26 21.36 7.33 24 12 24z"/>
                     <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.24C.45 8.16 0 9.98 0 12s.45 3.84 1.24 5.42l4.04-3.15z"/>
                     <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.24 6.58l4.04 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
-                  </svg>
-                  <span data-i18n="accountContinueGoogle">Continue with Google</span>
-                </button>
-                <button class="sso-btn sso-btn-apple" id="ssoAppleBtn" type="button">
-                  <svg class="sso-icon" width="18" height="18" viewBox="0 0 170 170" aria-hidden="true" fill="currentColor">
+                  </svg><span data-i18n="accountContinueGoogle">Continue with Google</span></button>
+        <button type="button" id="ssoAppleBtn"><svg class="sso-icon" width="18" height="18" viewBox="0 0 170 170" aria-hidden="true" fill="currentColor">
                     <path d="M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.35.13-9.16-1.9-14.42-6.08-3.69-3.08-7.83-7.93-12.43-14.55-7.79-11.29-13.88-24.31-18.27-39.06-4.39-14.75-6.59-28.72-6.59-41.91 0-16.71 4.54-30.77 13.62-42.18 9.08-11.41 20.37-17.29 33.87-17.65 4.35 0 9.29 1.14 14.82 3.42 5.53 2.28 9.4 3.47 11.61 3.58 1.96 0 6.08-1.25 12.35-3.75s11.53-3.63 15.78-3.39c12.18.76 22.38 5.16 30.6 13.2-10.87 6.64-16.19 15.77-15.96 27.39.22 9.02 3.63 16.64 10.23 22.84 6.6 6.2 14.46 9.89 23.58 11.08-2.61 7.82-5.77 15.76-9.47 23.82zM119.22 31.84c0-7.72 2.76-14.93 8.28-21.63 5.53-6.7 12.28-10.21 20.26-10.21.22 1.08.33 2.06.33 2.93 0 7.61-2.93 14.89-8.79 21.84-5.87 6.96-12.93 10.66-21.19 11.1-.33-1.41-.5-2.75-.5-4.03z"/>
-                  </svg>
-                  <span data-i18n="accountContinueApple">Continue with Apple</span>
-                </button>
-              </div>
-
-              <div class="sso-email-divider">
-                <span class="divider-line"></span>
-                <span class="divider-text">or</span>
-                <span class="divider-line"></span>
-              </div>
-
-              <form class="sso-email-form" id="ssoEmailForm">
-                <input class="sso-email-input" id="ssoEmailInput" type="email" placeholder="Enter your email address..." required aria-label="Email address" data-i18n-placeholder="accountEmailPlaceholder">
-                <button class="account-btn primary" id="ssoEmailSubmitBtn" type="submit" data-i18n="accountSendLink">Send Magic Link</button>
-              </form>
-
-              <div class="account-demo-row">
-                <button class="account-demo-btn" id="ssoDemoBtn" type="button" data-i18n="accountQuickDemo">Try Demo User (1-Click)</button>
-              </div>
-
-              <p class="account-guest-notice" data-i18n="accountGuestNotice">Your actions are currently stored safely on this device. Sign in anytime to preserve them in the cloud.</p>
-            </div>
-              <button class="text-button" id="donateButton" type="button" data-i18n="donate">Donate</button>
-          </section>
+                  </svg><span data-i18n="accountContinueApple">Continue with Apple</span></button>
+        <form id="ssoEmailForm">
+          <input id="ssoEmailInput" type="email" autocomplete="email" placeholder="Enter your email address..." required aria-label="Email address" data-i18n-placeholder="accountEmailPlaceholder">
+          <button id="ssoEmailSubmitBtn" type="submit"></button>
+        </form>
+      </div>
+      <button type="button" id="ssoDemoBtn" class="keep-text"></button>
+    </div>
+    <div class="keep-give"><button type="button" id="donateButton" class="keep-text" data-i18n="donate">Donate</button></div>
+  </section>
+</div>
           <div class="stat-grid" hidden>
             <div><strong id="deedCount">42</strong><span data-i18n="statDeeds">deeds</span></div>
             <div><strong id="profileLightsCount">14</strong><span data-i18n="statLightsReleased">lights released</span></div>
@@ -1110,18 +1088,6 @@
             <div class="milestone-row" id="milestoneRow"></div>
           </section>
 
-          <section class="panel" id="pastVisits" data-profile-page="album">
-            <div class="section-heading">
-              <h3 data-i18n="activityTitle">Recent activity</h3>
-            </div>
-            <ul class="activity-list" id="activityList"></ul>
-          </section>
-
-          <section class="panel" id="saved-wishes" data-profile-page="album" aria-labelledby="saved-wishes-title" hidden>
-            <h3 id="saved-wishes-title" data-experience="savedWishes">Saved wishes</h3>
-            <ul class="lamp-list" id="lampList"></ul>
-          </section>
-
           <section class="panel" hidden>
             <div class="section-heading">
               <h3 data-i18n="badgesTitle">Badges</h3>
@@ -1130,15 +1096,6 @@
               <span>7-day ritual</span>
               <span>Lake guardian</span>
               <span>Quiet supporter</span>
-            </div>
-          </section>
-          <section class="panel settings-panel" id="privacySettings" data-profile-page="privacy">
-            <h3 data-i18n="settingsTitle">Privacy and data</h3>
-            <label><input id="settingPrivateJournal" data-setting-key="privateJournal" type="checkbox" checked> <span data-i18n="settingPrivacy">Private journal</span></label>
-            <label><input id="settingDonationReceipts" data-setting-key="donationReceipts" type="checkbox" checked> <span data-i18n="settingReceipts">Donation receipts</span></label>
-            <div class="privacy-actions">
-              <button class="text-button" id="exportDataButton" type="button" data-i18n="exportData">Export data</button>
-              <button class="text-button danger" id="deleteDataButton" type="button" data-i18n="deleteData">Delete local data</button>
             </div>
           </section>
         </section>
@@ -1377,7 +1334,9 @@
     <script src="storybook-rituals.js"></script>
     <script src="wishes.js"></script>
     <script src="../appearance.js"></script>
+    <script src="device.js"></script>
     <script src="keepsakes.js"></script>
+    <script src="profile.js"></script>
     <script src="stories.js"></script>
     <script src="water-map.js"></script>
     <script src="app.js"></script>

@@ -1,0 +1,110 @@
+/* The Profile pages: visits, sound and display, privacy, account. The older album, #preferences, .account-*, .auth-*, .sso-*,
+   .activity-* and .settings-panel rules leave when this arrives. Colours come from visit.css, the menus from frame/frame.css,
+   the look from samples/site-structure. */
+@font-face { font-family: "Keep Han"; src: url(frame/fonts/keep-han.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Keep Kana"; src: url(frame/fonts/keep-kana.woff2) format("woff2"); font-display: swap; }
+main:has(#screen-profile.active) { max-width: none; padding: 0; }
+body:has(#screen-profile.active) :is(.cinematic-backdrop-container, .zen-mountain-backdrop, .zen-ambient-embers) { display: none; } /* plain paper, like the sample */
+#screen-profile.active { display: block; padding: 0; }
+.keep {
+  --keep-font: "Frame Roman", "Frame Thai", "Frame Han", "Keep Han", "Songti SC", "Noto Serif SC", STSong, serif;
+  --press: #2a2019; --press-ink: #fdf4e3; --press-line: #c89a52; --ease: cubic-bezier(.22, .7, .18, 1);
+  padding: 44px var(--edge) 72px clamp(12px, 2vw, 34px); color: var(--ink); font: 400 1.0625rem/1.65 var(--keep-font);
+}
+.keep:lang(ja) { --keep-font: "Frame Roman", "Frame Kana", "Keep Kana", "Hiragino Mincho ProN", "Yu Mincho", serif; }
+body.dark .keep { --press: #2c231b; }
+.keep [hidden] { display: none; }
+.keep :is(h2, h3, p, ul, li, fieldset, legend) { margin: 0; padding: 0; border: 0; font-family: inherit; font-weight: 400; color: inherit; letter-spacing: normal; }
+.keep ul { list-style: none; }
+.keep h2 { font-size: 2.375rem; line-height: 1.2; text-wrap: balance; }
+.keep h3 { font-size: 1.5rem; line-height: 1.3; }
+.keep :focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 6px; }
+.keep h2:focus { outline: none; }
+.keep-page { max-width: 860px; }
+.keep p { text-wrap: pretty; }
+.keep-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
+.keep-said { margin-top: 18px; color: var(--muted); }
+.keep-said:empty { display: none; }
+body .app-shell .screen .keep-press {
+  min-height: 48px; padding: 8px 26px; border: 1px solid var(--press-line); border-radius: 999px; background: var(--press); color: var(--press-ink);
+  font: inherit; line-height: 1.25; letter-spacing: .04em; cursor: pointer; transition: box-shadow .4s, background .4s;
+}
+body .app-shell .screen .keep-press:hover { background: #3b2c20; box-shadow: 0 6px 26px rgba(74, 48, 18, .16), inset 0 0 0 1px var(--press-line); }
+body .app-shell .screen .keep-text {
+  min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--muted); font: inherit; line-height: 1.3; text-align: start; cursor: pointer;
+  text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 7px;
+}
+body .app-shell .screen .keep-text:hover { color: var(--ink); text-decoration-color: var(--gold); }
+body .app-shell .screen .keep-text[data-sure] { color: var(--seal); text-decoration-color: currentColor; }
+body.dark .app-shell .screen .keep-text[data-sure] { color: #f0937c; }
+
+/* my visits */
+.keep-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; }
+.keep-head p { color: var(--muted); }
+.keep .album-cover { display: block; width: 100%; height: clamp(220px, 44vh, 440px); margin-top: 24px; border-radius: 14px; object-fit: cover; object-position: 60% 60%; }
+.keep .album-cover[data-light=dark] { filter: saturate(.86) brightness(.82); }
+#visits > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 24px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+#visits > div:first-child { padding-top: 18px; }
+#visits time { color: var(--muted); }
+#visits > div:not(:first-child) h3 { font-size: 1.1875rem; }
+#visits > p { margin: 22px 0 18px; font-size: 1.1875rem; }
+#visits > button:first-child { margin-top: 22px; }
+.keep-more { margin-top: 52px; }
+.keep-more ul { display: block; margin-top: 10px; }
+.keep-more li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 24px; min-height: 0; padding: 13px 0; border-bottom: 1px solid var(--line); background: none; }
+.keep-more time { color: var(--muted); }
+.keep-more :is(.activity-dot, .lamp-dot) { display: none; }
+#pastVisits:has(.activity-empty) { display: none; }
+
+/* sound and display */
+#choices { margin-top: 18px; }
+#choices fieldset { min-width: 0; padding: 18px 0; border-bottom: 1px solid var(--line); }
+#choices legend { float: left; width: 170px; padding-top: 9px; }
+#choices .keep-pick { display: flex; flex-wrap: wrap; gap: 4px; }
+#choices .keep-pick label { position: relative; display: block; min-height: 0; padding: 0; border: 0; }
+#choices input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+#choices .keep-pick span { display: flex; align-items: center; min-height: 46px; padding: 0 22px; border: 1px solid transparent; border-radius: 999px; color: var(--muted); transition: color .3s, border-color .3s; }
+#choices input:hover + span { color: var(--ink); }
+#choices input:checked + span { color: var(--ink); border-color: var(--press-line); background: var(--surface); }
+#choices input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 3px; }
+#choices .keep-acts { padding: 22px 0 0 170px; }
+
+/* privacy */
+.keep-lead { max-width: 40em; margin-top: 16px !important; font-size: 1.1875rem; }
+#keptHere { margin: 22px 0 28px; }
+#keptHere li { display: flex; justify-content: space-between; gap: 24px; padding: 15px 0; border-bottom: 1px solid var(--line); }
+#keptHere small { flex: none; font-size: 1em; color: var(--gold); }
+
+/* account */
+.keep-who { display: flex; align-items: center; gap: 20px; }
+.keep-who > div { min-width: 0; overflow-wrap: anywhere; }
+.keep-who p { color: var(--muted); }
+#profileAvatar { flex: none; display: grid; place-items: center; width: 68px; height: 68px; border: 1px solid var(--press-line); border-radius: 50%; background: var(--surface); color: var(--gold); font-size: 1.75rem; line-height: 1; }
+:is(#accountStatusLabel, #accountSyncPill) { margin-top: 18px !important; color: var(--gold) !important; }
+#accountLoggedInView { margin-top: 22px; }
+#accountGuestView { margin-top: 38px; padding-top: 30px; border-top: 1px solid var(--line); }
+#accountPreview { max-width: 38em; margin-top: 10px; color: var(--muted); }
+.keep-doors { display: grid; gap: 12px; max-width: 460px; margin: 26px 0 14px; }
+body .app-shell .screen .keep-doors button {
+  display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 52px; padding: 8px 24px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--surface); color: var(--ink); font: inherit; line-height: 1.25; cursor: pointer; transition: border-color .3s;
+}
+body .app-shell .screen .keep-doors button:hover { border-color: var(--press-line); }
+.keep-doors svg { flex: none; width: 19px; height: 19px; }
+.keep-doors form { display: flex; flex-wrap: wrap; gap: 12px; }
+.keep-doors input { flex: 1 1 240px; min-width: 0; min-height: 52px; padding: 0 24px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink); font: inherit; }
+.keep-doors input::placeholder { color: var(--muted); opacity: 1; }
+.keep-doors form button { flex: 1 0 auto; }
+.keep-give { margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--line); }
+
+@media (max-width: 940px) {
+  .keep { padding: 24px var(--edge) 48px; }
+  .keep h2 { font-size: 2.125rem; }
+  /* A legend ignores its fieldset's top padding, so the space above it is its own. */
+  #choices fieldset { padding: 0 0 14px; }
+  #choices legend { float: none; width: auto; padding: 16px 0 4px; }
+  #choices .keep-pick { margin-left: -4px; }
+  #choices .keep-pick span { padding: 0 17px; }
+  #choices .keep-acts { padding-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .keep * { transition: none !important; } }

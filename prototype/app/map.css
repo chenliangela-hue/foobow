@@ -99,8 +99,7 @@ body.dark #waterTiles img { filter: invert(.9) hue-rotate(180deg) saturate(.55) 
 
 /* Shell sizing and the existing quiet seat. Shared deed filters are scoped above. */
 .atlas-map .sr { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
-/* No transition: with reduced motion every element gets a tiny one, and Safari would show the map narrow first. */
-body .app-shell main:has(> #screen-map.active) { transition:none !important; max-width:none; padding:0; width:100%; }
+body .app-shell main:has(> #screen-map.active) { max-width:none; padding:0; width:100%; }
 body .app-shell #screen-map.active { display:block; margin:0; padding:0; }
 .atlas-map { --top:var(--frame-top-offset,var(--frame-top)); --strip:var(--frame-strip); --dock:var(--frame-dock); }
 .stillness { border:0; color:#2a2019; background:#f4e7d6 url(../assets/lake/arrival.webp) center / cover; text-align:center; width:100vw; height:100dvh; max-width:none; max-height:none; padding:12vh 1rem; margin:0; }

@@ -100,11 +100,11 @@ test('folded wall retains every old id exactly once and disappears under a story
   assert.match(await read('community.css'),/#screen-community:has\(#storyPage:not\(\[hidden\]\)\) #kindnessWall\s*\{\s*display: none/);
 });
 
-test('story selectors have one stylesheet, immediately before map.css, with both fonts present',async()=>{
+test('story selectors have one stylesheet, before Profile and the final map stylesheet, with both fonts present',async()=>{
   const pattern=/\.journal\b|#(?:storyShelf|storyReader|closeStory|storiesTitle|storySource|storyGreeting|storyPage|storyTitle|storyBody|storyNext|storyBack|talesShelf)\b|\.tales?[-\w]*\b/;
   for(const file of [...(await readdir(new URL('../prototype/app/',import.meta.url))).filter(f=>f.endsWith('.css') && f!=='community.css'),'frame/frame.css']) assert.doesNotMatch((await read(file)).replace(/\/\*[^]*?\*\//g,''),pattern,file);
   const styles=[...(await read('index.html')).matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(m=>m[1]);
-  assert.deepEqual(styles.slice(-2),['community.css','map.css']);
+  assert.deepEqual(styles.slice(-4),['community.css','large-text.css','profile.css','map.css']);
   assert.equal(styles.filter(s=>s==='community.css').length,1);
   for(const name of ['tale-han.woff2','tale-kana.woff2']) assert.ok((await readFile(new URL('../prototype/app/frame/fonts/'+name,import.meta.url))).length>0);
 });

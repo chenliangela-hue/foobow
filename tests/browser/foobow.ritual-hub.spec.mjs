@@ -271,7 +271,7 @@ test("primary screens fit the viewport", async ({ page }) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), target).toBeLessThanOrEqual(1);
     if (target === "profile") {
       await page.locator('#sub a[href*="page=privacy"]').click();
-      await expect(page.getByRole("heading", { name: "Privacy and data" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Privacy", exact: true })).toBeVisible();
     }
   }
 });

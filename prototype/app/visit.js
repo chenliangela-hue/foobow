@@ -4,20 +4,7 @@ const visitor = (() => {
   const el = id => document.getElementById(id);
   const words = {
     explore: ["Explore the map","探索地图","Explorer la carte","Explorar el mapa","สำรวจแผนที่","地図を開く"],
-    list: ["Place list","地点列表","Liste des lieux","Lugares","รายชื่อสถานที่","場所一覧"],
     village: ["Village","善行村","Village","Pueblo","หมู่บ้าน","村"],
-    display: ["Sound and display","声音与显示","Son et affichage","Sonido y pantalla","เสียงและการแสดงผล","音と表示"],
-    mode: ["Appearance","外观","Apparence","Apariencia","ธีม","外観"],
-    system: ["System","跟随系统","Système","Sistema","ระบบ","システム"],
-    light: ["Light","浅色","Clair","Claro","สว่าง","ライト"],
-    dark: ["Dark","深色","Sombre","Oscuro","มืด","ダーク"],
-    larger: ["Larger text","大号字体","Texte agrandi","Texto grande","ตัวอักษรใหญ่","大きい文字"],
-    sizeToggle: ["Toggle senior readability mode","切换大号字体","Basculer en grands caractères","Alternar texto grande","สลับตัวอักษรใหญ่","大きい文字を切り替え"],
-    chants: ["Meditation audio","静心梵音","Méditation","Meditación","เสียงสมาธิ","瞑想音楽"],
-    account: ["Account","账号","Compte","Cuenta","บัญชี","アカウント"],
-    theme: ["Toggle dark mode","切换深浅色","Changer de thème","Cambiar tema","เปลี่ยนธีม","テーマを切り替え"],
-    history: ["Activity","过往记录","Activité","Actividad","กิจกรรม","履歴"],
-    privacy: ["Privacy","隐私设置","Confidentialité","Privacidad","ความเป็นส่วนตัว","プライバシー"]
   };
   const t = key => words[key][I18N.locales.indexOf(normalizeLocale(state.language))];
   let ready = false, current = null, model;
@@ -61,16 +48,7 @@ const visitor = (() => {
     title(document.querySelector(".screen.active").id.slice(7));
     el("homeExplore").textContent = t("explore");
     el("mapModeGlobalBtn").querySelector("b").textContent = t("village");
-    el("preferencesTitle").textContent = t("display");
-    el("modeLabel").textContent = t("mode");
-    el("profileTheme").setAttribute("aria-label",t("mode"));
-    el("readingLabel").textContent = t("larger");
-    el("readingSize").checked = Boolean(state.settings.seniorMode);
-    el("albumChants").textContent = t("chants");
-    for (const option of el("profileTheme").options) option.textContent = t(option.value);
-    el("profileTheme").value = lakeAppearance.choice.mode;
-    lakeAppearance.options(el("profileCollection"), locale);
-    updateCover();
+    profile.render();
     stories.render(locale,current?.view === "community" ? current.item : null,current?.view === "community");
     announce();
   }
@@ -179,11 +157,6 @@ const visitor = (() => {
     if (model) { renderAll(); ready = true; }
   }
 
-  function updateCover() {
-    const cover = document.querySelector(".album-cover");
-    lakeAppearance.paint(cover,cover,lakeAppearance.resolve(),"../");
-  }
-
   function start(frameModel) {
     model = frameModel || model;
     restore();
@@ -202,22 +175,6 @@ const visitor = (() => {
       record({view:button.dataset.target});
       window.scrollTo({top:0,behavior:"instant"});
     });
-    el("readingSize").onchange = event => {
-      state.settings.seniorMode = event.target.checked;
-      saveState();
-      renderAll();
-    };
-    el("soundtrack").onchange = event => lakeAppearance.save({score:event.target.value});
-    el("profileCollection").onchange = event => {
-      lakeAppearance.save({collection:event.target.value});
-      updateCover();
-    };
-    el("profileTheme").onchange = event => {
-      lakeAppearance.save({...lakeAppearance.choice,mode:event.target.value});
-      state.theme = lakeAppearance.resolve().light;
-      saveState();
-      renderAll();
-    };
   }
   restore(true);
 

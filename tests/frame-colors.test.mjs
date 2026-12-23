@@ -35,11 +35,18 @@ test('remaining interface green accents are replaced throughout the shared style
 
 test('account status and affected tinted text maintain 4.5 contrast in each theme', async () => {
   const stylesheet = bareRules(await source('styles.css'));
+  const profileRules = bareRules(await source('profile.css'));
   const paletteRules = bareRules(await source('visit.css'));
-  const targets = ['.auth-status-pill', '.account-sync-message', '.karma-delta-pill', '.mini-ctrl-btn', '.ritual-meta-chip.guided', '.deed-group-icon'];
+  const targets = ['.karma-delta-pill', '.mini-ctrl-btn', '.ritual-meta-chip.guided', '.deed-group-icon'];
   for (const theme of ['day', 'night']) {
     const paletteBody = paletteRules.find(rule => rule.selector === (theme === 'day' ? 'body' : 'body.dark')).body;
     const palette = Object.fromEntries([...paletteBody.matchAll(/--([\w-]+):\s*(#[\da-f]{6})/gi)].map(match => [match[1], match[2]]));
+    for (const selector of [':is(#accountStatusLabel, #accountSyncPill)', '.keep-said']) {
+      const rule = profileRules.find(rule => rule.selector === selector);
+      assert.ok(rule, selector);
+      const color = resolveColor(declaration(rule.body, 'color').replace(/\s*!important$/, ''), palette);
+      assert.ok(contrast(color, palette.bg) >= 4.5, `${theme} ${selector}: ${color} on ${palette.bg}`);
+    }
     for (const selector of [...targets, '.mini-ctrl-btn:hover']) {
       const plainSelector = selector.replace(':hover', '');
       const base = stylesheet.filter(rule => rule.selector === plainSelector || (selector.includes(':hover') && rule.selector === selector)).map(rule => rule.body).join(';');
@@ -79,10 +86,14 @@ test('map detail, garden labels and deed control colors use the approved neutral
 test('home hero and account heading expose the shared page background', async () => {
   const hero = bareRules(await source('visit.css')).find(rule => rule.selector === '.app-shell #screen-today .hero-panel');
   assert.equal(declaration(hero.body, 'background'), 'transparent');
-  const profile = bareRules(await source('reading.css')).find(rule => rule.selector === '#screen-profile .profile-head');
-  assert.equal(declaration(profile.body, 'background'), 'transparent');
-  assert.equal(declaration(profile.body, 'backdrop-filter'), 'none');
-  assert.equal(declaration(profile.body, '-webkit-backdrop-filter'), 'none');
+  const profile = bareRules(await source('profile.css'));
+  for (const selector of ['.keep','.keep-who']) {
+    const heading = profile.find(rule => rule.selector === selector);
+    assert.ok(heading, selector);
+    assert.ok([undefined, 'transparent'].includes(declaration(heading.body, 'background')));
+    assert.ok([undefined, 'none'].includes(declaration(heading.body, 'backdrop-filter')));
+    assert.ok([undefined, 'none'].includes(declaration(heading.body, '-webkit-backdrop-filter')));
+  }
 });
 
 test('village controls, markers and water credit use neutral frame colors', async () => {
@@ -98,7 +109,7 @@ test('account, thought and mosaic text lose green literals and strong night surf
   const css = await source('styles.css');
   assert.equal(/--surface-strong:\s*#073436/i.test(css), false);
   assert.equal(/\.topbar|#topNav|\.top-actions|\.profile-menu|\.profile-trigger|\.profile-dropdown|\.bottom-nav|\.nav-item/.test(css), false);
-  for (const rule of rules(css).filter(rule => /account-btn\.primary|sso-email-input|account-demo-btn|daily-thought|mosaic-detail-card/.test(rule.selector))) {
+  for (const rule of rules(css + await source('profile.css')).filter(rule => /keep-press|keep-text|keep-doors|daily-thought|mosaic-detail-card/.test(rule.selector))) {
     for (const hex of rule.body.match(/#[\da-f]{6}(?:[\da-f]{2})?\b/gi) || []) {
       assert.equal(green(hex), false, `${rule.selector}: ${hex}`);
     }

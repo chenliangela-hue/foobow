@@ -302,7 +302,6 @@ button {
   position: relative;
 }
 .section-heading,
-.profile-head,
 .layer-row:where(#screen-deeds *),
 .badge-row,
 .donation-options {
@@ -407,7 +406,6 @@ h3 {
 .ritual-panel,
 .calm-ritual-card,
 .blessing-form,
-.profile-head,
 .pray-card,
 .lamp-card,
 .incense-card,
@@ -429,7 +427,6 @@ body.dark .deed-focus,
 body.dark .ritual-panel,
 body.dark .calm-ritual-card,
 body.dark .blessing-form,
-body.dark .profile-head,
 body.dark .pray-card,
 body.dark .lamp-card,
 body.dark .incense-card,
@@ -735,8 +732,7 @@ button:where(:not([id="screen-map"] *)):active:not(:disabled) {
 .deed-focus,
 .ritual-panel,
 .calm-ritual-card,
-.blessing-form,
-.profile-head {
+.blessing-form {
   margin-top: 14px;
   padding: 16px;
 }
@@ -883,8 +879,7 @@ body.dark textarea::placeholder {
 }
 
 .deed-item p,
-.ritual-panel p,
-.profile-head p {
+.ritual-panel p {
   color: var(--muted);
   line-height: 1.4;
 }
@@ -1241,22 +1236,6 @@ body.dark .deed-item.selected h3 {
   padding: 0 12px;
 }
 
-.avatar {
-  width: 68px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(135deg, var(--vermilion), var(--gold));
-  color: white;
-  font-size: 2rem;
-  font-weight: 900;
-}
-
-.profile-head {
-  gap: 14px;
-}
-
 .stat-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1309,19 +1288,6 @@ body.dark .deed-item.selected h3 {
   font-size: 0.85rem;
 }
 
-.settings-panel {
-  display: grid;
-  gap: 12px;
-}
-
-.settings-panel label {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  color: var(--muted);
-}
-
-.privacy-actions,
 .blessing-actions {
   display: flex;
   gap: 8px;
@@ -1446,8 +1412,6 @@ dialog::backdrop {
     align-items: start;
   }
 
-  #screen-profile .profile-head,
-  #screen-profile .account-card,
   #screen-profile .stat-grid {
     grid-column: 1 / -1;
   }
@@ -1474,7 +1438,7 @@ dialog::backdrop {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
-    transition-duration: 0.001ms !important;
+    transition: none !important;
   }
 
   .water-click-ripple {
@@ -2121,63 +2085,7 @@ body.dark .kindness-mosaic { box-shadow: 0 24px 70px rgba(0,0,0,.4); }
   color: #fffaf1;
 }
 
-.activity-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 2px;
-}
-
-.activity-item {
-  display: grid;
-  grid-template-columns: 14px 1fr auto;
-  align-items: center;
-  gap: 10px;
-  padding: 11px 4px;
-  border-bottom: 1px solid var(--line);
-}
-
-.activity-item:last-child {
-  border-bottom: 0;
-}
-
-.activity-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--vermilion), var(--gold));
-}
-
-.activity-text {
-  color: var(--ink);
-}
-
-.activity-when {
-  color: var(--muted);
-  font-family: "Trebuchet MS", Verdana, sans-serif;
-  font-size: 0.78rem;
-}
-
-.activity-empty {
-  color: var(--muted);
-  font-style: italic;
-  padding: 14px 4px;
-}
-
-/* Senior / high-readability mode boosts size AND contrast. */
-body.senior-mode {
-  font-size: 1.15rem;
-  --ink: #000000;
-  --muted: #1c3834;
-  --surface: #ffffff;
-}
-
-body.dark.senior-mode {
-  --ink: #ffffff;
-  --muted: #c8f5e5;
-  --surface: #07383a;
-}
+/* Whole-app text scaling and contrast are in large-text.css. */
 
 body.senior-mode button {
   min-height: 52px;
@@ -4548,297 +4456,8 @@ body.dark .mini-progress-fill {
   }
 }
 
-/* --- Sanctuary Account & SSO Sign-In Card --- */
-.account-card {
-  position: relative;
-  background: rgba(255, 255, 255, 0.94);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(135, 96, 42, 0.22);
-  border-radius: 20px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
-  padding: 22px 20px;
-  margin-top: 16px;
-  transition: all 300ms ease;
-}
 
-body.dark .account-card {
-  background: rgba(5, 47, 49, 0.88);
-  border: 1px solid rgba(239, 188, 120, 0.25);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-}
 
-.account-badge-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 10px;
-  flex-wrap: wrap;
-}
-
-.auth-status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 0.76rem;
-  font-weight: 700;
-  background: rgba(135, 96, 42, 0.12);
-  color: #87602a;
-  border: 1px solid rgba(135, 96, 42, 0.28);
-}
-
-body.dark .auth-status-pill {
-  background: rgba(220, 181, 114, 0.15);
-  color: #dcb572;
-  border-color: rgba(220, 181, 114, 0.35);
-}
-
-.auth-status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #87602a;
-  box-shadow: 0 0 6px #87602a;
-}
-
-.auth-status-pill.guest .auth-status-dot {
-  background: #f59e0b;
-  box-shadow: 0 0 6px #f59e0b;
-}
-
-.auth-sync-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 0.76rem;
-  font-weight: 700;
-  background: rgba(239, 188, 120, 0.16);
-  color: #8f651a;
-  border: 1px solid rgba(239, 188, 120, 0.45);
-}
-
-body.dark .auth-sync-pill {
-  background: rgba(239, 188, 120, 0.18);
-  color: #efc978;
-}
-
-#accountCardTitle {
-  font-size: 1.18rem;
-  font-weight: 700;
-  color: var(--ink);
-  margin: 4px 0 6px;
-}
-
-.account-card-sub {
-  font-size: 0.88rem;
-  color: var(--muted);
-  line-height: 1.5;
-  margin: 0 0 18px;
-}
-
-/* Signed In View */
-.account-user-banner {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 16px;
-  border-radius: 14px;
-  background: rgba(135, 96, 42, 0.08);
-  border: 1px solid rgba(135, 96, 42, 0.20);
-  margin-bottom: 16px;
-}
-
-body.dark .account-user-banner {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(239, 188, 120, 0.25);
-}
-
-.account-user-avatar {
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #87602a, #87602a);
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 800;
-  font-size: 1.25rem;
-  box-shadow: 0 4px 12px rgba(135, 96, 42, 0.35);
-  flex-shrink: 0;
-}
-
-.account-user-details {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.account-user-name {
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: var(--ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.account-user-email {
-  font-size: 0.84rem;
-  color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.account-actions-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.account-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 18px;
-  border-radius: 12px;
-  font-size: 0.88rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 200ms ease;
-}
-
-.account-btn.primary {
-  background: linear-gradient(135deg, var(--accent), var(--accent));
-  color: var(--bg);
-  border: 1px solid var(--line);
-  box-shadow: 0 4px 12px rgba(42, 32, 25, 0.25);
-}
-
-.account-btn.primary:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(42, 32, 25, 0.35);
-}
-
-.account-btn.secondary {
-  background: var(--surface-strong);
-  color: var(--ink);
-  border: 1px solid var(--line);
-}
-
-.account-btn.secondary:hover {
-  background: rgba(135, 96, 42, 0.1);
-  border-color: rgba(135, 96, 42, 0.4);
-}
-
-.account-btn.outline {
-  background: transparent;
-  color: #dc2626;
-  border: 1px solid rgba(220, 38, 38, 0.4);
-}
-
-.account-btn.outline:hover {
-  background: rgba(220, 38, 38, 0.08);
-  border-color: #dc2626;
-}
-
-body.dark .account-btn.outline {
-  color: #f87171;
-  border-color: rgba(248, 113, 113, 0.45);
-}
-
-body.dark .account-btn.outline:hover {
-  background: rgba(248, 113, 113, 0.12);
-}
-
-.account-sync-message {
-  margin-top: 12px;
-  padding: 8px 12px;
-  border-radius: 10px;
-  font-size: 0.85rem;
-  background: rgba(135, 96, 42, 0.14);
-  color: var(--ink);
-  border: 1px solid rgba(135, 96, 42, 0.25);
-}
-
-body.dark .account-sync-message {
-  background: rgba(220, 181, 114, 0.18);
-  color: #dcb572;
-  border-color: rgba(220, 181, 114, 0.35);
-}
-
-/* Guest Mode / SSO Buttons */
-.sso-btn-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.sso-btn {
-  width: 100%;
-  min-height: 46px;
-  padding: 10px 16px;
-  border-radius: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  font-size: 0.94rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 220ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.sso-btn-google {
-  background: #ffffff;
-  color: #374151;
-  border: 1px solid #d1d5db;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
-}
-
-.sso-btn-google:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
-  border-color: #9ca3af;
-}
-
-.sso-btn-apple {
-  background: #000000;
-  color: #ffffff;
-  border: 1px solid #000000;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-}
-
-.sso-btn-apple:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
-  background: #111111;
-}
-
-body.dark .sso-btn-apple {
-  background: #ffffff;
-  color: #000000;
-  border-color: #ffffff;
-}
-
-body.dark .sso-btn-apple:hover {
-  background: #f3f4f6;
-}
-
-.sso-email-divider {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 16px 0;
-}
 
 .divider-line {
   flex: 1;
@@ -4852,63 +4471,6 @@ body.dark .sso-btn-apple:hover {
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.05em;
-}
-
-.sso-email-form {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.sso-email-input {
-  flex: 1;
-  min-width: 200px;
-  padding: 11px 14px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: var(--surface-strong);
-  color: var(--ink);
-  font-size: 0.9rem;
-  transition: border-color 200ms ease, box-shadow 200ms ease;
-}
-
-.sso-email-input:focus {
-  border-color: var(--gold);
-  box-shadow: 0 0 14px rgba(135, 96, 42, 0.28);
-  outline: none;
-}
-
-.account-demo-row {
-  margin-top: 14px;
-  text-align: center;
-}
-
-.account-demo-btn {
-  background: none;
-  border: none;
-  color: var(--accent);
-  font-size: 0.84rem;
-  font-weight: 600;
-  cursor: pointer;
-  text-decoration: underline;
-  padding: 4px 8px;
-  transition: opacity 200ms ease;
-}
-
-.account-demo-btn:hover {
-  opacity: 0.8;
-}
-
-body.dark .account-demo-btn {
-  color: var(--gold);
-}
-
-.account-guest-notice {
-  margin: 14px 0 0;
-  font-size: 0.80rem;
-  color: var(--muted);
-  line-height: 1.45;
-  text-align: center;
 }
 
 /* ==========================================================================
