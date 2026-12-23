@@ -81,7 +81,7 @@ html:not([data-phase=arrive]) #welcome { opacity: 0; transform: translate(-26px,
 
 #notice { position: absolute; left: 50%; top: 84px; transform: translateX(-50%); font-size: 14px; background: rgba(28, 23, 18, .62); padding: 7px 16px; border-radius: 18px; width: max-content; max-width: 88vw; }
 #cardBox { margin: auto; padding: 0; border: 0; background: none; color: var(--cream); max-width: 94vw; } #cardBox::backdrop { background: rgba(14, 18, 18, .72); backdrop-filter: blur(8px); }
-#cardImage { display: block; max-height: calc(100dvh - 170px); max-width: 90vw; border-radius: 4px; box-shadow: 0 30px 90px rgba(0, 0, 0, .5); } #cardClose { font-size: 26px; }
+#cardImage { display: block; max-height: calc(100dvh - 170px); max-width: 90vw; border-radius: 4px; box-shadow: 0 30px 90px rgba(0, 0, 0, .5); } #cardClose { font-size: 26px; } #cardBox { overflow: visible; } body:has(#cardBox[open]) #farewell { opacity: 0; }
 [data-phase=swim] #line { font-size: 17px; opacity: .92; } [data-phase=swim] #guide { bottom: max(26px, env(safe-area-inset-bottom)); }
 #primary.holding { box-shadow: inset 0 0 0 1.5px var(--gold), 0 0 44px rgba(226, 189, 122, .42); }
 

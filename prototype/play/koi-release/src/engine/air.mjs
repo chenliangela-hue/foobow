@@ -2,7 +2,7 @@
 // fireflies at dusk, a shoal of small fry, bubbles, and soft leaves close to the eye.
 import * as T from '../../vendor/three.js';
 import { U, COMMON, GRAIN, VISTA, WATER, AQUA, VERT_WORLD } from './glsl.mjs';
-import { seeded } from './bed.mjs';
+import { seeded } from './bed.mjs'; import { softly } from './soft.mjs';
 
 // Open water behind everything, for the swimmer.
 export function createDeep() {
@@ -119,22 +119,22 @@ export function createBubbles() {
 
 // Leaves so close they are out of focus. Drawn once, blurred once, then they only sway.
 export function createForeground() {
-  const draw = (seed, paint) => { const c = document.createElement('canvas'); c.width = c.height = 512; paint(c.getContext('2d'), seeded(seed)); const g = c.getContext('2d'); g.filter = 'none'; g.globalCompositeOperation = 'destination-in'; const soft = g.createRadialGradient(256, 256, 170, 256, 256, 256); soft.addColorStop(0, '#000'); soft.addColorStop(1, 'transparent'); if (seed === 8) { g.fillStyle = soft; g.fillRect(0, 0, 512, 512); } const t = new T.CanvasTexture(c); t.colorSpace = T.NoColorSpace; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; return t; };
+  const draw = (seed, paint) => { const c = document.createElement('canvas'); c.width = c.height = 512; paint(c.getContext('2d'), seeded(seed)); const g = c.getContext('2d'); g.globalCompositeOperation = 'destination-in'; const soft = g.createRadialGradient(256, 256, 170, 256, 256, 256); soft.addColorStop(0, '#000'); soft.addColorStop(1, 'transparent'); if (seed === 8) { g.fillStyle = soft; g.fillRect(0, 0, 512, 512); } const t = new T.CanvasTexture(c); t.colorSpace = T.NoColorSpace; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; return t; };
   const leaf = (g, x, y, a, l, w, colours) => { g.save(); g.translate(x, y); g.rotate(a); const k = g.createLinearGradient(0, -w, l, w); k.addColorStop(0, colours[0]); k.addColorStop(1, colours[1]); g.fillStyle = k; g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(l * .25, -w, l * .7, -w * .8, l, 0); g.bezierCurveTo(l * .7, w * .7, l * .25, w, 0, 0); g.fill(); g.restore(); };
   const spray = draw(3, (g, R) => {
-    g.filter = 'blur(11px)';
-    for (let i = 0; i < 24; i++) { const t = i / 23, x = 20 + t * 330, y = 500 - t * 300 - 40 * Math.sin(t * 3); leaf(g, x, y, -.9 + (i % 2 ? .75 : -.65) + R() * .3, 105 + R() * 60, 26 + R() * 13, R() < .3 ? ['#8f8a2c', '#d9b65a'] : ['#1d3d1c', '#5d7c2b']); }
-    g.filter = 'blur(20px)'; g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 7; i++) { g.fillStyle = `rgba(255,205,120,${.16 + R() * .2})`; g.beginPath(); g.arc(70 + R() * 300, 190 + R() * 280, 14 + R() * 20, 0, 7); g.fill(); }
+    softly(g, 11, g => {
+    for (let i = 0; i < 24; i++) { const t = i / 23, x = 20 + t * 330, y = 500 - t * 300 - 40 * Math.sin(t * 3); leaf(g, x, y, -.9 + (i % 2 ? .75 : -.65) + R() * .3, 105 + R() * 60, 26 + R() * 13, R() < .3 ? ['#8f8a2c', '#d9b65a'] : ['#1d3d1c', '#5d7c2b']); } });
+    g.globalCompositeOperation = 'lighter'; softly(g, 20, g => { for (let i = 0; i < 7; i++) { g.fillStyle = `rgba(255,205,120,${.16 + R() * .2})`; g.beginPath(); g.arc(70 + R() * 300, 190 + R() * 280, 14 + R() * 20, 0, 7); g.fill(); } });
   });
-  const twig = draw(8, (g, R) => {
-    g.filter = 'blur(3.5px)'; g.strokeStyle = '#4a2c20'; g.lineCap = 'round';
+  const twig = draw(8, (top, R) => softly(top, 3.5, g => {
+    g.strokeStyle = '#4a2c20'; g.lineCap = 'round';
     const arm = (x, y, a, l, w) => { let px = x, py = y; for (let i = 0; i < 9; i++) { a += (R() - .46) * .34; const nx = px + Math.cos(a) * l / 9, ny = py + Math.sin(a) * l / 9; g.lineWidth = w * (1 - i / 11); g.beginPath(); g.moveTo(px, py); g.lineTo(nx, ny); g.stroke(); px = nx; py = ny; tips.push([px, py, 1]); if (w > 3 && i > 1 && R() < .55) arm(px, py, a + (R() < .5 ? -1 : 1) * (.5 + R() * .5), l * .42, w * .5); } };
     const tips = []; arm(30, 20, .42, 400, 9);
     for (const [x, y] of tips) for (let n = R() < .75 ? 1 + R() * 3 | 0 : 0; n > 0; n--) {
       const cx = x + (R() - .5) * 38, cy = y + (R() - .5) * 38, s = 7 + R() * 9, f = R() * 6.28;
       for (let k = 0; k < 5; k++) { const q = f + k * 1.257; g.fillStyle = ['#f8c1b8', '#f3a39c', '#ea817c', '#fbd9cf'][R() * 4 | 0]; g.beginPath(); g.ellipse(cx + Math.cos(q) * s * .62, cy + Math.sin(q) * s * .62, s * .62, s * .44, q, 0, 7); g.fill(); }
       g.fillStyle = '#c4503f'; g.beginPath(); g.arc(cx, cy, s * .20, 0, 7); g.fill(); }
-  });
+  }));
   const list = [
     { map: spray, at: [-.98, .80, 1.62], size: .86, spin: 0, k: 1 },
     { map: twig, at: [-1.30, 2.10, 6.9], size: 1.05, spin: -.16, k: 1.0 }

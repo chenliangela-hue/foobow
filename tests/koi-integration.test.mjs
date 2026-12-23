@@ -139,12 +139,61 @@ async function files(path) {
   const lists = await Promise.all(entries.map(e => e.isDirectory() ? files(path + e.name + '/') : [path + e.name]));
   return lists.flat();
 }
+// Every change to the approved sample, line by line. Anything not listed here still fails.
+// Safari cannot blur canvas drawings, so soft.mjs does it there; and an open card hides the words behind it.
+const ADDED = ['src/engine/soft.mjs'], EDITS = {
+  "src/ui.css": [
+    [
+      "#cardClose { font-size: 26px; }",
+      "#cardClose { font-size: 26px; } #cardBox { overflow: visible; } body:has(#cardBox[open]) #farewell { opacity: 0; }"
+    ]
+  ],
+  "src/engine/air.mjs": [
+    [
+      "import { seeded } from './bed.mjs';",
+      "import { seeded } from './bed.mjs'; import { softly } from './soft.mjs';"
+    ],
+    [
+      "const g = c.getContext('2d'); g.filter = 'none'; ",
+      "const g = c.getContext('2d'); "
+    ],
+    [
+      "g.filter = 'blur(11px)';",
+      "softly(g, 11, g => {"
+    ],
+    [
+      "['#1d3d1c', '#5d7c2b']); }",
+      "['#1d3d1c', '#5d7c2b']); } });"
+    ],
+    [
+      "g.filter = 'blur(20px)'; g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 7; i++) {",
+      "g.globalCompositeOperation = 'lighter'; softly(g, 20, g => { for (let i = 0; i < 7; i++) {"
+    ],
+    [
+      "14 + R() * 20, 0, 7); g.fill(); }",
+      "14 + R() * 20, 0, 7); g.fill(); } });"
+    ],
+    [
+      "const twig = draw(8, (g, R) => {",
+      "const twig = draw(8, (top, R) => softly(top, 3.5, g => {"
+    ],
+    [
+      "g.filter = 'blur(3.5px)'; g.strokeStyle",
+      "g.strokeStyle"
+    ],
+    [
+      "g.fillStyle = '#c4503f'; g.beginPath(); g.arc(cx, cy, s * .20, 0, 7); g.fill(); }\n  });",
+      "g.fillStyle = '#c4503f'; g.beginPath(); g.arc(cx, cy, s * .20, 0, 7); g.fill(); }\n  }));"
+    ]
+  ]
+};
+
 test('the approved sample is copied byte for byte with exactly the requested main edits', async () => {
   const source = 'samples/koi-release/';
   const sourceFiles = ['index.html', ...(await files(source + 'src/')).map(p => p.slice(source.length)),
     ...(await files(source + 'assets/')).map(p => p.slice(source.length)),
     ...(await files(source + 'vendor/')).map(p => p.slice(source.length))];
-  assert.deepEqual((await files(gamePath)).map(p => p.slice(gamePath.length)).sort(), [...sourceFiles].sort());
+  assert.deepEqual((await files(gamePath)).map(p => p.slice(gamePath.length)).sort(), [...sourceFiles, ...ADDED].sort());
   const custom = new Set(['src/camera-path.mjs', 'src/visit.mjs', 'src/koi-brain.mjs']);
   for (const path of sourceFiles) {
     if (custom.has(path)) continue;
@@ -154,6 +203,7 @@ test('the approved sample is copied byte for byte with exactly the requested mai
       .replace('const s = visit.clock, lead = visit.travel, sway = .95 * Math.min(1, .30 + .45 * innerWidth / innerHeight);', 'const s = visit.clock, lead = visit.travel;')
       .replace('guide(koi[0], ahead(lead, 3.3 + .35 * Math.sin(s * .23), -.05 + sway * Math.sin(s * .42 + .4), .02 + .14 * Math.sin(s * .19)))', 'guide(koi[0], guideTarget(visit, innerWidth / innerHeight))')
       .replace('const pose = poseFor(visit, innerWidth / innerHeight),', 'const pose = poseFor(visit, innerWidth / innerHeight, koi[0]),'));
-    assert.deepEqual(await readFile(new URL('../' + gamePath + path, import.meta.url)), expected, path);
+    for (const [from, to] of EDITS[path] ?? []) { const text = expected.toString('utf8').replaceAll('\r\n', '\n'); assert.equal(text.split(from).length, 2, from); expected = Buffer.from(text.replace(from, () => to)); }
+    assert.deepEqual(EDITS[path] ? Buffer.from((await readFile(new URL('../' + gamePath + path, import.meta.url), 'utf8')).replaceAll('\r\n', '\n')) : await readFile(new URL('../' + gamePath + path, import.meta.url)), expected, path);
   }
 });

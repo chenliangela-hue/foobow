@@ -44,6 +44,7 @@ export function mount({ ordinaryLinks = false, baseAddress = '' } = {}) {
     const now = $('sub')?.querySelector('[aria-current]');
     if (now) $('sub').scrollTo({left:now.offsetLeft - $('sub').clientWidth / 2 + now.offsetWidth / 2,behavior:'instant'});
   }
+  document.fonts?.ready.then(showCurrent); // letters that arrive late make the menu wider
   let lastView, lastLocale;
   function paint({route:r,locale}) {
     const view = r.view === 'deeds' ? 'map' : r.view;
