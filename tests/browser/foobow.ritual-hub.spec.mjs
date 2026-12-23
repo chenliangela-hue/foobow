@@ -1,4 +1,4 @@
-import { expect, test } from "./app-fixture.mjs";
+import { expect, savedPoints, test } from "./app-fixture.mjs";
 
 // Skipped cases exercise the retired web game lineup.
 import { pathToFileURL, fileURLToPath } from "node:url";
@@ -132,10 +132,10 @@ test.skip("Wooden Fish responds in the rainy room and starts silent", async ({ p
   if (info.project.use.hasTouch) await page.locator("#muyuBtn").tap();
   else await page.locator("#muyuBtn").click();
   await expect(page.locator("#muyuCount")).toHaveText("2");
-  const merit = await page.locator("#karmaValue").textContent();
+  const merit = await savedPoints(page);
   for (let tap = 0; tap < 8; tap += 1) await page.locator("#muyuBtn").press("Enter");
   await expect(page.locator("#muyuCount")).toHaveText("10");
-  await expect(page.locator("#karmaValue")).toHaveText(merit);
+  await expect.poll(() => savedPoints(page)).toBe(merit);
 });
 
 test.skip("Gratitude accepts three stone placements without private text", async ({ page }, info) => {

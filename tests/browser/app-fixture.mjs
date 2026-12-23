@@ -7,3 +7,6 @@ export { expect } from "@playwright/test";
 export const test = base.extend({
   appBase: async ({}, use) => withStaticServer(use)
 });
+
+// Points are retired from every page, but old visits still keep the number.
+export const savedPoints = page => page.evaluate(() => window.state.karma);

@@ -308,17 +308,7 @@ function updateKarma(delta, sourceEl) {
   renderStats();
   renderProgress();
 
-  const ring = document.querySelector(".karma-ring");
-  if (ring) {
-    ring.classList.remove("glow");
-    void ring.offsetWidth;
-    ring.classList.add("glow");
-    window.setTimeout(() => ring.classList.remove("glow"), 1200);
-  }
-  const anchor = sourceEl || ring;
-  if (anchor) {
-    spawnFloatingMerit(anchor, getMeritText(delta));
-  }
+  if (sourceEl) spawnFloatingMerit(sourceEl, getMeritText(delta));
 }
 
 function renderDailyThought() {
@@ -395,10 +385,8 @@ function renderProfileActivity() {
 }
 
 function renderStats() {
-  setText("karmaValue", state.karma);
   setText("deedCount", state.deeds);
   setText("profileLightsCount", state.lightsReleased ?? 0);
-  setText("streakLabel", dictionary().streakLabel.replace("%{count}", state.streak));
   const stats = dictionary().profileMenuStats
     .replace("%{karma}", state.karma)
     .replace("%{streak}", state.streak);

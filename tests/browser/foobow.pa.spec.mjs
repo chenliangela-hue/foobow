@@ -1,4 +1,4 @@
-import { test, expect } from "./app-fixture.mjs";
+import { expect, savedPoints, test } from "./app-fixture.mjs";
 
 // Retune the existing preference without changing the active scene.
 async function chooseTheme(page, mode) {
@@ -29,7 +29,7 @@ test("daily ritual, map, deed, community, and profile flows work", async ({ page
   await expect(page.locator("#recommendedDeed")).toHaveText("Anonymous blessing");
 
   await page.getByRole("button", { name: "Check in", exact: true }).click();
-  await expect(page.locator("#karmaValue")).toHaveText("4");
+  await expect.poll(() => savedPoints(page)).toBe(4);
 
   await page.locator("#topNav [data-target=map]").click();
   await expect(page.locator('[data-paint="lake"]')).toBeVisible();
@@ -42,7 +42,7 @@ test("daily ritual, map, deed, community, and profile flows work", async ({ page
   await page.locator("#openCatalog").click();
   await page.locator("#deedList").getByText("Anonymous blessing").first().click();
   await expect(page.locator("#ritualTitle")).toHaveText("Anonymous blessing");
-  await expect(page.locator("#karmaValue")).toHaveText("4");
+  await expect.poll(() => savedPoints(page)).toBe(4);
   const activity = page.locator('[data-deed-scene="anonymous-blessing"]');
   const record = page.getByRole("button", { name: "Record a symbolic deed" });
   await expect(record).toBeHidden();
@@ -50,10 +50,10 @@ test("daily ritual, map, deed, community, and profile flows work", async ({ page
     await activity.locator("[data-deed-action]").press("Enter");
   }
   await expect(activity).toHaveAttribute("data-complete", "true");
-  await expect(page.locator("#karmaValue")).toHaveText("4");
+  await expect.poll(() => savedPoints(page)).toBe(4);
   await expect(record).toBeEnabled();
   await record.click();
-  await expect(page.locator("#karmaValue")).toHaveText("9");
+  await expect.poll(() => savedPoints(page)).toBe(9);
 
   // Scope to the bottom nav: a "Community" deed-category filter shares the name.
   await page.locator(".bottom-nav").getByRole("button", { name: "Community" }).click();
@@ -251,15 +251,17 @@ test("soundscape audio control is opt-in, toggles, and survives retuning", async
   await expect(page.locator("#soundscapeToggle")).toHaveAttribute("aria-pressed", "false");
 });
 
-test("Today karma is a progress display and the daily check-in earns karma", async ({ page }) => {
-  const karma = page.locator("#karmaValue");
-  const initialKarma = Number(await karma.textContent());
-
-  await page.getByLabel("Karma progress").click();
-  await expect(karma).toHaveText(String(initialKarma));
-
+test("Today shows no points or streak, and a check-in is only remembered", async ({ page }) => {
+  const today = page.locator("#screen-today");
+  await expect(today.locator("#karmaValue, #streakLabel, .karma-ring")).toHaveCount(0);
+  for (const language of ["en", "zh-Hans", "fr", "es", "th", "ja"]) {
+    await page.locator("#languageSelect").selectOption(language);
+    await expect(today.locator(".day-note")).not.toContainText(/\d/);
+  }
+  await page.locator("#languageSelect").selectOption("en");
   await page.locator("#completeDaily").click();
-  await expect(karma).toHaveText(String(initialKarma + 4));
+  await expect(page.locator("#completeDaily")).toBeDisabled();
+  expect(await page.evaluate(() => window.state.activity[0].kind)).toBe("checkin");
 });
 
 test("profile navigation opens the album and account without retired merit panels", async ({ page }) => {

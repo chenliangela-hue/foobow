@@ -1,4 +1,4 @@
-import { expect, test } from "./app-fixture.mjs";
+import { expect, savedPoints, test } from "./app-fixture.mjs";
 import { withStaticServer } from "../helpers.mjs";
 
 // Skipped cases exercise the retired web game lineup.
@@ -71,11 +71,10 @@ test("the pond releases one koi per gesture and records only on request", async 
     const koi = stage.locator("[data-water-koi]");
     const release = pond.getByRole("button", { name: "Release a koi" });
     const record = page.locator("#performRitual");
-    const karma = page.locator("#karmaValue");
     await expect(stage).toBeVisible();
     await expect(koi).toHaveCount(0);
     await expect(record).toBeHidden();
-    const initial = Number(await karma.textContent());
+    const initial = await savedPoints(page);
 
     if (hasTouch) await stage.tap();
     else await stage.click();
@@ -87,14 +86,14 @@ test("the pond releases one koi per gesture and records only on request", async 
     await expect(koi).toHaveCount(3);
     await expect(pond).toHaveAttribute("data-complete", "true");
     await expect(record).toBeEnabled();
-    await expect(karma).toHaveText(String(initial));
+    await expect.poll(() => savedPoints(page)).toBe(initial);
 
     await record.click();
     await expect(page.locator("#ritualDedication")).toBeVisible();
-    await expect(karma).toHaveText(String(initial + 5));
+    await expect.poll(() => savedPoints(page)).toBe(initial + 5);
     await expect(record).toBeDisabled();
     await page.reload();
-    await expect(karma).toHaveText(String(initial + 5));
+    await expect.poll(() => savedPoints(page)).toBe(initial + 5);
   });
 });
 
@@ -134,16 +133,16 @@ test.skip("East Lake approval sample guides one koi through a safe journey witho
   await expect(page.locator(".east-lake-path[data-path='reeds']")).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#gamePrimaryActionBtn")).toContainText("Guide to the reeds");
 
-  const karmaBefore = Number(await page.locator("#karmaValue").textContent());
+  const karmaBefore = await savedPoints(page);
   await page.locator("#gamePrimaryActionBtn").click();
   await expect(page.locator("#eastLakeJourneyStatus")).toContainText("settled safely");
   await expect(page.locator("#gameGoalCounter")).toContainText("Journey complete");
   await expect(page.locator("#gamePrimaryActionBtn")).toBeDisabled();
-  await expect(page.locator("#karmaValue")).toHaveText(String(karmaBefore + 5));
+  await expect.poll(() => savedPoints(page)).toBe(karmaBefore + 5);
 
   // A completed journey cannot be clicked again to farm the reward.
   await page.locator("#gamePrimaryActionBtn").press("Enter", { force: true });
-  await expect(page.locator("#karmaValue")).toHaveText(String(karmaBefore + 5));
+  await expect.poll(() => savedPoints(page)).toBe(karmaBefore + 5);
 
   // Switch atmosphere to sunset
   await page.locator(".tod-btn[data-tod='sunset']").click();
@@ -226,9 +225,9 @@ test("mindful breathing orb supports technique switching and calm focus completi
   await page.clock.runFor(16000);
 
   await expect(completeBtn).toBeEnabled();
-  const karmaBefore = Number(await page.locator("#karmaValue").textContent());
+  const karmaBefore = await savedPoints(page);
   await completeBtn.click();
-  await expect(page.locator("#karmaValue")).toHaveText(String(karmaBefore + 7));
+  await expect.poll(() => savedPoints(page)).toBe(karmaBefore + 7);
 });
 
 test.skip("Today routes to the new games and the gallery opens Kyoto directly", async ({ page }) => {
@@ -255,14 +254,14 @@ test.skip("Kyoto lantern can be folded, placed and settled in reduced motion", a
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.locator(".bottom-nav .nav-item[data-target='today']").click();
   await page.locator(".experience-feature [data-experience=browse]").click();
-  const merit = await page.locator("#karmaValue").textContent();
+  const merit = await savedPoints(page);
   await page.locator(".game-tile-river").click();
   await page.getByRole("button", { name: "Fold lantern" }).press("Enter");
   await page.getByRole("button", { name: "Place on the water" }).click();
   await expect(page.locator("#kyotoStatus")).toContainText("joined the lights");
   await expect(page.getByRole("button", { name: "Fold another lantern" })).toBeVisible();
   await expect(page.locator("#gameComboBadge")).toBeHidden();
-  await expect(page.locator("#karmaValue")).toHaveText(merit);
+  await expect.poll(() => savedPoints(page)).toBe(merit);
 });
 
 test.skip("Kyoto offers a motion pause and one completion when a drifting lantern is skipped", async ({ page }, info) => {

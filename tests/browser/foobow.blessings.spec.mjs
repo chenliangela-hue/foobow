@@ -1,4 +1,4 @@
-import { expect, test } from "./app-fixture.mjs";
+import { expect, savedPoints, test } from "./app-fixture.mjs";
 
 // Skipped cases exercise the retired web game lineup.
 
@@ -23,9 +23,9 @@ test("pray for someone: pick a category, receive a mock blessing, keep it", asyn
   await expect(page.locator("#blessingReplyText")).toContainText("For Mom", { timeout: 5000 });
   await expect(page.locator("#blessingReplySource")).toContainText(/symbolic comfort/);
 
-  const karmaBefore = Number(await page.locator("#karmaValue").textContent());
+  const karmaBefore = await savedPoints(page);
   await page.getByRole("button", { name: "Keep this blessing" }).click();
-  await expect(page.locator("#karmaValue")).toHaveText(String(karmaBefore + 1));
+  await expect.poll(() => savedPoints(page)).toBe(karmaBefore + 1);
 });
 
 test("wish lamp: lighting adds a lamp and records the wish", async ({ page }) => {
@@ -107,14 +107,14 @@ test("virtual incense: kindle incense, triggers burning state and awards karma",
   await page.locator("#incenseIntentions .choice-pill", { hasText: "Clarity" }).click();
   await expect(page.locator("#incenseIntentions .choice-pill", { hasText: "Clarity" })).toHaveClass(/active/);
 
-  const karmaBefore = Number(await page.locator("#karmaValue").textContent());
+  const karmaBefore = await savedPoints(page);
   await page.locator("#kindleIncenseBtn").click();
 
   // Increases lit count and adds burning class
   await expect(page.locator("#incenseCount")).toHaveText("1");
   await expect(page.locator("#incenseStage")).toHaveClass(/burning/);
   await expect(page.locator("#incenseStatusLine")).toBeVisible();
-  await expect(page.locator("#karmaValue")).toHaveText(String(karmaBefore + 1));
+  await expect.poll(() => savedPoints(page)).toBe(karmaBefore + 1);
 });
 
 test.skip("zen wooden fish: tapping triggers mallet strike animation and counter", async ({ page }) => {
@@ -183,9 +183,9 @@ test("tonight's gentle sleep ritual opens guided modal, releases burden, and lig
   });
 
   await expect(page.locator("#lightTonightLampBtn")).toBeVisible();
-  const karmaBefore = Number(await page.locator("#karmaValue").textContent());
+  const karmaBefore = await savedPoints(page);
   await page.locator("#lightTonightLampBtn").click();
-  await expect(page.locator("#karmaValue")).toHaveText(String(karmaBefore + 3));
+  await expect.poll(() => savedPoints(page)).toBe(karmaBefore + 3);
 
   // Close modal
   await page.locator("#closeTonightModalBtn").click();

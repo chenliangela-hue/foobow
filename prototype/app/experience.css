@@ -152,9 +152,6 @@ body .app-shell { width: min(100%, 1156px); padding: 0 28px 8rem; margin-inline:
 #screen-today #today-title { margin: 0; font: 500 clamp(2.3rem, 4.4vw, 3.55rem)/1 var(--serif); color: inherit; letter-spacing: -.045em; text-wrap: balance; }
 #screen-today :is(.hero-copy,#dailyThought) { font: 400 1rem/1.5 var(--sans); margin: .75rem 0 0; color: inherit; border: none; padding: 0; }
 #screen-today #dailyThought { font: italic 500 1.35rem/1.2 var(--serif); }
-#screen-today .karma-ring { display: flex; align-items: baseline; gap: .35rem; background: none; width: auto; height: auto; aspect-ratio: auto; color: inherit; border: 0; box-shadow: none; padding: 0; }
-#screen-today .karma-ring::before, #screen-today .karma-ring::after { display: none; }
-#screen-today .karma-ring :is(span,small) { font: 600 .95rem/1.35 var(--sans); color: inherit; }
 #screen-today :is(.mood-grid,.streak-panel .section-heading) { margin: 0; }
 #screen-today .mood-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: .55rem; }
 #screen-today .mood { font: 550 1rem/1.2 var(--sans); color: var(--ink); background: var(--bg); border: 1px solid var(--line); min-height: 48px; border-radius: 2rem; padding: .3rem; overflow-wrap: anywhere; box-shadow: none; }
