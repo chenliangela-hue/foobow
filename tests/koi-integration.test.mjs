@@ -142,6 +142,7 @@ async function files(path) {
 }
 // Every change to the approved sample, line by line. Anything not listed here still fails.
 // Safari cannot blur canvas drawings, so soft.mjs does it there; and an open card hides the words behind it.
+// On a small screen the still-picture note stands at the bottom, where it covers nothing.
 const ADDED = ['src/engine/soft.mjs'], EDITS = {
   "src/engine/lotus.mjs": [
     [
@@ -165,6 +166,10 @@ const ADDED = ['src/engine/soft.mjs'], EDITS = {
     [
       "#cardClose { font-size: 26px; }",
       "#cardClose { font-size: 26px; } #cardBox { overflow: visible; } body:has(#cardBox[open]) #farewell { opacity: 0; }"
+    ],
+    [
+      "@media (max-height: 560px) { #welcome p { display: none; }",
+      "@media (max-width: 640px), (max-height: 560px) { #notice { top: auto; bottom: max(12px, env(safe-area-inset-bottom)); font-size: 13px; line-height: 1.35; padding: 5px 16px; text-align: center; } #visit:has(#notice:not([hidden])) #guide { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 60px); transition: none !important; } } @media (max-width: 640px) { #visit:has(#notice:not([hidden])) #farewell { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 60px); } } @media (min-width: 641px) and (max-height: 560px) { #notice { left: auto; right: var(--edge); transform: none; max-width: 40vw; } }\n@media (max-height: 560px) { #welcome p { display: none; }"
     ]
   ],
   "src/engine/air.mjs": [

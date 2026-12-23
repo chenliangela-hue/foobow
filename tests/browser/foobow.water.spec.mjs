@@ -85,7 +85,8 @@ test('a blue point sets the release site and a land tap cannot launch a release'
     const tiles=page.locator('#waterTiles');
     await page.waitForFunction(()=>document.querySelector('#waterTiles img')?.naturalWidth);
     const x=await tiles.evaluate(el=> (el.firstElementChild.offsetLeft+256)%256);
-    const point=offset=>({position:{x:(x+offset)%256,y:99}});
+    // The tiles repeat every 256 px. On a wide screen the third column is clear of the place card.
+    const point=offset=>({position:{x:(page.viewportSize().width>900?512:0)+(x+offset)%256,y:99}});
     await tiles.click(point(180));
     await expect(page.locator('#spotActionBtn')).toBeDisabled();
     await tiles.click(point(60));

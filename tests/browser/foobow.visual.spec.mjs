@@ -71,7 +71,9 @@ test("today screen visual baseline", async ({ page }) => {
 });
 
 test("map exploration visual baseline", async ({ page }) => {
-  await page.getByRole("button", { name: "Map" }).click();
+  await page.locator("#topNav [data-target=map]").click();
+  await page.locator("#placeListMode").click();
+  await page.locator("#mapModeGlobalBtn").click();
   await page.locator("#mapLayerRow").getByRole("button", { name: "Environment" }).click();
   await frameScreen(page, "#screen-map");
   await expect(page.locator("#screen-map")).toHaveScreenshot("map-environment-screen.png", {
@@ -128,7 +130,8 @@ test("deed map visual baseline", async ({ page }) => {
   await page.locator(".nav-item[data-target=map]").click();
   await page.locator("#placeListMode").click();
   await page.locator("#mapModeGlobalBtn").click();
-  await expect(await frameMapPanel(page, ".atlas-map")).toHaveScreenshot("deed-map.png", {
+  await frameScreen(page, "#screen-map");
+  await expect(page.locator(".atlas-map")).toHaveScreenshot("deed-map.png", {
     animations: "disabled", maxDiffPixelRatio: 0.006
   });
 });
@@ -206,6 +209,50 @@ test.skip("loving-kindness lantern journey visual baseline", async ({ page }) =>
     maxDiffPixelRatio: 0.008
   });
 });
+
+// The approved pages, one screen each, as a visitor first sees them.
+const approvedPages = [
+  ["painted-map", "?view=map&place=lake"],
+  ["wishes", "?view=wishes"],
+  ["story-shelf", "?view=community"],
+  ["story-page", "?view=community&page=stories&item=bowls"],
+  ["my-visits", "?view=profile&page=album"],
+  ["sound-and-display", "?view=profile&page=settings"],
+  ["privacy", "?view=profile&page=privacy"]
+];
+for (const [name, address] of approvedPages) {
+  test(`${name} page visual baseline`, async ({ page, appBase }) => {
+    await page.goto(`${appBase}/app/${address}&lang=en`);
+    if (name === "my-visits") {
+      await page.evaluate(() => localStorage.setItem("foobow.visits.v1", JSON.stringify([
+        { place: "lake", activity: "morning-lotus", version: 1, date: "2026-10-11" },
+        { place: "lake", activity: "release-fish", fish: "kohaku", version: 1, date: "2026-10-10" }
+      ])));
+      await page.reload();
+    }
+    await page.waitForFunction(() => document.documentElement.dataset.frameReady);
+    await page.evaluate(() => document.fonts.ready);
+    await page.mouse.move(0, 0);
+    await expect(page).toHaveScreenshot(`page-${name}.png`, { animations: "disabled", maxDiffPixelRatio: 0.02 });
+  });
+}
+
+// Moving water differs from one graphics chip to the next, so the games are compared in their still pictures.
+for (const game of ["koi-release", "morning-lotus"]) {
+  test(`${game} still picture visual baseline`, async ({ page, appBase }) => {
+    await page.addInitScript(() => {
+      const native = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (kind, ...rest) {
+        return /webgl/.test(kind) ? null : native.call(this, kind, ...rest);
+      };
+    });
+    await page.goto(`${appBase}/play/${game}/?lang=en`);
+    await page.waitForFunction(() => document.documentElement.classList.contains("awake") || document.getElementById("primary")?.textContent.trim());
+    await page.evaluate(() => document.fonts.ready);
+    await page.mouse.move(0, 0);
+    await expect(page).toHaveScreenshot(`game-${game}.png`, { animations: "disabled", maxDiffPixelRatio: 0.02 });
+  });
+}
 
 test("dark community visual baseline", async ({ page }) => {
   await page.locator('.nav-item[data-target="profile"]').click();

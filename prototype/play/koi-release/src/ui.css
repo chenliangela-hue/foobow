@@ -91,5 +91,6 @@ html:not([data-phase=arrive]) #welcome { opacity: 0; transform: translate(-26px,
   .quiet { font-size: 16px; } .lang select { padding: 10px 6px; font-size: 14px; } .pill { padding: 0 28px; }
   #farewell { top: auto; bottom: max(24px, env(safe-area-inset-bottom)); transform: none; left: 24px; } @keyframes arrive { from { opacity: 0; transform: translateY(18px); } }
 }
+@media (max-width: 640px), (max-height: 560px) { #notice { top: auto; bottom: max(12px, env(safe-area-inset-bottom)); font-size: 13px; line-height: 1.35; padding: 5px 16px; text-align: center; } #visit:has(#notice:not([hidden])) #guide { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 60px); transition: none !important; } } @media (max-width: 640px) { #visit:has(#notice:not([hidden])) #farewell { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 60px); } } @media (min-width: 641px) and (max-height: 560px) { #notice { left: auto; right: var(--edge); transform: none; max-width: 40vw; } }
 @media (max-height: 560px) { #welcome p { display: none; } .acts { margin-top: 8px; } #farewell .stack { margin: 12px 0 4px; } }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01s !important; animation-delay: 0s !important; transition-duration: .01s !important; } #lake { transition: opacity .28s !important; } }
