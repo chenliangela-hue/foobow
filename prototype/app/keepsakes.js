@@ -3,6 +3,8 @@ const keepsakes = (() => {
   const key = "foobow.visits.v1";
   const byId = id => document.getElementById(id);
   const copy = {
+    lotus:["Watch the lotus","观荷","Regarder le lotus","Mirar el loto","ชมดอกบัว","蓮を眺める"],
+    place:["Virtual place","虚拟场景","Lieu virtuel","Lugar virtual","สถานที่เสมือนจริง","バーチャルの風景"],
     fish:["Kohaku koi","红白锦鲤","Carpe koï Kohaku","Koi Kohaku","ปลาคาร์ปโคฮากุ","紅白の錦鯉"],
     invite:["Meet a Kohaku koi in the shallows. Let it swim free, then see the lake through its eyes.","在浅水边与一尾红白锦鲤相遇。送它游远，再随它潜入湖底。","Rencontrez une carpe koï, puis explorez le lac à travers ses yeux.","Conoce a un koi y contempla el lago a través de sus ojos.","พบปลาคาร์ปแล้วมองทะเลสาบผ่านดวงตาของมัน","浅瀬で紅白の錦鯉に出会い、その目で湖を眺めます。"],
     arrive:["Visit East Lake","走近东湖","Visiter le lac de l’Est","Visitar el Lago del Este","เยือนทะเลสาบตะวันออก","東湖を訪ねる"],
@@ -26,8 +28,9 @@ const keepsakes = (() => {
   function read() {
     const rows = JSON.parse(localStorage.getItem(key) ?? "[]");
     // Never overwrite a newer or damaged schema with a partial read.
-    if (!Array.isArray(rows) || !rows.every(row => row?.place === "lake" && row.fish === "kohaku" &&
-        row.version === 1 && row.activity === "release-fish" && Object.keys(row).length === 5 &&
+    if (!Array.isArray(rows) || !rows.every(row => row?.place === "lake" && row.version === 1 &&
+        ((row.activity === "release-fish" && row.fish === "kohaku" && Object.keys(row).length === 5) ||
+         (row.activity === "morning-lotus" && Object.keys(row).length === 4)) &&
         typeof row.date === "string" && /^\d{4}-\d\d-\d\d$/.test(row.date) &&
         new Date(row.date).toISOString().startsWith(row.date))) throw new Error("Unknown album format");
     return rows;
@@ -36,7 +39,7 @@ const keepsakes = (() => {
     const lang = locale();
     import("./postcard.mjs").then(({openCard}) => {
       if (source.getClientRects().length && !document.querySelector("#postcard")) {
-        openCard(lang, visit ? text("east")+" · "+text("virtual") : "");
+        openCard(lang, visit ? text("east")+" · "+text(visit.activity === "morning-lotus" ? "place" : "virtual") : "");
       }
     }).catch(() => {
       const message = source.id === "storyGreeting" ? "storySource" :
@@ -58,18 +61,18 @@ const keepsakes = (() => {
       keep.disabled = done;
       keep.textContent = text(done ? "saved" : "save");
     }
-    try { saved(read().some(row=>row.date===date)); } catch { saved(false); }
+    try { saved(read().some(row=>row.activity===visit.activity && row.date===date)); } catch { saved(false); }
     keep.onclick = () => {
       try {
         const rows = read();
-        if (!rows.some(row=>row.date===date)) localStorage.setItem(key, JSON.stringify([visit,...rows]));
+        if (!rows.some(row=>row.activity===visit.activity && row.date===date)) localStorage.setItem(key, JSON.stringify([visit,...rows]));
         saved(true);
         byId("keepResult").textContent = text("saved");
       } catch { byId("keepResult").textContent = text("failed"); }
     };
   }
-  function revisit() {
-    const address = koiReleaseAddress("lake", "/app/?view=profile");
+  function revisit(activity = "release-fish") {
+    const address = activity === "morning-lotus" ? lotusAddress("/app/?view=profile") : koiReleaseAddress("lake", "/app/?view=profile");
     if (address) return location.assign(address);
     navigateTo("map");
     showWaters(true);
@@ -94,22 +97,25 @@ const keepsakes = (() => {
     try {
       const rows = read();
       const format = new Intl.DateTimeFormat(locale(),{dateStyle:"long", timeZone:"UTC"});
-      for (const {date} of rows) {
+      for (const entry of rows) {
+        const {date,activity} = entry;
+        const lotus = activity === "morning-lotus";
         const row = document.createElement("div");
         const label = document.createElement("div");
         const title = document.createElement("h3");
         const when = document.createElement("time");
         const acts = document.createElement("div");
-        title.textContent = text("east")+" · "+text("fish");
+        title.textContent = text("east")+" · "+text(lotus ? "lotus" : "fish");
         when.dateTime = date;
-        when.textContent = format.format(new Date(date))+" · "+text("virtual");
+        when.textContent = format.format(new Date(date))+" · "+text(lotus ? "place" : "virtual");
         label.append(title,when);
         // Only the newest visit, the one in the picture, has the strong button.
-        const visit = button("back",revisit,list.childElementCount ? "keep-text" : "keep-press");
+        const visit = button("back",()=>revisit(activity),list.childElementCount ? "keep-text" : "keep-press");
+        visit.hidden = lotus && !lotusAddress("/app/?view=profile");
         visit.dataset.revisit = "";
         const forget = button("remove",()=>{
           try {
-            const next = read().filter(item=>item.date!==date);
+            const next = read().filter(item=>item.activity!==activity || item.date!==date);
             if (next.length) localStorage.setItem(key,JSON.stringify(next));
             else localStorage.removeItem(key);
             render();
@@ -118,7 +124,7 @@ const keepsakes = (() => {
         });
         forget.dataset.forget = "";
         acts.className = "keep-acts";
-        acts.append(visit,button("card",e=>card(true,e.currentTarget)),forget);
+        acts.append(visit,button("card",e=>card(entry,e.currentTarget)),forget);
         row.append(label,acts);
         list.append(row);
       }

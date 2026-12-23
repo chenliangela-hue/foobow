@@ -3,7 +3,8 @@
 // Waiting entries are reserved and never exposed in visitor menus.
 
 export const GAMES = {
-  koi: { folder: '../koi-release/', place: 'lake' }
+  koi: { folder: '../koi-release/', place: 'lake' },
+  lotus: { folder: '../morning-lotus/', place: 'lake' }
 };
 
 const waiting = (id, more = {}) => ({ id, kind: 'slot', status: 'waiting', ...more });
@@ -14,7 +15,7 @@ export const SITE = [
   { id: 'map', menu: 'map', art: 'arrival', pages: [
     { id: 'lake', kind: 'place', status: 'ready', setting: 'water', at: [822, 392], art: 'arrival', pages: [
       { id: 'koi', kind: 'game', game: 'koi', status: 'ready' },
-      waiting('lotus', { art: 'dawn' }),
+      { id: 'lotus', kind: 'game', game: 'lotus', status: 'ready' },
       waiting('listen', { art: 'underwater' })
     ] },
     { id: 'hill', kind: 'place', status: 'ready', setting: 'hill', at: [908, 556], art: 'stream', pages: [

@@ -75,6 +75,18 @@ function createWaterMap(onChange) {
     action.className = "press";
     action.type = "button";
     about.append(name,kind,intro,action);
+    let more = null;
+    if (place.id === "lake") {
+      more = document.createElement("button");
+      more.type = "button";
+      more.className = "text";
+      more.hidden = !lotusAddress();
+      more.addEventListener("click", () => {
+        select(place,true);
+        openLotus();
+      });
+      about.append(more);
+    }
     item.append(pic,about);
     marker.dataset.marker = place.id;
     marker.addEventListener("click", () => select(place,false));
@@ -85,7 +97,7 @@ function createWaterMap(onChange) {
     });
     document.getElementById("geoMarkers").append(marker);
     document.querySelector(".place-list").append(item);
-    return {place,marker,markerName,paint,paintName,item,name,kind,intro,action};
+    return {place,marker,markerName,paint,paintName,item,name,kind,intro,action,more};
   });
   let fitPaint = () => {};
   import("./ink-map.mjs").then(({mapArt}) => {
@@ -166,7 +178,7 @@ function createWaterMap(onChange) {
     const words = dictionary();
     const cn = mainland();
     const lang = locale();
-    for (const {place,marker,markerName,paint,paintName,item,name,kind,intro,action} of markers) {
+    for (const {place,marker,markerName,paint,paintName,item,name,kind,intro,action,more} of markers) {
       item.hidden = !matchesSetting(place);
       marker.hidden = !matchesSetting(place);
       paint.hidden = !matchesSetting(place);
@@ -174,6 +186,10 @@ function createWaterMap(onChange) {
       kind.textContent = placeKind(place);
       intro.textContent = place.intro?.[lang] || keepsakes.text("invite");
       action.textContent = place.action[lang];
+      if (more) {
+        more.textContent = keepsakes.text("lotus");
+        more.hidden = !lotusAddress();
+      }
       marker.title = item.title = place.action[lang];
       for (const b of [action,marker,paint]) b.setAttribute("aria-pressed",String(valid && choice?.place === place));
     }

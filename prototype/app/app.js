@@ -1066,6 +1066,9 @@ function renderMapChoice() {
   photo.setAttribute("src", artwork || "../assets/lake/arrival.webp");
   setText("mapModeOsmBtn", ["Real map","地理地图","Carte réelle","Mapa real","แผนที่จริง","実地図"][I18N.locales.indexOf(normalizeLocale(state.language))]);
   document.getElementById("spotActionBtn").disabled = waterMode && !waterMap.valid;
+  const more = document.getElementById("spotMoreBtn");
+  more.hidden = !waterMode || !waterMap.valid || water?.place?.id !== "lake" || !lotusAddress();
+  more.textContent = keepsakes.text("lotus");
   const title = copy["spot_name_" + key] || spot.name;
   const selectedName = waterMap.label();
   setText("spotName", waterMode ? selectedName : title);
@@ -2430,6 +2433,20 @@ function koiReleaseAddress(place, from = "/app/?view=map&place=lake") {
   return "/play/koi-release/?" + query;
 }
 
+function lotusAddress(from) {
+  const address = koiReleaseAddress("lake", from);
+  return address ? address.replace("/play/koi-release/", "/play/morning-lotus/") : null;
+}
+
+function openLotus() {
+  if (!waterMode || !waterMap.valid || waterMap.selection.place?.id !== "lake") return;
+  const query = new URLSearchParams({ view: waterMap.mode === "village" ? "rituals" : "map", place: "lake" });
+  if (visitor.current?.setting === "water") query.set("setting", "water");
+  if (["list", "real"].includes(waterMap.mode)) query.set("layout", waterMap.mode);
+  const address = lotusAddress("/app/?" + query);
+  if (address) location.assign(address);
+}
+
 function openMapActivity(opener = document.getElementById("spotActionBtn")) {
   const spot = data.spots[state.selectedSpot] || data.spots["east-lake"];
   if (waterMode && !waterMap.valid) return;
@@ -2445,6 +2462,7 @@ function openMapActivity(opener = document.getElementById("spotActionBtn")) {
   });
 }
 document.getElementById("spotActionBtn").addEventListener("click",event=>openMapActivity(event.currentTarget));
+document.getElementById("spotMoreBtn").addEventListener("click",openLotus);
 document.getElementById("beginKindness").addEventListener("click", () => {
   if (selectedPlace === "release-fish") {
     navigateTo("map");

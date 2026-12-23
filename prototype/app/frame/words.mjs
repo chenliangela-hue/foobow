@@ -4,6 +4,7 @@ export const LANGUAGES = ['简体中文', 'English', 'Français', 'Español', '�
 
 // Names used in menus, sub-menus and the contents page. Keyed by the ids in site.mjs.
 const NAMES = {
+  lotus: ['观荷', 'Watch the lotus', 'Regarder le lotus', 'Mirar el loto', 'ชมดอกบัว', '蓮を眺める'],
   today: ['首页', 'Home', 'Accueil', 'Inicio', 'หน้าแรก', 'ホーム'],
   map: ['善行地图', 'Map', 'Carte', 'Mapa', 'แผนที่', '地図'],
   wishes: ['心愿', 'Wishes', 'Vœux', 'Deseos', 'อธิษฐาน', '願い'],

@@ -188,7 +188,7 @@ test('map kind filters cover markers and list, replace a hidden selection and re
   const context=vm.createContext({
     document:{getElementById:el,createElement:node,querySelector:()=>list,querySelectorAll:()=>water},
     state:{language:'en'},I18N:{locales},normalizeLocale:v=>v,dictionary:()=>({chooseWater:'Choose water',waterHelp:'Help'}),
-    visitor:{say:key=>words.say(key,'en')},keepsakes:{text:()=> 'A visit'},
+    visitor:{say:key=>words.say(key,'en')},keepsakes:{text:()=> 'A visit'},lotusAddress:()=>'/play/morning-lotus/',
     localStorage:{getItem(){return null;}},ResizeObserver:class {observe(){}},window:{}
   });
   vm.runInContext(waterSource+';globalThis.map=createWaterMap(()=>map.label());',context);

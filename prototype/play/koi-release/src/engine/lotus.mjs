@@ -156,7 +156,7 @@ void main(){ ${CLIP} vec3 n=normalize(vNormal),v=normalize(uCam-vWorld); if(dot(
 const LOOSE_VERT = /* glsl */`${COMMON}${WATER}${VERT_WORLD} attribute vec4 aDrift; attribute vec2 aLook; varying vec3 vWorld,vNormal; varying vec2 vUv; varying float vKind;
 void main(){ float c=cos(aDrift.z),s=sin(aDrift.z); vec2 q=position.xz; float w=sin(uv.x*3.14159)*(1.-.25*uv.x); q.y*=w; vec3 p=vec3(q.x,.22*q.x*q.x+.55*q.y*q.y,q.y)*aLook.x; p.xz=mat2(c,s,-s,c)*p.xz;
   vec3 l=lake(aDrift.xy); vec3 n=normalize(vec3(-.5*q.x,1.,-1.2*q.y)); n.xz=mat2(c,s,-s,c)*n.xz; n=normalize(n-vec3(l.y,0.,l.z)); p.y+=dot(p.xz,l.yz)*.9;
-  vWorld=vec3(aDrift.x,l.x+.013,aDrift.y)+p; if(uMode>.5) vWorld.y-=.02; vNormal=n; vUv=uv; vKind=aLook.y; gl_Position=toScreen(vWorld); }`;
+  vWorld=vec3(aDrift.x,l.x+.013,aDrift.y)+p; if(uMode>.5) vWorld.y-=.02; else vWorld.y=max(vWorld.y,.003); vNormal=n; vUv=uv; vKind=aLook.y; gl_Position=toScreen(vWorld); }`;
 const LOOSE_FRAG = /* glsl */`${COMMON}${AQUA} varying vec3 vWorld,vNormal; varying vec2 vUv; varying float vKind;
 void main(){ vec3 c=mix(vec3(.97,.80,.78),vec3(.90,.27,.42),pow(clamp(vUv.x,0.,1.),1.8)*.9); if(vKind>.5) c=mix(vec3(.93,.52,.12),vec3(.80,.11,.04),vUv.x);
   vec3 n=normalize(vNormal); vec3 col;
@@ -164,8 +164,9 @@ void main(){ vec3 c=mix(vec3(.97,.80,.78),vec3(.90,.27,.42),pow(clamp(vUv.x,0.,1
   else col=throughWater(c*uSun*.22*mix(1.,.2,uEvening),vWorld);
   gl_FragColor=vec4(col,1.); }`;
 
-export function createLotus() {
-  const air = [], both = [], R = seeded(771), pads = PADS.map(p => [...p]);
+// Another place on the lake may bring its own leaves and flowers. Without them this is the koi's lake.
+export function createLotus({ leaves: seats = PADS, blooms = BLOOMS } = {}) {
+  const air = [], both = [], R = seeded(771), pads = seats.map(p => [...p]);
   // the grove along the swimmer's loop: some leaves hang right over the path so light and shade alternate
   for (let i = 0; i < 62; i++) {
     const a = -1.45 + i / 62 * 6.0 + (R() - .5) * .08, off = (R() - .5) * (R() < .35 ? 1.6 : 8.5), r = LOOP + off;
@@ -185,7 +186,7 @@ export function createLotus() {
   const leaves = new T.Mesh(disc, new T.ShaderMaterial({ uniforms: U, vertexShader: PAD_VERT, fragmentShader: LEAF_FRAG, side: T.DoubleSide })); leaves.frustumCulled = false;
 
   const shapes = new Map();
-  for (const [x, z, h, size, open, turn] of BLOOMS) {
+  for (const [x, z, h, size, open, turn] of blooms) {
     const key = open.toFixed(2); if (!shapes.has(key)) shapes.set(key, blossom(open));
     const seed = R();
     const m = new T.Mesh(shapes.get(key), new T.ShaderMaterial({ uniforms: { ...U, uPlace: { value: new T.Vector4(x, h, z, size) }, uTurn: { value: new T.Vector2(turn, seed) } }, vertexShader: BLOOM_VERT, fragmentShader: BLOOM_FRAG, side: T.DoubleSide }));

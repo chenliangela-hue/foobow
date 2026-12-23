@@ -20,6 +20,7 @@ function routing(language = 'en', protocol = 'https:') {
     normalizeLocale: value => value === 'zh' ? 'zh-Hans' : value,
     location: { protocol, assign: url => assigned.push(url), replace: url => replaced.push(url) } });
   vm.runInContext(declaration('koiReleaseAddress'), context);
+  vm.runInContext(declaration('lotusAddress'), context);
   return { context, assigned, replaced };
 }
 for (const language of ['en', 'zh-Hans', 'fr', 'es', 'th', 'ja']) {
@@ -98,8 +99,8 @@ test('lake button and album revisit use the shared route; other buttons keep the
   context.waterMap.valid = false;
   vm.runInContext(`(() => {${click}\n})()`, context);
   assert.equal(assigned.length, 1);
-  const revisit = album.match(/  function revisit\(\) {([^]*?)\n  }/)[1];
-  vm.runInContext(`(() => {${revisit}\n})()`, context);
+  const revisit = album.match(/  function revisit\([^]*?\n  }/)[0];
+  vm.runInContext(`(() => {${revisit}\nrevisit();})()`, context);
   assert.equal(new URL(assigned[1], 'https://example.test').searchParams.get('from'), '/app/?view=profile');
 
   const preview = routing('en', 'file:');
@@ -111,7 +112,7 @@ test('lake button and album revisit use the shared route; other buttons keep the
     byId: () => ({ click: () => fallback.push('click') }),
     document: { getElementById: () => ({ textContent: 'Lake', click: () => fallback.push('click') }) } });
   vm.runInContext(`(() => {${click}\n})()`, preview.context);
-  vm.runInContext(`(() => {${revisit}\n})()`, preview.context);
+  vm.runInContext(`(() => {${revisit}\nrevisit();})()`, preview.context);
   assert.deepEqual(fallback, ['scene', 'map', true, 'places', 'click']);
   assert.equal(preview.assigned.length, 0);
 });
@@ -142,6 +143,24 @@ async function files(path) {
 // Every change to the approved sample, line by line. Anything not listed here still fails.
 // Safari cannot blur canvas drawings, so soft.mjs does it there; and an open card hides the words behind it.
 const ADDED = ['src/engine/soft.mjs'], EDITS = {
+  "src/engine/lotus.mjs": [
+    [
+      "  vWorld=vec3(aDrift.x,l.x+.013,aDrift.y)+p; if(uMode>.5) vWorld.y-=.02; vNormal=n; vUv=uv; vKind=aLook.y; gl_Position=toScreen(vWorld); }`;",
+      "  vWorld=vec3(aDrift.x,l.x+.013,aDrift.y)+p; if(uMode>.5) vWorld.y-=.02; else vWorld.y=max(vWorld.y,.003); vNormal=n; vUv=uv; vKind=aLook.y; gl_Position=toScreen(vWorld); }`;"
+    ],
+    [
+      "export function createLotus() {",
+      "// Another place on the lake may bring its own leaves and flowers. Without them this is the koi's lake.\nexport function createLotus({ leaves: seats = PADS, blooms = BLOOMS } = {}) {"
+    ],
+    [
+      "  const air = [], both = [], R = seeded(771), pads = PADS.map(p => [...p]);",
+      "  const air = [], both = [], R = seeded(771), pads = seats.map(p => [...p]);"
+    ],
+    [
+      "  for (const [x, z, h, size, open, turn] of BLOOMS) {",
+      "  for (const [x, z, h, size, open, turn] of blooms) {"
+    ]
+  ],
   "src/ui.css": [
     [
       "#cardClose { font-size: 26px; }",

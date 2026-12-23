@@ -47,7 +47,7 @@ function fixture() {
     ResizeObserver:class {constructor(fn){resized.push(fn);}observe(){}},localStorage:{getItem(){return null;},setItem(){}},window:{},
     state,I18N:{locales},normalizeLocale:v=>v,visitor:{say:key=>words.say(key,state.language)},
     keepsakes:{text:()=> 'Meet a koi'},dictionary:()=>({chooseWater:'Choose water',waterHelp:'Help',waterOffline:'Offline',waterLand:'Choose water',waterLake:'Lake',waterRiver:'River',waterSea:'Sea'}),
-    openMapActivity:button=>opened.push([context.map.selection.place.id,button])
+    openMapActivity:button=>opened.push([context.map.selection.place.id,button]),lotusAddress:()=>'/play/morning-lotus/'
   });
   context.recordChange=()=>{changes++;};
   vm.runInContext(source+';globalThis.map=createWaterMap(recordChange);',context);
@@ -120,9 +120,9 @@ test('on a phone the longest place name stays on the real map',()=>{
     assert.ok(parseFloat(f.el('geoMarkers').children[1].style.left)<=width-45); }
 });
 
-test('each list row has one action that selects and opens, and locale changes retain controls',()=>{
+test('each list row retains its primary action that selects and opens, and locale changes retain controls',()=>{
   const f=fixture();f.map.setMode('list');
-  const actions=f.list.children.map(row=>row.children[1].children.at(-1));
+  const actions=f.list.children.map(row=>row.children[1].children.find(button=>button.className==='press'));
   assert.deepEqual(f.list.children.map(row=>row.dataset.visit),['lake','hill','temple']);
   for (const [i,action] of actions.entries()) {
     action.listeners.click();
@@ -130,7 +130,7 @@ test('each list row has one action that selects and opens, and locale changes re
     assert.equal(f.opened.at(-1)[1],action);
   }
   for(const language of locales){f.context.state.language=language;f.map.label();
-    assert.deepEqual(f.list.children.map(row=>row.children[1].children.at(-1)),actions);
+    assert.deepEqual(f.list.children.map(row=>row.children[1].children.find(button=>button.className==='press')),actions);
     assert.equal(f.map.label(),f.map.findPlace('temple').name[locales.indexOf(language)]);
     assert.ok(f.map.placeKind(f.map.findPlace('temple')).includes(words.say('city',language)));
   }

@@ -116,7 +116,7 @@ test('ordinary-link frame mounts without visitor and keeps five shared names and
     });
   } });
   ids.topNav.querySelector = selector => ids.topNav.children.find(child => selector.includes(`"${child.target}"`));
-  const globals = ['document','window','matchMedia','ResizeObserver'];
+  const globals = ['document','window','location','matchMedia','ResizeObserver'];
   const previous = globals.map(key => Object.getOwnPropertyDescriptor(globalThis,key));
   try {
     globalThis.document = {
@@ -126,6 +126,7 @@ test('ordinary-link frame mounts without visitor and keeps five shared names and
       addEventListener: (type,fn) => listeners.set(type,fn)
     };
     globalThis.window = { addEventListener() {} };
+    globalThis.location = { protocol:'https:' };
     globalThis.matchMedia = () => ({matches:false});
     globalThis.ResizeObserver = class { observe() {} };
     mount({ordinaryLinks:true,baseAddress:'/app/'});
@@ -140,11 +141,15 @@ test('ordinary-link frame mounts without visitor and keeps five shared names and
         assert.equal(child.attrs['aria-current'], index === 0 ? 'page' : undefined);
       }
       assert.ok(ids.contentsList.innerHTML.includes(`lang=${locale}&amp;from=%2F`));
+      assert.ok(ids.contentsList.innerHTML.includes(`/play/morning-lotus/?lang=${locale}&amp;from=%2F`));
     }
     let prevented = false;
     listeners.get('click')({target:{closest:()=>node()},preventDefault(){prevented=true;}});
     assert.equal(prevented,false);
     assert.equal(document.documentElement.dataset.frameReady,'true');
+    globalThis.location.protocol = 'file:';
+    listeners.get('foobow:home')({detail:{locale:'en'}});
+    assert.ok(!ids.contentsList.innerHTML.includes('/play/morning-lotus/'));
   } finally {
     globals.forEach((key,index) => previous[index] ? Object.defineProperty(globalThis,key,previous[index]) : delete globalThis[key]);
   }

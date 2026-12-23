@@ -26,7 +26,11 @@ export function submenu(r, locale) {
 
 export function contentsMarkup(locale, gameAddress, baseAddress = '') {
   const localLink = (r,text) => link(r,text,false,baseAddress);
-  const li = (r,p) => `<li>${p.kind === 'game' ? `<a href="${esc(gameAddress(p.game))}">${name(p.id,locale)}</a>` : localLink(r,name(p.id,locale))}</li>`;
+  const li = (r,p) => {
+    if (p.kind !== 'game') return `<li>${localLink(r,name(p.id,locale))}</li>`;
+    const href = gameAddress(p.game);
+    return href ? `<li><a href="${esc(href)}">${name(p.id,locale)}</a></li>` : '';
+  };
   return SITE.map(d => `<section data-id="${d.id}"><h2>${localLink(menuTarget(d),name(d.id,locale))}</h2><div class="parts">${d.id === 'map'
     ? shown(d.pages).map(p => `<div class="part"><h3>${localLink({view:'map',page:p.id},name(p.id,locale))}</h3><ul>${shown(p.pages || []).map(a => li({view:'map',page:p.id,item:a.id},a)).join('')}</ul></div>`).join('')
     : grouped(d).map(g => `<div class="part">${g.id ? `<h3>${group(g.id,locale)}</h3>` : ''}<ul>${g.pages.map(p => li({view:d.id,page:p.id},p)).join('')}</ul></div>`).join('')}</div></section>`).join('');
@@ -45,7 +49,7 @@ export function mount({ ordinaryLinks = false, baseAddress = '' } = {}) {
     if (now) $('sub').scrollTo({left:now.offsetLeft - $('sub').clientWidth / 2 + now.offsetWidth / 2,behavior:'instant'});
   }
   document.fonts?.ready.then(showCurrent); // letters that arrive late make the menu wider
-  let lastView, lastLocale;
+  let lastAddress, lastLocale;
   function paint({route:r,locale}) {
     const view = r.view === 'deeds' ? 'map' : r.view;
     const nav = $('topNav');
@@ -79,11 +83,16 @@ export function mount({ ordinaryLinks = false, baseAddress = '' } = {}) {
     $('languageSelect').setAttribute('aria-label',say('language',locale));
     if (focused) [...$('sub').querySelectorAll('a')].find(a => a.getAttribute('href') === focused)?.focus({preventScroll:true});
     showCurrent();
-    if (view !== lastView || locale !== lastLocale) {
-      $('contentsList').innerHTML = contentsMarkup(locale,game => game === 'koi'
-        ? (ordinaryLinks ? $('homeKoi').getAttribute('href') : koiReleaseAddress('lake'))
-        : './',baseAddress);
-      lastView = view; lastLocale = locale;
+    const from = address(r,'/app/');
+    if (from !== lastAddress || locale !== lastLocale) {
+      $('contentsList').innerHTML = contentsMarkup(locale,game => {
+        if (game === 'koi') return ordinaryLinks ? $('homeKoi').getAttribute('href') : koiReleaseAddress('lake');
+        if (game === 'lotus') return ordinaryLinks
+          ? (location.protocol === 'file:' ? null : $('homeKoi').getAttribute('href').replace('/koi-release/', '/morning-lotus/'))
+          : lotusAddress(from);
+        return null;
+      },baseAddress);
+      lastAddress = from; lastLocale = locale;
     }
   }
   if (ordinaryLinks) document.addEventListener('foobow:home',event => paint({route:{view:'today'},locale:event.detail.locale}));
