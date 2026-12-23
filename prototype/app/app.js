@@ -2412,12 +2412,23 @@ function lotusAddress(from) {
   return address ? address.replace("/play/koi-release/", "/play/morning-lotus/") : null;
 }
 
+function plantingAddress(from = "/app/?view=map&place=hill") {
+  const address = koiReleaseAddress("lake", from);
+  return address ? address.replace("/play/koi-release/", "/play/planting/") : null;
+}
+
+// The map as the visitor left it: the same place, layout and filter.
+function mapReturn(place) {
+  const query = new URLSearchParams({ view: waterMap.mode === "village" ? "rituals" : "map", place });
+  const setting = place === "lake" ? "water" : place;
+  if (visitor.current?.setting === setting) query.set("setting", setting);
+  if (["list", "real"].includes(waterMap.mode)) query.set("layout", waterMap.mode);
+  return "/app/?" + query;
+}
+
 function openLotus() {
   if (!waterMode || !waterMap.valid || waterMap.selection.place?.id !== "lake") return;
-  const query = new URLSearchParams({ view: waterMap.mode === "village" ? "rituals" : "map", place: "lake" });
-  if (visitor.current?.setting === "water") query.set("setting", "water");
-  if (["list", "real"].includes(waterMap.mode)) query.set("layout", waterMap.mode);
-  const address = lotusAddress("/app/?" + query);
+  const address = lotusAddress(mapReturn("lake"));
   if (address) location.assign(address);
 }
 
@@ -2425,7 +2436,7 @@ function openMapActivity(opener = document.getElementById("spotActionBtn")) {
   const spot = data.spots[state.selectedSpot] || data.spots["east-lake"];
   if (waterMode && !waterMap.valid) return;
   const place = waterMode ? waterMap.selection.place : null;
-  const address = koiReleaseAddress(place?.id);
+  const address = place?.id === "hill" ? plantingAddress(mapReturn("hill")) : koiReleaseAddress(place?.id);
   if (address) return location.assign(address);
   if (place?.id === "temple") return openStillness(opener);
   const id = waterMode ? place?.deed || "release-fish" : spot.deedId;

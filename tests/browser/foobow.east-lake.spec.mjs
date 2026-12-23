@@ -295,3 +295,68 @@ test('mainland preference survives reload, list and Baidu search agree without t
     await expect.poll(()=>tiles.length).toBeGreaterThan(0);
   });
 });
+
+test('the hill: plant a maple, keep it, find it again from the album, and return where it was opened', async ({page}) => {
+  await stillPictures(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await withStaticServer(async base => {
+    const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('foobow.visits.v1') || '[]'));
+    const press = async next => { await page.locator('#primary').click(); await phase(page, next); };
+    await page.goto(base+'/app/?view=map&place=hill&layout=list&lang=en');
+    await page.locator('[data-visit=hill] .press').click();
+    await expect(page).toHaveURL(/\/play\/planting\/\?lang=en&from=/);
+    await expect(page.locator('#primary')).toHaveText('Come up the hill');
+    for (const next of ['choose', 'settle', 'settle', 'settle', 'water', 'rest', 'shore']) await press(next);
+    await expect(page.locator('#farewell')).toContainText('A virtual planting');
+    expect(await stored()).toEqual([]);
+    await page.locator('#keep').click();
+    await expect(page.locator('#keep')).toBeDisabled();
+    expect((await stored()).map(({date, ...row}) => row)).toEqual([{ place: 'hill', activity: 'plant-maple', version: 1, spot: [0, 0] }]);
+    await page.locator('#map').click();
+    await expect(page).toHaveURL(/view=map&place=hill&layout=list/);
+    await page.goto(base+'/app/?view=profile&lang=en');
+    await expect(page.locator('#visits h3')).toHaveText('Mo Hill · Plant a maple');
+    await page.locator('#visits [data-revisit]').click();
+    await expect(page.locator('#welcome')).toContainText('The maple you planted is still here');
+    await press('water');
+    await page.locator('#back').click();
+    await expect(page).toHaveURL(/view=profile/);
+    expect(await stored()).toHaveLength(1);
+    await page.locator('#visits [data-forget]').click();
+    expect(await stored()).toEqual([]);
+    // An old bookmark of the tree deed opens the hill.
+    await page.goto(base+'/app/?view=deeds&place=hill&deed=plant-tree&lang=en');
+    await expect(page).toHaveURL(/\/play\/planting\//);
+  });
+});
+
+test('a maple card waits for its own picture, and never shows a koi when the picture is missing', async ({page}) => {
+  // The koi's red patch: a colour the landscape does not have at this spot.
+  const patch = () => page.locator('#postcard canvas').evaluate(c => [...c.getContext('2d').getImageData(317, 1086, 1, 1).data].slice(0, 3).join());
+  const open = async row => {
+    await page.evaluate(v => localStorage.setItem('foobow.visits.v1', JSON.stringify([v])), row);
+    await page.reload();
+    await page.locator('#visits .keep-text').first().click();
+    await expect(page.locator('#postcard')).toBeVisible();
+  };
+  const maple = { place: 'hill', activity: 'plant-maple', version: 1, date: '2026-12-23', spot: [0, 0] };
+  await withStaticServer(async base => {
+    let release; const held = new Promise(done => { release = done; });
+    await page.route('**/planting/assets/still-rest.webp', async route => { await held; await route.continue(); });
+    await page.goto(base+'/app/?view=profile&lang=en');
+    await open(maple);
+    await expect(page.locator('#saveCard')).toBeDisabled();
+    release();
+    await expect(page.locator('#saveCard')).toBeEnabled();
+    const [file] = await Promise.all([page.waitForEvent('download'), page.locator('#saveCard').click()]);
+    expect(file.suggestedFilename()).toBe('Foobow.png');
+    await page.unroute('**/planting/assets/still-rest.webp');
+    await page.route('**/planting/assets/still-rest.webp', route => route.abort());
+    await open(maple);
+    await expect(page.locator('#saveCard')).toBeEnabled();
+    const without = await patch();
+    await open({ place: 'lake', activity: 'release-fish', fish: 'kohaku', version: 1, date: '2026-12-23' });
+    expect(await patch()).toBe('200,82,50');
+    expect(without).not.toBe('200,82,50');
+  });
+});

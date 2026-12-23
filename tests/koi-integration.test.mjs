@@ -21,6 +21,8 @@ function routing(language = 'en', protocol = 'https:') {
     location: { protocol, assign: url => assigned.push(url), replace: url => replaced.push(url) } });
   vm.runInContext(declaration('koiReleaseAddress'), context);
   vm.runInContext(declaration('lotusAddress'), context);
+  vm.runInContext(declaration('plantingAddress'), context);
+  vm.runInContext(declaration('mapReturn'), context);
   return { context, assigned, replaced };
 }
 for (const language of ['en', 'zh-Hans', 'fr', 'es', 'th', 'ja']) {
@@ -41,9 +43,9 @@ test('other places and file previews retain their existing scenes', () => {
   }
   assert.equal(routing('en', 'file:').context.koiReleaseAddress('lake'), null);
 });
-test('restoring legacy lake links replaces once, never assigns or writes history; hill still opens its deed', () => {
+test('restoring legacy lake links replaces once, never assigns or writes history; hill opens its planting', () => {
   for (const [place, deed, protocol] of [
-    ['lake', 'release-fish', 'https:'], ['hill', 'plant-tree', 'https:'], ['lake', 'release-fish', 'file:'],
+    ['lake', 'release-fish', 'https:'], ['hill', 'plant-tree', 'https:'], ['lake', 'release-fish', 'file:'], ['hill', 'plant-tree', 'file:'],
     ['sea', 'release-fish', 'https:'], ['lake', 'plant-tree', 'https:']
   ]) {
     const { context, assigned, replaced } = routing('ja', protocol);
@@ -69,13 +71,16 @@ test('restoring legacy lake links replaces once, never assigns or writes history
         return elements.get(id);
       } } });
     vm.runInContext(visitorSource + '\nvisitor.start(); visitor.record("map");', context);
-    const redirects = place === 'lake' && deed === 'release-fish' && protocol !== 'file:';
+    const redirects = protocol !== 'file:' && ((place === 'lake' && deed === 'release-fish') || place === 'hill');
     assert.equal(replaced.length, redirects ? 1 : 0, `${place} ${protocol}: replace count`);
     assert.equal(assigned.length, 0, `${place} ${protocol}: assign count`);
     if (redirects) {
       assert.deepEqual(opened, []);
       assert.deepEqual(historyWrites, [], 'redirect leaves recording disabled');
-      assert.equal(new URL(replaced[0], 'https://example.test').searchParams.get('lang'), 'ja');
+      const url = new URL(replaced[0], 'https://example.test');
+      assert.equal(url.pathname, place === 'hill' ? '/play/planting/' : '/play/koi-release/');
+      assert.equal(url.searchParams.get('lang'), 'ja');
+      assert.equal(url.searchParams.get('from'), '/app/?view=map&place=' + place);
     } else assert.deepEqual(opened, [deed]);
   }
   assert.doesNotMatch(app, /redirectKoiRelease/);
@@ -99,7 +104,7 @@ test('lake button and album revisit use the shared route; other buttons keep the
   context.waterMap.valid = false;
   vm.runInContext(`(() => {${click}\n})()`, context);
   assert.equal(assigned.length, 1);
-  const revisit = album.match(/  function revisit\([^]*?\n  }/)[0];
+  const revisit = album.match(/  function addressOf\([^]*?\n  }\n  function revisit\([^]*?\n  }/)[0];
   vm.runInContext(`(() => {${revisit}\nrevisit();})()`, context);
   assert.equal(new URL(assigned[1], 'https://example.test').searchParams.get('from'), '/app/?view=profile');
 

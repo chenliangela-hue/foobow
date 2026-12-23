@@ -88,6 +88,8 @@ test('music waits for consent and pauses when the page leaves', async ({page}) =
     await page.locator('#spotActionBtn').click();
     await expect(page).toHaveURL(/\/play\/koi-release\//);
     await expect(page.locator('#sound')).toHaveAttribute('aria-pressed', 'false');
+    // The page listens once its buttons have words; an earlier press is lost.
+    await expect(page.locator('#primary')).toHaveText(/\S/);
     await page.locator('#back').click();
     await expect(play).toHaveAttribute('aria-pressed', 'false');
     await page.locator('.nav-item[data-target="today"]').click();

@@ -124,7 +124,7 @@ const visitor = (() => {
     const returning = el("screen-deeds").classList.contains("active");
     const place = waterMap.findPlace(view === "water" ? "lake" : params.get("place"));
     if (view === "deeds" && place?.deed && place.deed === params.get("deed")) {
-      const address = koiReleaseAddress(place.id);
+      const address = place.id === "hill" ? plantingAddress() : koiReleaseAddress(place.id);
       if (address) {
         location.replace(address);
         return; // Keep recording disabled until this document has left.

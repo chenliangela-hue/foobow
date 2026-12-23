@@ -15,6 +15,17 @@ PRD v3 was approved on 20 December 2026. The desktop goal is a complete guest vi
 
 Keep the Nest API, accounts, legacy recorded deeds and data migrations outside this flow. Preserve generic river, lake and sea visits through their existing links. The five destinations remain Home, Kindness Map, Wishes, Community and Profile. Editorial stories need labels. Moderation, retention and appeals must precede new public posting. Seeds and standings remain separate pilots. Verify debit concurrency, duplicate protection, account export and deletion before enabling rewards.
 
+## The hill: plant a maple
+
+Approved on 23 December 2026 ([#136](https://github.com/chenliangela-hue/foobow/issues/136)). A visitor chooses a place on Mo Hill, sets the roots, presses the earth, waters it and imagines the tree many years later. Every step works with a pointer, a finger or the keyboard, without motion, and in still pictures.
+
+- Code: `prototype/play/planting/`. It borrows three.js, the shader noise, the quality levels, the card and the interface styles from `prototype/play/koi-release/` and adds no dependency. `src/visit.mjs` holds the rules, `src/act.mjs` the movement, `src/engine/` the picture.
+- Ways in: the hill on the map and in the place list, the contents list, the album, and old `deed=plant-tree&place=hill` links. `plantingAddress()` in `app/app.js` builds every address. Opened from a file, the old scene stays.
+- Kept only when asked: `{ place: "hill", activity: "plant-maple", version: 1, date, spot: [x, z] }` in `foobow.visits.v1`. `app/keepsakes.js` must accept a new kind of row before any page can save it, because one unknown row closes the album to protect it.
+- Coming back finds the same maple in the same place, a little taller. It cannot be kept twice, never needs water and loses nothing with time.
+- It is always called virtual. No real tree is planted or promised.
+- Not measured yet: phones and integrated graphics. The picture draws about eight million triangles; tuning for slow devices comes later by the owner's decision.
+
 ## Asset and provider decisions
 
 Keep scene identity independent of presentation. Version a collection together with its seasonal day and night artwork, thumbnails, audio arrangements, habitat-compatible species, reduced-motion variant and fallback. Require origin, credit, rights, derivative/export permission, locale coverage, sizes and a named review before public use. Changing a collection must preserve the place, progress, sound choice and saved records. An older record always has a text equivalent. Roll back by restoring the previous reviewed collection and code together. Do not rewrite the local album.

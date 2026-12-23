@@ -4,7 +4,8 @@
 
 export const GAMES = {
   koi: { folder: '../koi-release/', place: 'lake' },
-  lotus: { folder: '../morning-lotus/', place: 'lake' }
+  lotus: { folder: '../morning-lotus/', place: 'lake' },
+  tree: { folder: '../planting/', place: 'hill' }
 };
 
 const waiting = (id, more = {}) => ({ id, kind: 'slot', status: 'waiting', ...more });
@@ -19,7 +20,7 @@ export const SITE = [
       waiting('listen', { art: 'underwater' })
     ] },
     { id: 'hill', kind: 'place', status: 'ready', setting: 'hill', at: [908, 556], art: 'stream', pages: [
-      waiting('tree', { art: 'stream', thing: 'sapling' })
+      { id: 'tree', kind: 'game', game: 'tree', status: 'ready' }
     ] },
     { id: 'temple', kind: 'place', status: 'ready', setting: 'temple', at: [462, 476], art: 'dawn', pages: [
       waiting('cushion', { art: 'rain-room', thing: 'incense' })

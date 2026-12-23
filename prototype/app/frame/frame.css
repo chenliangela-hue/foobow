@@ -1,6 +1,9 @@
 /* Ported from samples/site-structure/src/site.css. Fonts belong to the frame only. */
 @font-face { font-family:"Frame Han"; src:url(fonts/han.woff2) format("woff2"); font-display:swap; }
 @font-face { font-family:"Frame Kana"; src:url(fonts/kana.woff2) format("woff2"); font-display:swap; }
+/* Letters that came with the hill. The two files above stay as the approved sample has them. */
+@font-face { font-family:"Frame Han"; src:url(fonts/hill-han.woff2) format("woff2"); font-display:swap; unicode-range:U+5B83,U+6668,U+67AB,U+682A,U+6D47,U+8BB8,U+9752,U+9876; }
+@font-face { font-family:"Frame Kana"; src:url(fonts/hill-kana.woff2) format("woff2"); font-display:swap; unicode-range:U+3052,U+671D,U+6A39,U+9752; }
 @font-face { font-family:"Frame Thai"; src:url(fonts/thai.woff2) format("woff2"); font-display:swap; unicode-range:U+0E00-0E7F; }
 @font-face { font-family:"Frame Roman"; src:url(fonts/roman.woff2) format("woff2"); font-display:swap; }
 :root { --frame-font:"Frame Roman","Frame Thai","Frame Han","Songti SC",STSong,serif; --frame-top:78px; --frame-strip:58px; --frame-dock:0px; }

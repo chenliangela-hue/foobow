@@ -104,6 +104,8 @@ test('every rendered menu uses real ready-page links in all six languages', asyn
     assert.ok(contents.includes('/play/koi/?from=album'));
     assert.ok(contents.includes('/play/lotus/?from=album'));
     assert.ok(contents.includes(w.name('lotus',locale)));
+    assert.ok(contents.includes('/play/tree/?from=album'));
+    assert.ok(contents.includes(w.name('tree',locale)));
     assert.ok(contents.includes(w.name('account',locale)));
     assert.ok(!contents.includes('undefined'));
     for (const {page} of s.everyPage()) if (page.status === 'waiting') assert.ok(!contents.includes('page=' + page.id));

@@ -144,6 +144,7 @@ test('ordinary-link frame mounts without visitor and keeps five shared names and
       }
       assert.ok(ids.contentsList.innerHTML.includes(`lang=${locale}&amp;from=%2F`));
       assert.ok(ids.contentsList.innerHTML.includes(`/play/morning-lotus/?lang=${locale}&amp;from=%2F`));
+      assert.ok(ids.contentsList.innerHTML.includes(`/play/planting/?lang=${locale}&amp;from=%2F`));
     }
     let prevented = false;
     listeners.get('click')({target:{closest:()=>node()},preventDefault(){prevented=true;}});
@@ -152,6 +153,7 @@ test('ordinary-link frame mounts without visitor and keeps five shared names and
     globalThis.location.protocol = 'file:';
     listeners.get('foobow:home')({detail:{locale:'en'}});
     assert.ok(!ids.contentsList.innerHTML.includes('/play/morning-lotus/'));
+    assert.ok(!ids.contentsList.innerHTML.includes('/play/planting/'));
   } finally {
     globals.forEach((key,index) => previous[index] ? Object.defineProperty(globalThis,key,previous[index]) : delete globalThis[key]);
   }
