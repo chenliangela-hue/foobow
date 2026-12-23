@@ -58,8 +58,10 @@ test('home uses the approved stylesheet, shared frame and warm interface colours
 });
 
 test('landing header and contents reuse the app markup exactly', async () => {
-  const home = await readText('prototype/index.html');
-  const app = await readText('prototype/app/index.html');
+  // The two files are saved with different line endings, which a Linux checkout keeps.
+  const markup = async path => (await readText(path)).replaceAll('\r\n', '\n');
+  const home = await markup('prototype/index.html');
+  const app = await markup('prototype/app/index.html');
   const header = html => html.match(/<header class="topbar">[\s\S]*?<\/header>/)?.[0];
   assert.equal(header(home), header(app));
   const dialog = html => html.match(/<dialog id="contents"[\s\S]*?<\/dialog>/)?.[0];
