@@ -63,7 +63,12 @@ function call(point = CALL_AT) {
   if (visit.phase !== 'meet' || visit.paused) return;
   stage?.water.touch(point.x, point.z, 1, .13); stage?.lotus.nudge(point.x, point.z, 1); sound.drop();
   notice(koi[0], { x: Math.max(-1.15, Math.min(1.15, point.x)), z: Math.max(-1.3, Math.min(.7, point.z)) }); send('ripple');
-  if (visit.reduced || still) { for (let i = 0; i < 700; i++) swim(koi[0], 1 / 60); if (!still) for (let i = 0; i < 20; i++) stage.water.advance(1 / 20); send('near'); }
+  settle();
+}
+// Without motion the koi is simply there. Runs again when the lake is ready, for a touch that came early.
+function settle() {
+  if (visit.phase !== 'meet' || visit.bond !== 'called' || !(still || (visit.reduced && stage))) return;
+  for (let i = 0; i < 700; i++) swim(koi[0], 1 / 60); if (!still) for (let i = 0; i < 20; i++) stage.water.advance(1 / 20); send('near');
 }
 $('primary').addEventListener('click', () => { const { phase, bond } = visit; if (phase === 'meet' && bond !== 'near') return call(); send({ arrive: 'enter', approach: 'skip', meet: 'release', release: 'skip', choose: 'dive', dive: 'skip', rise: 'skip' }[phase]); });
 $('second').addEventListener('click', () => send('stay'));
@@ -150,7 +155,7 @@ addEventListener('resize', () => { fit(); wake(); });
 document.addEventListener('visibilitychange', () => { last = 0; sound.hold(document.hidden || visit.paused); wake(); });
 calm.addEventListener('change', () => { visit = { ...visit, reduced: calm.matches }; present(); wake(); });
 
-function rest() { still = true; root.classList.remove('awake'); stage = null; if (isMoving(visit)) visit = step(visit, 'skip'); visit = { ...visit, reduced: true }; present(); }
+function rest() { still = true; root.classList.remove('awake'); stage = null; if (isMoving(visit)) visit = step(visit, 'skip'); visit = { ...visit, reduced: true }; present(); settle(); }
 present();
 try {
   if (params.has('still')) throw new Error('still pictures requested');
@@ -159,7 +164,7 @@ try {
   stage.resize(innerWidth, innerHeight); stage.water.advance(1 / 60);
   // rehearse the waterline once, unseen, so the first dive does not stumble
   stage.cast.forEach((c, i) => { c.group.visible = true; c.show(koi[i]); }); stage.shoal.mesh.visible = true; stage.render({ ...poseFor(visit, innerWidth / innerHeight), y: .02, pitch: 0 }, 0, { fade: 0 });
-  await new Promise(r => setTimeout(r)); draw(1 / 60); await new Promise(r => setTimeout(r)); root.classList.add('awake'); present(); wake();
+  await new Promise(r => setTimeout(r)); draw(1 / 60); await new Promise(r => setTimeout(r)); root.classList.add('awake'); present(); wake(); settle();
 } catch (error) { console.info('Foobow: still pictures.', error.message); rest(); }
 
 // Review tools: ?debug lets a reviewer or a test hold any moment still.

@@ -169,8 +169,24 @@ test('changing a score is quiet by default and preserves the visitor’s sound c
   });
 });
 
+for (const mode of ['still pictures', 'reduced motion']) test(`a touch before the lake has loaded still brings the koi, with ${mode}`, async ({ page }) => {
+  test.setTimeout(120_000);
+  const faults = []; let open; const loaded = new Promise(done => { open = done; });
+  page.on('pageerror', error => faults.push(error.message));
+  if (mode === 'still pictures') await stillPictures(page); else await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.route(/koi-release\/assets\/vista\.webp/, async route => { await loaded; await route.continue(); });
+  await withStaticServer(async base => {
+    await page.goto(base + '/play/koi-release/?lang=en', { waitUntil: 'commit' });
+    await enterKoi(page);
+    await page.locator('#primary').press('Enter');
+    open();
+    await expect(page.locator('#primary')).toContainText('Send it on its way', { timeout: 45_000 });
+    expect(faults).toEqual([]);
+  });
+});
+
 test('opted-in lake sound softens underwater, returns to shore and can be stopped during the dive', async ({page})=>{
-  test.setTimeout(90_000); // draws the real 3D scene, often without a graphics card
+  test.setTimeout(180_000); // draws the real 3D scene, often without a graphics card
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.addInitScript(()=>{
     const create = AudioContext.prototype.createBiquadFilter;

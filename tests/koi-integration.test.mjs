@@ -144,6 +144,20 @@ async function files(path) {
 // Safari cannot blur canvas drawings, so soft.mjs does it there; and an open card hides the words behind it.
 // On a small screen the still-picture note stands at the bottom, where it covers nothing.
 const ADDED = ['src/engine/soft.mjs'], EDITS = {
+  "src/main.mjs": [
+    [
+      "  if (visit.reduced || still) { for (let i = 0; i < 700; i++) swim(koi[0], 1 / 60); if (!still) for (let i = 0; i < 20; i++) stage.water.advance(1 / 20); send('near'); }\n}",
+      "  settle();\n}\n// Without motion the koi is simply there. Runs again when the lake is ready, for a touch that came early.\nfunction settle() {\n  if (visit.phase !== 'meet' || visit.bond !== 'called' || !(still || (visit.reduced && stage))) return;\n  for (let i = 0; i < 700; i++) swim(koi[0], 1 / 60); if (!still) for (let i = 0; i < 20; i++) stage.water.advance(1 / 20); send('near');\n}"
+    ],
+    [
+      "visit = { ...visit, reduced: true }; present(); }",
+      "visit = { ...visit, reduced: true }; present(); settle(); }"
+    ],
+    [
+      "root.classList.add('awake'); present(); wake();",
+      "root.classList.add('awake'); present(); wake(); settle();"
+    ]
+  ],
   "src/engine/lotus.mjs": [
     [
       "  vWorld=vec3(aDrift.x,l.x+.013,aDrift.y)+p; if(uMode>.5) vWorld.y-=.02; vNormal=n; vUv=uv; vKind=aLook.y; gl_Position=toScreen(vWorld); }`;",

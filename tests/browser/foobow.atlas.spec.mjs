@@ -147,7 +147,7 @@ test('landscape places keep a usable list even without a mainland browser key', 
 });
 
 test('landscape underwater view opens after release, pauses and returns without credit', async ({page})=>{
-  test.setTimeout(90_000); // draws the real 3D scene, often without a graphics card
+  test.setTimeout(180_000); // draws the real 3D scene, often without a graphics card
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await withStaticServer(async base=>{
     await page.goto(base+'/app/?view=water');
