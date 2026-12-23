@@ -84,8 +84,12 @@ test('map detail, garden labels and deed control colors use the approved neutral
 });
 
 test('home hero and account heading expose the shared page background', async () => {
-  const hero = bareRules(await source('visit.css')).find(rule => rule.selector === '.app-shell #screen-today .hero-panel');
-  assert.equal(declaration(hero.body, 'background'), 'transparent');
+  const today = bareRules(await source('today.css'));
+  for (const selector of ['.day','.day-open','.day-words']) {
+    const part = today.find(rule => rule.selector === selector);
+    assert.ok(part, selector);
+    assert.ok([undefined, 'transparent'].includes(declaration(part.body, 'background')));
+  }
   const profile = bareRules(await source('profile.css'));
   for (const selector of ['.keep','.keep-who']) {
     const heading = profile.find(rule => rule.selector === selector);
@@ -97,8 +101,8 @@ test('home hero and account heading expose the shared page background', async ()
 });
 
 test('village controls, markers and water credit use neutral frame colors', async () => {
-  const controls = rules(await source('atlas.css') + await source('map.css')).filter(rule =>
-    /\.village-map (?!img)|#geoMarkers|\.water-credit|#waterPin|#waterTiles:focus/.test(rule.selector));
+  const controls = rules(await source('today.css') + await source('atlas.css') + await source('map.css')).filter(rule =>
+    /\.day-pins|\.village-map (?!img)|#geoMarkers|\.water-credit|#waterPin|#waterTiles:focus/.test(rule.selector));
   assert.ok(controls.length >= 10);
   for (const rule of controls) for (const hex of rule.body.match(/#[\da-f]{6}(?:[\da-f]{2})?\b/gi) || []) {
     assert.equal(green(hex), false, `${rule.selector}: ${hex}`);
@@ -109,7 +113,7 @@ test('account, thought and mosaic text lose green literals and strong night surf
   const css = await source('styles.css');
   assert.equal(/--surface-strong:\s*#073436/i.test(css), false);
   assert.equal(/\.topbar|#topNav|\.top-actions|\.profile-menu|\.profile-trigger|\.profile-dropdown|\.bottom-nav|\.nav-item/.test(css), false);
-  for (const rule of rules(css + await source('profile.css')).filter(rule => /keep-press|keep-text|keep-doors|daily-thought|mosaic-detail-card/.test(rule.selector))) {
+  for (const rule of rules(css + await source('profile.css') + await source('today.css')).filter(rule => /day-|keep-press|keep-text|keep-doors|dailyThought|mosaic-detail-card/.test(rule.selector))) {
     for (const hex of rule.body.match(/#[\da-f]{6}(?:[\da-f]{2})?\b/gi) || []) {
       assert.equal(green(hex), false, `${rule.selector}: ${hex}`);
     }

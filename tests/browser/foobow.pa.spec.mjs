@@ -76,6 +76,29 @@ test("daily ritual, map, deed, community, and profile flows work", async ({ page
   await expect(page.locator("#impactDialog")).toContainText("does not buy luck, virtue, or guaranteed karma");
 });
 
+test("finishing a chant session and offering support end calmly, without points", async ({ page }) => {
+  const faults = [];
+  page.on("pageerror", error => faults.push(error.message));
+  await openDisplaySettings(page);
+  await page.locator("#albumChants").click();
+  await page.evaluate(() => { chantMeditationSeconds = 31; });
+  await page.locator("#chantsCompleteSessionBtn").click();
+  await expect(page.locator("#chantsMeritToast")).toHaveText("Meditation session complete!");
+  expect(await page.evaluate(() => [chantMeditationSeconds, window.state.activity[0].kind])).toEqual([0, "deed"]);
+  await page.keyboard.press("Escape");
+
+  await page.locator('#sub a[href*="page=account"]').click();
+  await page.getByRole("button", { name: "Donate" }).click();
+  await page.locator("#submitDonationBtn").click();
+  await expect(page.locator("#donationReceiptArea")).toBeVisible();
+  expect(faults).toEqual([]);
+});
+
+test("a kind act is answered with words, never a number", async ({ page }) => {
+  await page.evaluate(() => updateKarma(5, document.querySelector("#beginKindness")));
+  await expect(page.locator(".floating-merit")).toHaveText("A quiet joy");
+});
+
 test("theme, language, and local persistence work", async ({ page }) => {
   await openDisplaySettings(page);
   await page.locator("#profileTheme [value=dark]").check();
@@ -179,7 +202,7 @@ test("keyboard users can reach controls and activate deed cards", async ({ page 
   const remaining = new Set(["Language", "Choose water", "Calm", "Heavy"]);
   for (let index = 0; index < 32 && remaining.size > 0; index += 1) {
     await page.keyboard.press("Tab");
-    const label = await page.evaluate(() => document.activeElement?.ariaLabel || document.activeElement?.textContent?.trim());
+    const label = await page.evaluate(() => document.activeElement?.ariaLabel || (document.activeElement?.querySelector("strong") || document.activeElement)?.textContent?.trim());
     remaining.delete(label);
   }
   expect([...remaining]).toEqual([]);
@@ -438,9 +461,9 @@ test("illustrated screen callouts keep readable contrast in light and dark theme
       };
     }, { foregroundSelector, backgroundSelector });
 
-  expect((await contrastFor(".mood.selected", ".mood.selected")).ratio, "selected Calm mood").toBeGreaterThanOrEqual(4.5);
-  expect((await contrastFor("#dailyThought", ".hero-panel")).ratio, "daily thought").toBeGreaterThanOrEqual(4.5);
-  expect((await contrastFor(".experience-feature .experience-action", ".experience-feature .experience-action")).ratio, "3D sanctuary entry").toBeGreaterThanOrEqual(4.5);
+  expect((await contrastFor(".mood[aria-pressed=true]", ".mood[aria-pressed=true]")).ratio, "selected Calm mood").toBeGreaterThanOrEqual(4.5);
+  expect((await contrastFor("#dailyThought", ".day-words")).ratio, "daily thought").toBeGreaterThanOrEqual(4.5);
+  expect((await contrastFor("#beginKindness", "#beginKindness")).ratio, "way to begin").toBeGreaterThanOrEqual(4.5);
 
   await page.locator("#topNav [data-target=map]").click();
   await chooseTheme(page, "dark");

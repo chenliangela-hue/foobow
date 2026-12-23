@@ -269,18 +269,10 @@ function playWheelChime() {
   });
 }
 
-function getMeritText(delta = 1) {
-  const loc = normalizeLocale(state.language);
-  const sign = delta >= 0 ? "+" : "";
-  if (loc === "zh-Hans") {
-    const pool = ["功德 " + sign + delta, "福报 " + sign + delta, "善念 " + sign + delta, "烦恼 -1", "心生欢喜"];
-    return pool[Math.floor(Math.random() * pool.length)];
-  }
-  if (loc === "ja") return "功徳 " + sign + delta;
-  if (loc === "th") return "บุญ " + sign + delta;
-  if (loc === "fr") return "Mérite " + sign + delta;
-  if (loc === "es") return "Mérito " + sign + delta;
-  return "Karma " + sign + delta;
+// The words that float up after a kind act. They never count anything.
+function getMeritText() {
+  const words = { en: "A quiet joy", "zh-Hans": "心生欢喜", fr: "Une joie douce", es: "Una alegría serena", th: "ใจเบิกบาน", ja: "心おだやか" };
+  return words[normalizeLocale(state.language)] || words.en;
 }
 
 function spawnFloatingMerit(targetEl, text) {
@@ -288,7 +280,7 @@ function spawnFloatingMerit(targetEl, text) {
   const rect = targetEl.getBoundingClientRect();
   const span = document.createElement("span");
   span.className = "floating-merit";
-  span.textContent = text || getMeritText(1);
+  span.textContent = text || getMeritText();
 
   const x = rect.left + rect.width / 2 + (Math.random() * 24 - 12);
   const y = rect.top + rect.height * 0.3 + (Math.random() * 10 - 5);
@@ -308,7 +300,7 @@ function updateKarma(delta, sourceEl) {
   renderStats();
   renderProgress();
 
-  if (sourceEl) spawnFloatingMerit(sourceEl, getMeritText(delta));
+  if (sourceEl) spawnFloatingMerit(sourceEl);
 }
 
 function renderDailyThought() {
@@ -387,10 +379,6 @@ function renderProfileActivity() {
 function renderStats() {
   setText("deedCount", state.deeds);
   setText("profileLightsCount", state.lightsReleased ?? 0);
-  const stats = dictionary().profileMenuStats
-    .replace("%{karma}", state.karma)
-    .replace("%{streak}", state.streak);
-  setText("profileMenuStats", stats);
 }
 
 let selectedPlace;
@@ -416,7 +404,7 @@ function renderMoods() {
 
   data.moods.forEach((mood) => {
     const button = document.createElement("button");
-    button.className = `mood${state.mood === mood.id ? " selected" : ""}`;
+    button.className = "mood";
     button.type = "button";
     button.dataset.mood = mood.id;
     const moodKey = "mood" + mood.id.charAt(0).toUpperCase() + mood.id.slice(1);
@@ -1027,7 +1015,6 @@ function completeFocusedRitual() {
   if (!state.focusReady) return;
   const btn = document.getElementById("completeFocusedRitual");
   playZenChime();
-  if (btn) spawnFloatingMerit(btn, dictionary().meritGain || "功德 +7");
   updateKarma(7, btn);
   state.focusProgress = 0;
   state.focusReady = false;
@@ -1922,7 +1909,6 @@ function setupIncense() {
 
     state.incenseLitCount += 1;
     updateKarma(1, btn);
-    spawnFloatingMerit(btn, getMeritText(1));
     logActivity("incense");
     saveState();
 
@@ -2145,7 +2131,7 @@ function setupPrayerWheel() {
         lastKarmaAwardTime = now;
         updateKarma(1, drum);
       } else {
-        spawnFloatingMerit(drum, getMeritText(1));
+        spawnFloatingMerit(drum);
       }
       saveState();
     }
@@ -2305,7 +2291,7 @@ function renderAlmanac() {
   const dateEl = document.getElementById("almanacDate");
   if (dateEl) {
     const today = new Date();
-    const options = { month: "short", day: "numeric", weekday: "short" };
+    const options = { weekday: "long", month: "long", day: "numeric" };
     try {
       dateEl.textContent = today.toLocaleDateString(state.language === "zh-Hans" ? "zh-CN" : state.language, options);
     } catch {
@@ -2666,12 +2652,6 @@ function setupImpactDialog() {
 
       submitBtn.textContent = "Support Confirmed · 感谢随喜护持";
       submitBtn.disabled = true;
-
-      pushActivity(`Offered voluntary support ($${selectedAmount}.00 USD, 0 karma awarded)`);
-      saveState();
-      renderProfile();
-
-      showActionWhisper("Voluntary support received. 0 karma awarded (Pure Giving Decoupled).");
     });
   }
 }
@@ -2983,13 +2963,13 @@ function setupSanskritPlayer() {
         saveState();
         renderStats();
         if (meritToast) {
-          meritToast.textContent = copy.chantsCompleteSuccess || "本次禅修圆满，功德 +10";
+          meritToast.textContent = copy.chantsCompleteSuccess || "本次禅修圆满";
           meritToast.hidden = false;
           setTimeout(() => { meritToast.hidden = true; }, 4000);
         }
         spawnRisingLotusFlowers(9);
         playZenChime();
-        pushActivity("Completed Sanskrit Chants meditation session (+10 karma)");
+        logActivity("deed");
         chantMeditationSeconds = 0;
       } else {
         if (meritToast) {
@@ -3225,7 +3205,6 @@ function setupTonightRitual() {
       if (glow) glow.classList.add("lit");
       playZenChime();
       updateKarma(3, lightBtn);
-      spawnFloatingMerit(lightBtn, dictionary().karmaLabel ? "+3" : "晚安 +3");
       logActivity("deed");
       state.journal = state.journal || "Completed tonight's gentle sleep ritual. Mind settled into peace.";
       saveState();

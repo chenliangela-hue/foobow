@@ -1,0 +1,114 @@
+/* The Today page: a feeling, a place that suits it, the almanac and a page to write on. The older #screen-today, .village*,
+   .invitation, .mood*, .almanac*, .mini-world* and .experience-feature rules leave when this arrives. Colours come from visit.css,
+   the menus from frame/frame.css, the look from samples/site-structure. */
+@font-face { font-family: "Day Han"; src: url(frame/fonts/day-han.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Day Kana"; src: url(frame/fonts/day-kana.woff2) format("woff2"); font-display: swap; }
+main:has(#screen-today.active) { max-width: none; padding: 0; }
+body:has(#screen-today.active) .app-shell { padding-bottom: var(--frame-dock); }
+body:has(#screen-today.active) :is(.cinematic-backdrop-container, .zen-mountain-backdrop, .zen-ambient-embers) { display: none; } /* plain paper, like the sample */
+#screen-today.active { display: block; padding: 0; }
+.day {
+  --day-font: "Frame Roman", "Frame Thai", "Frame Han", "Day Han", "Songti SC", "Noto Serif SC", STSong, serif;
+  --press: #2a2019; --press-ink: #fdf4e3; --press-line: #c89a52; --ease: cubic-bezier(.22, .7, .18, 1);
+  color: var(--ink); font: 400 1.0625rem/1.65 var(--day-font);
+}
+.day:lang(ja) { --day-font: "Frame Roman", "Frame Kana", "Day Kana", "Hiragino Mincho ProN", "Yu Mincho", serif; }
+body.dark .day { --press: #2c231b; }
+.day :is(h1, h2, h3, p, ul) { margin: 0; padding: 0; font-family: inherit; font-weight: 400; color: inherit; letter-spacing: normal; }
+.day h2 { font-size: 1.75rem; line-height: 1.25; text-wrap: balance; }
+.day :focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 6px; }
+
+/* the words */
+.day-open { display: grid; grid-template-columns: minmax(350px, clamp(27rem, 25vw, 36rem)) minmax(0, 1fr); align-items: center; min-height: calc(100dvh - var(--frame-top)); overflow: clip; }
+.day-words { position: relative; z-index: 2; padding: 32px 0 40px var(--edge); }
+.day .day-date { color: var(--gold); letter-spacing: .04em; }
+.day .day-date::first-letter { text-transform: uppercase; }
+.day #today-title { margin: 6px 0 12px; font-size: clamp(2.375rem, 3.5vw, 3.375rem); line-height: 1.12; text-wrap: balance; }
+.day:is(:lang(zh-Hans), :lang(ja)) #today-title { font-size: clamp(2rem, 2.9vw, 2.75rem); line-height: 1.3; letter-spacing: .04em; }
+.day:lang(ja) :is(h1, h2) { text-wrap: wrap !important; word-break: auto-phrase; }
+.day #dailyThought { color: var(--muted); font-size: 1.25rem; line-height: 1.5; text-wrap: pretty; }
+.day #invitation { margin: clamp(24px, 4.6vh, 48px) 0 8px; font-size: 1.25rem; }
+#moodGrid { display: flex; flex-wrap: wrap; gap: 4px; margin-left: max(-19px, 6px - var(--edge)); }
+body .app-shell .screen .mood { min-width: 0; min-height: 44px; padding: 2px 18px; border: 1px solid transparent; border-radius: 999px; background: none; color: var(--muted); font: inherit; cursor: pointer; transition: color .3s, border-color .3s, background .3s; }
+body .app-shell .screen .mood:hover { color: var(--ink); }
+body .app-shell .screen .mood[aria-pressed=true] { color: var(--ink); border-color: var(--press-line); background: var(--surface); }
+.day-deed { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
+.day #recommendedDeed { font-size: 1.625rem; line-height: 1.3; text-wrap: balance; }
+.day-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin-top: 16px; }
+body .app-shell .screen .day-press {
+  display: inline-flex; align-items: center; gap: 14px; min-height: 52px; padding: 8px 28px; border: 1px solid var(--press-line); border-radius: 999px; background: var(--press); color: var(--press-ink);
+  font: inherit; line-height: 1.25; letter-spacing: .04em; cursor: pointer; transition: box-shadow .4s, background .4s;
+}
+.day-press::after, .day-ways :is(a, button)::after { content: ""; flex: none; width: 17px; height: 11px; background: var(--press-line); mask: var(--day-arrow) center/contain no-repeat; transition: transform .4s var(--ease); }
+.day { --day-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 11' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 5.5h15M11.500 1 16 5.500l-4.500 4.500'/%3E%3C/svg%3E"); }
+body .app-shell .screen .day-press:hover { background: #3b2c20; box-shadow: 0 6px 26px rgba(74, 48, 18, .16), inset 0 0 0 1px var(--press-line); }
+.day-press:hover::after, .day-ways :is(a, button):hover::after { transform: translateX(4px); }
+body .app-shell .screen .day-text { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; border: 0; background: none; color: var(--muted); font: inherit; cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 7px; }
+body .app-shell .screen .day-text:hover { color: var(--ink); text-decoration-color: var(--gold); }
+body .app-shell .screen .day-text:disabled { color: var(--gold); cursor: default; text-decoration: none; opacity: 1; }
+
+/* the painted village drifts towards the chosen place, and light falls on it. All four places stay in view. */
+.village-map { --w: 122%; --drift: -11%; --light-x: 50%; --light-y: 50%; position: relative; width: 100%; aspect-ratio: 1.36; max-height: calc(100dvh - var(--frame-top)); min-height: 0; margin: 0; overflow: visible; border: 0; border-radius: 0; background: none; }
+.village-map:has([data-place=release-fish][aria-pressed=true]) { --drift: -5%; --light-x: 21%; --light-y: 28%; }
+.village-map:has([data-place=elder-crosswalk][aria-pressed=true]) { --drift: -16%; --light-x: 80%; --light-y: 25%; }
+.village-map:has([data-place=coastline-cleanup][aria-pressed=true]) { --drift: -6%; --light-x: 25%; --light-y: 74%; }
+.village-map:has([data-place=anonymous-blessing][aria-pressed=true]) { --drift: -16%; --light-x: 82%; --light-y: 72%; }
+.day-view { position: absolute; inset: 0; overflow: hidden; mask: linear-gradient(90deg, transparent, #000 22%), linear-gradient(transparent, #000 13%, #000 84%, transparent); mask-composite: intersect; }
+.day-paint { position: absolute; top: 0; left: 0; width: var(--w); height: 100%; transform: translateX(var(--drift)); transition: transform 2.4s var(--ease); }
+.day-paint img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+body.dark .day-paint img { filter: brightness(.62) saturate(.8); }
+.day-light { position: absolute; left: var(--light-x); top: var(--light-y); width: 46%; aspect-ratio: 1.3; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(255, 226, 158, .75), rgba(255, 206, 128, .3) 50%, transparent); mix-blend-mode: soft-light; transition: left 2.4s var(--ease), top 2.4s var(--ease); }
+body.dark .day-light { mix-blend-mode: screen; opacity: .38; }
+.day-pins { pointer-events: none; }
+body .app-shell .screen .day-pins button { position: absolute; display: flex; align-items: center; min-height: 44px; margin: -22px 0 0 -22px; padding: 0; border: 0; border-radius: 999px; background: none; color: var(--ink); font: inherit; white-space: nowrap; pointer-events: auto; cursor: pointer; transform: none; }
+.day-pins [data-place=release-fish] { left: 27%; top: 28%; } .day-pins [data-place=elder-crosswalk] { left: 73%; top: 33%; }
+.day-pins [data-place=coastline-cleanup] { left: 30%; top: 73%; } .day-pins [data-place=anonymous-blessing] { left: 72%; top: 82%; }
+.day-pins button::before { content: ""; flex: none; box-sizing: content-box; width: 14px; height: 14px; margin: 12px; border: 3px solid var(--gold); border-radius: 50%; background: var(--surface); }
+.day-pins button span { padding: 3px 14px 4px; border-radius: 999px; background: var(--surface); box-shadow: 0 2px 14px rgba(74, 48, 18, .2); line-height: 1.5; transition: background .4s, color .4s; }
+.day-pins button[aria-pressed=true]::before { background: var(--seal); border-color: var(--surface); box-shadow: 0 0 0 1.5px var(--seal); }
+.day-pins button[aria-pressed=true] span { background: var(--press); color: var(--press-ink); }
+.day-pins button[aria-pressed=true]::after { content: ""; position: absolute; left: 0; top: 0; width: 44px; height: 44px; border: 1.5px solid var(--seal); border-radius: 50%; opacity: 0; animation: day-ring 3.6s ease-out infinite; }
+@keyframes day-ring { 0% { transform: scale(.45); opacity: .8; } 70%, 100% { transform: scale(1.25); opacity: 0; } }
+.day-petals { position: absolute; inset: 0; } /* a few petals from the hill, never many */
+.day-petals b { position: absolute; left: 58%; top: 14%; width: 9px; height: 7px; border-radius: 80% 10% 70% 20%; background: linear-gradient(120deg, #fbd3d6, #ef9fae); opacity: 0; animation: day-petal 15s linear infinite; }
+.day-petals b:nth-child(2) { left: 66%; top: 9%; animation-delay: -4s; animation-duration: 18s; } .day-petals b:nth-child(3) { left: 50%; top: 20%; animation-delay: -8s; }
+.day-petals b:nth-child(4) { left: 74%; top: 16%; animation-delay: -11s; animation-duration: 19s; } .day-petals b:nth-child(5) { left: 61%; top: 24%; animation-delay: -13s; animation-duration: 17s; } .day-petals b:nth-child(6) { left: 45%; top: 12%; animation-delay: -2s; animation-duration: 21s; }
+@keyframes day-petal { 0% { transform: translate(0, 0) rotate(0); opacity: 0; } 8% { opacity: .95; } 50% { transform: translate(-90px, 210px) rotate(200deg); } 88% { opacity: .8; } 100% { transform: translate(-210px, 430px) rotate(430deg); opacity: 0; } }
+
+/* the almanac and the page to write on */
+.day-below { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px clamp(48px, 8vw, 130px); max-width: 1240px; margin: auto; padding: 40px var(--edge) 64px; }
+.day-omen { display: grid; grid-template-columns: 78px 1fr; align-items: center; margin-top: 22px; }
+.day-omen + .day-omen { padding-top: 22px; border-top: 1px solid var(--line); }
+.day-omen b { font-weight: 400; font-size: 3.375rem; line-height: 1; color: var(--seal); }
+.day-omen.aside b { color: var(--muted); opacity: .8; }
+.day-omen h3 { font-size: .9375rem; color: var(--gold); }
+.day #almanacVerse { margin-top: 24px; color: var(--muted); font-size: 1.1875rem; text-wrap: pretty; }
+.day-below header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 20px; } .day-below small { font-size: .9375rem; color: var(--muted); }
+.day #journalEntry { display: block; width: 100%; min-height: 210px; margin: 14px 0 10px; padding: 0 2px; resize: none; border: 0; border-radius: 0; box-shadow: none; color: var(--ink); font: 400 1.1875rem/42px var(--day-font); background: repeating-linear-gradient(transparent 0 41px, var(--line) 41px 42px) local; }
+.day #journalEntry::placeholder { color: var(--muted); opacity: 1; }
+.day #journalEntry:focus-visible { outline-offset: 8px; }
+.day .day-note { display: block; margin-left: -6px; font: inherit; }
+
+/* two more ways on */
+.day .day-ways { max-width: 1240px; margin: auto; padding: 0 var(--edge) 84px; list-style: none; }
+.day-ways li { border-top: 1px solid var(--line); } .day-ways li:last-child { border-bottom: 1px solid var(--line); }
+body .app-shell .screen .day-ways :is(a, button) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 17px; align-items: center; gap: 4px 32px; width: 100%; min-height: 72px; padding: 12px 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; text-align: start; text-decoration: none; cursor: pointer; }
+.day-ways strong { font-weight: 400; font-size: 1.3125rem; line-height: 1.35; } .day-ways span { color: var(--muted); }
+
+@media (max-width: 1240px) { /* names on the right open inwards */
+  body .app-shell .screen .day-pins button:nth-child(even) { flex-direction: row-reverse; margin-left: 22px; transform: translateX(-100%); } .day-pins button:nth-child(even)::after { left: auto; right: 0; }
+}
+@media (max-width: 900px) {
+  .day-open { display: flex; flex-direction: column; align-items: stretch; min-height: 0; }
+  .village-map { order: -1; --w: 128%; aspect-ratio: auto; height: clamp(230px, max(32vh, min(52vw, 44vh)), 480px); max-height: none; }
+  .day-view { mask: linear-gradient(#000 78%, transparent); }
+  .day-words { padding: 4px var(--edge) 28px; }
+  .day #invitation { margin-top: 18px; } .day-deed { margin-top: 12px; padding-top: 14px; } .day-acts { margin-top: 10px; }
+  .day #today-title { font-size: 2.25rem; }
+  .day-pins button span { padding: 2px 11px 3px; font-size: .9375rem; }
+  .day-below { grid-template-columns: 1fr; padding-top: 24px; }
+  body .app-shell .screen .day-ways :is(a, button) { grid-template-columns: minmax(0, 1fr) 17px; } .day-ways span { grid-row: 2; }
+  .day-ways :is(a, button)::after { grid-row: 1 / 3; grid-column: 2; }
+}
+@media (max-width: 420px) { .day-pins [data-place=release-fish] { top: 35%; } .day-pins [data-place=elder-crosswalk] { top: 14%; } .day-pins [data-place=coastline-cleanup] { top: 63%; } .day-pins [data-place=anonymous-blessing] { top: 85%; } }
+@media (prefers-reduced-motion: reduce) { .day-petals { display: none; } .day-pins button[aria-pressed=true]::after { animation: none; } }

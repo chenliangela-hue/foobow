@@ -11,9 +11,9 @@ test('Today starts quietly with one navigation and a reachable check-in', async 
     await page.goto(base + '/app/');
     await expect(page.locator('#zenMiniPlayer')).toBeHidden();
     await expect(page.locator('nav:visible')).toHaveCount(1);
-    await expect(page.locator('.mood.selected')).toBeInViewport();
+    await expect(page.locator('.mood[aria-pressed=true]')).toBeInViewport();
     await page.locator('[data-mood="grateful"]').press('Enter');
-    await expect(page.locator('[data-mood="grateful"]')).toHaveClass(/selected/);
+    await expect(page.locator('[data-mood="grateful"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('[data-mood="grateful"]')).toBeFocused();
     await page.locator('.nav-item[data-target="profile"]').click();
     await page.locator('#sub a[href*="page=settings"]').click();

@@ -400,18 +400,7 @@ h3 {
   }
 }
 
-.hero-panel,
-.panel,
-.deed-focus,
-.ritual-panel,
-.calm-ritual-card,
-.blessing-form,
-.pray-card,
-.lamp-card,
-.incense-card,
-.muyu-card,
-.wheel-card,
-.almanac-panel {
+.panel,.deed-focus,.ritual-panel,.calm-ritual-card,.blessing-form,.pray-card,.lamp-card,.incense-card,.muyu-card,.wheel-card {
   background: rgba(255, 255, 255, 0.85);
   -webkit-backdrop-filter: blur(24px) saturate(140%);
   backdrop-filter: blur(24px) saturate(140%);
@@ -421,33 +410,14 @@ h3 {
   transition: background 300ms ease, border-color 300ms ease, box-shadow 300ms ease;
 }
 
-body.dark .hero-panel,
-body.dark .panel,
-body.dark .deed-focus,
-body.dark .ritual-panel,
-body.dark .calm-ritual-card,
-body.dark .blessing-form,
-body.dark .pray-card,
-body.dark .lamp-card,
-body.dark .incense-card,
-body.dark .muyu-card,
-body.dark .wheel-card,
-body.dark .almanac-panel {
+body.dark .panel,body.dark .deed-focus,body.dark .ritual-panel,body.dark .calm-ritual-card,body.dark .blessing-form,body.dark .pray-card,body.dark .lamp-card,body.dark .incense-card,body.dark .muyu-card,body.dark .wheel-card {
   background: rgba(8, 56, 58, 0.68);
   border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 @media (hover: hover) {
-  .panel:hover,
-.hero-panel:hover,
-.pray-card:hover,
-.lamp-card:hover,
-.incense-card:hover,
-.muyu-card:hover,
-.wheel-card:hover,
-.almanac-panel:hover,
-.deed-focus:hover {
+  .panel:hover,.pray-card:hover,.lamp-card:hover,.incense-card:hover,.muyu-card:hover,.wheel-card:hover,.deed-focus:hover {
     border-color: rgba(239, 201, 120, 0.38);
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 0 24px rgba(239, 201, 120, 0.12);
   }
@@ -467,15 +437,7 @@ body.dark .almanac-panel {
   box-shadow: 0 12px 30px rgba(239, 201, 120, 0.42);
 }
 
-.mood,
-.deed-item,
-.layer,
-.blessing,
-.icon-button,
-.primary-action,
-.text-button,
-.donation-options button,
-.blessing button {
+.deed-item,.layer,.blessing,.icon-button,.primary-action,.text-button,.donation-options button,.blessing button {
   transition:
     transform 240ms ease,
     box-shadow 240ms ease,
@@ -485,9 +447,7 @@ body.dark .almanac-panel {
 }
 
 @media (hover: hover) {
-  .mood:hover,
-  .deed-item:hover,
-  .blessing:hover {
+  .deed-item:hover,.blessing:hover {
     transform: translateY(-2px);
     box-shadow: 0 12px 30px rgba(52, 44, 31, 0.14);
   }
@@ -508,47 +468,9 @@ button:where(:not([id="screen-map"] *)):active:not(:disabled) {
   transform: translateY(0) scale(0.98);
 }
 
-.hero-panel {
-  min-height: 196px;
-  padding: 22px;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: end;
-  gap: 18px;
-  overflow: hidden;
-  position: relative;
-}
 
-.hero-panel::before {
-  content: "";
-  position: absolute;
-  inset: auto -30px -55px 32%;
-  height: 140px;
-  background:
-    radial-gradient(circle at 70% 80%, rgba(239, 201, 120, 0.18) 0%, transparent 65%),
-    radial-gradient(circle at 30% 90%, rgba(220, 181, 114, 0.15) 0%, transparent 70%);
-  transform: rotate(-5deg);
-  border-radius: 50%;
-  pointer-events: none;
-}
 
-.hero-copy {
-  color: var(--muted);
-  max-width: 21rem;
-  margin-top: 12px;
-  line-height: 1.45;
-}
 
-.daily-thought {
-  margin-top: 12px;
-  max-width: 21rem;
-  padding-left: 12px;
-  border-left: 3px solid rgba(239, 201, 120, 0.7);
-  color: var(--muted);
-  font-style: italic;
-  font-size: 0.95rem;
-  line-height: 1.5;
-}
 
 .sound-control {
   display: flex;
@@ -711,28 +633,9 @@ button:where(:not([id="screen-map"] *)):active:not(:disabled) {
   white-space: nowrap;
 }
 
-.mood-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
 
-.mood {
-  min-height: 54px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 14px;
-  background: rgba(10, 70, 72, 0.5);
-  color: #fffaf0;
-  text-align: left;
-  padding: 14px 16px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 200ms ease;
-}
 
-.mood.selected,
-.layer.active,
-.deed-item.selected {
+.layer.active,.deed-item.selected {
   border-color: rgba(239, 201, 120, 0.65);
   background: rgba(239, 201, 120, 0.18);
   box-shadow: 0 0 16px rgba(239, 201, 120, 0.25);
@@ -1312,18 +1215,8 @@ dialog::backdrop {
     bottom: 84px;
   }
 
-  #screen-today.active {
-    display: grid;
-    grid-template-columns: 1.15fr 1fr;
-    gap: 20px;
-    align-items: start;
-  }
-
-  #screen-today .hero-panel,
-  #screen-today .global-kindness-card {
-    grid-column: 1 / -1;
-  }
-
+  
+  
   #screen-blessings.active {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -1376,10 +1269,7 @@ dialog::backdrop {
 }
 
 @media (max-width: 390px) {
-  .hero-panel {
-    grid-template-columns: 1fr;
-  }
-
+  
   .ritual-panel {
     grid-template-columns: 1fr;
   }
@@ -3137,44 +3027,9 @@ body.dark .floating-merit {
 /* ==========================================================================
    Daily Zen Almanac (今日黄历 · 禅意日课)
    ========================================================================== */
-.almanac-panel {
-  background: color-mix(in srgb, var(--surface) 95%, transparent);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 16px;
-  margin-bottom: 16px;
-  box-shadow: var(--shadow);
-}
 
-.almanac-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin: 12px 0 8px;
-}
 
-.almanac-col {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: var(--surface-strong);
-  border: 1px solid var(--line);
-}
 
-.almanac-badge {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  font-size: 0.88rem;
-  font-weight: 700;
-  color: #fff;
-  flex-shrink: 0;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-}
 
 .suitable-badge {
   background: linear-gradient(135deg, var(--gold), #8a6519);
@@ -3184,26 +3039,8 @@ body.dark .floating-merit {
   background: linear-gradient(135deg, var(--vermilion), #7a1f14);
 }
 
-.almanac-items {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
 
-.almanac-tag {
-  font-size: 0.78rem;
-  color: var(--ink);
-  font-weight: 600;
-}
 
-.almanac-verse {
-  font-size: 0.82rem;
-  color: var(--gold);
-  font-style: italic;
-  text-align: center;
-  margin: 8px 0 0;
-  line-height: 1.4;
-}
 
 /* Ripple Counter Bounce */
 .ripple-bounce {
@@ -4651,79 +4488,15 @@ body.dark .quick-ritual-duration {
 }
 
 /* Mini World Card */
-.mini-world-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 22px 24px;
-  background: linear-gradient(135deg, rgba(135, 96, 42, 0.12) 0%, rgba(207, 233, 247, 0.35) 100%);
-  border: 1px solid rgba(135, 96, 42, 0.25);
-  border-radius: 20px;
-  margin: 20px 0;
-  position: relative;
-  overflow: hidden;
-}
 
-body.dark .mini-world-card {
-  background: linear-gradient(135deg, rgba(5, 47, 49, 0.85) 0%, rgba(7, 56, 58, 0.95) 100%);
-  border-color: rgba(239, 201, 120, 0.35);
-}
 
-.mini-world-content {
-  flex: 1;
-  z-index: 1;
-}
 
-.mini-world-badge {
-  display: inline-block;
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: #87602a;
-  margin-bottom: 6px;
-}
 
-body.dark .mini-world-badge {
-  color: #efc978;
-}
 
-.mini-world-card h3 {
-  margin: 0 0 8px;
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--ink);
-}
 
-.mini-world-stats {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.82rem;
-  color: var(--muted);
-  margin-bottom: 14px;
-  flex-wrap: wrap;
-}
 
-.mini-world-dot {
-  opacity: 0.5;
-}
 
-.mini-world-globe-art {
-  position: relative;
-  width: 80px;
-  height: 80px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
 
-.mini-world-emoji {
-  font-size: 2.8rem;
-  animation: floatGlobe 6s ease-in-out infinite;
-}
 
 .spinning-globe-ring {
   position: absolute;
@@ -6079,43 +5852,9 @@ body.dark .buddhist-compass-rose {
 /* ==========================================================================
    Today Screen 3D Sanctuary Portal & Shortcuts
    ========================================================================== */
-.mini-world-actions-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-top: 10px;
-}
 
-.mini-world-game-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 16px;
-  min-height: 44px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--gold) 15%, transparent);
-  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
-  color: var(--gold);
-  font-weight: 600;
-  font-size: 0.92rem;
-  cursor: pointer;
-  transition: all 250ms ease;
-}
 
-.mini-world-game-btn:hover {
-  background: color-mix(in srgb, var(--gold) 28%, transparent);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(239, 188, 120, 0.25);
-}
 
-.mini-world-shortcuts {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 10px;
-}
 
 .sanctuary-quick-pill {
   padding: 5px 12px;
@@ -7584,25 +7323,9 @@ body.dark .seedling-card .garden-plant-item { background: rgba(255, 255, 255, .0
 }
 
 /* Keep key actions legible over the illustrated backgrounds. */
-.mood.selected {
-  background: #fff3d5;
-  color: #5e4214;
-}
 
-.daily-thought {
-  color: var(--muted);
-}
 
-.mini-world-game-btn {
-  background: #fff2d9;
-  color: #654414;
-  border-color: #ba8a39;
-}
 
-body.dark .mood.selected {
-  background: #4b3b20;
-  color: #fff3d5;
-}
 
 /* Quiet Moments: an editorial ritual gallery with the object as the invitation. */
 .quiet-hub {

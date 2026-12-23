@@ -20,6 +20,7 @@
     <link rel="stylesheet" href="reading.css">
     <link rel="stylesheet" href="frame/frame.css">
     <link rel="stylesheet" href="wishes.css">
+    <link rel="stylesheet" href="today.css">
     <link rel="stylesheet" href="community.css">
     <link rel="stylesheet" href="large-text.css">
     <link rel="stylesheet" href="profile.css">
@@ -84,85 +85,52 @@
       <main>
         <p role="status" id="storageNotice" data-i18n="storageNotice" hidden></p>
         <section class="screen active" id="screen-today" aria-labelledby="today-title">
-          <div class="hero-panel">
-            <div>
-              <h1 id="today-title" data-i18n="todayTitle">Do one quiet good deed.</h1>
-              <p class="daily-thought" id="dailyThought"></p>
-            </div>
-            <a href="?view=map" class="primary-action" id="homeExplore"></a>
-          </div>
+<div class="day">
+  <div class="day-open">
+    <div class="day-words">
+      <p class="day-date" id="almanacDate"></p>
+      <h1 id="today-title" data-i18n="todayTitle">Do one quiet good deed.</h1>
+      <p id="dailyThought"></p>
+      <h2 id="invitation" data-i18n="moodTitle">How are you arriving?</h2>
+      <div id="moodGrid" role="group" aria-labelledby="invitation"></div>
+      <div class="day-deed">
+        <h3 id="recommendedDeed" aria-live="polite"></h3>
+        <div class="day-acts">
+          <button type="button" class="day-press" id="beginKindness" data-i18n="beginKindness">Begin this deed</button>
+          <a href="?view=map" class="day-text" id="homeExplore"></a>
+        </div>
+      </div>
+    </div>
+    <div class="village-map">
+      <div class="day-view" aria-hidden="true"><div class="day-paint"><img src="../assets/lake/village.webp" fetchpriority="high" alt=""><i class="day-light"></i></div><i class="day-petals"><b></b><b></b><b></b><b></b><b></b><b></b></i></div>
+      <div class="day-paint day-pins">
+        <button type="button" data-place="release-fish"><span data-i18n="lake">Lotus pond</span></button>
+        <button type="button" data-place="elder-crosswalk"><span data-i18n="crossing">Village</span></button>
+        <button type="button" data-place="coastline-cleanup"><span data-i18n="coast">Shore</span></button>
+        <button type="button" data-place="anonymous-blessing"><span data-i18n="lantern">Lanterns</span></button>
+      </div>
+    </div>
+  </div>
 
-          <section class="village" aria-labelledby="invitation">
-            <div class="village-map">
-              <img src="../assets/lake/village.webp" fetchpriority="high" alt="">
-              <button data-place="release-fish" data-i18n="lake">Lotus pond</button>
-              <button data-place="elder-crosswalk" data-i18n="crossing">Village</button>
-              <button data-place="coastline-cleanup" data-i18n="coast">Shore</button>
-              <button data-place="anonymous-blessing" data-i18n="lantern">Lanterns</button>
-            </div>
-            <div class="invitation">
-              <h2 id="invitation" data-i18n="invitation">Choose a place or a feeling</h2>
-              <div class="mood-grid" id="moodGrid"></div>
-              <h3 id="recommendedDeed" aria-live="polite"></h3>
-              <button class="primary-action" id="beginKindness" data-i18n="beginKindness">Begin this deed</button>
-              <div class="day-note">
-                <button id="completeDaily" data-i18n="checkIn">Check in</button>
-              </div>
-            </div>
-          </section>
+  <div class="day-below">
+    <section aria-labelledby="almanac-title">
+      <h2 id="almanac-title" data-i18n="almanacTitle">Auspicious deeds for mindful living</h2>
+      <div class="day-omen"><b lang="zh-Hans" aria-hidden="true">宜</b><div><h3 data-i18n="almanacSuits">Good for today</h3><p id="almanacSuitable1"></p><p id="almanacSuitable2"></p></div></div>
+      <div class="day-omen aside"><b lang="zh-Hans" aria-hidden="true">忌</b><div><h3 data-i18n="almanacAside">Better set aside</h3><p id="almanacAvoid1"></p><p id="almanacAvoid2"></p></div></div>
+      <p id="almanacVerse"></p>
+    </section>
+    <section aria-labelledby="journal-title">
+      <header><h2 id="journal-title" data-i18n="journalTitle">Kindness journal</h2><small data-i18n="localNote">This browser only</small></header>
+      <textarea id="journalEntry" aria-labelledby="journal-title" rows="5" data-i18n-placeholder="journalPlaceholder"></textarea>
+      <div class="day-note"><button type="button" class="day-text" id="completeDaily" data-i18n="checkIn">Check in</button></div>
+    </section>
+  </div>
 
-          <section class="experience-feature" aria-labelledby="experience-feature-title">
-            <div class="experience-feature-art" aria-hidden="true"></div>
-            <div><h3 id="experience-feature-title" data-i18n="waterTitle">Map of kindness</h3>
-              <p data-i18n="virtualWater">Choose water for a symbolic release.</p>
-              <a class="experience-action" href="?view=water" data-i18n="chooseWater">Choose water</a>
-            </div>
-          </section>
-
-          <section class="mini-world-card tilt-card" id="miniWorldCard" aria-labelledby="mini-world-title">
-            <div class="mini-world-content">
-              <div class="mini-world-badge" data-i18n="manySmallDeedsSubtitle">Global Kindness Map</div>
-              <h3 id="mini-world-title" data-i18n="manySmallDeedsTitle">Many Small Deeds · A Brighter World</h3>
-              <div class="mini-world-actions-row">
-                <button class="primary-action mini-world-cta" id="exploreMapCta" type="button" data-i18n="exploreTheMapBtn">Explore Sanctuary →</button>
-              </div>
-            </div>
-          </section>
-
-          <section class="almanac-panel" aria-labelledby="almanac-title">
-            <div class="section-heading">
-              <div>
-                <p class="eyebrow" data-i18n="almanacEyebrow">Daily Zen Almanac · 今日黄历</p>
-                <h3 id="almanac-title" data-i18n="almanacTitle">Auspicious deeds for mindful living</h3>
-              </div>
-              <span class="soft-pill" id="almanacDate">Mindful Day</span>
-            </div>
-            <div class="almanac-grid">
-              <div class="almanac-col">
-                <span class="almanac-badge suitable-badge">宜</span>
-                <div class="almanac-items">
-                  <span class="almanac-tag" id="almanacSuitable1">慈心放生 · Release fish</span>
-                  <span class="almanac-tag" id="almanacSuitable2">燃香静坐 · Kindle incense</span>
-                </div>
-              </div>
-              <div class="almanac-col">
-                <span class="almanac-badge avoid-badge">忌</span>
-                <div class="almanac-items">
-                  <span class="almanac-tag" id="almanacAvoid1">浮躁争执 · Impatience</span>
-                  <span class="almanac-tag" id="almanacAvoid2">妄念挂碍 · Attachment</span>
-                </div>
-              </div>
-            </div>
-            <p class="almanac-verse" id="almanacVerse">善念一动，天地皆宽。Every mindful deed brings boundless calm.</p>
-          </section>
-
-          <section class="panel">
-            <div class="section-heading">
-              <h3 id="journal-title" data-i18n="journalTitle">Karma journal</h3>
-              <span class="soft-pill" data-i18n="localNote">This browser only</span>
-            </div>
-            <textarea id="journalEntry" aria-labelledby="journal-title" rows="3" data-i18n-placeholder="journalPlaceholder" placeholder="Today I want to release one worry and do one kind thing."></textarea>
-          </section>
+  <ul class="day-ways">
+    <li><a href="?view=water"><strong data-i18n="chooseWater">Choose water</strong><span data-i18n="virtualWater">Release a virtual fish in a river, lake or sea. No real animals are moved.</span></a></li>
+    <li id="miniWorldCard"><button type="button" id="exploreMapCta"><strong data-i18n="manySmallDeedsTitle">Many Small Deeds · A Brighter World</strong><span data-i18n="manySmallDeedsSubtitle">Global Kindness Map</span></button></li>
+  </ul>
+</div>
         </section>
 
         <section class="screen" id="screen-blessings" aria-labelledby="blessings-title">
@@ -454,7 +422,7 @@
               <span id="incenseStatusText" data-i18n="incenseBurning">Burning peacefully with mindful presence</span>
             </div>
 
-            <button class="primary-action" id="kindleIncenseBtn" type="button" data-i18n="incenseLight">Kindle incense (+1 karma)</button>
+            <button class="primary-action" id="kindleIncenseBtn" type="button" data-i18n="incenseLight">Kindle incense</button>
           </section>
 
           <section class="muyu-card">
@@ -1303,7 +1271,7 @@
               <div class="tonight-lamp-lantern">🪔</div>
             </div>
             <p class="tonight-blessing-verse" id="tonightBlessingVerse" data-i18n="tonightBlessingVerse">Night falls softly. Today is complete. Sleep in deep peace.</p>
-            <button class="primary-action tonight-flow-btn" id="lightTonightLampBtn" type="button" data-i18n="tonightLightLampBtn">Kindle Sleep Lamp (+3 karma)</button>
+            <button class="primary-action tonight-flow-btn" id="lightTonightLampBtn" type="button" data-i18n="tonightLightLampBtn">Kindle Sleep Lamp</button>
           </div>
         </div>
       </div>

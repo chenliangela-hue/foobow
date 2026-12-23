@@ -36,14 +36,13 @@ body.dark {
 .seed-history li + li { margin-top: .3rem; }
 .app-shell .screen:where(:not([id="screen-map"])) :is(textarea,input,select):focus-visible,
 .experience-action:focus-visible, .experience-link:focus-visible, .game-tile:focus-visible { outline: 3px solid #b66038; outline-offset: 3px; }
-.zen-ambient-embers, .mini-world-globe-art, .hero-eyebrow-row .karma-delta-pill,
-#screen-blessings > :is(.quiet-hub, .peace-game-card, .gratitude-garden-card, .lamp-card, .incense-card, .muyu-card, .wheel-card) {
+.zen-ambient-embers,.hero-eyebrow-row .karma-delta-pill,#screen-blessings > :is(.quiet-hub, .peace-game-card, .gratitude-garden-card, .lamp-card, .incense-card, .muyu-card, .wheel-card) {
   display: none;
 }
 .sanctuary-3d-dialog[data-scenario="night-corridor"] .game-scenario-tabs { display: none; }
 .sanctuary-3d-dialog[data-scenario="night-corridor"] .game-hud-top-bar { justify-content: flex-end; }
 
-.experience-feature, .games-gallery {
+.games-gallery {
   color: var(--experience-ink);
   background: var(--experience-paper);
   border: 1px solid var(--experience-line);
@@ -51,14 +50,10 @@ body.dark {
   margin-block: 0 1.4rem;
   overflow: hidden;
 }
-.experience-feature,
 .games-gallery { grid-column: 1 / -1; }
-.experience-feature { display: grid; grid-template-columns: 1.15fr 1fr; }
-.experience-feature-art { background: #12322d url('../sanctuary/dive/assets/pond.webp') 64% center / cover; min-height: 245px; }
-.experience-feature > div { align-self: center; padding: clamp(1.25rem, 4vw, 3rem); }
 .experience-kicker { color: var(--experience-muted); font-size: .9rem; }
-.experience-feature h3, .games-gallery h2 { margin: .15em 0; font: 600 clamp(2.2rem, 4.5vw, 4rem)/1 Georgia, serif; letter-spacing: -.05em; }
-.experience-feature p, .games-gallery p { max-width: 54ch; line-height: 1.55; color: var(--experience-muted); }
+.games-gallery h2 { margin: .15em 0; font: 600 clamp(2.2rem, 4.5vw, 4rem)/1 Georgia, serif; letter-spacing: -.05em; }
+.games-gallery p { max-width: 54ch; line-height: 1.55; color: var(--experience-muted); }
 .experience-action, .experience-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; }
 .experience-action { background: var(--experience-accent); color: var(--experience-paper); padding: .6em .95em; border-radius: 8px; text-decoration: none; }
 .experience-link { color: var(--experience-ink); padding: .55em .75em; text-underline-offset: .25em; }
@@ -79,9 +74,7 @@ body.dark {
 @media (min-width: 1024px) { .app-shell .zen-mini-player { bottom: 94px; } }
 @media (max-width: 780px) { .games-gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 520px) {
-  .experience-feature { grid-template-columns: 1fr; }
-  .experience-feature-art { min-height: 175px; }
-  .games-gallery-grid { grid-template-columns: 1fr; }
+      .games-gallery-grid { grid-template-columns: 1fr; }
 }
 
 /* One centered journal. At 1100px, twelve 77px columns share eleven 16px gaps. */
@@ -105,7 +98,7 @@ body.dark {
   --card: #1c2326;
 }
 body .cinematic-backdrop-container { opacity: .11; }
-body .app-shell .screen:where(:not([id="screen-map"])) > :is(.panel,.hero-panel,.deed-focus,.almanac-panel,.mini-world-card):hover {
+body .app-shell .screen:where(:not([id="screen-map"])) > :is(.panel,.deed-focus):hover {
   transform: none;
   box-shadow: none;
 }
@@ -113,18 +106,13 @@ body .zen-ambient-embers, body .zen-lotus-rise-container, body .zen-mini-player:
 html { scroll-padding: 6rem 0 7rem; }
 body .app-shell { width: min(100%, 1156px); padding: 0 28px 8rem; margin-inline: auto; }
 .app-shell :is(a,button,input,textarea,select):where(:not([id="screen-map"] *)):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.app-shell .screen:where(:not([id="screen-map"])) > :is(.panel,.hero-panel,.deed-focus,.almanac-panel,.mini-world-card,.calm-ritual-card,.seedling-card,.participation-card,.pray-card,.tonight-ritual-card),
-.app-shell .screen:where(:not([id="screen-map"])) > .section-heading,
-.app-shell .experience-feature {
+.app-shell .screen:where(:not([id="screen-map"])) > :is(.panel,.deed-focus,.calm-ritual-card,.seedling-card,.participation-card,.pray-card,.tonight-ritual-card),.app-shell .screen:where(:not([id="screen-map"])) > .section-heading {
   background: var(--card); color: var(--ink); border: 0; border-radius: 18px;
   box-shadow: none; margin: 0; padding: clamp(1.1rem, 2.15vw, 1.75rem); backdrop-filter: none;
 }
 .app-shell .screen:where(:not([id="screen-map"])) > :is(.section-heading) { background: transparent; padding-inline: 0; }
-.app-shell .screen:where(:not([id="screen-map"])) > .section-heading .eyebrow,
-#screen-today .mini-world-badge { color: var(--muted); letter-spacing: .07em; }
-.app-shell .screen:where(:not([id="screen-map"])) > :is(.section-heading,.panel,.deed-focus,.mini-world-card,.almanac-panel) :is(h2,h3),
-.app-shell .experience-feature h3,
-.app-shell .games-gallery h2 {
+.app-shell .screen:where(:not([id="screen-map"])) > .section-heading .eyebrow { color: var(--muted); letter-spacing: .07em; }
+.app-shell .screen:where(:not([id="screen-map"])) > :is(.section-heading,.panel,.deed-focus) :is(h2,h3),.app-shell .games-gallery h2 {
   font: 600 clamp(1.65rem, 2.2vw, 2rem)/1.1 var(--serif); letter-spacing: -.025em; color: var(--ink);
 }
 .app-shell .screen:where(:not([id="screen-map"])) > :is(.section-heading) h2,
@@ -144,33 +132,6 @@ body .app-shell { width: min(100%, 1156px); padding: 0 28px 8rem; margin-inline:
 .app-shell .screen:where(:not([id="screen-map"])) :is(.deed-item,.stat-card,.post-card,.profile-stat,.kindness-mosaic) { border-color: var(--line); box-shadow: none; }
 .app-shell .screen:where(:not([id="screen-map"])) .deed-item { background: var(--card); color: var(--ink); }
 .app-shell .screen:where(:not([id="screen-map"])) .deed-item.selected { background: var(--paper-tint); border-color: var(--accent); }
-.app-shell #screen-today .hero-panel {
-  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
-  min-height: auto; gap: 1rem; padding: 1.4rem; background: var(--bg); color: var(--ink); border: 0; box-shadow: none;
-}
-#screen-today .hero-panel::before { display: none; }
-#screen-today #today-title { margin: 0; font: 500 clamp(2.3rem, 4.4vw, 3.55rem)/1 var(--serif); color: inherit; letter-spacing: -.045em; text-wrap: balance; }
-#screen-today :is(.hero-copy,#dailyThought) { font: 400 1rem/1.5 var(--sans); margin: .75rem 0 0; color: inherit; border: none; padding: 0; }
-#screen-today #dailyThought { font: italic 500 1.35rem/1.2 var(--serif); }
-#screen-today :is(.mood-grid,.streak-panel .section-heading) { margin: 0; }
-#screen-today .mood-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: .55rem; }
-#screen-today .mood { font: 550 1rem/1.2 var(--sans); color: var(--ink); background: var(--bg); border: 1px solid var(--line); min-height: 48px; border-radius: 2rem; padding: .3rem; overflow-wrap: anywhere; box-shadow: none; }
-#screen-today .mood.selected { color: var(--bg); background: var(--accent); border-color: var(--accent); }
-#screen-today .experience-feature { padding: 0; grid-template-columns: 2fr 3fr; }
-#screen-today .experience-feature > div { padding: 1.25rem; }
-#screen-today .experience-feature-art { align-self: stretch; min-height: 10rem; }
-#screen-today .mini-world-card { transform: none; background: var(--paper-tint); }
-#screen-today .mini-world-content { max-width: 100%; }
-#screen-today .mini-world-content > * { margin-block: .45rem; }
-#screen-today .almanac-grid { grid-template-columns: 1fr; }
-#screen-today .almanac-verse { color: var(--ink); }
-#screen-today .almanac-col { background: var(--bg); }
-@media (min-width: 1024px) {
-  .app-shell #screen-today.active { grid-template-columns: repeat(12,minmax(0,1fr)); align-items: stretch; }
-  #screen-today > :is(.experience-feature,.almanac-panel) { grid-column: span 7; }
-  #screen-today > :is(.mini-world-card,.panel:last-child) { grid-column: span 5; }
-  #screen-today #journalEntry { min-height: 11rem; }
-}
 @media (max-width: 1100px) {
   body .app-shell { max-width: 100%; }
 }
@@ -178,17 +139,10 @@ body .app-shell { width: min(100%, 1156px); padding: 0 28px 8rem; margin-inline:
   body .app-shell { padding: 0 14px 8rem; }
   .app-shell .screen:where(:not([id="screen-map"])) > .section-heading { flex-wrap: wrap; gap: 1rem; }
 
-  #screen-today .experience-feature { grid-template-columns: 1fr; }
-  #screen-today .experience-feature-art { min-height: 9rem; }
-  #screen-today .mood { font-size: .91rem; }
-}
+      }
 
-body.senior-mode .app-shell :is(.mood,.hero-copy,.deed-focus p,.experience-feature p,.game-tile small) { font-size: 1.15rem; }
+body.senior-mode .app-shell :is(.deed-focus p,.game-tile small) { font-size: 1.15rem; }
 
-#screen-today .mood { text-align: center; }
-#screen-today :is(.eyebrow, .mini-world-badge) { font: 550 .9rem/1.45 var(--sans); color: var(--muted); letter-spacing: 0; text-transform: none; }
-#screen-today :is(.soft-pill, .almanac-tag) { font-family: var(--sans); }
-#screen-today .experience-feature p { margin: .65rem 0 1.25rem; }
 .app-shell .screen:where(#screen-deeds) .layer-row .layer { background: var(--card); color: var(--ink); min-height: 44px; border: 1px solid var(--line); box-shadow: none; }
 .app-shell .screen:where(#screen-deeds) .layer-row .layer.active { color: var(--bg); background: var(--accent); }
 #screen-deeds .deed-item { grid-template-columns: 1.25rem 1fr; align-items: center; }

@@ -40,17 +40,3 @@ body .app-shell #frameBody .screen:where(:not([id="screen-map"])) .primary-actio
 }
 body .app-shell .screen:where(:not([id="screen-map"])) .primary-action:hover { filter:brightness(1.09); transform:none; }
 body .app-shell .screen:where(:not([id="screen-map"])) .primary-action:disabled { opacity:.6; filter:none; }
-#homeExplore { text-decoration:none; display:inline-flex; align-items:center; }
-#homeExplore::after { content:"⟶"; margin-left:.8rem; }
-.app-shell #screen-today .hero-panel { background:transparent; padding: 1rem 0; border-radius:0; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.9rem; }
-.app-shell #screen-today #today-title { font-size:clamp(2rem,3.35vw,3.2rem); letter-spacing:-.03em; }
-#screen-today .village { border:0; border-radius:.75rem; }
-#screen-today .invitation { background:var(--surface); }
-#screen-today .village-map button { box-shadow:none; }
-#screen-today .mood-grid button { border-radius:.45rem; }
-:lang(zh-Hans) :is(#today-title) { letter-spacing:.04em; }
-@media(max-width:620px) {
-  .app-shell #screen-today .hero-panel { padding-block:.5rem; }
-  .app-shell #screen-today #dailyThought { margin-top:.4rem; }
-  body .app-shell .screen:where(:not([id="screen-map"])) #homeExplore { padding:.55rem 1rem; min-height:44px; }
-}

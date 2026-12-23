@@ -264,7 +264,7 @@ test.skip("new peace games localize their hubs and instructions", async ({ page 
 });
 
 test("primary screens fit the viewport", async ({ page }) => {
-  await expect(page.locator(".experience-feature")).toBeVisible();
+  await expect(page.locator(".day-ways")).toBeVisible();
   for (const target of ["map", "community", "profile", "today"]) {
     await page.locator(`.bottom-nav [data-target="${target}"]`).click();
     await expect(page.locator(`#screen-${target}`)).toBeVisible();
