@@ -3,13 +3,14 @@ function createWishes() {
   const root = document.getElementById("screen-wishes");
   const field = root.querySelector("textarea");
   const reply = root.querySelector("output");
-  const titles = ["Wishes","心愿","Vœux","Deseos","อธิษฐาน","願い"];
   const copy = {
     "zh-Hans": {
       intro:"借传统习俗静思片刻。这里只提供寄语，不做预测或命理推算。",
       privacy:"可以留空。文字仅自己可见，切换话题或离开即清空。",
       clear:"清空", read:"读一段寄语", draw:"抽一签",
-      topics:["祈福","求善意","今日黄历","求灵签","求八字","周公解梦","宝宝起名","占卜"],
+      thought:"写下此刻所想",
+      lamp:{title:"为谁点一盏灯",hint:"愿你…",light:"点亮心灯",lit:"灯亮了。",rest:"轻轻熄灯"},
+      topics:["祈福","求一份善意","今日黄历","求灵签","求八字","周公解梦","宝宝起名","占卜"],
       prompts:[
         "愿你今日多一分轻松。想把这句话送给谁？",
         "想一位你信任的人。今天希望对方怎样陪伴你？",
@@ -27,6 +28,8 @@ function createWishes() {
       intro:"These traditions offer prompts for reflection. There are no predictions or personal calculations.",
       privacy:"Writing is optional and private. Changing topics or leaving clears your words.",
       clear:"Clear", read:"Read a reflection", draw:"Draw a lot",
+      thought:"Write what is on your mind",
+      lamp:{title:"Light a lamp for someone",hint:"May you…",light:"Light the lamp",lit:"The lamp is lit.",rest:"Let it rest"},
       topics:["A blessing","Ask for kindness","Lunar calendar","Draw a lot","Eight characters","Dream reflection","Baby names","Symbols"],
       prompts:[
         "May today feel a little lighter. Who comes to mind?",
@@ -45,25 +48,29 @@ function createWishes() {
       intro:"Ces traditions invitent à la réflexion. Elles ne prédisent rien et ne font aucun calcul personnel.",
       privacy:"Écrire est facultatif et privé. Changer de sujet ou quitter cette page efface votre texte.",
       clear:"Effacer", read:"Lire une pensée", draw:"Tirer un billet",
-      topics:["Bénédiction","Demander du soutien","Calendrier lunaire","Tirage au sort","Huit caractères","Souvenir de rêve","Prénoms","Symboles"],
+      thought:"Écrivez ce qui vous vient",
+      lamp:{title:"Allumer une lampe pour quelqu’un",hint:"Que tu…",light:"Allumer la lampe",lit:"La lampe est allumée.",rest:"La laisser reposer"},
+      topics:["Une bénédiction","Demander du soutien","Calendrier lunaire","Tirer un billet","Huit caractères","Souvenir de rêve","Prénoms","Symboles"],
       prompts:[
-        "Que la journée soit plus douce. À qui pensez-vous ?",
-        "Quel petit service pourriez-vous demander à une personne de confiance ?",
-        "Regardez dehors. Quel geste se prête au temps qu’il fait ?",
-        "La lune entre les pins. Que pourriez-vous laisser pour demain ?",
-        "Quelle habitude de votre enfance aimeriez-vous garder ?",
-        "Quelle émotion est restée au réveil ?",
-        "Quel mot de la nature porte un souhait pour cet enfant ?",
-        "Dans le doute, quel petit pas pourriez-vous tenter ?",
-        "Le ruisseau. Par où pourriez-vous contourner cet obstacle ?",
-        "La barque revient. Quel moment vous a fait sentir chez vous ?"
+        "Que la journée soit plus douce. À qui pensez-vous\u00a0?",
+        "Quel petit service pourriez-vous demander à une personne de confiance\u00a0?",
+        "Regardez dehors. Quel geste se prête au temps qu’il fait\u00a0?",
+        "La lune entre les pins. Que pourriez-vous laisser pour demain\u00a0?",
+        "Quelle habitude de votre enfance aimeriez-vous garder\u00a0?",
+        "Quelle émotion est restée au réveil\u00a0?",
+        "Quel mot de la nature porte un souhait pour cet enfant\u00a0?",
+        "Dans le doute, quel petit pas pourriez-vous tenter\u00a0?",
+        "Le ruisseau. Par où pourriez-vous contourner cet obstacle\u00a0?",
+        "La barque revient. Quel moment vous a fait sentir chez vous\u00a0?"
       ]
     },
     "es": {
       intro:"Estas tradiciones invitan a reflexionar. No hacen predicciones ni cálculos personales.",
       privacy:"Escribir es opcional y privado. El texto se borra al cambiar de tema o salir.",
       clear:"Borrar", read:"Leer una reflexión", draw:"Sacar una suerte",
-      topics:["Bendición","Pedir ayuda","Calendario lunar","Sacar una suerte","Ocho caracteres","Sueños","Nombres de bebé","Símbolos"],
+      thought:"Escribe lo que piensas",
+      lamp:{title:"Enciende una lámpara por alguien",hint:"Que tú…",light:"Encender la lámpara",lit:"La lámpara está encendida.",rest:"Dejarla descansar"},
+      topics:["Una bendición","Pedir apoyo","Calendario lunar","Sacar una suerte","Ocho caracteres","Recuerdo de un sueño","Nombres","Símbolos"],
       prompts:[
         "Que hoy sea un poco más fácil. ¿En quién piensas?",
         "¿Qué pequeño favor podrías pedirle a alguien de confianza?",
@@ -81,6 +88,8 @@ function createWishes() {
       intro:"伝統の習わしをきっかけに、心を見つめる時間です。未来の予言や運勢の計算は行いません。",
       privacy:"書くかどうかは自由です。文章は自分だけに見え、話題を変えるか画面を離れると消えます。",
       clear:"消す", read:"言葉を読む", draw:"おみくじを引く",
+      thought:"今思うことを書く",
+      lamp:{title:"誰かのために灯りをともす",hint:"あなたが…",light:"灯りをともす",lit:"灯りがともりました。",rest:"そっと消す"},
       topics:["祈り","助けを求める","今日の旧暦","おみくじ","四柱推命","夢の余韻","名づけ","象徴"],
       prompts:[
         "今日が少し穏やかでありますように。誰の顔が浮かびますか？",
@@ -99,7 +108,9 @@ function createWishes() {
       intro:"ใช้ประเพณีเหล่านี้เป็นโอกาสทบทวนใจ ไม่มีการทำนายหรือคำนวณดวงส่วนบุคคล",
       privacy:"เขียนหรือไม่ก็ได้ มีเพียงคุณที่เห็น ข้อความจะถูกลบเมื่อเปลี่ยนหัวข้อหรือออกจากหน้านี้",
       clear:"ล้าง", read:"อ่านข้อคิด", draw:"จับใบเซียมซี",
-      topics:["คำอวยพร","ขอความช่วยเหลือ","ปฏิทินจันทรคติ","เซียมซี","แปดอักษร","ทบทวนความฝัน","ตั้งชื่อลูก","สัญลักษณ์"],
+      thought:"เขียนสิ่งที่อยู่ในใจ",
+      lamp:{title:"จุดตะเกียงให้ใครสักคน",hint:"ขอให้คุณ…",light:"จุดตะเกียง",lit:"ตะเกียงสว่างแล้ว",rest:"ดับตะเกียงเบา ๆ"},
+      topics:["ขอพร","ขอน้ำใจ","ปฏิทินจันทรคติ","เสี่ยงเซียมซี","อักษรแปดตัว","ทบทวนความฝัน","ตั้งชื่อลูก","สัญลักษณ์"],
       prompts:[
         "ขอให้วันนี้เบาใจขึ้นอีกนิด คุณนึกถึงใครบ้าง",
         "วันนี้คุณอยากขอความช่วยเหลือเล็ก ๆ อะไรจากคนที่ไว้ใจ",
@@ -114,48 +125,75 @@ function createWishes() {
       ]
     }
   };
-  const lotOptions = [3,8,9];
+  // Lots 3, 8 and 9 take turns, so drawing again always brings a different one.
+  const lots = [3,8,9];
+  let turn = Math.floor(Math.random()*lots.length);
   let selected = 0, message = null, language;
-  const label = root.querySelector("#wishLabel");
+  const room = root.querySelector(".wish-room");
   const read = root.querySelector("#reflect");
+  const put = root.querySelector("#clearWish");
+  const slip = root.querySelector(".wish-slip p");
 
+  function draw() {
+    const strings = copy[language], lamp = selected === 0, lit = message !== null;
+    room.dataset.scene = lamp ? "lamp" : "slip";
+    room.classList.toggle("lit",lit);
+    root.querySelector("#wishes-title").textContent = lamp ? strings.lamp.title : strings.topics[selected];
+    root.querySelector("#wishIntro").textContent = strings.intro;
+    root.querySelector("#wishIntro").hidden = selected < 2;
+    root.querySelector("#wishLabel").textContent = strings.thought;
+    field.placeholder = lamp ? strings.lamp.hint : "";
+    root.querySelector("#wishPrivacy").textContent = strings.privacy;
+    read.textContent = lamp ? strings.lamp.light : selected === 3 ? strings.draw : strings.read;
+    put.textContent = lamp && lit ? strings.lamp.rest : strings.clear;
+    put.hidden = !lit && !field.value;
+    let text = lit ? strings.prompts[message] : "";
+    const date = message === 2 ? lunarDay(new Date(),language) : "";
+    slip.textContent = date ? date + "\n" + text : text;
+    if (date) text = date + " · " + text;
+    reply.textContent = lamp && lit ? strings.lamp.lit + " " + text : text;
+  }
   function clear() {
     field.value = "";
     message = null;
-    reply.textContent = "";
-  }
-  function showMessage() {
-    if (message === null) return;
-    let text = copy[language].prompts[message];
-    if (message === 2) {
-      const date = new Intl.DateTimeFormat(language, {calendar:"chinese",month:"long",day:"numeric"}).format(new Date());
-      text = date + " · " + text;
-    }
-    reply.textContent = text;
+    if (language) draw();
   }
   function select(index) {
-    if (selected !== index) clear();
-    selected = index;
-    const strings = copy[language];
-    label.textContent = strings.topics[selected];
-    read.textContent = index === 3 ? strings.draw : strings.read;
+    if (selected !== index) { selected = index; clear(); }
   }
   function render(locale) {
-    if (language === locale) return;
-    language = Object.hasOwn(copy,locale) ? locale : "en";
-    const strings = copy[language];
-    root.querySelector("h2").textContent = titles[I18N.locales.indexOf(language)];
-    root.querySelector("p").textContent = strings.intro;
-    root.querySelector("small").textContent = strings.privacy;
-    root.querySelector("#clearWish").textContent = strings.clear;
-    select(selected);
-    showMessage();
+    const next = Object.hasOwn(copy,locale) ? locale : "en";
+    if (language === next) return;
+    language = next;
+    draw();
   }
   read.onclick = () => {
-    message = selected === 3 ? lotOptions[Math.floor(Math.random()*lotOptions.length)] : selected;
-    showMessage();
+    message = selected === 3 ? lots[turn++ % lots.length] : selected;
+    room.classList.remove("lit");
+    void room.offsetWidth; // Lets the light or the slip arrive again.
+    draw();
   };
-  root.querySelector("#clearWish").onclick = () => { clear(); field.focus(); };
+  field.oninput = draw;
+  put.onclick = () => { clear(); field.focus(); };
   window.addEventListener("pagehide",clear);
   return { render, clear, show:select };
+}
+
+// Today in the Chinese lunar calendar, in words people use.
+function lunarDay(date, locale) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-u-ca-chinese",{month:"numeric",day:"numeric"}).formatToParts(date).map(part=>[part.type,part.value]));
+  const month = parseInt(parts.month,10), day = parseInt(parts.day,10), leap = /\D/.test(parts.month);
+  const ones = "一二三四五六七八九十";
+  if (locale === "zh-Hans") {
+    const name = ["正","二","三","四","五","六","七","八","九","十","冬","腊"][month-1];
+    const count = day < 11 ? "初"+ones[day-1] : day < 20 ? "十"+ones[day-11] : day === 20 ? "二十" : day < 30 ? "廿"+ones[day-21] : "三十";
+    return "农历" + (leap ? "闰" : "") + name + "月" + count;
+  }
+  // Written numbers, because the slip is read from top to bottom.
+  const kanji = n => (n > 19 ? ones[Math.floor(n/10)-1] : "") + (n > 9 ? "十" : "") + (n%10 ? ones[n%10-1] : "");
+  if (locale === "ja") return "旧暦" + (leap ? "閏" : "") + kanji(month) + "月" + kanji(day) + "日";
+  if (locale === "fr") return "Calendrier lunaire\u00a0: " + (month === 1 ? "1er" : month + "e") + " mois" + (leap ? " bis" : "") + ", jour " + day;
+  if (locale === "es") return "Calendario lunar: mes " + month + (leap ? " bis" : "") + ", día " + day;
+  if (locale === "th") return "ปฏิทินจันทรคติ เดือน " + month + (leap ? " (อธิกมาส)" : "") + " วันที่ " + day;
+  return "Lunar calendar: " + (leap ? "leap " : "") + "month " + month + ", day " + day;
 }

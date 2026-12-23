@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="visit.css">
     <link rel="stylesheet" href="reading.css">
     <link rel="stylesheet" href="frame/frame.css">
+    <link rel="stylesheet" href="wishes.css">
     <link rel="stylesheet" href="map.css">
   </head>
   <body>
@@ -652,16 +653,28 @@
         </section>
 
         <section class="screen" id="screen-wishes" aria-labelledby="wishes-title">
-          <div class="wish-room">
-            <h2 id="wishes-title"></h2>
-            <p></p>
-            <label id="wishLabel" for="privateWish"></label>
-            <textarea id="privateWish" rows="3" maxlength="400" autocomplete="off" spellcheck="false" aria-describedby="wishPrivacy"></textarea>
-            <small id="wishPrivacy"></small>
-            <div><button id="reflect" class="primary-action" type="button"></button><button id="clearWish" type="button"></button></div>
-            <output aria-live="polite" id="wishReply"></output>
-            <button type="button" id="wishCard"></button>
-          </div>
+<!-- Replaces the inside of #screen-wishes. data-scene is "lamp" or "slip"; the class "lit" is on while an answer shows. -->
+<div class="wish-room" data-scene="lamp">
+  <div class="wish-write">
+    <h2 id="wishes-title" tabindex="-1"></h2>
+    <p id="wishIntro" class="hush"></p><!-- hidden for the two pages under "For someone" -->
+    <label id="wishLabel" class="wish-sr" for="privateWish"></label>
+    <textarea id="privateWish" rows="4" maxlength="400" autocomplete="off" spellcheck="false" aria-describedby="wishPrivacy"></textarea>
+    <p id="wishPrivacy" class="small"></p>
+    <div class="wish-acts">
+      <button id="reflect" class="wish-press" type="button"></button>
+      <button id="clearWish" class="wish-text" type="button" hidden></button>
+    </div>
+    <output id="wishReply" aria-live="polite"></output>
+    <button id="wishCard" class="wish-text" type="button"></button>
+  </div>
+  <figure class="wish-picture" aria-hidden="true">
+    <img src="../assets/lake/rain-room.webp" alt="" decoding="async">
+    <div class="wish-glow"></div>
+    <img class="wish-lamp" src="../assets/lake/flame.webp" alt="" decoding="async">
+    <div class="wish-slip"><p></p></div><!-- the same words as #wishReply -->
+  </figure>
+</div>
         </section>
 
         <section class="screen" id="screen-map" aria-labelledby="map-title">

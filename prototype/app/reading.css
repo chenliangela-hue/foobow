@@ -1,34 +1,18 @@
-/* The writing desk, story shelf and personal album share a reading width. */
-#screen-wishes.active, #screen-community.active, #screen-profile.active { grid-template-columns:repeat(12,minmax(0,1fr)); gap:1rem; }
-#screen-wishes .wish-room {
-  grid-column:1/-1; display:grid; grid-template-columns:minmax(0,7fr) minmax(0,5fr);
-  gap:1.1rem clamp(2rem,5vw,4.5rem); align-items:start; align-content:start;
-  padding:0; background:none; border:0; border-radius:0; overflow:visible;
-}
-#screen-wishes .wish-room::before {
-  position:static; grid-column:2; grid-row:1/12; align-self:stretch;
-  border-radius:.5rem; background:url(../assets/lake/stream.webp) 42% center / cover;
-}
-#screen-wishes .wish-room > * { grid-column:1; margin:0; max-width:100%; }
-#screen-wishes .wish-room p, #screen-wishes #wishPrivacy, .journal header p, #albumPrivacy {
+/* The story shelf and personal album share a reading width. */
+#screen-community.active, #screen-profile.active { grid-template-columns:repeat(12,minmax(0,1fr)); gap:1rem; }
+.journal header p, #albumPrivacy {
   font:400 1rem/1.55 var(--sans); color:var(--muted); text-wrap:pretty;
 }
-#screen-wishes .wish-room h2, .journal #storiesTitle, .app-shell #screen-profile #albumTitle {
+.journal #storiesTitle, .app-shell #screen-profile #albumTitle {
   color:var(--ink); font:550 clamp(2.5rem,4vw,3.5rem)/1.12 var(--serif); margin:0;
 }
-#screen-wishes .wish-room label { font:600 1.8rem/1.25 var(--serif); margin-top:.6rem; }
-#screen-wishes #privateWish { min-height:7rem; background:var(--surface); padding:1rem; }
-#screen-wishes #wishPrivacy { font-size:.94rem; }
-#screen-wishes #clearWish { margin-left:.55rem; border:0; }
-#screen-wishes #wishReply { background:var(--paper-tint); color:var(--ink); padding:1.15rem; font:550 1.55rem/1.4 var(--serif); }
-#screen-wishes #wishReply:empty { display:none; }
-#screen-wishes #wishCard, #storyGreeting, #preferences button {
+#storyGreeting, #preferences button {
   border:0; background:transparent; padding:0; color:var(--accent); text-align:left;
   min-height:44px; font:600 1rem/1.4 var(--sans); justify-self:start;
 }
-#screen-wishes #wishCard::after, #storyGreeting::after, #albumChants::after { margin-left:.6em; content:"↗"; }
-#screen-wishes #wishCard:hover, #storyGreeting:hover, #preferences button:hover { text-decoration:underline; text-underline-offset:.32rem; }
-.dark .wish-room::before, .dark :is(.journal,#lakeAlbum) img { filter:saturate(.82) brightness(.81); }
+#storyGreeting::after, #albumChants::after { margin-left:.6em; content:"↗"; }
+#storyGreeting:hover, #preferences button:hover { text-decoration:underline; text-underline-offset:.32rem; }
+.dark :is(.journal,#lakeAlbum) img { filter:saturate(.82) brightness(.81); }
 
 /* Original stories lead into the legacy device-only notebook. */
 #screen-community > * { grid-column:1/-1; }
@@ -114,8 +98,6 @@
   #screen-profile .profile-head { padding:0; margin-bottom:.5rem; }
   #screen-profile .profile-head #profileAvatar { width:3.3rem; height:3.3rem; }
   #screen-profile #albumPrivacy { margin:0; max-width:100%; }
-  #screen-wishes .wish-room { grid-template-columns:minmax(0,1fr); gap:.85rem; }
-  #screen-wishes .wish-room::before { grid-row:1; grid-column:1; height:clamp(6rem,18vh,12rem); background-position:center 47%; }
   #storyShelf { gap:1.25rem; }
 }
 @media(max-width:665px) {

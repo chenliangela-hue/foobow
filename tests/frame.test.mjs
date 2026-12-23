@@ -133,7 +133,9 @@ test('the narrow header can wrap and the sub-menu can shrink without hiding cont
 
 test('wish topics clear private writing while language and display redraws retain it', async () => {
   const nodes = new Map();
-  const node = key => { if (!nodes.has(key)) nodes.set(key,{textContent:'',value:'',focus(){}}); return nodes.get(key); };
+  const node = key => { if (!nodes.has(key)) nodes.set(key,{
+    textContent:'',value:'',dataset:{},classList:{toggle(){},remove(){}},offsetWidth:440,focus(){}
+  }); return nodes.get(key); };
   const room = {querySelector:node};
   const context = vm.createContext({
     document:{getElementById:()=>room},window:{addEventListener(){}},
