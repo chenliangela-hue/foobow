@@ -62,6 +62,18 @@ Approved on 24 December 2026. The second of the quiet moments under Wishes. A vi
 - All sound is made in the browser. No recording is used.
 - Not measured yet: phones. On integrated graphics it draws 17 to 19 frames a second at the lowest level, and the morning nearly stands still for its first seconds before it reaches about 27; tuning for slow devices comes later by the owner's decision.
 
+## The blue bay: breathing
+
+Approved on 24 December 2026. The third of the quiet moments under Wishes. A visitor comes to an imagined bay at nightfall, where a small boat with a paper lantern lies on the sand. While they hold, the air comes in and the sea draws back. When they let go, it returns as a wave that glows blue. Each breath brings the tide up a little and the night closer, until the boat floats. The visitor may then step into it. The view rises to the stars and comes down on an open sea, where a whale far away comes up to breathe. Every step works with a pointer, a finger, the keyboard or a screen reader, without motion, and in still pictures. Someone who does nothing sees the sea breathe by itself.
+
+- Code: `prototype/play/breath/`. It borrows `forge`, `glsl`, `quality`, `copy` and `card` from `koi-release`, and adds no dependency. `src/visit.mjs` holds the rules, `src/act.mjs` the movement, `src/engine/` the picture, `src/sound.mjs` the sounds.
+- The sea is worked out on the graphics chip as shallow water, after Chentanez and Müller, "Real-Time Simulation of Large Bodies of Water with Small Scale Details" (SCA 2010). No code was copied.
+- Ways in: Wishes, then Breathing under Quiet moments (`/app/?view=wishes&page=breath`), the contents list and the album. `breathAddress()` in `app/app.js` builds every address.
+- No pace is asked for, no breath is held and nothing is counted on screen. The sea learns the pace the visitor shows it, within what is comfortable, and forgets it when the visit ends.
+- Kept only when asked: `{ place: "quiet", activity: "breath", version: 1, date }` in `foobow.visits.v1`. How somebody breathes is never written down, and the album refuses a row that holds it. One row a day.
+- All sound is made in the browser. No recording is used.
+- Not measured yet: phones. On integrated graphics it draws 18 to 23 frames a second at the lowest level; tuning for slow devices comes later by the owner's decision.
+
 ## Asset and provider decisions
 
 Keep scene identity independent of presentation. Version a collection together with its seasonal day and night artwork, thumbnails, audio arrangements, habitat-compatible species, reduced-motion variant and fallback. Require origin, credit, rights, derivative/export permission, locale coverage, sizes and a named review before public use. Changing a collection must preserve the place, progress, sound choice and saved records. An older record always has a text equivalent. Roll back by restoring the previous reviewed collection and code together. Do not rewrite the local album.

@@ -8,6 +8,7 @@ const NAMES = {
   cushion: ['静坐片刻', 'Sit awhile', 'S’asseoir un moment', 'Siéntate un rato', 'นั่งนิ่งสักครู่', 'しばし坐る'],
   muyu: ['木鱼', 'Wooden fish', 'Poisson de bois', 'Pez de madera', 'ปลาไม้', '木魚'],
   incense: ['一炷香', 'Incense', 'Encens', 'Incienso', 'ธูปหนึ่งดอก', 'お香'],
+  breath: ['一呼一吸', 'Breathing', 'Respirer', 'Respirar', 'หายใจ', '呼吸'],
   lotus: ['观荷', 'Watch the lotus', 'Regarder le lotus', 'Mirar el loto', 'ชมดอกบัว', '蓮を眺める'],
   today: ['首页', 'Home', 'Accueil', 'Inicio', 'หน้าแรก', 'ホーム'],
   map: ['善行地图', 'Map', 'Carte', 'Mapa', 'แผนที่', '地図'],

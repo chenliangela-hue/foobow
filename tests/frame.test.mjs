@@ -13,7 +13,7 @@ const modules = async () => ({
 test('approved list keeps order, topics, waiting slots and the last account page', async () => {
   const { site: s } = await modules();
   assert.deepEqual(s.SITE.map(d => d.id), ['today', 'map', 'wishes', 'community', 'profile']);
-  assert.deepEqual(s.shown(s.destination('wishes').pages).map(p => p.topic), [0, 1, 2, 3, 5, 4, 6, 7, undefined, undefined]);
+  assert.deepEqual(s.shown(s.destination('wishes').pages).map(p => p.topic), [0, 1, 2, 3, 5, 4, 6, 7, undefined, undefined, undefined]);
   assert.deepEqual(s.destination('profile').pages.at(-1), { id: 'account', group: 'account', kind: 'account', status: 'ready' });
   assert.ok([...s.everyPage()].some(({ page }) => page.status === 'waiting'));
   for (const { page } of s.everyPage()) assert.equal('brief' in page, false);
@@ -112,6 +112,8 @@ test('every rendered menu uses real ready-page links in all six languages', asyn
     assert.ok(contents.includes(w.name('muyu',locale)));
     assert.ok(contents.includes('/play/incense/?from=album'));
     assert.ok(contents.includes(w.name('incense',locale)));
+    assert.ok(contents.includes('/play/breath/?from=album'));
+    assert.ok(contents.includes(w.name('breath',locale)));
     assert.ok(contents.includes('<h3>' + w.group('quiet',locale) + '</h3>'));
     assert.ok(contents.includes(w.name('account',locale)));
     assert.ok(!contents.includes('undefined'));

@@ -156,6 +156,21 @@ function createWishes() {
         intro:"想像の書斎、夜更け。香を選んで焚き、手をとめると、煙はまっすぐになり、小さな山に雲が集まってきます。"},
       th:{title:"ธูปหนึ่งดอก",go:"เข้าไปในห้องหนังสือ",note:"ไม่มีกำหนดเวลา นั่งนานเท่าที่ใจต้องการ",
         intro:"ห้องหนังสือในจินตนาการยามดึก เลือกกลิ่นหอมแล้วจุด เมื่อมือหยุดนิ่ง ควันจะตรงขึ้น และเมฆจะมารวมกันที่เชิงเขาลูกน้อย"}
+    },
+    breath: {
+      picture:"../play/breath/assets/still-gather.webp", address:() => breathAddress(),
+      "zh-Hans":{title:"一呼一吸",go:"去海湾",note:"快慢都可以，随着自己的呼吸就好。",
+        intro:"一片想象中的海湾，天快黑了。吸气时，海水慢慢退去；呼气时，它带着蓝光回来。潮水涨上来，小船就浮起来了。"},
+      en:{title:"Breathing",go:"Go to the bay",note:"There is no right pace. Breathe as you like.",
+        intro:"An imagined bay at nightfall. Breathe in and the sea draws back. Breathe out and it returns, glowing blue, until a little boat floats."},
+      fr:{title:"Respirer",go:"Aller à la baie",note:"Aucun rythme imposé. Respirez comme vous voulez.",
+        intro:"Une baie imaginée, au crépuscule. Inspirez, la mer recule. Expirez, elle revient en lueur bleue et soulève une petite barque."},
+      es:{title:"Respirar",go:"Ir a la bahía",note:"No hay un ritmo correcto. Respira como quieras.",
+        intro:"Una bahía imaginada, al anochecer. Inhala y el mar se aleja. Exhala y vuelve con un brillo azul, hasta que flota una barca."},
+      ja:{title:"呼吸",go:"入り江へ行く",note:"速さに決まりはありません。楽に呼吸してください。",
+        intro:"想像の入り江、日暮れどき。息を吸うと海が引き、吐くと青く光って戻ってきます。潮が満ちると、小舟が浮かびます。"},
+      th:{title:"หายใจ",go:"ไปที่อ่าว",note:"ไม่มีจังหวะที่ถูกหรือผิด หายใจตามสบาย",
+        intro:"อ่าวในจินตนาการยามค่ำ หายใจเข้า ทะเลถอยออกไป หายใจออก ทะเลกลับมาพร้อมแสงสีฟ้า จนเรือลำน้อยลอยขึ้น"}
     }
   };
   // Lots 3, 8 and 9 take turns, so drawing again always brings a different one.

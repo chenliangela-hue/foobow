@@ -505,3 +505,57 @@ test('the incense: open it from Wishes, let the clouds gather, keep it, find it 
     expect(await stored()).toEqual([]);
   });
 });
+
+test('the breath visit: open it from Wishes, breathe until the boat floats, keep it, find it again from the album, and return where it was opened', async ({page}) => {
+  await stillPictures(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await withStaticServer(async base => {
+    const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('foobow.visits.v1') || '[]'));
+    const press = async next => { await page.locator('#primary').click(); await phase(page, next); };
+    await page.goto(base+'/app/?view=wishes&lang=en');
+    await page.locator('#privateWish').fill('test-only words');
+    await page.locator('#sub').getByRole('link', { name: 'Breathing' }).click();
+    await expect(page).toHaveURL(/view=wishes&page=breath/);
+    await expect(page).toHaveTitle('Breathing · Foobow');
+    await expect(page.locator('#wishIntro')).toContainText('imagined');
+    await expect(page.locator('#privateWish')).toBeHidden();
+    // The way in is in sight without scrolling, above the bar of a phone.
+    const door = page.locator('#wishVisit'), seen = await door.evaluate(e => { const r = e.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.bottom - 3) === e; });
+    expect(seen).toBe(true);
+    await door.click();
+    await expect(page).toHaveURL(/\/play\/breath\/\?lang=en&from=/);
+    await expect(page.locator('#primary')).toHaveText('Walk to the water');
+    await press('play');
+    await expect(page.locator('#primary')).toHaveText('Take one breath');
+    for (let breath = 0; breath < 4; breath++) await page.locator('#primary').click();
+    await phase(page, 'rest');
+    // The last breath never steps into the boat as well: for half a second the button waits.
+    await page.waitForTimeout(600);
+    await press('shore');
+    await expect(page.locator('#farewell')).toContainText('An imagined sea');
+    expect(await stored()).toEqual([]);
+    await page.locator('#keep').click();
+    await expect(page.locator('#keep')).toBeDisabled();
+    expect((await stored()).map(({date, ...row}) => row)).toEqual([{ place: 'quiet', activity: 'breath', version: 1 }]);
+    await page.locator('#map').click();
+    await expect(page).toHaveURL(/view=wishes&page=breath/);
+    await expect(page.locator('#wishes-title')).toHaveText('Breathing');
+    await page.locator('#sub').getByRole('link', { name: 'A blessing' }).click();
+    await expect(page.locator('#privateWish')).toHaveValue('');
+    await expect(page.locator('#wishVisit')).toBeHidden();
+    await page.goto(base+'/app/?view=profile&lang=en');
+    await expect(page.locator('#visits h3')).toHaveText('The blue bay · Breathing');
+    await page.locator('#visits [data-revisit]').click();
+    await expect(page.locator('#welcome')).toContainText('The sea remembers you, and the lamp is still lit');
+    await press('play');
+    await page.locator('#back').click();
+    await expect(page).toHaveURL(/view=profile/);
+    expect(await stored()).toHaveLength(1);
+    // Its card waits for its own picture.
+    await page.locator('#visits .keep-text').first().click();
+    await expect(page.locator('#saveCard')).toBeEnabled();
+    await page.keyboard.press('Escape');
+    await page.locator('#visits [data-forget]').click();
+    expect(await stored()).toEqual([]);
+  });
+});

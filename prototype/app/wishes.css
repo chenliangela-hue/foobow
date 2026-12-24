@@ -65,6 +65,7 @@ body .app-shell .screen .wish-text:hover { color: var(--ink); text-decoration-co
 /* the way into a visit: its own picture, with the light of the room breathing */
 [data-scene=visit] :is(.wish-lamp, .wish-slip, .wish-glow), .wish-room:not([data-scene=visit]) .wish-scene { display: none; }
 .wish-scene { position: absolute; inset: 0 auto auto 0; width: 100%; height: 111%; object-fit: cover; object-position: 50% 50%; cursor: pointer; animation: wish-room-light 7s ease-in-out infinite; }
+.wish-scene[src*="/breath/"] { object-position: 84% 50%; } /* keeps the boat and its lantern in the picture */
 @keyframes wish-room-light { 50% { filter: brightness(1.09) saturate(1.04); } }
 body .app-shell .screen a.wish-press { display: inline-flex; align-items: center; text-decoration: none; }
 [data-scene=visit] #wishIntro { font-size: 1.1875rem; line-height: 1.75; text-wrap: pretty; }
