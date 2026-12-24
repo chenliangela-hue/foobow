@@ -26,6 +26,17 @@ Approved on 23 December 2026 ([#136](https://github.com/chenliangela-hue/foobow/
 - It is always called virtual. No real tree is planted or promised.
 - Not measured yet: phones and integrated graphics. The picture draws about eight million triangles; tuning for slow devices comes later by the owner's decision.
 
+## The temple: sit awhile
+
+Approved on 24 December 2026 ([#137](https://github.com/chenliangela-hue/foobow/issues/137)). A visitor chooses one of five cushions in a closed morning hall. With each slow breath the doors open a little, until the courtyard with its golden ginkgo is in view. They stay as long as they like and stand up when they want to. Every step works with a pointer, a finger or the keyboard, without motion, and in still pictures.
+
+- Code: `prototype/play/cushion/`. It borrows three.js, the shader noise, the quality levels, the card and the interface styles from `prototype/play/koi-release/`, and the tree from `prototype/play/planting/`. It adds no dependency. `src/visit.mjs` holds the rules, `src/act.mjs` the movement, `src/engine/` the picture.
+- Ways in: the temple on the map and in the place list, the contents list and the album. `cushionAddress()` in `app/app.js` builds every address. Opened from a file, the plain "Sit awhile" window stays.
+- Kept only when asked: `{ place: "temple", activity: "sit-awhile", version: 1, date, seat }` in `foobow.visits.v1`, with a seat from 0 to 4. One row a day.
+- Coming back finds the same cushion. Nothing is counted: no minutes, no breaths, no number of visits.
+- It is always labelled an imagined hall. It is not a picture of the real rooms at Guiyuan Temple. The visitor is alone there, and no other visitor is ever shown or suggested.
+- Not measured yet: phones. On integrated graphics it draws 15 to 21 frames a second at the lowest level; tuning for slow devices comes later by the owner's decision.
+
 ## Asset and provider decisions
 
 Keep scene identity independent of presentation. Version a collection together with its seasonal day and night artwork, thumbnails, audio arrangements, habitat-compatible species, reduced-motion variant and fallback. Require origin, credit, rights, derivative/export permission, locale coverage, sizes and a named review before public use. Changing a collection must preserve the place, progress, sound choice and saved records. An older record always has a text equivalent. Roll back by restoring the previous reviewed collection and code together. Do not rewrite the local album.

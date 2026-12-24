@@ -238,7 +238,7 @@ for (const [name, address] of approvedPages) {
 }
 
 // Moving water differs from one graphics chip to the next, so the games are compared in their still pictures.
-for (const game of ["koi-release", "morning-lotus", "planting"]) {
+for (const game of ["koi-release", "morning-lotus", "planting", "cushion"]) {
   test(`${game} still picture visual baseline`, async ({ page, appBase }) => {
     await page.addInitScript(() => {
       const native = HTMLCanvasElement.prototype.getContext;

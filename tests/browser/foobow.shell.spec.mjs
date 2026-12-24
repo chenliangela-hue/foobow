@@ -43,9 +43,11 @@ test('place list, real map and browser history use the same selected record',asy
     await expect(page.locator('.water-frame')).toBeHidden();
     await expect(page.locator('[data-visit=temple] button')).toHaveAttribute('aria-pressed','true');
     await page.locator('[data-visit=temple] button').press('Enter');
-    await expect(page.locator('.stillness')).toBeVisible();
-    await page.locator('.stillness button').click();
-    await expect(page.locator('[data-visit=temple] button')).toBeFocused();
+    await expect(page).toHaveURL(/\/play\/cushion\//);
+    await expect(page.locator('#primary')).toHaveText('Step inside');
+    await page.goBack();
+    await expect(page.locator('.water-frame')).toBeHidden();
+    await expect(page.locator('[data-visit=temple] button')).toHaveAttribute('aria-pressed','true');
     await page.locator('#mapModeInkBtn').click();
     await page.locator('[data-paint=lake]').press('Enter');
     await expect(page.locator('#spotName')).toContainText('East Lake');

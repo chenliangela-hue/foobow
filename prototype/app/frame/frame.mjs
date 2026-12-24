@@ -87,10 +87,10 @@ export function mount({ ordinaryLinks = false, baseAddress = '' } = {}) {
     if (from !== lastAddress || locale !== lastLocale) {
       $('contentsList').innerHTML = contentsMarkup(locale,game => {
         if (game === 'koi') return ordinaryLinks ? $('homeKoi').getAttribute('href') : koiReleaseAddress('lake');
-        const folder = {lotus:'/morning-lotus/',tree:'/planting/'}[game];
+        const folder = {lotus:'/morning-lotus/',tree:'/planting/',cushion:'/cushion/'}[game];
         if (!folder) return null;
         if (ordinaryLinks) return location.protocol === 'file:' ? null : $('homeKoi').getAttribute('href').replace('/koi-release/', folder);
-        return game === 'lotus' ? lotusAddress(from) : plantingAddress(from);
+        return {lotus:lotusAddress,tree:plantingAddress,cushion:cushionAddress}[game](from);
       },baseAddress);
       lastAddress = from; lastLocale = locale;
     }

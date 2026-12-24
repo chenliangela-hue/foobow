@@ -10,7 +10,7 @@ const words = {
 
 // A visit that has a picture of its own carries it on its card. The koi keeps the drawn lake below.
 // If a picture cannot be used, the card shows the same landscape without a koi.
-const pictures = {"plant-maple":"../play/planting/assets/still-rest.webp","morning-lotus":"../play/morning-lotus/assets/still-shore.webp"};
+const pictures = {"sit-awhile":"../play/cushion/assets/still-rest.webp","plant-maple":"../play/planting/assets/still-rest.webp","morning-lotus":"../play/morning-lotus/assets/still-shore.webp"};
 const PLATE = {x:64,y:64,w:952,h:744};
 function plate(c, label, picture) {
   const {x,y,w,h} = PLATE, scale = Math.max(w/picture.naturalWidth,h/picture.naturalHeight), sw = w/scale, sh = h/scale;

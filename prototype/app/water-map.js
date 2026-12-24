@@ -18,9 +18,9 @@ function createWaterMap(onChange) {
       action:["Plant a maple","种一株青枫","Planter un érable","Planta un arce","ปลูกต้นเมเปิล","青もみじを植える"],
       intro:["A young maple is waiting at sunrise. Give it a place and some water, then imagine it years from now.","清晨的山顶，有一株小枫树在等你。为它选一处地方，浇一浇水，再想象许多年以后。","Un jeune érable vous attend au lever du soleil. Donnez-lui une place et un peu d’eau, puis imaginez-le bien des années plus tard.","Un arce joven te espera al amanecer. Dale un lugar y un poco de agua, e imagínalo muchos años después.","ต้นเมเปิลอ่อนรออยู่ยามเช้า เลือกที่ให้มัน รดน้ำ แล้วนึกถึงอีกหลายปีข้างหน้า","朝の山で、もみじが待っています。場所を選んで水をあげ、何年も先を思い描いてみましょう。"]},
     {id:"temple", lat:30.54775, lng:114.25371,
-      art:"../assets/lake/dawn.webp", name:["Guiyuan Temple","归元寺","Temple Guiyuan","Templo Guiyuan","วัดกุยหยวน","帰元寺"],
-      action:["Sit in silence","静坐片刻","Se recueillir","Meditar","นั่งสงบ","静かに座る"],
-      intro:["Preview a quiet seat for one, inspired by the temple.","体验预览 · 在寺院山水间独自静坐。","Aperçu d’une pause en solo au temple.","Vista previa de una pausa a solas en el templo.","ทดลองนั่งสมาธิคนเดียวในบรรยากาศวัด","寺院で静かに座る体験のプレビューです。"]}
+      art:"../assets/lake/cushion.webp", name:["Guiyuan Temple","归元寺","Temple Guiyuan","Templo Guiyuan","วัดกุยหยวน","帰元寺"],
+      action:["Sit awhile","静坐片刻","S’asseoir un moment","Siéntate un rato","นั่งนิ่งสักครู่","しばし坐る"],
+      intro:["A quiet morning hall, imagined for you alone. Choose a cushion, and the doors open a little with each slow breath.","一座想象中的清晨殿堂，只有你一人。选一张垫子坐下，每一次慢慢的呼吸，殿门都会多开一点。","Une salle imaginée, calme au matin, rien que pour vous. Choisissez un coussin : à chaque respiration lente, les portes s’ouvrent un peu.","Una sala imaginada, en la calma de la mañana, solo para ti. Elige un cojín y, con cada respiración lenta, las puertas se abren un poco.","วิหารในจินตนาการยามเช้า มีเพียงคุณคนเดียว เลือกเบาะนั่ง แล้วประตูจะเปิดออกทีละนิดทุกครั้งที่หายใจช้า ๆ","想像のお堂の静かな朝。ここにいるのは、あなただけ。座布団を選んで坐ると、ゆっくり息をするたびに扉が少しずつ開きます。"]}
   ];
   const region = document.getElementById("region");
   const link = document.getElementById("baiduPlace");

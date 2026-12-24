@@ -5,6 +5,7 @@ export const LANGUAGES = ['简体中文', 'English', 'Français', 'Español', '�
 // Names used in menus, sub-menus and the contents page. Keyed by the ids in site.mjs.
 const NAMES = {
   tree: ['种一株青枫', 'Plant a maple', 'Planter un érable', 'Planta un arce', 'ปลูกต้นเมเปิล', '青もみじを植える'],
+  cushion: ['静坐片刻', 'Sit awhile', 'S’asseoir un moment', 'Siéntate un rato', 'นั่งนิ่งสักครู่', 'しばし坐る'],
   lotus: ['观荷', 'Watch the lotus', 'Regarder le lotus', 'Mirar el loto', 'ชมดอกบัว', '蓮を眺める'],
   today: ['首页', 'Home', 'Accueil', 'Inicio', 'หน้าแรก', 'ホーム'],
   map: ['善行地图', 'Map', 'Carte', 'Mapa', 'แผนที่', '地図'],

@@ -2417,6 +2417,11 @@ function plantingAddress(from = "/app/?view=map&place=hill") {
   return address ? address.replace("/play/koi-release/", "/play/planting/") : null;
 }
 
+function cushionAddress(from = "/app/?view=map&place=temple") {
+  const address = koiReleaseAddress("lake", from);
+  return address ? address.replace("/play/koi-release/", "/play/cushion/") : null;
+}
+
 // The map as the visitor left it: the same place, layout and filter.
 function mapReturn(place) {
   const query = new URLSearchParams({ view: waterMap.mode === "village" ? "rituals" : "map", place });
@@ -2436,8 +2441,10 @@ function openMapActivity(opener = document.getElementById("spotActionBtn")) {
   const spot = data.spots[state.selectedSpot] || data.spots["east-lake"];
   if (waterMode && !waterMap.valid) return;
   const place = waterMode ? waterMap.selection.place : null;
-  const address = place?.id === "hill" ? plantingAddress(mapReturn("hill")) : koiReleaseAddress(place?.id);
+  const address = place?.id === "hill" ? plantingAddress(mapReturn("hill")) :
+    place?.id === "temple" ? cushionAddress(mapReturn("temple")) : koiReleaseAddress(place?.id);
   if (address) return location.assign(address);
+  // Opened from a file, the temple keeps its plain window.
   if (place?.id === "temple") return openStillness(opener);
   const id = waterMode ? place?.deed || "release-fish" : spot.deedId;
   openMatchingDeed(id, {

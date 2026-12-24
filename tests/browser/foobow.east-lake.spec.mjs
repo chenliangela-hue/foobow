@@ -360,3 +360,43 @@ test('a maple card waits for its own picture, and never shows a koi when the pic
     expect(without).not.toBe('200,82,50');
   });
 });
+
+test('the temple: choose a cushion, sit, keep it, find it again from the album, and return where it was opened', async ({page}) => {
+  await stillPictures(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await withStaticServer(async base => {
+    const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('foobow.visits.v1') || '[]'));
+    const press = async next => { await page.locator('#primary').click(); await phase(page, next); };
+    await page.goto(base+'/app/?view=map&place=temple&layout=list&lang=en');
+    await expect(page.locator('[data-visit=temple]')).toContainText('imagined');
+    await page.locator('[data-visit=temple] .press').click();
+    await expect(page).toHaveURL(/\/play\/cushion\/\?lang=en&from=/);
+    await expect(page.locator('#primary')).toHaveText('Step inside');
+    await press('choose');
+    await press('breathe');
+    await page.locator('#second').click();
+    await phase(page, 'rest');
+    await press('shore');
+    await expect(page.locator('#farewell')).toContainText('An imagined hall');
+    expect(await stored()).toEqual([]);
+    await page.locator('#keep').click();
+    await expect(page.locator('#keep')).toBeDisabled();
+    expect((await stored()).map(({date, ...row}) => row)).toEqual([{ place: 'temple', activity: 'sit-awhile', version: 1, seat: 1 }]);
+    await page.locator('#map').click();
+    await expect(page).toHaveURL(/view=map&place=temple&layout=list/);
+    await page.goto(base+'/app/?view=profile&lang=en');
+    await expect(page.locator('#visits h3')).toHaveText('Guiyuan Temple · Sit awhile');
+    await page.locator('#visits [data-revisit]').click();
+    await expect(page.locator('#welcome')).toContainText('The cushion you sat on is still here');
+    await press('choose');
+    await page.locator('#back').click();
+    await expect(page).toHaveURL(/view=profile/);
+    expect(await stored()).toHaveLength(1);
+    // Its card waits for its own picture.
+    await page.locator('#visits .keep-text').first().click();
+    await expect(page.locator('#saveCard')).toBeEnabled();
+    await page.keyboard.press('Escape');
+    await page.locator('#visits [data-forget]').click();
+    expect(await stored()).toEqual([]);
+  });
+});

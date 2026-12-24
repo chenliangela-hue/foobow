@@ -207,16 +207,17 @@ test('overseas countries use visitor-language names while journey and source con
   }
 });
 
-test('map actions keep the koi and planting builders and the quiet seat with the correct opener',()=>{
+test('map actions keep the koi, planting and cushion builders, and the plain seat with the correct opener in a file',()=>{
   const f=fixture(), calls=[], opener={};
   Object.assign(f.context,{waterMode:true,waterMap:f.map,data:{spots:{'east-lake':{deedId:'release-fish'}}},
-    koiReleaseAddress:id=>id==='lake'?'/play/koi-release/':null,mapReturn:id=>id,plantingAddress:from=>from==='hill'?'/play/planting/':null,location:{assign:address=>calls.push(address)},
+    koiReleaseAddress:id=>id==='lake'?'/play/koi-release/':null,mapReturn:id=>id,plantingAddress:from=>from==='hill'?'/play/planting/':null,cushionAddress:from=>from==='temple'?'/play/cushion/':null,location:{assign:address=>calls.push(address)},
     openMatchingDeed:id=>calls.push(id),openStillness:button=>calls.push(button)});
   f.context.state.selectedSpot='east-lake';
   vm.runInContext(app.match(/^function openMapActivity\([^]*?^}/m)[0],f.context);
   for(const id of ['lake','hill','temple']){f.map.choosePlace(f.map.findPlace(id));f.context.openMapActivity(opener);}
-  assert.deepEqual(calls,['/play/koi-release/','/play/planting/',opener]);
-  // Opened as a file, the hill keeps its old scene.
+  assert.deepEqual(calls,['/play/koi-release/','/play/planting/','/play/cushion/']);
+  // Opened as a file, the temple keeps its plain window and the hill its old scene.
+  f.context.cushionAddress=()=>null;f.context.openMapActivity(opener);assert.equal(calls.at(-1),opener);
   f.context.plantingAddress=()=>null;f.map.choosePlace(f.map.findPlace('hill'));f.context.openMapActivity(opener);
   assert.equal(calls.at(-1),'plant-tree');
 });
