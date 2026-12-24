@@ -9,7 +9,8 @@ export const GAMES = {
   cushion: { folder: '../cushion/', place: 'temple' },
   muyu: { folder: '../woodfish/', place: 'quiet' },
   incense: { folder: '../incense/', place: 'quiet' },
-  breath: { folder: '../breath/', place: 'quiet' }
+  breath: { folder: '../breath/', place: 'quiet' },
+  pebbles: { folder: '../pebbles/', place: 'quiet' }
 };
 
 const waiting = (id, more = {}) => ({ id, kind: 'slot', status: 'waiting', ...more });
@@ -44,7 +45,7 @@ export const SITE = [
     { id: 'muyu', group: 'quiet', kind: 'game', game: 'muyu', status: 'ready' },
     { id: 'incense', group: 'quiet', kind: 'game', game: 'incense', status: 'ready' },
     { id: 'breath', group: 'quiet', kind: 'game', game: 'breath', status: 'ready' },
-    waiting('pebbles', { group: 'quiet', art: 'creek', thing: 'pebbles' }),
+    { id: 'pebbles', group: 'quiet', kind: 'game', game: 'pebbles', status: 'ready' },
     waiting('wheel', { group: 'quiet', art: 'blue-hour', thing: 'wheel' }),
     waiting('lantern', { group: 'quiet', art: 'blue-hour', thing: 'lamp' })
   ] },

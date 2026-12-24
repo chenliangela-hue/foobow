@@ -171,6 +171,21 @@ function createWishes() {
         intro:"想像の入り江、日暮れどき。息を吸うと海が引き、吐くと青く光って戻ってきます。潮が満ちると、小舟が浮かびます。"},
       th:{title:"หายใจ",go:"ไปที่อ่าว",note:"ไม่มีจังหวะที่ถูกหรือผิด หายใจตามสบาย",
         intro:"อ่าวในจินตนาการยามค่ำ หายใจเข้า ทะเลถอยออกไป หายใจออก ทะเลกลับมาพร้อมแสงสีฟ้า จนเรือลำน้อยลอยขึ้น"}
+    },
+    pebbles: {
+      picture:"../play/pebbles/assets/still-gather.webp", address:() => pebblesAddress(),
+      "zh-Hans":{title:"溪石",go:"去溪边",note:"放在石上，或放进水里，都很好。",
+        intro:"一条想象中的秋日小溪。把石头一块一块叠起来，或放进水里，让水绕着它走。天黑以后，最后一块石头会自己来。"},
+      en:{title:"Stream pebbles",go:"Go to the stream",note:"On the rock or in the water: both are right.",
+        intro:"An imagined stream in autumn. Set the stones on a rock, or lay them in the water. When night falls, the last stone comes by itself."},
+      fr:{title:"Galets du ruisseau",go:"Aller au ruisseau",note:"Sur le rocher ou dans l’eau, tout est bien.",
+        intro:"Un ruisseau imaginé, en automne. Posez les pierres sur un rocher ou dans l’eau. À la nuit, la dernière pierre vient toute seule."},
+      es:{title:"Piedras del arroyo",go:"Ir al arroyo",note:"Sobre la roca o en el agua: todo está bien.",
+        intro:"Un arroyo imaginado, en otoño. Pon las piedras sobre una roca o en el agua. Al caer la noche, la última piedra viene sola."},
+      ja:{title:"小川の石",go:"小川へ行く",note:"岩の上でも、水の中でも、どちらでも大丈夫。",
+        intro:"想像の小川、秋の夕方。石を岩の上に重ねたり、水の中へ置いたり。夜になると、最後の石がひとりでにやって来ます。"},
+      th:{title:"หินในลำธาร",go:"ไปที่ลำธาร",note:"จะวางบนหินหรือในน้ำก็ดีทั้งนั้น",
+        intro:"ลำธารในจินตนาการยามฤดูใบไม้ร่วง วางหินซ้อนบนหินใหญ่ หรือวางลงในน้ำ เมื่อค่ำลง หินก้อนสุดท้ายจะมาเอง"}
     }
   };
   // Lots 3, 8 and 9 take turns, so drawing again always brings a different one.

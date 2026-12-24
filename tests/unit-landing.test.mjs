@@ -149,6 +149,7 @@ test('ordinary-link frame mounts without visitor and keeps five shared names and
       assert.ok(ids.contentsList.innerHTML.includes(`/play/woodfish/?lang=${locale}&amp;from=%2F`));
       assert.ok(ids.contentsList.innerHTML.includes(`/play/incense/?lang=${locale}&amp;from=%2F`));
       assert.ok(ids.contentsList.innerHTML.includes(`/play/breath/?lang=${locale}&amp;from=%2F`));
+      assert.ok(ids.contentsList.innerHTML.includes(`/play/pebbles/?lang=${locale}&amp;from=%2F`));
     }
     let prevented = false;
     listeners.get('click')({target:{closest:()=>node()},preventDefault(){prevented=true;}});
@@ -162,6 +163,7 @@ test('ordinary-link frame mounts without visitor and keeps five shared names and
     assert.ok(!ids.contentsList.innerHTML.includes('/play/woodfish/'));
     assert.ok(!ids.contentsList.innerHTML.includes('/play/incense/'));
     assert.ok(!ids.contentsList.innerHTML.includes('/play/breath/'));
+    assert.ok(!ids.contentsList.innerHTML.includes('/play/pebbles/'));
   } finally {
     globals.forEach((key,index) => previous[index] ? Object.defineProperty(globalThis,key,previous[index]) : delete globalThis[key]);
   }

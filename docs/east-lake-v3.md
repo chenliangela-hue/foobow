@@ -74,6 +74,19 @@ Approved on 24 December 2026. The third of the quiet moments under Wishes. A vis
 - All sound is made in the browser. No recording is used.
 - Not measured yet: phones. On integrated graphics it draws 18 to 23 frames a second at the lowest level; tuning for slow devices comes later by the owner's decision.
 
+## The autumn stream: stream pebbles
+
+Approved on 24 December 2026. The fourth of the quiet moments under Wishes. A visitor comes to an imagined stream in late autumn, where five river stones lie in the shallows: slate, red jasper, granite, honey agate and white quartz. A stone may be set on the big rock or laid in the water, by dragging it, tapping it or pressing a button. Both are right, and in any order. On the rock a stone rocks a little and finds its own balance. In the water the stream really parts round it. With every stone the evening goes on a little. When all five have their place, one last stone is missing: night falls, and the moon comes to rest on the others. Every step works with a pointer, a finger, the keyboard or a screen reader, without motion, and in still pictures.
+
+- Code: `prototype/play/pebbles/`. It borrows `forge`, `glsl`, `quality`, `copy` and `card` from `koi-release` and the maple leaf from `planting`, and adds no dependency. `src/visit.mjs` holds the rules, `src/shapes.mjs` the stones and where they balance, `src/act.mjs` the movement, `src/engine/` the picture, `src/sound.mjs` the sounds.
+- The stream is worked out on the graphics chip as shallow water, after Chentanez and Müller, "Real-Time Simulation of Large Bodies of Water with Small Scale Details" (SCA 2010), and its ripples travel with the current after Vlachos, "Water Flow in Portal 2" (SIGGRAPH 2010). No code was copied.
+- Ways in: Wishes, then Stream pebbles under Quiet moments (`/app/?view=wishes&page=pebbles`), the contents list and the album. `pebblesAddress()` in `app/app.js` builds every address.
+- Nothing falls down, nothing is counted on screen and there is no wrong place for a stone. The stream is called imagined, the stones go back to it before dawn, and nobody is invited to move stones in a real one.
+- Kept only when asked: `{ place: "quiet", activity: "pebbles", version: 1, date }` in `foobow.visits.v1`. What was built is never written down, and the album refuses a row that says so. One row a day.
+- The older gratitude pebbles stay in the unlinked `#screen-blessings`. They have not been removed.
+- All sound is made in the browser. No recording is used.
+- Not measured yet: phones. On integrated graphics it draws 9 to 10 frames a second at the lowest level, which is not smooth; tuning for slow devices comes later by the owner's decision.
+
 ## Asset and provider decisions
 
 Keep scene identity independent of presentation. Version a collection together with its seasonal day and night artwork, thumbnails, audio arrangements, habitat-compatible species, reduced-motion variant and fallback. Require origin, credit, rights, derivative/export permission, locale coverage, sizes and a named review before public use. Changing a collection must preserve the place, progress, sound choice and saved records. An older record always has a text equivalent. Roll back by restoring the previous reviewed collection and code together. Do not rewrite the local album.

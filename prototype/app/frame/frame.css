@@ -16,6 +16,9 @@
 /* And with the blue bay. */
 @font-face { font-family:"Frame Han"; src:url(fonts/bay-han.woff2) format("woff2"); font-display:swap; unicode-range:U+5149,U+5E26,U+5FEB,U+6D77,U+6DA8,U+6E7E,U+6F6E,U+8239,U+8272,U+84DD,U+9000,U+9ED1; }
 @font-face { font-family:"Frame Kana"; src:url(fonts/bay-kana.woff2) format("woff2"); font-display:swap; unicode-range:U+5149,U+5410,U+66AE,U+697D,U+6D77,U+6E80,U+6F6E,U+901F; }
+/* And with the autumn stream. */
+@font-face { font-family:"Frame Han"; src:url(fonts/creek-han.woff2) format("woff2"); font-display:swap; unicode-range:U+53E0,U+6DA7,U+79CB; }
+@font-face { font-family:"Frame Kana"; src:url(fonts/creek-kana.woff2) format("woff2"); font-display:swap; unicode-range:U+306D,U+4E08,U+592B,U+5CA9,U+5F8C,U+6E13,U+79CB,U+91CD; }
 @font-face { font-family:"Frame Thai"; src:url(fonts/thai.woff2) format("woff2"); font-display:swap; unicode-range:U+0E00-0E7F; }
 @font-face { font-family:"Frame Roman"; src:url(fonts/roman.woff2) format("woff2"); font-display:swap; }
 :root { --frame-font:"Frame Roman","Frame Thai","Frame Han","Songti SC",STSong,serif; --frame-top:78px; --frame-strip:58px; --frame-dock:0px; }
