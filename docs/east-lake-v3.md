@@ -49,6 +49,19 @@ Approved on 24 December 2026. The first of the quiet moments under Wishes. A vis
 - All sound is made in the browser. No recording is used.
 - Not measured yet: phones. On integrated graphics it draws 11 to 16 frames a second at the lowest level; tuning for slow devices comes later by the owner's decision.
 
+## The night study: incense
+
+Approved on 24 December 2026. The second of the quiet moments under Wishes. A visitor sits in an imagined study late at night, chooses sandalwood, agarwood or plum, and lights it at the candle. Smoke rises from a bronze censer shaped like a mountain and runs down into its dish. A moving hand bends it; a soft breath makes the ember glow. When the hand rests, the smoke grows straight and clouds gather around the little mountain. The visitor may then go into it, and finds the same mountain at full size above a sea of clouds at dawn. Each incense has its own morning. Every step works with a pointer, a finger or the keyboard, without motion, and in still pictures.
+
+- Code: `prototype/play/incense/`. It borrows from `koi-release`, `planting` and `cushion` as the wooden fish does, and adds no dependency. `src/visit.mjs` holds the rules, `src/act.mjs` the movement, `src/engine/` the picture, `src/sound.mjs` the sounds.
+- The smoke is drawn as thin moving sheets, after the idea of von Funck and others, "Smoke Surfaces" (IEEE TVCG 14(6), 2008). The string notes follow Karplus and Strong (Computer Music Journal 7(2), 1983). No code was copied. The censer, stem and mountain were shaped by our own code.
+- Ways in: Wishes, then Incense under Quiet moments (`/app/?view=wishes&page=incense`), the contents list and the album. `incenseAddress()` in `app/app.js` builds every address.
+- Kept only when asked: `{ place: "quiet", activity: "incense", version: 1, date, incense }` in `foobow.visits.v1`, with an incense from 0 to 2. One row a day.
+- Nothing is counted. Stirring the smoke only makes the clouds wait; it never takes any away. No merit is claimed.
+- The older incense card stays in the unlinked `#screen-blessings`. It has not been removed.
+- All sound is made in the browser. No recording is used.
+- Not measured yet: phones. On integrated graphics it draws 17 to 19 frames a second at the lowest level, and the morning nearly stands still for its first seconds before it reaches about 27; tuning for slow devices comes later by the owner's decision.
+
 ## Asset and provider decisions
 
 Keep scene identity independent of presentation. Version a collection together with its seasonal day and night artwork, thumbnails, audio arrangements, habitat-compatible species, reduced-motion variant and fallback. Require origin, credit, rights, derivative/export permission, locale coverage, sizes and a named review before public use. Changing a collection must preserve the place, progress, sound choice and saved records. An older record always has a text equivalent. Roll back by restoring the previous reviewed collection and code together. Do not rewrite the local album.

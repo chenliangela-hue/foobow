@@ -9,7 +9,7 @@ export const phase = (page, value) => expect(page.locator('html')).toHaveAttribu
 // For tests of the flow, not the picture: without WebGL the game shows its still
 // pictures at once, so the result does not depend on the machine's graphics.
 export const stillPictures = page => page.addInitScript(() => {
-  if (!/^\/play\/(koi-release|planting|cushion|woodfish)\//.test(location.pathname)) return;
+  if (!/^\/play\/(koi-release|planting|cushion|woodfish|incense)\//.test(location.pathname)) return;
   const get = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function (kind, ...rest) { return /webgl/.test(kind) ? null : get.call(this, kind, ...rest); };
 });

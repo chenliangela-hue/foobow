@@ -141,6 +141,21 @@ function createWishes() {
         intro:"想像の茶室。窓の外は雨。木魚をそっと打って、遠ざかる音に耳を澄ませていると、雨は少しずつ静かになっていきます。"},
       th:{title:"ปลาไม้",go:"เข้าไปในห้อง",note:"ไม่มีการนับ หยุดเมื่อไรก็ได้",
         intro:"ห้องน้ำชาในจินตนาการ นอกหน้าต่างมีฝนตก เคาะปลาไม้เบา ๆ ฟังเสียงค่อย ๆ ไกลออกไป แล้วฝนจะค่อย ๆ ซาลง"}
+    },
+    incense: {
+      picture:"../play/incense/assets/still-gather.webp", address:() => incenseAddress(),
+      "zh-Hans":{title:"一炷香",go:"走进书斋",note:"没有时限，想坐多久就坐多久。",
+        intro:"一间想象中的书斋，夜深了，烛还亮着。挑一味香，点燃它，看烟慢慢变直，云在小山脚下聚拢来。"},
+      en:{title:"Incense",go:"Step into the study",note:"There is no hurry. Stay as long as you like.",
+        intro:"An imagined study at night. Light some incense and rest your hand. The smoke grows straight, and clouds gather below a small mountain."},
+      fr:{title:"Encens",go:"Entrer dans le cabinet",note:"Rien ne presse. Restez aussi longtemps que vous voulez.",
+        intro:"Un cabinet imaginé, tard le soir. Allumez un encens, posez la main. La fumée se redresse, des nuages entourent une petite montagne."},
+      es:{title:"Incienso",go:"Entrar en el estudio",note:"No hay prisa. Quédate cuanto quieras.",
+        intro:"Un estudio imaginado, de noche. Enciende un incienso y descansa la mano. El humo se endereza y las nubes rodean un pequeño monte."},
+      ja:{title:"お香",go:"書斎に入る",note:"時間の決まりはありません。好きなだけどうぞ。",
+        intro:"想像の書斎、夜更け。香を選んで焚き、手をとめると、煙はまっすぐになり、小さな山に雲が集まってきます。"},
+      th:{title:"ธูปหนึ่งดอก",go:"เข้าไปในห้องหนังสือ",note:"ไม่มีกำหนดเวลา นั่งนานเท่าที่ใจต้องการ",
+        intro:"ห้องหนังสือในจินตนาการยามดึก เลือกกลิ่นหอมแล้วจุด เมื่อมือหยุดนิ่ง ควันจะตรงขึ้น และเมฆจะมารวมกันที่เชิงเขาลูกน้อย"}
     }
   };
   // Lots 3, 8 and 9 take turns, so drawing again always brings a different one.

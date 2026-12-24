@@ -10,6 +10,9 @@
 /* And with the rain room. */
 @font-face { font-family:"Frame Han"; src:url(fonts/rain-han.woff2) format("woff2"); font-display:swap; unicode-range:U+505C,U+5BA4,U+5C31,U+623F,U+6570,U+6572,U+8336,U+8BA1; }
 @font-face { font-family:"Frame Kana"; src:url(fonts/rain-kana.woff2) format("woff2"); font-display:swap; unicode-range:U+3056,U+5165,U+5BA4,U+6253,U+6570,U+6F84,U+8033,U+8336,U+9060; }
+/* And with the night study. */
+@font-face { font-family:"Frame Han"; src:url(fonts/night-han.woff2) format("woff2"); font-display:swap; unicode-range:U+4E66,U+4E91,U+53D8,U+5473,U+62E2,U+6311,U+658B,U+6DF1,U+70DB,U+70DF,U+71C3,U+76F4,U+805A,U+9650; }
+@font-face { font-family:"Frame Kana"; src:url(fonts/night-kana.woff2) format("woff2"); font-display:swap; unicode-range:U+658E,U+66F4,U+6C7A,U+711A,U+7159,U+96F2; }
 @font-face { font-family:"Frame Thai"; src:url(fonts/thai.woff2) format("woff2"); font-display:swap; unicode-range:U+0E00-0E7F; }
 @font-face { font-family:"Frame Roman"; src:url(fonts/roman.woff2) format("woff2"); font-display:swap; }
 :root { --frame-font:"Frame Roman","Frame Thai","Frame Han","Songti SC",STSong,serif; --frame-top:78px; --frame-strip:58px; --frame-dock:0px; }

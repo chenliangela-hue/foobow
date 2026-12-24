@@ -1,0 +1,33 @@
+/* The koi visit's interface, with the few letters it lacks. Words are cream on the dark of the room. */
+@font-face { font-family: "Room Han"; src: url(../assets/fonts/han.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Room Kana"; src: url(../assets/fonts/kana.woff2) format("woff2"); font-display: swap; }
+:root { --serif: "Lake Roman", "Lake Thai", "Lake Han", "Room Han", "Songti SC", "Noto Serif SC", STSong, serif; }
+:lang(ja) { --serif: "Lake Roman", "Lake Kana", "Room Kana", "Hiragino Mincho ProN", "Yu Mincho", serif; }
+html, body { background: #0d0806; } #still { object-position: 50% 60%; } #still[src*="arrive"] { object-position: 66% 60%; } #still[src*="shore"] { object-position: 78% 60%; } #line { text-wrap: balance; }
+[data-phase] #veil { background: radial-gradient(62% 32% at 50% 105%, rgba(22, 13, 7, .74), transparent 76%), linear-gradient(180deg, rgba(34, 20, 14, .46), transparent 18%); }
+:is([data-phase=choose], [data-phase=kindle], [data-phase=play], [data-phase=rest]) #veil { background: linear-gradient(0deg, rgba(22, 10, 5, .80), rgba(22, 10, 5, .50) 15%, transparent 34%), linear-gradient(180deg, rgba(46, 20, 8, .44), transparent 14%); }
+[data-phase=arrive] #veil, [data-phase=approach] #veil { background: radial-gradient(60% 30% at 50% 108%, rgba(22, 13, 7, .62), transparent 75%), linear-gradient(90deg, rgba(20, 11, 8, .62), rgba(20, 11, 8, .30) 30%, transparent 54%), linear-gradient(180deg, rgba(34, 20, 14, .36), transparent 18%); }
+[data-phase=shore] #veil { background: linear-gradient(90deg, rgba(38, 22, 30, .66), rgba(38, 22, 30, .42) 26%, transparent 50%), linear-gradient(180deg, rgba(34, 20, 14, .30), transparent 18%); }
+[data-phase=arrive] .bar, [data-phase=approach] .bar { color: var(--cream); text-shadow: 0 1px 14px rgba(0, 0, 0, .45); }
+#welcome { color: #fff3dd; text-shadow: 0 2px 26px rgba(20, 8, 2, .55); } #welcome p { color: #fbe6c3; text-shadow: 0 1px 14px rgba(20, 8, 2, .7); }
+#farewell p + p { max-width: 24em; text-wrap: pretty; }
+@media (max-width: 1100px) { .where { bottom: auto; top: calc(var(--edge) + 58px); } }
+@media (max-width: 640px) {
+  :is(:lang(zh), :lang(ja)) #welcome { top: 92px; transform: none; }
+  [data-phase=arrive] #veil, [data-phase=approach] #veil { background: radial-gradient(90% 26% at 50% 106%, rgba(22, 13, 7, .66), transparent 75%), linear-gradient(180deg, rgba(20, 11, 8, .60), rgba(20, 11, 8, .34) 34%, transparent 58%); }
+  [data-phase=shore] #veil { background: linear-gradient(0deg, rgba(38, 22, 30, .86), rgba(38, 22, 30, .66) 38%, transparent 60%), linear-gradient(180deg, rgba(34, 20, 14, .40), transparent 16%); }
+}
+@media (max-width: 380px) { .quiet { font-size: 15px; gap: 8px; white-space: nowrap; padding-right: 0; letter-spacing: .02em; } .tools { gap: 0; } .lang select { padding: 10px 2px; font-size: 13px; letter-spacing: 0; } .icon { width: 40px; } :is(:lang(zh), :lang(ja)) #welcome h1 { font-size: 38px; letter-spacing: .12em; } :lang(ja) #welcome h1 { font-size: 34px; letter-spacing: .08em; } .pill { padding: 0 22px; font-size: 17px; letter-spacing: .06em; } }
+/* a phone lying on its side, or a low window */
+@media (max-height: 560px) {
+  :is(:lang(zh), :lang(ja)) #welcome h1 { font-size: clamp(26px, 8.4vh, 44px); letter-spacing: .12em; } #welcome { top: 54%; } :lang(ja) #welcome h1 { font-size: clamp(22px, 7vh, 38px); letter-spacing: .08em; }
+  #farewell { top: 70px; bottom: auto; transform: none; max-width: 60vw; } #farewell h2 { font-size: 28px; } #farewell .meta, #farewell p { font-size: 14px; line-height: 1.4; margin-top: 2px; } #farewell .meta + p { margin-top: 2px; }
+  #farewell .stack { flex-flow: row wrap; align-items: center; gap: 0 20px; margin: 8px 0 0; } #farewell .stack .pill { flex: 0 0 auto; min-height: 46px; margin: 0 100% 0 0; } @keyframes arrive { from { opacity: 0; transform: translateY(14px); } }
+}
+@media (min-width: 641px) and (max-width: 1100px) and (min-height: 561px) { :is(:lang(zh), :lang(ja)) #welcome { top: 53%; } :is(:lang(zh), :lang(ja)) #welcome p { font-size: 15px; letter-spacing: .18em; } }
+
+/* three characters and a longer line stand one above the other here */
+@media (max-width: 380px) { :is(:lang(zh), :lang(ja)) #welcome { top: 78px; } :is(:lang(zh), :lang(ja)) #welcome h1 { font-size: 32px; letter-spacing: .10em; } :is(:lang(zh), :lang(ja)) #welcome p { font-size: 13px; letter-spacing: .06em; } }
+/* bright smoke fills the picture here: only the words get a little shade */
+[data-phase=rise] #veil { background: radial-gradient(34% 15% at 50% 87%, rgba(58, 28, 14, .62), rgba(58, 28, 14, .30) 55%, transparent), radial-gradient(22% 12% at 6% 95%, rgba(58, 28, 14, .55), transparent), linear-gradient(180deg, rgba(58, 28, 14, .42), transparent 13%); }
+@media (max-width: 640px) { [data-phase=rise] #veil { background: radial-gradient(76% 13% at 50% 88%, rgba(58, 28, 14, .66), rgba(58, 28, 14, .32) 55%, transparent), linear-gradient(180deg, rgba(58, 28, 14, .50), transparent 19%); } }

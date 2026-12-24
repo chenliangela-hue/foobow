@@ -2427,6 +2427,11 @@ function woodfishAddress(from = "/app/?view=wishes&page=muyu") {
   return address ? address.replace("/play/koi-release/", "/play/woodfish/") : null;
 }
 
+function incenseAddress(from = "/app/?view=wishes&page=incense") {
+  const address = koiReleaseAddress("lake", from);
+  return address ? address.replace("/play/koi-release/", "/play/incense/") : null;
+}
+
 // The map as the visitor left it: the same place, layout and filter.
 function mapReturn(place) {
   const query = new URLSearchParams({ view: waterMap.mode === "village" ? "rituals" : "map", place });
