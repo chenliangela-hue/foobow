@@ -37,6 +37,18 @@ Approved on 24 December 2026 ([#137](https://github.com/chenliangela-hue/foobow/
 - It is always labelled an imagined hall. It is not a picture of the real rooms at Guiyuan Temple. The visitor is alone there, and no other visitor is ever shown or suggested.
 - Not measured yet: phones. On integrated graphics it draws 15 to 21 frames a second at the lowest level; tuning for slow devices comes later by the owner's decision.
 
+## The rain room: wooden fish
+
+Approved on 24 December 2026. The first of the quiet moments under Wishes. A visitor sits at a table in an imagined tea room at dusk, chooses one of three wooden fish and knocks. The sound travels out through the round window, the rain hangs gold in the air, and in the quiet after each knock it grows lighter until the moon comes out. They may also simply listen until the rain stops by itself. Every step works with a pointer, a finger or the keyboard, without motion, and in still pictures.
+
+- Code: `prototype/play/woodfish/`. It borrows three.js, the shader noise, the quality levels, the card and the interface styles from `prototype/play/koi-release/`, the tree from `prototype/play/planting/` and shapes from `prototype/play/cushion/`. It adds no dependency. `src/visit.mjs` holds the rules, `src/act.mjs` the movement, `src/engine/` the picture, `src/sound.mjs` the three voices.
+- Ways in: Wishes, then Wooden fish under Quiet moments (`/app/?view=wishes&page=muyu`), the contents list and the album. `woodfishAddress()` in `app/app.js` builds every address. The words and picture of its page are in `visits` in `app/wishes.js`; the next quiet moments go there too.
+- Kept only when asked: `{ place: "quiet", activity: "wooden-fish", version: 1, date, fish }` in `foobow.visits.v1`, with a fish from 0 to 2. One row a day.
+- Nothing is counted and there is no rhythm to keep. Knocking faster does not calm the rain sooner. No merit is claimed.
+- The older tap counter stays in the unlinked `#screen-blessings`. It has not been removed.
+- All sound is made in the browser. No recording is used.
+- Not measured yet: phones. On integrated graphics it draws 11 to 16 frames a second at the lowest level; tuning for slow devices comes later by the owner's decision.
+
 ## Asset and provider decisions
 
 Keep scene identity independent of presentation. Version a collection together with its seasonal day and night artwork, thumbnails, audio arrangements, habitat-compatible species, reduced-motion variant and fallback. Require origin, credit, rights, derivative/export permission, locale coverage, sizes and a named review before public use. Changing a collection must preserve the place, progress, sound choice and saved records. An older record always has a text equivalent. Roll back by restoring the previous reviewed collection and code together. Do not rewrite the local album.

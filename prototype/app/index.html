@@ -619,7 +619,7 @@
         </section>
 
         <section class="screen" id="screen-wishes" aria-labelledby="wishes-title">
-<!-- Replaces the inside of #screen-wishes. data-scene is "lamp" or "slip"; the class "lit" is on while an answer shows. -->
+<!-- Replaces the inside of #screen-wishes. data-scene is "lamp", "slip" or, for the way into a visit, "visit"; the class "lit" is on while an answer shows. -->
 <div class="wish-room" data-scene="lamp">
   <div class="wish-write">
     <h2 id="wishes-title" tabindex="-1"></h2>
@@ -628,6 +628,7 @@
     <textarea id="privateWish" rows="4" maxlength="400" autocomplete="off" spellcheck="false" aria-describedby="wishPrivacy"></textarea>
     <p id="wishPrivacy" class="small"></p>
     <div class="wish-acts">
+      <a id="wishVisit" class="wish-press" hidden></a>
       <button id="reflect" class="wish-press" type="button"></button>
       <button id="clearWish" class="wish-text" type="button" hidden></button>
     </div>
@@ -637,6 +638,7 @@
   <figure class="wish-picture" aria-hidden="true">
     <img src="../assets/lake/rain-room.webp" alt="" decoding="async">
     <div class="wish-glow"></div>
+    <img class="wish-scene" alt="" decoding="async"><!-- the picture of a visit, fetched when its page is opened -->
     <img class="wish-lamp" src="../assets/lake/flame.webp" alt="" decoding="async">
     <div class="wish-slip"><p></p></div><!-- the same words as #wishReply -->
   </figure>

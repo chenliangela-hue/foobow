@@ -214,6 +214,7 @@ test.skip("loving-kindness lantern journey visual baseline", async ({ page }) =>
 const approvedPages = [
   ["painted-map", "?view=map&place=lake"],
   ["wishes", "?view=wishes"],
+  ["wooden-fish", "?view=wishes&page=muyu"],
   ["story-shelf", "?view=community"],
   ["story-page", "?view=community&page=stories&item=bowls"],
   ["my-visits", "?view=profile&page=album"],
@@ -238,7 +239,7 @@ for (const [name, address] of approvedPages) {
 }
 
 // Moving water differs from one graphics chip to the next, so the games are compared in their still pictures.
-for (const game of ["koi-release", "morning-lotus", "planting", "cushion"]) {
+for (const game of ["koi-release", "morning-lotus", "planting", "cushion", "woodfish"]) {
   test(`${game} still picture visual baseline`, async ({ page, appBase }) => {
     await page.addInitScript(() => {
       const native = HTMLCanvasElement.prototype.getContext;

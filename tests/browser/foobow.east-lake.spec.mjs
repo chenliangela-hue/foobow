@@ -400,3 +400,56 @@ test('the temple: choose a cushion, sit, keep it, find it again from the album, 
     expect(await stored()).toEqual([]);
   });
 });
+
+test('the wooden fish: open it from Wishes, knock, keep it, find it again from the album, and return where it was opened', async ({page}) => {
+  await stillPictures(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await withStaticServer(async base => {
+    const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('foobow.visits.v1') || '[]'));
+    const press = async next => { await page.locator('#primary').click(); await phase(page, next); };
+    await page.goto(base+'/app/?view=wishes&lang=en');
+    await page.locator('#privateWish').fill('test-only words');
+    await page.locator('#sub').getByRole('link', { name: 'Wooden fish' }).click();
+    await expect(page).toHaveURL(/view=wishes&page=muyu/);
+    await expect(page).toHaveTitle('Wooden fish · Foobow');
+    await expect(page.locator('#wishIntro')).toContainText('imagined');
+    await expect(page.locator('#privateWish')).toBeHidden();
+    // The way in is in sight without scrolling, above the bar of a phone.
+    const door = page.locator('#wishVisit'), seen = await door.evaluate(e => { const r = e.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.bottom - 3) === e; });
+    expect(seen).toBe(true);
+    await door.click();
+    await expect(page).toHaveURL(/\/play\/woodfish\/\?lang=en&from=/);
+    await expect(page.locator('#primary')).toHaveText('Come to the table');
+    await press('choose');
+    await press('play');
+    await page.locator('#primary').click();
+    await page.locator('#second').click();
+    await phase(page, 'rest');
+    await press('shore');
+    await expect(page.locator('#farewell')).toContainText('An imagined room');
+    expect(await stored()).toEqual([]);
+    await page.locator('#keep').click();
+    await expect(page.locator('#keep')).toBeDisabled();
+    expect((await stored()).map(({date, ...row}) => row)).toEqual([{ place: 'quiet', activity: 'wooden-fish', version: 1, fish: 1 }]);
+    await page.locator('#map').click();
+    await expect(page).toHaveURL(/view=wishes&page=muyu/);
+    await expect(page.locator('#wishes-title')).toHaveText('Wooden fish');
+    await page.locator('#sub').getByRole('link', { name: 'A blessing' }).click();
+    await expect(page.locator('#privateWish')).toHaveValue('');
+    await expect(page.locator('#wishVisit')).toBeHidden();
+    await page.goto(base+'/app/?view=profile&lang=en');
+    await expect(page.locator('#visits h3')).toHaveText('The rain room · Wooden fish');
+    await page.locator('#visits [data-revisit]').click();
+    await expect(page.locator('#welcome')).toContainText('The wooden fish you played is still here');
+    await press('choose');
+    await page.locator('#back').click();
+    await expect(page).toHaveURL(/view=profile/);
+    expect(await stored()).toHaveLength(1);
+    // Its card waits for its own picture.
+    await page.locator('#visits .keep-text').first().click();
+    await expect(page.locator('#saveCard')).toBeEnabled();
+    await page.keyboard.press('Escape');
+    await page.locator('#visits [data-forget]').click();
+    expect(await stored()).toEqual([]);
+  });
+});

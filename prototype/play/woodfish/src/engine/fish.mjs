@@ -1,0 +1,61 @@
+// Three wooden fish from one carving (tools/fish.glsl.mjs → assets/fish.bin), each cut from its own wood, and the cushions they lie on.
+import * as T from '../../../koi-release/vendor/three.js';
+import { thing, attribute, instanced } from './light.mjs'; import { FISH, TABLE } from '../place.mjs'; import { RELIEF } from './relief.mjs';
+const { sin, cos, PI, abs, max, min } = Math;
+export async function unpack(stream) { // the reverse of tools/bake-fish.mjs
+  const b = new Uint8Array(await new Response(stream.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), d = new DataView(b.buffer), n = d.getUint32(0, true), m = d.getUint32(4, true) * 3, box = Array.from({ length: 6 }, (_, i) => d.getFloat32(8 + i * 4, true)); let o = 32;
+  const wide = () => { const a = new Uint16Array(n); let v = 0; for (let i = 0; i < n; i++) { v = v + b[o + i] + (b[o + n + i] << 8) & 65535; a[i] = v; } o += 2 * n; return a; }, P = [wide(), wide(), wide()], N = [wide(), wide()], pos = new Float32Array(n * 3), nor = new Int16Array(n * 4), mark = new Uint8Array(n * 4);
+  for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) pos[i * 3 + k] = box[k] + P[k][i] / 65535 * box[3 + k]; let x = N[0][i] / 65520 * 2 - 1, z = N[1][i] / 65520 * 2 - 1, y = 1 - abs(x) - abs(z); if (y < 0) { const a = (1 - abs(z)) * (x < 0 ? -1 : 1); z = (1 - abs(x)) * (z < 0 ? -1 : 1); x = a; } const l = Math.hypot(x, y, z) || 1; nor[i * 4] = x / l * 32767; nor[i * 4 + 1] = y / l * 32767; nor[i * 4 + 2] = z / l * 32767; mark[i * 4] = b[o + i]; mark[i * 4 + 1] = b[o + n + i]; mark[i * 4 + 2] = b[o + 2 * n + i]; mark[i * 4 + 3] = b[o + 2 * n + i] === 1 ? 255 : 0; } o += 3 * n;
+  const idx = new Uint32Array(m); let first = 0; for (let i = 0; i < m; i++) { const z = b[o + i] | b[o + m + i] << 8 | b[o + 2 * m + i] << 16, v = (z >>> 1) ^ -(z & 1); idx[i] = v + (i % 3 ? idx[i - 1] : first); if (i % 3 === 0) first = idx[i]; }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 4, true)); g.setAttribute('aMark', new T.BufferAttribute(mark, 4, true)); g.setIndex(new T.BufferAttribute(idx, 1)); return g;
+}
+const VERT = /* glsl */`attribute vec4 aMark,aSeat; attribute vec2 aOne; uniform vec3 uTurns; varying vec3 vW,vN,vO; varying vec4 vK; flat varying float vI,vZ; vec3 place(){ vZ=aMark.z; vec4 at=aSeat; float a=aOne.x<.5?uTurns.x:aOne.x<1.5?uTurns.y:uTurns.z; vec3 p=position*vec3(aOne.y,1.,1.),n=normal.xyz*vec3(aOne.y,1.,1.); vO=p; if(abs(aOne.x-uKick.x)<.5){ mat2 k=turn(uKick.y*.020); p.yz=k*p.yz; n.yz=k*n.yz; } mat2 m=turn(-a); p.xz=m*p.xz; n.xz=m*n.xz; vN=n; vK=aMark; vI=aOne.x; vW=at.xyz+p*at.w; return vW; }`;
+const FRAG = /* glsl */`varying vec3 vW,vN,vO; varying vec4 vK; flat varying float vI,vZ; uniform vec3 uTurns; ${RELIEF} void main(){ vec3 n=normalize(vN),v=normalize(uCam-vW); vec3 o=vO; float open_=vK.x,gild=vK.y,zone=floor(vZ*255.+.5),k=floor(vI+.5);
+  float px=length(fwidth(o)),fine=smoothstep(.02,.002,px);
+  // the relief once more, sharp: slope of its height over the round body, turned the way the fish is turned
+  if(uFlip>0.&&(zone==0.||zone==4.)&&o.y>.12&&vK.x>.02){ float on_=smoothstep(.016,.006,px)*smoothstep(.12,.24,o.y); if(on_>0.){ vec3 m=normalize((o-C)/(R*R)); float e=max(.0022,px*.6); vec2 h0=relief(o); vec3 t1=normalize(cross(m,abs(m.y)>.8?vec3(1.,0.,0.):vec3(0.,1.,0.))),t2=cross(m,t1); vec3 b=normalize(m-(t1*(relief(o+t1*e).x-h0.x)+t2*(relief(o+t2*e).x-h0.x))/e*.95); b.xz=turn(-(k<.5?uTurns.x:k<1.5?uTurns.y:uTurns.z))*b.xz; if(dot(b,normalize(vN))>.35){ n=normalize(mix(n,b,on_)); gild=mix(gild,h0.y,on_); } } }
+  if(dot(n,v)<0.) n=normalize(n-v*dot(n,v)*1.02); float a_=noise3(o*7.+k*11.),b_=noise3(o*23.+k*5.),d_=noise3(o*vec3(9.,70.,70.)+k*3.),e_=noise3(o*160.);
+  float edge=clamp(gild,0.,1.),raised=smoothstep(.30,.62,edge),dirt=smoothstep(.62,.12,open_);
+  float hit_=length((o-vec3(0.,1.10,.945))*vec3(1.,1.15,.5)); float worn=smoothstep(.30,.0,hit_+(b_-.5)*.03); worn*=worn;
+  vec3 c,metal=vec3(0.); float rough,gloss;
+  if(k==1.){ // red lacquer and gold leaf
+    c=mix(vec3(.300,.0155,.0070),vec3(.185,.0085,.0055),a_*.7+.3*b_); c*=.86+.22*e_*fine; rough=mix(.075,.17,b_*.6+a_*.4); gloss=1.; vec3 wood_=mix(vec3(.10,.034,.014),vec3(.23,.085,.034),d_); float rub=smoothstep(.60,.84,b_*.55+a_*.55)*raised*.75+worn*.80; 
+    float leaf=raised*(1.-smoothstep(.56,.80,b_*.6+d_*.45)*.60); vec3 g_=mix(vec3(1.05,.610,.205),vec3(.80,.40,.12),a_)*(.82+.3*e_*fine); metal=g_*leaf; c=mix(c,vec3(.10,.030,.010),leaf); rough=mix(rough,.24+.16*b_,leaf); c=mix(c,wood_,worn*.55); rough=mix(rough,.26,worn*.8); metal*=1.-worn; }
+  else if(k==0.){ // very old, black with handling, gold only where no hand has been
+    c=mix(vec3(.030,.0125,.0075),vec3(.085,.034,.017),d_*.75+a_*.25); rough=mix(.17,.32,b_); gloss=.95; float leaf=raised*smoothstep(.66,.38,a_*.75+b_*.40)*.85; metal=mix(vec3(.72,.40,.135),vec3(.46,.24,.080),b_)*leaf; c=mix(c,vec3(.03,.012,.006),leaf); rough=mix(rough,.34,leaf); c=mix(c,vec3(.17,.075,.034),worn*.75); }
+  else { // boxwood, oiled, honey coloured
+    float ring_=.5+.5*sin((o.x*.8+o.y*2.3+a_*.9)*21.); c=mix(vec3(.300,.128,.034),vec3(.520,.268,.088),d_*.45+ring_*.30+a_*.3); c=mix(c,c*vec3(.55,.42,.32),dirt*.8); c=mix(c,c*vec3(1.18,1.16,1.10),raised*.5); rough=mix(.20,.34,b_); gloss=.85; c=mix(c,c*.62,worn*.6); }
+  if(zone==2.&&k!=2.){ metal=vec3(1.05,.66,.26); c=vec3(.05,.02,.008); rough=.14; }
+  c=mix(c,c*vec3(.30,.24,.22),dirt*(1.-raised)*.85); metal*=mix(1.,.42,dirt);
+  n=normalize(n+((vec3(noise3(o*55.),noise3(o*55.+7.),noise3(o*55.+13.))-.5)*.030+(vec3(e_,noise3(o*160.+5.),noise3(o*160.+9.))-.5)*.05*raised)*fine);
+  { vec3 a=dFdx(n),b=dFdy(n); rough=sqrt(rough*rough+min(.35*(dot(a,a)+dot(b,b)),.16)); }
+  float inn=zone>1.?0.:smoothstep(.30,.70,vK.w); c=mix(c,mix(vec3(.050,.020,.011),vec3(.11,.045,.022),d_),inn); metal*=1.-inn; rough=mix(rough,.6,inn); gloss=mix(gloss,.15,inn);
+  vec3 col=indoor(vW,n,v,c,metal,rough,gloss,mix(open_,1.,.10));
+  float mine=k==0.?uGlow.x:k==1.?uGlow.y:uGlow.z; float rim=pow(1.-max(dot(n,v),0.),2.5); col+=(c*.9+metal*.22+.012)*GOLD*mine*(.30+2.2*rim)*open_;
+  // the sound is born in the hollow: light at the mouth
+  if(abs(k-uKick.x)<.5){ float near_=exp(-sq(max(abs(o.y-(.49+.10*sq(atan(o.x,o.z+.1))))-.03,0.)/.10))*smoothstep(-.1,.4,o.z); vec3 ember=mix(vec3(1.,.17,.015),vec3(1.,.43,.10),sqrt(uInside))*uInside; col+=ember*mix(near_*(c*4.2+metal*.6+.010),vec3(1.05)*mix(.45,1.,smoothstep(.95,.55,length(o.xz)))*(.8+.4*a_),inn); }
+  gl_FragColor=vec4(col,1.); }`;
+export function createFish(near, far) {
+  const seat = i => { const { x, y, z, s } = FISH[i]; return [x, y, z, s]; }, fill = (h, order) => { h.one.array.set(order.flatMap(i => [i, 1, i, -1])); h.seat.array.set(order.flatMap(i => [...seat(i), ...seat(i)])); h.one.needsUpdate = h.seat.needsUpdate = true; };
+  const six = g => { const h = instanced(g, 6); h.one = attribute(h, 'aOne', 2, new Float32Array(12)); h.seat = attribute(h, 'aSeat', 4, new Float32Array(24)); fill(h, [0, 1, 2]); return h; }, b = six(far), shade = six(far);
+  // the one close at hand, half by half: its mirrored half turns the other way round, so that surfaces facing away are never painted
+  const half = side => { const g = new T.BufferGeometry(); for (const k in near.attributes) g.setAttribute(k, near.attributes[k]); let idx = near.index; if (side < 0) { const a = idx.array.slice(); for (let i = 0; i < a.length; i += 3) { const t = a[i]; a[i] = a[i + 1]; a[i + 1] = t; } idx = new T.BufferAttribute(a, 1); } g.setIndex(idx); const h = instanced(g, 1); h.one = attribute(h, 'aOne', 2, [1, side]); h.seat = attribute(h, 'aSeat', 4, seat(1)); return h; }, halves = [half(1), half(-1)];
+  const close = halves.map(h => thing(h, { vert: VERT, frag: FRAG, side: T.FrontSide })), light = thing(b, { vert: VERT, frag: FRAG, cast: true, twin: shade });
+  // the dark inside, so that the mouth never shows the room behind it
+  const e = new T.SphereGeometry(1, 32, 20); e.scale(.80, .60, .76); e.translate(0, .79, 0); const n = e.attributes.position.count; e.setAttribute('aMark', new T.BufferAttribute(new Float32Array(n * 4), 4)); const core = thing(six(e), { vert: VERT, frag: `varying vec3 vW,vN,vO; varying vec4 vK; flat varying float vI,vZ; void main(){ float me=step(abs(vI-uKick.x),.5); float deep=exp(-sq((vO.y-.56)/.12))*smoothstep(-.3,.7,vO.z); gl_FragColor=vec4(vec3(.004,.002,.0015)+mix(vec3(1.,.17,.015),vec3(1.,.46,.11),sqrt(uInside))*uInside*me*2.2*deep*(.7+.5*noise3(vO*4.+uTime*.6)),1.); }` });
+  // The finest carving is only for the one that is looked at closely; the others, and every reflection, use the lighter one.
+  let which; const choose = i => { if (i === which) return; which = i; const rest = [0, 1, 2].filter(k => k !== i); if (i >= 0) halves.forEach((h, k) => { h.one.array.set([i, k ? -1 : 1]); h.seat.array.set(seat(i)); h.one.needsUpdate = h.seat.needsUpdate = true; }); fill(b, i >= 0 ? [...rest, i] : [0, 1, 2]); close.forEach(m => { m.geometry.instanceCount = i >= 0 ? 1 : 0; }); }, whole = yes => { b.instanceCount = yes || which < 0 ? 6 : 4; }; choose(-1);
+  return { close, light, core, choose, whole };
+}
+// ---------------------------------------------------------------- silk cushions, pleated, tied at the rim
+export function createCushions() {
+  const S = 192, P = 40, pos = [], uv = [], idx = []; // u: 0 middle of the top, 1 the underside. One unit is half the width of the fish
+  for (let i = 0; i <= P; i++) for (let j = 0; j <= S; j++) { const u = i / P, a = j / S * 2 * PI, t = u * PI, r = 1.13 * (u < .5 ? sin(t) ** .62 : sin(max(t, .0001)) ** .50 * .97), y = .235 + .215 * Math.sign(cos(t)) * abs(cos(t)) ** .72, side = max(0, 1 - abs(u - .47) / .30), pleat = abs(sin(a * 16)) ** .6, k = 1 + side * .040 * (pleat - .65), sink = -.30 * Math.exp(-((r / .60) ** 4)); pos.push(cos(a) * r * k, max(.0, y + sink * (u < .5 ? 1 : 0)) + side * .012 * sin(a * 32), sin(a) * r * k); uv.push(u, a); }
+  for (let i = 0; i < P; i++) for (let j = 0; j < S; j++) { const q = i * (S + 1) + j; idx.push(q, q + 1, q + S + 2, q, q + S + 2, q + S + 1); }
+  const c = new T.BufferGeometry(); c.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3)); c.setAttribute('uv', new T.BufferAttribute(new Float32Array(uv), 2)); c.setIndex(idx); c.computeVertexNormals(); const g = instanced(c, 3); attribute(g, 'aAt', 4, FISH.flatMap(f => [f.x, f.z, f.s, f.turn])); attribute(g, 'aWho', 1, [0, 1, 2]);
+  return thing(g, { cast: true, vert: `attribute vec4 aAt; attribute float aWho; uniform vec3 uTurns; varying vec3 vW,vN,vO; varying vec2 vU; varying float vI; vec3 place(){ mat2 m=turn(-aAt.w+.0*uTurns.x); vec3 p=position,n=normal; vO=p; p.xz=m*p.xz; n.xz=m*n.xz; vN=n; vU=uv; vI=aWho; vW=vec3(aAt.x,${TABLE.y.toFixed(3)},aAt.y)+p*aAt.z; return vW; }`, frag: /* glsl */`varying vec3 vW,vN,vO; varying vec2 vU; varying float vI;
+    float bloom(vec2 p){ float a=atan(p.y,p.x),r=length(p); return smoothstep(.02,-.02,r-.30-.10*abs(sin(a*2.5)))*(1.-smoothstep(.05,.03,abs(r-.13)))+smoothstep(.025,.0,abs(r-.44))*.8; }
+    void main(){ vec3 n=normalize(vN),v=normalize(uCam-vW); if(dot(n,v)<0.) n=-n; float near_=smoothstep(.0016,.0004,length(fwidth(vO))*.14); vec3 A=vI<.5?vec3(.300,.150,.034):vI<1.5?vec3(.020,.030,.088):vec3(.135,.016,.030); vec3 B=vI<.5?vec3(.160,.050,.014):vI<1.5?vec3(.40,.235,.075):vec3(.44,.26,.10);
+      vec2 q=vec2(vU.y*16./6.2831853*1.0,(vU.x-.18)*7.5); q.x+=.5*mod(floor(q.y),2.); float f=bloom(fract(q)-.5)*smoothstep(.02,.06,vU.x-.10); float th=sin(vU.y*900.)*.5+.5; float pip=smoothstep(.020,.012,abs(vU.x-.47)); f=max(f*.85,pip); vec3 c=mix(A,B,f); c*=.88+.24*noise(vec2(vU.y*180.,vU.x*30.)); c*=mix(1.,.8+.4*th,near_*.5); vec3 metal=(vI<.5?vec3(.0):vec3(.42,.25,.09))*f*.55; float side=smoothstep(.26,.44,vU.x),pl=pow(abs(sin(vU.y*16.)),.6); float r=length(vO.xz); float open_=mix(1.,.45+.55*pl,side)*mix(.30,1.,smoothstep(.0,.20,vO.y))*mix(.12,1.,smoothstep(.60,1.04,r));
+      n=normalize(n+(vec3(noise(vO.xz*30.),.5,noise(vO.xz*30.+9.))-.5)*.10); float rim=pow(1.-max(dot(n,v),0.),3.); vec3 col=indoor(vW,n,v,c,metal,.42,.55,open_); col+=c*rim*(windowLight(vW,normalize(n-v*.7))*1.6+.05)*open_; gl_FragColor=vec4(col,1.); }` });
+}

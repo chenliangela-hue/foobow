@@ -87,13 +87,19 @@ const visitor = (() => {
     if (typeof target === "string") follow(target,next); else restore(false,true);
   }
 
+  // A page under Wishes is either a topic at the desk or the way into a visit.
+  function showWish() {
+    const page = model.site.child(model.site.destination("wishes"), current.page);
+    wishes.show(page.topic ?? page.game);
+  }
+
   // The app has already moved: name the page without rebuilding it, which would
   // take the keyboard focus away from the visitor.
   function follow(target, next) {
     current = target === "deeds" ? {view:"deeds",page:next.page,item:next.item} :
       model.route.parse(new URL(location.href).search);
     if (target === "map" && waterMode) waterMap.setSetting(current.setting);
-    if (target === "wishes") wishes.show(model.site.child(model.site.destination("wishes"), current.page).topic);
+    if (target === "wishes") showWish();
     announce();
   }
 
@@ -151,7 +157,7 @@ const visitor = (() => {
       if (returning) el("spotActionBtn").focus({preventScroll:true});
     } else {
       navigateTo(current.view);
-      if (current.view === "wishes") wishes.show(model.site.child(model.site.destination("wishes"), current.page).topic);
+      if (current.view === "wishes") showWish();
     }
     // Render with the restored locale, then publish one move to the frame.
     if (model) { renderAll(); ready = true; }

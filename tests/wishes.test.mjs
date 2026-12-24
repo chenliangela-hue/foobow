@@ -46,7 +46,7 @@ test('all eight wish topic names match the frame in six languages with identical
   assert.deepEqual(Object.keys(copy).sort(),[...LOCALES].sort());
   const keys = value => Object.entries(value).flatMap(([key,entry]) =>
     entry && typeof entry === 'object' && !Array.isArray(entry) ? keys(entry).map(child => key+'.'+child) : [key]).sort();
-  const pages = shown(destination('wishes').pages);
+  const pages = shown(destination('wishes').pages).filter(page => page.kind === 'practice');
   assert.equal(pages.length,8);
   for (const locale of LOCALES) {
     assert.deepEqual(keys(copy[locale]),keys(copy.en),locale);
@@ -94,7 +94,7 @@ test('only a Lunar calendar answer includes a date; blessing lights a lamp and s
   for (const locale of LOCALES) {
     const {node,wishes,copy,lunarDay} = await desk();
     wishes.render(locale);
-    for (const {topic} of shown(destination('wishes').pages)) {
+    for (const {topic} of shown(destination('wishes').pages).filter(page => page.kind === 'practice')) {
       wishes.show(topic);
       assert.equal(node('output').textContent,'');
       assert.equal(node('.wish-slip p').textContent,'');

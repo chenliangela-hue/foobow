@@ -2422,6 +2422,11 @@ function cushionAddress(from = "/app/?view=map&place=temple") {
   return address ? address.replace("/play/koi-release/", "/play/cushion/") : null;
 }
 
+function woodfishAddress(from = "/app/?view=wishes&page=muyu") {
+  const address = koiReleaseAddress("lake", from);
+  return address ? address.replace("/play/koi-release/", "/play/woodfish/") : null;
+}
+
 // The map as the visitor left it: the same place, layout and filter.
 function mapReturn(place) {
   const query = new URLSearchParams({ view: waterMap.mode === "village" ? "rituals" : "map", place });

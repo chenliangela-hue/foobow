@@ -125,6 +125,24 @@ function createWishes() {
       ]
     }
   };
+  // Visits that begin here. Each has a picture, its address in the app and its words.
+  const visits = {
+    muyu: {
+      picture:"../play/woodfish/assets/still-choose.webp", address:() => woodfishAddress(),
+      "zh-Hans":{title:"木鱼",go:"走进茶室",note:"不计次数，想停就停。",
+        intro:"一间想象中的茶室，窗外正下着雨。轻轻敲一下木鱼，听声音慢慢走远，雨也会一点点停下来。"},
+      en:{title:"Wooden fish",go:"Step into the room",note:"Nothing is counted. Stop whenever you like.",
+        intro:"An imagined tea room, with rain outside the window. Knock softly and listen to the sound travel away. Little by little, the rain grows quiet."},
+      fr:{title:"Poisson de bois",go:"Entrer dans la pièce",note:"Rien n’est compté. Arrêtez-vous quand vous voulez.",
+        intro:"Une chambre de thé imaginée, et la pluie derrière la fenêtre. Frappez doucement, écoutez le son s’éloigner, et la pluie s’apaise peu à peu."},
+      es:{title:"Pez de madera",go:"Entrar en la sala",note:"No se cuenta nada. Para cuando quieras.",
+        intro:"Una sala de té imaginada, con lluvia tras la ventana. Toca con suavidad, escucha cómo se aleja el sonido y, poco a poco, la lluvia se calma."},
+      ja:{title:"木魚",go:"茶室に入る",note:"回数は数えません。いつやめてもかまいません。",
+        intro:"想像の茶室。窓の外は雨。木魚をそっと打って、遠ざかる音に耳を澄ませていると、雨は少しずつ静かになっていきます。"},
+      th:{title:"ปลาไม้",go:"เข้าไปในห้อง",note:"ไม่มีการนับ หยุดเมื่อไรก็ได้",
+        intro:"ห้องน้ำชาในจินตนาการ นอกหน้าต่างมีฝนตก เคาะปลาไม้เบา ๆ ฟังเสียงค่อย ๆ ไกลออกไป แล้วฝนจะค่อย ๆ ซาลง"}
+    }
+  };
   // Lots 3, 8 and 9 take turns, so drawing again always brings a different one.
   const lots = [3,8,9];
   let turn = Math.floor(Math.random()*lots.length);
@@ -133,14 +151,31 @@ function createWishes() {
   const read = root.querySelector("#reflect");
   const put = root.querySelector("#clearWish");
   const slip = root.querySelector(".wish-slip p");
+  const door = root.querySelector("#wishVisit"), scene = root.querySelector(".wish-scene");
+
+  function drawVisit(visit) {
+    const strings = visit[language], address = visit.address();
+    root.querySelector("#wishes-title").textContent = strings.title;
+    root.querySelector("#wishIntro").textContent = strings.intro;
+    root.querySelector("#wishPrivacy").textContent = strings.note;
+    door.textContent = strings.go;
+    door.hidden = !address;
+    if (address) door.href = address;
+    scene.src = visit.picture;
+    put.hidden = true;
+    reply.textContent = slip.textContent = "";
+  }
 
   function draw() {
-    const strings = copy[language], lamp = selected === 0, lit = message !== null;
-    room.dataset.scene = lamp ? "lamp" : "slip";
+    const strings = copy[language], lamp = selected === 0, lit = message !== null, visit = visits[selected];
+    room.dataset.scene = visit ? "visit" : lamp ? "lamp" : "slip";
     room.classList.toggle("lit",lit);
+    root.querySelector("#wishIntro").hidden = selected < 2;
+    door.hidden = !visit;
+    for (const part of [field,read,root.querySelector("#wishLabel"),root.querySelector("#wishCard")]) part.hidden = !!visit;
+    if (visit) return drawVisit(visit);
     root.querySelector("#wishes-title").textContent = lamp ? strings.lamp.title : strings.topics[selected];
     root.querySelector("#wishIntro").textContent = strings.intro;
-    root.querySelector("#wishIntro").hidden = selected < 2;
     root.querySelector("#wishLabel").textContent = strings.thought;
     field.placeholder = lamp ? strings.lamp.hint : "";
     root.querySelector("#wishPrivacy").textContent = strings.privacy;
@@ -175,6 +210,7 @@ function createWishes() {
   };
   field.oninput = draw;
   put.onclick = () => { clear(); field.focus(); };
+  scene.onclick = () => door.click();
   window.addEventListener("pagehide",clear);
   return { render, clear, show:select };
 }

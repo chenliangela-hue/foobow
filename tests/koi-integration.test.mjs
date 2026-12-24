@@ -23,6 +23,7 @@ function routing(language = 'en', protocol = 'https:') {
   vm.runInContext(declaration('lotusAddress'), context);
   vm.runInContext(declaration('plantingAddress'), context);
   vm.runInContext(declaration('cushionAddress'), context);
+  vm.runInContext(declaration('woodfishAddress'), context);
   vm.runInContext(declaration('mapReturn'), context);
   return { context, assigned, replaced };
 }

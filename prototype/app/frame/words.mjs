@@ -6,6 +6,7 @@ export const LANGUAGES = ['简体中文', 'English', 'Français', 'Español', '�
 const NAMES = {
   tree: ['种一株青枫', 'Plant a maple', 'Planter un érable', 'Planta un arce', 'ปลูกต้นเมเปิล', '青もみじを植える'],
   cushion: ['静坐片刻', 'Sit awhile', 'S’asseoir un moment', 'Siéntate un rato', 'นั่งนิ่งสักครู่', 'しばし坐る'],
+  muyu: ['木鱼', 'Wooden fish', 'Poisson de bois', 'Pez de madera', 'ปลาไม้', '木魚'],
   lotus: ['观荷', 'Watch the lotus', 'Regarder le lotus', 'Mirar el loto', 'ชมดอกบัว', '蓮を眺める'],
   today: ['首页', 'Home', 'Accueil', 'Inicio', 'หน้าแรก', 'ホーム'],
   map: ['善行地图', 'Map', 'Carte', 'Mapa', 'แผนที่', '地図'],
@@ -33,6 +34,7 @@ const NAMES = {
 const GROUPS = {
   heart: ['心意', 'For someone', 'Pour quelqu’un', 'Para alguien', 'เพื่อใครสักคน', '誰かのために'],
   reflect: ['静思', 'To reflect', 'Pour réfléchir', 'Para reflexionar', 'เพื่อทบทวน', '静かに考える'],
+  quiet: ['片刻安静', 'Quiet moments', 'Moments calmes', 'Momentos de calma', 'ช่วงเวลาสงบ', '静かなひととき'],
   device: ['此设备', 'This device', 'Cet appareil', 'Este dispositivo', 'อุปกรณ์นี้', 'この端末'],
   account: ['我的账号', 'My account', 'Mon compte', 'Mi cuenta', 'บัญชีของฉัน', 'アカウント']
 };
