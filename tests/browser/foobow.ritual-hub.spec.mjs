@@ -1,18 +1,16 @@
-import { expect, test } from "@playwright/test";
+import { expect, savedPoints, test } from "./app-fixture.mjs";
 
 // Skipped cases exercise the retired web game lineup.
 import { pathToFileURL, fileURLToPath } from "node:url";
 import path from "node:path";
 import { withStaticServer } from "../helpers.mjs";
 
-const appUrl = pathToFileURL(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../prototype/app/index.html")).toString();
-
 const browseFromToday = (page) => page.locator(".experience-feature a[data-experience=browse]").click();
 const gameTile = (page, id) => page.locator(`#games-gallery-title ~ .games-gallery-grid [data-play-ritual="${id}"]`);
 const openRetiredRitual = (page, id) => page.locator(`#quietMomentsHub [data-play-ritual="${id}"]`).evaluate(button => button.click());
 
-test.beforeEach(async ({ page }) => {
-  await page.goto(appUrl);
+test.beforeEach(async ({ page, appBase }) => {
+  await page.goto(`${appBase}/app/`);
   await page.evaluate(() => localStorage.clear());
   await page.reload();
 });
@@ -134,10 +132,10 @@ test.skip("Wooden Fish responds in the rainy room and starts silent", async ({ p
   if (info.project.use.hasTouch) await page.locator("#muyuBtn").tap();
   else await page.locator("#muyuBtn").click();
   await expect(page.locator("#muyuCount")).toHaveText("2");
-  const merit = await page.locator("#karmaValue").textContent();
+  const merit = await savedPoints(page);
   for (let tap = 0; tap < 8; tap += 1) await page.locator("#muyuBtn").press("Enter");
   await expect(page.locator("#muyuCount")).toHaveText("10");
-  await expect(page.locator("#karmaValue")).toHaveText(merit);
+  await expect.poll(() => savedPoints(page)).toBe(merit);
 });
 
 test.skip("Gratitude accepts three stone placements without private text", async ({ page }, info) => {
@@ -184,8 +182,8 @@ test.skip("Quiet Moments responds to mood, locale, and lantern choice", async ({
   await expect.poll(() => page.evaluate(() => localStorage.getItem("foobow.lovingKindnessLantern.v1"))).toBe("1");
 });
 
-test("retired links return to the map", async ({ page }) => {
-  await page.goto(appUrl + "?view=rituals");
+test("retired links return to the map", async ({ page, appBase }) => {
+  await page.goto(`${appBase}/app/?view=rituals`);
   await expect(page.locator("#screen-map")).toBeVisible();
   await expect(page.locator(".games-gallery")).toHaveCount(0);
 });
@@ -266,11 +264,14 @@ test.skip("new peace games localize their hubs and instructions", async ({ page 
 });
 
 test("primary screens fit the viewport", async ({ page }) => {
-  await expect(page.locator(".experience-feature")).toBeVisible();
+  await expect(page.locator(".day-ways")).toBeVisible();
   for (const target of ["map", "community", "profile", "today"]) {
     await page.locator(`.bottom-nav [data-target="${target}"]`).click();
     await expect(page.locator(`#screen-${target}`)).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), target).toBeLessThanOrEqual(1);
-    if (target === "profile") await expect(page.getByRole("heading", { name: "Privacy and data" })).toBeVisible();
+    if (target === "profile") {
+      await page.locator('#sub a[href*="page=privacy"]').click();
+      await expect(page.getByRole("heading", { name: "Privacy", exact: true })).toBeVisible();
+    }
   }
 });

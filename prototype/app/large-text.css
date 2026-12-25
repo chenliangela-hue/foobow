@@ -1,0 +1,4 @@
+/* Large text: the whole app grows, menus and new pages included, because every size is in rem. The colours only gain contrast. */
+html:has(body.senior-mode) { font-size: 119%; }
+body.senior-mode { font-size: 1rem; --ink: #000000; --muted: #33271c; }
+body.dark.senior-mode { --ink: #ffffff; --muted: #e6dac3; }

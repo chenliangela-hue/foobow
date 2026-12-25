@@ -1,0 +1,42 @@
+/* Quiet paper, lake ink and the small vermilion seal of the landscape. */
+body {
+  --bg: #faf3e4;
+  --surface: #fffaf0;
+  --card: #fffaf0;
+  --paper-tint: #f1e6cd;
+  --ink: #2a2019;
+  --muted: #6a5846;
+  --line: #dfcfae;
+  --accent: #2a2019;
+  --seal: #b8321c;
+  --gold: #87602a;
+  --edge: clamp(20px, 2.6vw, 44px);
+  color: var(--ink);
+  background: var(--bg);
+}
+body.dark {
+  --bg: #14191b;
+  --surface: #1c2326;
+  --card: #1c2326;
+  --paper-tint: #2c2a26;
+  --ink: #f2e8d4;
+  --muted: #b9ab92;
+  --line: #4a4335;
+  --accent: #dcb572;
+  --seal: #d4492f;
+  --gold: #dcb572;
+}
+body .cinematic-backdrop-container { opacity: .045; }
+body .app-shell {
+  width: 100%; padding: 0 0 7rem;
+}
+.app-shell main { max-width: calc(1100px + 2 * var(--edge)); padding: 0 var(--edge); margin: auto; }
+.app-shell .screen:where(:not([id="screen-map"])).active { min-width: 0; }
+body .app-shell .screen:where(:not([id="screen-map"])) button:not(.deed-stage button) { box-shadow:none; }
+/* #frameBody keeps this above the older button rules. */
+body .app-shell #frameBody .screen:where(:not([id="screen-map"])) .primary-action {
+  border-radius:.42rem; background:var(--accent); color:var(--bg); border:0;
+  min-height:48px; padding:.8rem 1.4rem; font:600 1rem/1.35 var(--sans);
+}
+body .app-shell .screen:where(:not([id="screen-map"])) .primary-action:hover { filter:brightness(1.09); transform:none; }
+body .app-shell .screen:where(:not([id="screen-map"])) .primary-action:disabled { opacity:.6; filter:none; }

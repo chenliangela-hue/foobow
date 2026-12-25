@@ -1,0 +1,18 @@
+// The lake. It gives back everything above it, broken by small slow waves and here and there by a breath of wind.
+import * as T from '../../../koi-release/vendor/three.js';
+import { thing } from './light.mjs';
+export function createWater() {
+  const g = new T.PlaneGeometry(1, 1), uRings = { value: Array.from({ length: 6 }, () => new T.Vector4(0, 0, -99, 0)) }, uTan = { value: new T.Vector2(1, 1) };
+  const m = thing(g, { cast: false, own: { uRings, uTan }, vert: `varying vec3 vW; vec3 place(){ vW=vec3(uCam.x+position.x*6000.,0.,uCam.z+position.y*6000.); return vW; }`,
+    frag: `uniform vec4 uRings[6]; uniform vec2 uTan; varying vec3 vW; float shoreAt(vec2 p){ float a=noise(p*.021+3.)-.5,b=noise(p*.09)-.5; return min(p.y+241.+26.*a+5.*b,203.+(p.y+262.)*.20-abs(p.x)+22.*a+5.*b); }
+    vec2 wave(vec2 p,float t){ vec2 e=vec2(.05,0.); vec2 q=p+vec2(t*.07,t*.05); float a=noise(q*1.1),b=noise(q*1.1+e.xy),c=noise(q*1.1+e.yx); vec2 s=vec2(b-a,c-a)*.55; q=p*vec2(2.7,3.4)-vec2(t*.22,-t*.13); a=noise(q); b=noise(q+e.xy); c=noise(q+e.yx); s+=vec2(b-a,c-a)*.42; q=p*vec2(8.,10.)+vec2(t*.5,t*.6); a=noise(q); b=noise(q+e.xy); c=noise(q+e.yx); return s+vec2(b-a,c-a)*.20; }
+    void main(){ vec3 to=vW-uCam; float d=length(to); vec3 v=-to/d; float t=uTime; float breeze=smoothstep(.42,.72,fbm(vW.xz*vec2(.010,.030)+vec2(t*.012,0.)))*.9+.25; float fine=1./(1.+d*.05); vec2 s=wave(vW.xz,t)*(.28+.60*breeze)*mix(.35,1.,fine);
+      for(int i=0;i<6;i++){ vec4 r=uRings[i]; float age=t-r.z; if(age<0.||age>14.) continue; vec2 q=vW.xz-r.xy; float l=length(q)+1e-3,x=l-age*.62; s+=q/l*sin(x*11.)*exp(-x*x*2.2)*exp(-age*.32)*r.w*.16/(1.+l*.35); }
+      vec3 n=normalize(vec3(-s.x,1.,-s.y)); float nv=max(dot(n,v),.0),fr=.021+.979*pow(1.-nv,5.); fr=mix(fr,.021+.979*pow(1.-max(v.y,0.),5.),.55); float high=smoothstep(4.,40.,uCam.y); fr=max(fr,.62*high);
+      // each small wave tips the picture up or down; far away the waves are too small to see one by one and only draw it out into a long shine
+      vec2 uv=gl_FragCoord.xy/uRes; vec2 tip=vec2(s.x*(.25+v.y),s.y*1.0)/uTan*vec2(1.,1.)*1.0; float far_=smoothstep(4.,60.,d),spread=(.006+.030*breeze)*far_/uTan.y*(1.-.62*high); vec3 c=vec3(0.); float N=uLite>.5?5.:11.,j=swirl(),w=0.; for(float i=0.;i<N;i++){ float x=(i+j)/N*2.-1.,k=exp(-x*x*2.2); vec2 o=uv+vec2(tip.x*.5+(hash1(gl_FragCoord.xy+i)-.5)*spread*.16,-abs(tip.y)*.35+tip.y*.5+x*spread); c+=k*unfold(texture2D(uMirror,clamp(o,.001,.999)).rgb); w+=k; } c/=w;
+      vec3 deep=uAmb*vec3(.10,.16,.17)*.5; vec3 g=near_(vec3(vW.x,0.,vW.z),vec3(0.,1.,0.),0.)*vec3(.030,.034,.020); vec3 col=c*fr+(deep+g+kin(vW,vec3(0.,1.,0.),.3)*vec3(.018,.022,.014))*(1.-fr); float bank=shoreAt(vW.xz); if(bank<1.5){ // the land behind the shore: dark fields, and between them flooded ones that hold the sky
+        vec2 q=mat2(.94,.34,-.34,.94)*vW.xz/vec2(44.,21.)+.9*(vec2(noise(vW.xz*.03),noise(vW.xz*.03+9.))-.5); vec2 i=floor(q),f=abs(fract(q)-.5); float dyke=smoothstep(.485,.455,max(f.x,f.y*1.)),pool=step(.42,hash1(i+3.))*dyke*smoothstep(-6.,-14.,bank); vec3 land=mix(vec3(.030,.032,.020),vec3(.075,.062,.034),fbm(vW.xz*.12)); vec3 L=land*(uAmb*1.3+kin(vW,vec3(0.,1.,0.),.5)); vec3 r=reflect(-v,normalize(vec3((noise(vW.xz*.7)-.5)*.02,1.,(noise(vW.xz*.7+4.)-.5)*.02))); L=mix(L,textureLod(uEnv,ballUv(r),1.).rgb*(.03+.50*pow(1.-max(v.y,0.),4.)),pool*.8); col=mix(col,L,smoothstep(1.5,-1.5,bank)); }
+      vec3 dir=-v; float drift_=fbm(vW.xz*vec2(.012,.02)+vec2(uTime*.006,0.)); col=mix(col,uHaze*1.1+kin(vW,vec3(0.,1.,0.),1.)*.05,(smoothstep(.36,.74,drift_)*.80+.10)*smoothstep(25.,-70.,bank)*smoothstep(4.,22.,uCam.y)); col=mix(col,uHaze+kinair(uCam,dir,d)*.45,airTo(vW)*.80); gl_FragColor=vec4(col,1.); }` });
+  m.rings = uRings.value; m.tan = uTan.value; return m;
+}

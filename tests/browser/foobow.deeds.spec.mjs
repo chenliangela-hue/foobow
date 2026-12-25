@@ -1,29 +1,23 @@
-import { expect, test } from "@playwright/test";
+import { expect, savedPoints, test } from "./app-fixture.mjs";
 import { withStaticServer } from "../helpers.mjs";
 
 // Skipped cases exercise the retired web game lineup.
-import { pathToFileURL, fileURLToPath } from "node:url";
-import path from "node:path";
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 // TDD: written before the catalog was expanded and grouped. Describes the
 // ODD "Deed Type" catalog organised into project categories (a Project
 // Category groups reusable Deed Types the way kindness apps like BeKind and
 // the Great Kindness Challenge group their idea lists).
 
-const appUrl = pathToFileURL(`${path.resolve(__dirname, "../../prototype/app/index.html")}`).toString();
-
 const PROJECT_CATEGORIES = ["animals", "elders", "environment", "community", "learning"];
 const TOTAL_DEEDS = 19;
 
-test.beforeEach(async ({ page }) => {
-  await page.goto(appUrl);
+test.beforeEach(async ({ page, appBase }) => {
+  await page.goto(`${appBase}/app/`);
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await page.locator(".app-shell").waitFor();
   await page.locator(".bottom-nav .nav-item[data-target='map']").click();
+  await page.locator("#placeListMode").click();
   await page.locator("#openCatalog").click();
   await expect(page.locator("#screen-deeds")).toHaveClass(/active/);
 });
@@ -68,7 +62,7 @@ test("group headers are localized", async ({ page }) => {
 });
 
 test("the pond releases one koi per gesture and records only on request", async ({ page, hasTouch }) => {
-  // Modules are served over HTTP; file previews above still cover the offline catalog.
+  // The catalog and playable activity both run from an HTTP origin.
   await page.route(/^https?:\/\/(?!127\.0\.0\.1:)/, route => route.abort());
   await withStaticServer(async base => {
     await page.goto(base + "/app/?view=deeds");
@@ -77,11 +71,10 @@ test("the pond releases one koi per gesture and records only on request", async 
     const koi = stage.locator("[data-water-koi]");
     const release = pond.getByRole("button", { name: "Release a koi" });
     const record = page.locator("#performRitual");
-    const karma = page.locator("#karmaValue");
     await expect(stage).toBeVisible();
     await expect(koi).toHaveCount(0);
     await expect(record).toBeHidden();
-    const initial = Number(await karma.textContent());
+    const initial = await savedPoints(page);
 
     if (hasTouch) await stage.tap();
     else await stage.click();
@@ -93,14 +86,14 @@ test("the pond releases one koi per gesture and records only on request", async 
     await expect(koi).toHaveCount(3);
     await expect(pond).toHaveAttribute("data-complete", "true");
     await expect(record).toBeEnabled();
-    await expect(karma).toHaveText(String(initial));
+    await expect.poll(() => savedPoints(page)).toBe(initial);
 
     await record.click();
     await expect(page.locator("#ritualDedication")).toBeVisible();
-    await expect(karma).toHaveText(String(initial + 5));
+    await expect.poll(() => savedPoints(page)).toBe(initial + 5);
     await expect(record).toBeDisabled();
     await page.reload();
-    await expect(karma).toHaveText(String(initial + 5));
+    await expect.poll(() => savedPoints(page)).toBe(initial + 5);
   });
 });
 
@@ -140,16 +133,16 @@ test.skip("East Lake approval sample guides one koi through a safe journey witho
   await expect(page.locator(".east-lake-path[data-path='reeds']")).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#gamePrimaryActionBtn")).toContainText("Guide to the reeds");
 
-  const karmaBefore = Number(await page.locator("#karmaValue").textContent());
+  const karmaBefore = await savedPoints(page);
   await page.locator("#gamePrimaryActionBtn").click();
   await expect(page.locator("#eastLakeJourneyStatus")).toContainText("settled safely");
   await expect(page.locator("#gameGoalCounter")).toContainText("Journey complete");
   await expect(page.locator("#gamePrimaryActionBtn")).toBeDisabled();
-  await expect(page.locator("#karmaValue")).toHaveText(String(karmaBefore + 5));
+  await expect.poll(() => savedPoints(page)).toBe(karmaBefore + 5);
 
   // A completed journey cannot be clicked again to farm the reward.
   await page.locator("#gamePrimaryActionBtn").press("Enter", { force: true });
-  await expect(page.locator("#karmaValue")).toHaveText(String(karmaBefore + 5));
+  await expect.poll(() => savedPoints(page)).toBe(karmaBefore + 5);
 
   // Switch atmosphere to sunset
   await page.locator(".tod-btn[data-tod='sunset']").click();
@@ -174,6 +167,7 @@ test.skip("East Lake approval sample guides one koi through a safe journey witho
 test("world journeys support location-aware virtual fish releases in the US and Japan", async ({ page }) => {
   await page.locator('.bottom-nav .nav-item[data-target="map"]').click();
 
+  await page.locator("#placeListMode").click();
   const merritt = page.locator('[data-journey-id="lake-merritt"]');
   const biwa = page.locator('[data-journey-id="lake-biwa"]');
   await expect(merritt).toContainText("Lake Merritt");
@@ -188,12 +182,20 @@ test("world journeys support location-aware virtual fish releases in the US and 
 
   await page.locator("#spotActionBtn").click();
   await expect(page.locator("#deedPlace")).toContainText("Lake Merritt");
+  const activity = page.locator('[data-deed-scene="release-fish"]');
+  await expect(page.locator("#performRitual")).toBeHidden();
+  for (let gesture = 0; gesture < 3; gesture += 1) {
+    await activity.locator("[data-deed-action]").press("Enter");
+  }
+  await expect(activity).toHaveAttribute("data-complete", "true");
+  await expect(page.locator("#performRitual")).toBeEnabled();
   await page.locator("#performRitual").click();
   await page.locator("#returnMap").click();
-  await expect(merritt.locator(".journey-count")).toContainText("1 virtual deed");
+  expect(await page.evaluate(()=>window.state.mapJourneys["lake-merritt"])).toBe(1);
   await page.reload();
   await page.locator('.bottom-nav .nav-item[data-target="map"]').click();
-  await expect(page.locator('[data-journey-id="lake-merritt"] .journey-count')).toContainText("1 virtual deed");
+  expect(await page.evaluate(()=>window.state.mapJourneys["lake-merritt"])).toBe(1);
+  await page.locator("#placeListMode").click();
 
   await page.selectOption("#languageSelect", "ja");
   await expect(page.locator('[data-journey-id="lake-biwa"]')).toContainText("琵琶湖");
@@ -223,9 +225,9 @@ test("mindful breathing orb supports technique switching and calm focus completi
   await page.clock.runFor(16000);
 
   await expect(completeBtn).toBeEnabled();
-  const karmaBefore = Number(await page.locator("#karmaValue").textContent());
+  const karmaBefore = await savedPoints(page);
   await completeBtn.click();
-  await expect(page.locator("#karmaValue")).toHaveText(String(karmaBefore + 7));
+  await expect.poll(() => savedPoints(page)).toBe(karmaBefore + 7);
 });
 
 test.skip("Today routes to the new games and the gallery opens Kyoto directly", async ({ page }) => {
@@ -252,14 +254,14 @@ test.skip("Kyoto lantern can be folded, placed and settled in reduced motion", a
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.locator(".bottom-nav .nav-item[data-target='today']").click();
   await page.locator(".experience-feature [data-experience=browse]").click();
-  const merit = await page.locator("#karmaValue").textContent();
+  const merit = await savedPoints(page);
   await page.locator(".game-tile-river").click();
   await page.getByRole("button", { name: "Fold lantern" }).press("Enter");
   await page.getByRole("button", { name: "Place on the water" }).click();
   await expect(page.locator("#kyotoStatus")).toContainText("joined the lights");
   await expect(page.getByRole("button", { name: "Fold another lantern" })).toBeVisible();
   await expect(page.locator("#gameComboBadge")).toBeHidden();
-  await expect(page.locator("#karmaValue")).toHaveText(merit);
+  await expect.poll(() => savedPoints(page)).toBe(merit);
 });
 
 test.skip("Kyoto offers a motion pause and one completion when a drifting lantern is skipped", async ({ page }, info) => {
@@ -285,6 +287,7 @@ test("Deeds preserves the saved garden after retiring the seedling game", async 
   await page.evaluate(() => localStorage.setItem("foobow.kindnessGarden", JSON.stringify([{ species: "bamboo" }])));
   await page.reload();
   await page.locator(".bottom-nav .nav-item[data-target='map']").click();
+  await page.locator("#placeListMode").click();
   await page.locator("#openCatalog").click();
   await expect(page.locator("#kindnessGardenShelf")).toBeVisible();
   await expect(page.locator("#gardenPlantsGrid .garden-plant-item")).toHaveText(/Bamboo/);
@@ -293,6 +296,7 @@ test("Deeds preserves the saved garden after retiring the seedling game", async 
 
 test.skip("sanctuary night lantern release game soars skyward and updates persistent profile lights", async ({ page }) => {
   await page.locator(".bottom-nav .nav-item[data-target='map']").click();
+  await page.locator("#placeListMode").click();
   await page.locator("#openCatalog").click();
   
   // Select blessing deed to show blessing layer with sanctuary lantern sky
@@ -335,6 +339,4 @@ test.skip("koi release is available from the keyboard", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(page.locator("#ritualScene")).toHaveClass(/completed/);
 });
-
-
 

@@ -1,0 +1,28 @@
+/* Personal album and legacy device-only notebook. */
+#screen-community.active, #screen-profile.active { grid-template-columns:repeat(12,minmax(0,1fr)); gap:1rem; }
+
+/* Original stories lead into the legacy device-only notebook. */
+#screen-community > * { grid-column:1/-1; }
+#screen-community .section-heading .soft-pill, #screen-community .section-heading .eyebrow { display:none; }
+#kindnessWall > .section-heading h2 { font-size:2rem; }
+#screen-community :is(.blessing-form,.feed-composer,.kindness-mosaic,.feed-post,.blessing) {
+  background:var(--surface); color:var(--ink); border:0; box-shadow:none; border-radius:.6rem; backdrop-filter:none;
+}
+#screen-community :is(.feed-filter-row,.feed-list,.blessing-list,.feed-composer,.blessing-form) { width:100%; max-width:48rem; justify-self:center; }
+#screen-community .feed-filter-row { flex-wrap:wrap; }
+#screen-community .feed-composer .eyebrow { font:500 .98rem/1.4 var(--sans); letter-spacing:0; text-transform:none; }
+#screen-community .mosaic-privacy-note > span:first-child, .mosaic-detail-icon { display:none; }
+
+/* Account data and legacy progress stay below the browser album. */
+#screen-profile.active { align-items:start; gap:1.5rem 1rem; }
+#screen-profile > :is(.panel,.stat-grid) { grid-column:1/-1; scroll-margin-top:1rem; }
+#screen-profile > .panel { border-radius:.6rem; }
+#screen-profile > .panel:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
+#screen-profile .stat-grid { display:grid; grid-template-columns:1fr 1fr; }
+#screen-profile .stat-grid > div { color:var(--ink); background:var(--paper-tint); box-shadow:none; border-radius:.55rem; }
+@media(max-width:920px) {
+  #screen-profile > :is(.panel,.stat-grid) { grid-column:1/-1; }
+}
+@media(max-width:665px) {
+  #screen-community .mosaic-category-list { max-width:100%; }
+}

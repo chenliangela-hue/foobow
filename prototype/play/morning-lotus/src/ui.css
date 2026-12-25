@@ -1,0 +1,19 @@
+/* The koi visit's interface, with the few letters it lacks and a morning light behind the words. */
+@font-face { font-family: "Dew Han"; src: url(../assets/fonts/han.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Dew Kana"; src: url(../assets/fonts/kana.woff2) format("woff2"); font-display: swap; }
+:root { --serif: "Lake Roman", "Lake Thai", "Lake Han", "Dew Han", "Songti SC", "Noto Serif SC", STSong, serif; }
+:lang(ja) { --serif: "Lake Roman", "Lake Kana", "Dew Kana", "Hiragino Mincho ProN", "Yu Mincho", serif; }
+#still { object-position: 60% 50%; } #line { text-wrap: balance; }
+[data-phase=look] #veil, [data-phase=follow] #veil { background: radial-gradient(58% 30% at 50% 104%, rgba(8, 20, 22, .58), transparent 74%), linear-gradient(180deg, rgba(58, 42, 36, .50), transparent 17%); }
+/* Words at the end of the visit are ink on mist, like the words at its start. */
+[data-phase=shore] #veil { background: linear-gradient(90deg, rgba(255, 244, 230, .70), rgba(255, 244, 230, .34) 32%, transparent 54%); }
+[data-phase=shore] .bar { color: #3a2a20; text-shadow: 0 1px 16px rgba(255, 244, 230, .7); } [data-phase=shore] .bar svg { filter: none; }
+#farewell { color: #33241b; text-shadow: 0 0 18px rgba(255, 244, 230, .9); } #farewell .meta { color: #6f4210; }
+#farewell .plain { text-shadow: inherit; } #farewell .plain:disabled { color: #6f4210; opacity: 1; } #farewell .pill { text-shadow: none; background: linear-gradient(180deg, #4a382a, #33241b); } #keepNote { opacity: 1; }
+@media (max-width: 900px) { .where { bottom: auto; top: calc(var(--edge) + 58px); } }
+@media (max-width: 640px) {
+  :is(:lang(zh), :lang(ja)) #welcome { top: 92px; transform: none; }
+  [data-phase=look] #veil, [data-phase=follow] #veil { background: radial-gradient(90% 26% at 50% 102%, rgba(8, 20, 22, .58), transparent 74%), linear-gradient(180deg, rgba(58, 42, 36, .62), rgba(58, 42, 36, .40) 12%, transparent 24%); }
+  [data-phase=shore] #veil { background: linear-gradient(0deg, rgba(255, 244, 230, .94), rgba(255, 244, 230, .84) 34%, transparent 62%); }
+}
+@media (max-width: 380px) { .quiet { font-size: 15px; gap: 8px; white-space: nowrap; } .tools { gap: 0; } }

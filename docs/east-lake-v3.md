@@ -1,0 +1,141 @@
+# A private visit to East Lake
+
+PRD v3 was approved on 20 December 2026. The desktop goal is a complete guest visit in one sitting. A visitor opens a quiet landscape, chooses a place, calls a single Kohaku to the surface and releases it. They can linger, look through its eyes or leave. Everything through the return to the map works without an account, permission to locate the device, sound, payment or a public post.
+
+## Boundaries
+
+| Owner | Input and decision | Failure or recovery |
+| --- | --- | --- |
+| Home | Device calendar chooses the seasonal palette on arrival. Monthly is the default. Weekly starts on Monday. Fixed pins a landscape. The appearance choice is independent of language and sound. | A missing picture keeps the invitation and Map action. Storage failure affects the next visit only. |
+| Place selector | The marker and button resolve the same curated record. Only the public East Lake record, ID `lake`, starts this encounter. World uses the current tile renderer. The mainland selector suppresses tile requests and offers search by public name. | Keep the list available even on tile failure. An arbitrary user point cannot create a named lake visit. Going back preserves the selection. |
+| Encounter | The existing deed controller owns round lifetime. The initial gesture sends a ripple. The next gesture releases the fish. The underwater view is optional. Pause, exit and replay have no points effect. | Keep semantic controls and still artwork usable when graphics fail. Cancel observers, late imports, frames, audio filters and dialogs on exit. |
+| Music | One opt-in lake player on each page. Choose Still Water, Bamboo Rain or Reeds in Moonlight on the landscape or in Profile. Store only the score ID in the existing appearance preference. Switching a playing score fades the previous phrase. | No autoplay. Hidden pages stop playback. A dive filters only active music. The original synthesized scores use no external recordings or voice services. |
+| Album | Only an explicit save writes `foobow.visits.v1` in this browser. One entry per local calendar day for this place, fish, activity and scene version. Replays reopen that day's keepsake. | Anyone with access to this browser can see it. Retain until removal or clearing site data. Never upload on sign-in. Failed writes leave the card and exit available. |
+| Portrait editor | Create a fresh 1080 × 1350 PNG from an original locally drawn scene and a new caption. A greeting from Wishes starts blank. A visit card always identifies a virtual activity. | A canceled editor discards the draft. File handoff never implies delivery. No screenshot, draft, location coordinates, album ID, scores, tracking or account writes. |
+
+Keep the Nest API, accounts, legacy recorded deeds and data migrations outside this flow. Preserve generic river, lake and sea visits through their existing links. The five destinations remain Home, Kindness Map, Wishes, Community and Profile. Editorial stories need labels. Moderation, retention and appeals must precede new public posting. Seeds and standings remain separate pilots. Verify debit concurrency, duplicate protection, account export and deletion before enabling rewards.
+
+## The hill: plant a maple
+
+Approved on 23 December 2026 ([#136](https://github.com/chenliangela-hue/foobow/issues/136)). A visitor chooses a place on Mo Hill, sets the roots, presses the earth, waters it and imagines the tree many years later. Every step works with a pointer, a finger or the keyboard, without motion, and in still pictures.
+
+- Code: `prototype/play/planting/`. It borrows three.js, the shader noise, the quality levels, the card and the interface styles from `prototype/play/koi-release/` and adds no dependency. `src/visit.mjs` holds the rules, `src/act.mjs` the movement, `src/engine/` the picture.
+- Ways in: the hill on the map and in the place list, the contents list, the album, and old `deed=plant-tree&place=hill` links. `plantingAddress()` in `app/app.js` builds every address. Opened from a file, the old scene stays.
+- Kept only when asked: `{ place: "hill", activity: "plant-maple", version: 1, date, spot: [x, z] }` in `foobow.visits.v1`. `app/keepsakes.js` must accept a new kind of row before any page can save it, because one unknown row closes the album to protect it.
+- Coming back finds the same maple in the same place, a little taller. It cannot be kept twice, never needs water and loses nothing with time.
+- It is always called virtual. No real tree is planted or promised.
+- Not measured yet: phones. On integrated graphics (Intel UHD, 1440 x 900) it draws 34 to 37 frames a second at the lowest level, after tuning on 25 December 2026; before it was 19 to 22. While the years pass and the tree grows it is 23, before 15. The finest level draws about eight million triangles.
+
+## The temple: sit awhile
+
+Approved on 24 December 2026 ([#137](https://github.com/chenliangela-hue/foobow/issues/137)). A visitor chooses one of five cushions in a closed morning hall. With each slow breath the doors open a little, until the courtyard with its golden ginkgo is in view. They stay as long as they like and stand up when they want to. Every step works with a pointer, a finger or the keyboard, without motion, and in still pictures.
+
+- Code: `prototype/play/cushion/`. It borrows three.js, the shader noise, the quality levels, the card and the interface styles from `prototype/play/koi-release/`, and the tree from `prototype/play/planting/`. It adds no dependency. `src/visit.mjs` holds the rules, `src/act.mjs` the movement, `src/engine/` the picture.
+- Ways in: the temple on the map and in the place list, the contents list and the album. `cushionAddress()` in `app/app.js` builds every address. Opened from a file, the plain "Sit awhile" window stays.
+- Kept only when asked: `{ place: "temple", activity: "sit-awhile", version: 1, date, seat }` in `foobow.visits.v1`, with a seat from 0 to 4. One row a day.
+- Coming back finds the same cushion. Nothing is counted: no minutes, no breaths, no number of visits.
+- It is always labelled an imagined hall. It is not a picture of the real rooms at Guiyuan Temple. The visitor is alone there, and no other visitor is ever shown or suggested.
+- Not measured yet: phones. On integrated graphics (Intel UHD, 1440 x 900) it draws 31 to 35 frames a second at the lowest level, after tuning on 25 December 2026; before it was 21 to 24 with stops of 0.3 s.
+
+## The rain room: wooden fish
+
+Approved on 24 December 2026. The first of the quiet moments under Wishes. A visitor sits at a table in an imagined tea room at dusk, chooses one of three wooden fish and knocks. The sound travels out through the round window, the rain hangs gold in the air, and in the quiet after each knock it grows lighter until the moon comes out. They may also simply listen until the rain stops by itself. Every step works with a pointer, a finger or the keyboard, without motion, and in still pictures.
+
+- Code: `prototype/play/woodfish/`. It borrows three.js, the shader noise, the quality levels, the card and the interface styles from `prototype/play/koi-release/`, the tree from `prototype/play/planting/` and shapes from `prototype/play/cushion/`. It adds no dependency. `src/visit.mjs` holds the rules, `src/act.mjs` the movement, `src/engine/` the picture, `src/sound.mjs` the three voices.
+- Ways in: Wishes, then Wooden fish under Quiet moments (`/app/?view=wishes&page=muyu`), the contents list and the album. `woodfishAddress()` in `app/app.js` builds every address. The words and picture of its page are in `visits` in `app/wishes.js`; the next quiet moments go there too.
+- Kept only when asked: `{ place: "quiet", activity: "wooden-fish", version: 1, date, fish }` in `foobow.visits.v1`, with a fish from 0 to 2. One row a day.
+- Nothing is counted and there is no rhythm to keep. Knocking faster does not calm the rain sooner. No merit is claimed.
+- The older tap counter stays in the unlinked `#screen-blessings`. It has not been removed.
+- All sound is made in the browser. No recording is used.
+- Not measured yet: phones. On integrated graphics (Intel UHD, 1440 x 900) it draws 28 to 37 frames a second at the lowest level, after tuning on 25 December 2026; before it was 14 to 21.
+
+## The night study: incense
+
+Approved on 24 December 2026. The second of the quiet moments under Wishes. A visitor sits in an imagined study late at night, chooses sandalwood, agarwood or plum, and lights it at the candle. Smoke rises from a bronze censer shaped like a mountain and runs down into its dish. A moving hand bends it; a soft breath makes the ember glow. When the hand rests, the smoke grows straight and clouds gather around the little mountain. The visitor may then go into it, and finds the same mountain at full size above a sea of clouds at dawn. Each incense has its own morning. Every step works with a pointer, a finger or the keyboard, without motion, and in still pictures.
+
+- Code: `prototype/play/incense/`. It borrows from `koi-release`, `planting` and `cushion` as the wooden fish does, and adds no dependency. `src/visit.mjs` holds the rules, `src/act.mjs` the movement, `src/engine/` the picture, `src/sound.mjs` the sounds.
+- The smoke is drawn as thin moving sheets, after the idea of von Funck and others, "Smoke Surfaces" (IEEE TVCG 14(6), 2008). The string notes follow Karplus and Strong (Computer Music Journal 7(2), 1983). No code was copied. The censer, stem and mountain were shaped by our own code.
+- Ways in: Wishes, then Incense under Quiet moments (`/app/?view=wishes&page=incense`), the contents list and the album. `incenseAddress()` in `app/app.js` builds every address.
+- Kept only when asked: `{ place: "quiet", activity: "incense", version: 1, date, incense }` in `foobow.visits.v1`, with an incense from 0 to 2. One row a day.
+- Nothing is counted. Stirring the smoke only makes the clouds wait; it never takes any away. No merit is claimed.
+- The older incense card stays in the unlinked `#screen-blessings`. It has not been removed.
+- All sound is made in the browser. No recording is used.
+- Not measured yet: phones. On integrated graphics (Intel UHD, 1440 x 900) it draws 28 to 41 frames a second at the lowest level, after tuning on 25 December 2026; before it was 16 to 35, with stops of 0.3 s about twice a second before the morning.
+
+## The blue bay: breathing
+
+Approved on 24 December 2026. The third of the quiet moments under Wishes. A visitor comes to an imagined bay at nightfall, where a small boat with a paper lantern lies on the sand. While they hold, the air comes in and the sea draws back. When they let go, it returns as a wave that glows blue. Each breath brings the tide up a little and the night closer, until the boat floats. The visitor may then step into it. The view rises to the stars and comes down on an open sea, where a whale far away comes up to breathe. Every step works with a pointer, a finger, the keyboard or a screen reader, without motion, and in still pictures. Someone who does nothing sees the sea breathe by itself.
+
+- Code: `prototype/play/breath/`. It borrows `forge`, `glsl`, `quality`, `copy` and `card` from `koi-release`, and adds no dependency. `src/visit.mjs` holds the rules, `src/act.mjs` the movement, `src/engine/` the picture, `src/sound.mjs` the sounds.
+- The sea is worked out on the graphics chip as shallow water, after Chentanez and Müller, "Real-Time Simulation of Large Bodies of Water with Small Scale Details" (SCA 2010). No code was copied.
+- Ways in: Wishes, then Breathing under Quiet moments (`/app/?view=wishes&page=breath`), the contents list and the album. `breathAddress()` in `app/app.js` builds every address.
+- No pace is asked for, no breath is held and nothing is counted on screen. The sea learns the pace the visitor shows it, within what is comfortable, and forgets it when the visit ends.
+- Kept only when asked: `{ place: "quiet", activity: "breath", version: 1, date }` in `foobow.visits.v1`. How somebody breathes is never written down, and the album refuses a row that holds it. One row a day.
+- All sound is made in the browser. No recording is used.
+- Not measured yet: phones. On integrated graphics (Intel UHD, 1440 x 900) it draws 45 to 49 frames a second at the lowest level, after tuning on 25 December 2026; before it was 19 to 20.
+
+## The autumn stream: stream pebbles
+
+Approved on 24 December 2026. The fourth of the quiet moments under Wishes. A visitor comes to an imagined stream in late autumn, where five river stones lie in the shallows: slate, red jasper, granite, honey agate and white quartz. A stone may be set on the big rock or laid in the water, by dragging it, tapping it or pressing a button. Both are right, and in any order. On the rock a stone rocks a little and finds its own balance. In the water the stream really parts round it. With every stone the evening goes on a little. When all five have their place, one last stone is missing: night falls, and the moon comes to rest on the others. Every step works with a pointer, a finger, the keyboard or a screen reader, without motion, and in still pictures.
+
+- Code: `prototype/play/pebbles/`. It borrows `forge`, `glsl`, `quality`, `copy` and `card` from `koi-release` and the maple leaf from `planting`, and adds no dependency. `src/visit.mjs` holds the rules, `src/shapes.mjs` the stones and where they balance, `src/act.mjs` the movement, `src/engine/` the picture, `src/sound.mjs` the sounds.
+- The stream is worked out on the graphics chip as shallow water, after Chentanez and Müller, "Real-Time Simulation of Large Bodies of Water with Small Scale Details" (SCA 2010), and its ripples travel with the current after Vlachos, "Water Flow in Portal 2" (SIGGRAPH 2010). No code was copied.
+- Ways in: Wishes, then Stream pebbles under Quiet moments (`/app/?view=wishes&page=pebbles`), the contents list and the album. `pebblesAddress()` in `app/app.js` builds every address.
+- Nothing falls down, nothing is counted on screen and there is no wrong place for a stone. The stream is called imagined, the stones go back to it before dawn, and nobody is invited to move stones in a real one.
+- Kept only when asked: `{ place: "quiet", activity: "pebbles", version: 1, date }` in `foobow.visits.v1`. What was built is never written down, and the album refuses a row that says so. One row a day.
+- The older gratitude pebbles stay in the unlinked `#screen-blessings`. They have not been removed.
+- All sound is made in the browser. No recording is used.
+- Not measured yet: phones. On integrated graphics (Intel UHD, 1440 x 900) it draws 30 to 32 frames a second at the lowest level, after tuning on 25 December 2026; before it was 10.
+
+## The pavilion below the snow: prayer wheel
+
+Approved on 24 December 2026. The fifth of the quiet moments under Wishes. Before dawn a gilded wheel stands in a small pavilion on a terrace, facing an imagined snow mountain above a sea of clouds. A hand, a button or the wind may turn it, and all three count the same. As it turns, the first sunlight comes down from the summit to the ridges and the clouds. It reaches the visitor last, and the wheel goes on turning in the wind. Every step works with a pointer, a finger, the keyboard or a screen reader, without motion, and in still pictures. No turning gesture is needed.
+
+- Code: `prototype/play/wheel/`. It borrows `forge`, `quality`, `copy` and `card` from `koi-release` and adds no dependency. `src/visit.mjs` holds the rules, `src/act.mjs` the movement, `src/engine/` the picture, `src/sound.mjs` the sounds.
+- The mountains and clouds are our own: worked out by a stream-power erosion after Braun and Willett, "A very efficient O(n), implicit and parallel method to solve the stream power equation" (Geomorphology 2013), and painted once into `assets/range-*.webp` and `assets/clouds.webp`. The moment at which the sun reaches each spot is painted too, so the light really comes down the slopes. No photograph, map or terrain data was used, and no real peak is named.
+- The wheel carries the six syllables om mani padme hum. The letters in `assets/relief.webp` and `assets/flag.webp` were drawn with Noto Sans Tibetan (Copyright 2015 Google, SIL Open Font License 1.1); the font itself is not shipped.
+- Customs, after the [Rubin Museum](https://rubinmuseum.org/projecthimalayanart/essays/prayer-wheel/): the wheel turns with the sun, clockwise seen from above. The other way it only leans, and a line says so kindly. No readable mantra is ever drawn on the ground. The flags hang in their order: blue, white, red, green, yellow. A reader who practises this tradition has not yet looked at it.
+- Turns are not counted on screen, no merit is promised and no belief is asked for. The mountain is called imagined.
+- Ways in: Wishes, then Prayer wheel under Quiet moments (`/app/?view=wishes&page=wheel`), the contents list and the album. `wheelAddress()` in `app/app.js` builds every address.
+- Kept only when asked: `{ place: "quiet", activity: "wheel", version: 1, date }` in `foobow.visits.v1`. How long somebody turned it is never written down, and the album refuses a row that says so. One row a day.
+- The older prayer wheel stays in the unlinked `#screen-blessings`. It has not been removed.
+- All sound is made in the browser. No recording is used.
+- Measured at 1440 x 900: 61 frames a second on a GTX 1650 Ti. On integrated graphics (Intel UHD) 47 on arrival, 55 at the wheel and 37 at sunrise, at the lowest level, so the sunrise misses the 20 ms budget there. The visit's own files are 2.4 MiB. Phones are not measured yet; tuning for slow devices comes later by the owner's decision.
+
+## The landing among the hills: sky lantern
+
+Approved on 25 December 2026. The sixth and last of the quiet moments under Wishes. At the end of an old jetty an unlit paper lantern hangs from a bamboo pole, on an imagined lake among steep hills at dusk. Held by a hand, or lit with a button, it slowly fills with warm air. An opened hand or a button lets it go. The far shore answers, first with a few lanterns and then with up to 3,200, all mirrored in the water. The visitor may send more, or rise with their own lantern, which stays in the picture all the way. Every step works with a pointer, a finger, the keyboard or a screen reader, without motion, and in still pictures.
+
+- Code: `prototype/play/lantern/`. It borrows `forge`, `quality`, `copy` and `card` from `koi-release` and adds no dependency. `src/visit.mjs` holds the rules, `src/act.mjs` and `src/flight.mjs` the movement, `src/engine/` the picture, `src/sound.mjs` the sounds.
+- Prior art looked at: [Valley of Lanterns](https://github.com/letazancode/valley-of-lanterns) (MIT; the idea that one lantern starts many, and a mirrored river), [Wish Lanterns](https://github.com/orbworlds/wish-lanterns) (MIT; it shares typed wishes, which we never do) and [Lantern Riverside 3D](https://github.com/Xiao-Lu-Liu/lantern-riverside-3d) (MIT; about 50 MB). No code was copied.
+- The hills, the bamboo and the ink lotus are our own, painted once by our own shaders into `assets/`. No photograph, map or terrain data was used and no real place is named. The 福 seal in `assets/lotus.webp` was drawn with Noto Serif SC (SIL Open Font License 1.1).
+- Real sky lanterns start fires, hurt animals and leave litter ([RSPCA](https://rspca.org.uk/adviceandwelfare/litter/skylanterns)). The visit does not teach anybody to release one: its last words say that this lantern flies only here, nothing falls and nothing burns.
+- Lanterns are not counted on screen, no wish is typed, no merit is promised.
+- Ways in: Wishes, then Sky lantern under Quiet moments (`/app/?view=wishes&page=lantern`), the contents list and the album. `lanternAddress()` in `app/app.js` builds every address.
+- Kept only when asked: `{ place: "quiet", activity: "lantern", version: 1, date }` in `foobow.visits.v1`. How many were sent is never written down, and the album refuses a row that says so. One row a day.
+- The older loving-kindness lantern card and the drifting lantern of the old screens stay where they are, unlinked. They have not been removed.
+- All sound is made in the browser. No recording is used.
+- Measured at 1440 x 900: 61 frames a second on a GTX 1650 Ti. On integrated graphics (Intel UHD) 31 to 38 at the lowest level, so it misses the 20 ms budget there. Phones are not measured yet; tuning for slow devices comes later by the owner's decision.
+
+## Asset and provider decisions
+
+Keep scene identity independent of presentation. Version a collection together with its seasonal day and night artwork, thumbnails, audio arrangements, habitat-compatible species, reduced-motion variant and fallback. Require origin, credit, rights, derivative/export permission, locale coverage, sizes and a named review before public use. Changing a collection must preserve the place, progress, sound choice and saved records. An older record always has a text equivalent. Roll back by restoring the previous reviewed collection and code together. Do not rewrite the local album.
+
+The private archive passed a separate restore of both objects, all 61 entries plus the catalog and SHA-256 verification. A modified download failed the exact-entry check. Do not extract unverified archives or use the private bucket as a live CDN. The first implementation uses the site's existing scenery and procedural fish. Final seasonal pairs, rigged models and recordings require [art and audio review](https://github.com/chenliangela-hue/foobow/issues/147).
+
+- Reuse the existing MIT [Three.js build](adr-003-mini-game-rendering.md) and [WebGLRenderer](https://threejs.org/docs/pages/WebGLRenderer.html) lifecycle. The maintained [upstream repository](https://github.com/mrdoob/three.js) and [npm package](https://www.npmjs.com/package/three) provide tests, examples and releases. Avoid a second runtime. Test context loss and real hardware independently.
+- Keep the current visible-tile map and [attribution](https://operations.osmfoundation.org/policies/tiles/). [Leaflet](https://github.com/Leaflet/Leaflet) has strong keyboard support and established [releases](https://www.npmjs.com/package/leaflet). A second projection, gesture and marker lifecycle adds migration risk without solving mainland availability. Reassess before a larger catalog, including the [advisory record](https://github.com/advisories/GHSA-h5cx-hfj5-x8v3).
+- Use the native [Canvas PNG encoder](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/toBlob). Drawing only allowed content prevents accidental inclusion of page text or other users' data. No remote capture service or new dependency.
+- [Baidu JSAPI 4.0](https://lbsyun.baidu.com/docs/jsapi/jsapi4/guide/concepts/load) needs a browser AK with JavaScript access enabled. Require allowed origins and documented [quota and usage authorization](https://lbsyun.baidu.com/faq/details?id=2294&title=2588). The three curated coordinates are approximate WGS84 viewpoints. Verify [conversion to BD-09](https://lbsyun.baidu.com/docs/jsapi/jsapi4/guide/concept/coord) with the supported provider path before adding the layer. On mainland networks, compare East Lake, Mo Hill and Guiyuan Temple to known landmarks. Record marker alignment at two zooms, attribution, denied-key and network failure behavior. The external search test alone cannot clear [#135](https://github.com/chenliangela-hue/foobow/issues/135). No billing changes.
+
+## Weak devices
+
+Levels 3 and 4 of `quality.mjs` are for weak devices (`q.lite`, `uLite`). Savings belong there and nowhere else, so the approved picture stays as it is.
+
+- `prototype/play/ease.mjs` holds the shared means: shadows and mirrors that take turns, simpler shapes for the same thing or the same crowd, and shapes without triangles that have no size.
+- Compare the finest level pixel by pixel with the approved version, and the lowest level by eye, side by side. At the finest level the six tuned visits differ by at most 4 of 255 steps, in single pixels.
+- Do not change anything in `prototype/play/koi-release`; a test keeps the approved sample byte for byte.
+
+## Acceptance before release
+
+Check all six locales, both themes, zoom and keyboard, phone and short laptop layouts. Verify replay, storage denial, dismissal and a received portrait on a second device. Record the map, shore, ripple, wake, waterline and return. Budget 8 MiB for the first shore. On a named integrated GPU at 1440 × 900, measure 60 seconds of active swimming. Target 95% of intervals below 20 ms or 40 ms in simplified mode. Separate startup stalls from steady frames. Ask five new visitors to try without coaching. At least four should reach the map in one action and finish. Record unwanted motion, unexpected sound or unclear privacy. Check the exact commit in CI and on the hosted preview before release. Keep [#134](https://github.com/chenliangela-hue/foobow/issues/134) open for remaining evidence.

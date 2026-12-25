@@ -1,52 +1,49 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./app-fixture.mjs";
+import { name, say } from "../../prototype/app/frame/words.mjs";
 import { withStaticServer } from "../helpers.mjs";
-import { pathToFileURL, fileURLToPath } from "node:url";
-import path from "node:path";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-const landingUrl = pathToFileURL(`${path.resolve(__dirname, "../../prototype/index.html")}`).toString();
-
-test.beforeEach(async ({ page }) => {
-  await page.goto(landingUrl);
+test.beforeEach(async ({ page, appBase }) => {
+  await page.goto(appBase);
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await page.locator(".hero").waitFor();
+  await expect(page.locator("html")).toHaveAttribute("data-frame-ready", "true");
 });
 
-test("landing shows brand, tagline, a blessing couplet, and gates", async ({ page }) => {
+test("landing shows brand, tagline, a blessing couplet, and shared menus", async ({ page }) => {
   await expect(page).toHaveTitle(/Foobow/);
-  await expect(page.locator(".brand-word")).toContainText("Foobow");
+  await expect(page.locator(".app-brand")).toContainText("Foobow");
   await expect(page.locator("#coupletTagline")).toContainText("积善德");
   await expect(page.locator("#phraseZh")).not.toBeEmpty();
   await expect(page.locator("#phraseGloss")).not.toBeEmpty();
 
-  // Five gates render with localized names.
-  await expect(page.locator(".gate-card")).toHaveCount(5);
+  await expect(page.locator("#topNav a")).toHaveCount(5);
+  await expect(page.locator("#topNav [aria-current=page]")).toHaveText("Home");
   await expect(page.locator(".phrase-chip")).toHaveCount(15);
 });
 
-test("Enter CTA links into the app at /app/", async ({ page }) => {
-  const href = await page.locator("#enterCta").getAttribute("href");
-  expect(href).toBe("/app/");
+test("koi link carries the current language and returns to the front page", async ({ page }) => {
+  for (const locale of ["en", "zh-Hans", "fr", "es", "th", "ja"]) {
+    await page.selectOption("#languageSelect", locale);
+    await expect(page.locator("#homeKoi")).toHaveAttribute("href", `/play/koi-release/?lang=${locale}&from=%2F`);
+    await expect(page.locator("#koiName")).toHaveText(`${name("lake",locale)} · ${name("koi",locale)}`);
+  }
 });
 
 test("homepage exposes a localized direct path to map deeds", async ({ page }) => {
-  await expect(page.locator("#quietPreviewTitle")).toHaveText("Map of kindness");
-  await expect(page.locator(".quiet-preview-rituals")).toBeVisible();
+  await expect(page.locator("[data-home=homeTitle]")).toHaveText(say("homeTitle","en"));
   await expect(page.locator("#quietMomentsCta")).toHaveAttribute("href", "/app/?view=map");
 
-  await page.selectOption("#langSelect", "zh-Hans");
-  await expect(page.locator("#quietPreviewTitle")).toHaveText("善行地图");
-  await expect(page.locator("#quietMomentsCta")).toContainText("探索地图");
+  await page.selectOption("#languageSelect", "zh-Hans");
+  await expect(page.locator("[data-home=homeTitle]")).toHaveText(say("homeTitle","zh-Hans"));
+  await expect(page.locator("#quietMomentsCta")).toHaveText(say("explore","zh-Hans"));
 });
 
 test("localized landing header fits a narrow phone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const locale of ["en", "zh-Hans", "fr", "es", "th", "ja"]) {
-    await page.selectOption("#langSelect", locale);
-    await expect(page.locator("#headerEnter")).toBeInViewport();
+    await page.selectOption("#languageSelect", locale);
+    await expect(page.locator("#lakeSong")).toBeInViewport();
     const fits = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
     expect(fits, locale).toBe(true);
   }
@@ -56,30 +53,24 @@ test("home fits 200% text across both primary languages", async ({page}) => {
   await page.setViewportSize({ width:390, height:844 });
   await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
   for (const lang of ["zh-Hans","en"]) {
-    await page.selectOption("#langSelect",lang);
+    await page.selectOption("#languageSelect",lang);
     await expect(page.locator("#quietMomentsCta")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),lang).toBe(true);
   }
 });
 
 test("language switcher flips html lang and visible copy across all six locales", async ({ page }) => {
-  const cases = [
-    { value: "ja", lang: "ja", enter: "Foobow に入る" },
-    { value: "fr", lang: "fr", enter: "Entrer dans Foobow" },
-    { value: "es", lang: "es", enter: "Entrar en Foobow" },
-    { value: "th", lang: "th", enter: "เข้าสู่ Foobow" },
-    { value: "zh-Hans", lang: "zh-Hans", enter: "进入 Foobow" },
-    { value: "en", lang: "en", enter: "Enter Foobow" }
-  ];
+  const cases = ["ja", "fr", "es", "th", "zh-Hans", "en"];
 
   for (const testCase of cases) {
-    await page.selectOption("#langSelect", testCase.value);
-    await expect(page.locator("html")).toHaveAttribute("lang", testCase.lang);
-    await expect(page.locator("#enterCta")).toHaveText(testCase.enter);
+    await page.selectOption("#languageSelect", testCase);
+    await expect(page.locator("html")).toHaveAttribute("lang", testCase);
+    await expect(page.locator("[data-home=homeTitle]")).toHaveText(say("homeTitle",testCase));
+    await expect(page.locator("#topNav a span")).toHaveText(["today","map","wishes","community","profile"].map(id => name(id,testCase)));
   }
 
   // Choice persists across reload.
-  await page.selectOption("#langSelect", "ja");
+  await page.selectOption("#languageSelect", "ja");
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "ja");
 });
@@ -107,9 +98,9 @@ test("landing body tokens meet WCAG contrast thresholds", async ({ page }) => {
       return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
     };
     return {
-      inkOnSurface: contrast(token("--ink"), token("--surface")),
-      mutedOnSurface: contrast(token("--muted"), token("--surface")),
-      vermilionOnSurface: contrast(token("--vermilion"), token("--surface"))
+      inkOnSurface: contrast(token("--ink"), token("--paper")),
+      mutedOnSurface: contrast(token("--soft"), token("--paper")),
+      vermilionOnSurface: contrast(token("--seal"), token("--paper"))
     };
   });
 
@@ -118,12 +109,15 @@ test("landing body tokens meet WCAG contrast thresholds", async ({ page }) => {
   }
 });
 
-test("landing respects reduced motion", async ({ page }) => {
+test("landing respects reduced motion", async ({ page, appBase }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto(landingUrl);
-  const orbDuration = await page.evaluate(() => getComputedStyle(document.querySelector(".orb")).animationDuration);
-  // Reduced-motion rule collapses animation duration to ~0.
+  await page.goto(appBase);
+  const orbDuration = await page.evaluate(() => getComputedStyle(document.querySelector("#offer svg")).animationDuration);
+  // The finished lotus control is static; reduced motion also skips the flower.
   expect(Number.parseFloat(orbDuration)).toBeLessThan(0.01);
+  await page.locator("#offer").click();
+  await expect(page.locator(".phrase-rotator")).toBeVisible();
+  await expect(page.locator("#lakeScene canvas")).toHaveCount(0);
 });
 
 for (const mode of ["reduced", "no GPU"]) {
@@ -133,7 +127,7 @@ for (const mode of ["reduced", "no GPU"]) {
     else await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
     await withStaticServer(async base => {
       await page.goto(base);
-      expect(await page.locator(".brand img").evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+      expect(await page.locator(".hero .lake").evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
       const phrase = page.locator("#phraseGloss");
       const before = await phrase.textContent();
       const float = page.getByRole("button", { name: "Float a lotus" });

@@ -1,5 +1,7 @@
 # Foobow 福报 · Product requirements
 
+The [approved PRD v3 visit](east-lake-v3.md) narrows the first desktop milestone to one Kohaku at East Lake, a device-only memory and an independent portrait greeting. It takes precedence over the older recording and community plans below.
+
 ## Product decision
 
 A person opens Foobow after a hard day and hears silence. They can put on music, find a quiet place on a map, do something kind, pause with a question or leave someone a blessing. They can leave feeling a little lighter without creating an account or earning anything.
