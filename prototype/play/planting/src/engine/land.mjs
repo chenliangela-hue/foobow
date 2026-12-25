@@ -2,7 +2,7 @@
 import * as T from '../../../koi-release/vendor/three.js';
 import { thing, attribute, instanced, U, WET } from './light.mjs';
 import { random } from '../tree.mjs';
-import { hill } from '../earth.mjs';
+import { hill } from '../earth.mjs'; import { easier, thinner } from '../../../ease.mjs';
 const { sin, cos, abs, sign, max } = Math;
 
 export function createSky() {
@@ -15,22 +15,23 @@ export const SKY_FRAG = `varying vec3 vD; void main(){ vec3 d=normalize(vD),c=vi
 const EARTH = /* glsl */`
 vec3 earthColour(vec2 p,float fine,vec2 wet){ vec3 dry=mix(vec3(.105,.052,.026),vec3(.225,.124,.066),noise(p*21.)*.55+.45*fine); return dry*mix(vec3(1.),vec3(.40,.31,.26),smoothstep(.02,.85,wet.y)); }`;
 export function createGround() {
-  const N = 300, pos = [], idx = [], w = u => sign(u) * (abs(u) * .9 + abs(u) ** 2.6 * 8.4); for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const x = w(i / N * 2 - 1), z = w(j / N * 2 - 1) * .92 - .05; pos.push(x, 0, z); } for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i, b = a + N + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3)); g.setIndex(idx);
-  return thing(g, { cast: false, vert: `varying vec3 vW,vN; vec3 place(){ vec2 p=position.xz; float e=.012; vW=vec3(p.x,land(p),p.y); vN=normalize(vec3(land(p-vec2(e,0.))-land(p+vec2(e,0.)),2.*e,land(p-vec2(0.,e))-land(p+vec2(0.,e)))); return vW; }`,
+  const plane = N => { const pos = [], idx = [], w = u => sign(u) * (abs(u) * .9 + abs(u) ** 2.6 * 8.4); for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const x = w(i / N * 2 - 1), z = w(j / N * 2 - 1) * .92 - .05; pos.push(x, 0, z); } for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i, b = a + N + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3)); g.setIndex(idx); return g; };
+  return easier(thing(plane(300), { cast: false, vert: `varying vec3 vW,vN; vec3 place(){ vec2 p=position.xz; float e=.012; vW=vec3(p.x,land(p),p.y); vN=normalize(vec3(land(p-vec2(e,0.))-land(p+vec2(e,0.)),2.*e,land(p-vec2(0.,e))-land(p+vec2(0.,e)))); return vW; }`,
     frag: `${WET}${EARTH} varying vec3 vW,vN;
 float turf(vec2 p){ return noise(p*24.)*.5+noise(p*61.)*.32+noise(p*150.)*.18; } float grit(vec2 p){ float a=noise(p*46.),b=noise(p*112.); return abs(a-.5)*1.1+b*.42+noise(p*260.)*.22; }
 void main(){ vec2 p=vW.xz; vec3 v=normalize(uCam-vW),n=normalize(vN); float m=earthMask(p),far=length(uCam-vW),e=.0022*max(1.,far*.7); vec2 wet=wetAt(p)*m; float fade=smoothstep(7.,2.,far);
-  float t0=turf(p),g0=grit(p); vec2 gt=vec2(turf(p+vec2(e,0.))-t0,turf(p+vec2(0.,e))-t0)/e*.010,gg=vec2(grit(p+vec2(e,0.))-g0,grit(p+vec2(0.,e))-g0)/e*.0078*(1.-.45*uTamp)*(1.-.45*smoothstep(.1,.8,wet.x)); vec2 gr=mix(gt,gg,m)*fade; n=normalize(n-vec3(gr.x,0.,gr.y));
+  float t0=turf(p),g0=grit(p); vec2 gt,gg; if(uLite>.5){ vec2 a=dFdx(p),b=dFdy(p); float k=a.x*b.y-a.y*b.x; k=abs(k)<1e-12?1e-12:k; vec2 u=vec2(dFdx(t0),dFdy(t0)); gt=clamp(vec2(u.x*b.y-u.y*a.y,u.y*a.x-u.x*b.x)/k,-60.,60.)*.010; } else gt=vec2(turf(p+vec2(e,0.))-t0,turf(p+vec2(0.,e))-t0)/e*.010; gg=vec2(0.); if(uLite<.5||m>0.) gg=vec2(grit(p+vec2(e,0.))-g0,grit(p+vec2(0.,e))-g0)/e*.0078; gg*=(1.-.45*uTamp)*(1.-.45*smoothstep(.1,.8,wet.x)); vec2 gr=mix(gt,gg,m)*fade; n=normalize(n-vec3(gr.x,0.,gr.y));
   vec3 moss=mix(vec3(.018,.026,.005),vec3(.075,.092,.014),t0); moss=mix(moss,vec3(.150,.110,.040),smoothstep(.52,.78,noise(p*3.1+7.))*.6); moss=mix(moss,vec3(.26,.14,.035),uSeason*.30*t0); vec3 c=mix(moss,earthColour(p,g0,wet),m);
   float s=sunlit(vW,.0030,.0034)*dapple(vW),occl=mix(mix(.55,1.,t0),mix(.50,1.,smoothstep(.15,.62,g0)),m); vec3 sun=sunColour(); float back=pow(max(dot(-v,uDisc),0.),4.);
   vec3 col=c*(sun*max(dot(n,uSunDir),0.)*.62*s+skyFrom(n)*occl)+(1.-m)*pow(c,vec3(.75))*sun*vec3(1.,.95,.4)*back*.10*s;
   float slick=smoothstep(.03,.55,wet.x)*.95+smoothstep(.45,1.,wet.y)*.22; vec3 nn=normalize(mix(n,vN,smoothstep(.15,.9,wet.x)*.75)); float fr=.03+.75*pow(1.-max(dot(nn,v),0.),4.); vec3 r=reflect(-v,nn); r.y=abs(r.y); vec3 mir=vista(r,3.5); mir=mix(vec3(dot(mir,vec3(.3,.6,.1))),mir,.45)*vec3(1.12,.94,.72); col=mix(col,mir,clamp(slick*fr*1.3,0.,.85)); col+=sun*slick*(pow(max(dot(nn,normalize(uSunDir+v)),0.),180.)*.9+pow(max(dot(nn,normalize(uSunDir+v)),0.),30.)*.05)*s;
   float d=length(p-uBed.xy)+(noise(p*7.)-.5)*.02; float ring=exp(-sq((d-.235)/.011))*.80+exp(-sq((d-.235)/.050))*.20+smoothstep(.235,.0,d)*.07; col+=vec3(1.75,1.05,.40)*ring*uRing*(.80+.20*sin(uTime*1.7));
-  gl_FragColor=vec4(air(col,vW),1.); }` });
+  gl_FragColor=vec4(air(col,vW),1.); }` }), () => plane(150));
 }
 function lump(detail, seed, rough) { const g = new T.IcosahedronGeometry(1, detail), p = g.attributes.position, s = seed; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + rough * (sin(x * 3.1 + s) * cos(z * 2.7 + s * 2) * .5 + sin(y * 5.3 + s * 3) * sin(x * 4.1 - s) * .3 + cos(z * 7.7 + y * 6.1 + s) * .2); p.setXYZ(i, x * k, y * k, z * k); } g.computeVertexNormals(); const n = g.attributes.normal, sum = new Map(), key = i => [p.getX(i), p.getY(i), p.getZ(i)].map(v => Math.round(v * 1e4)).join(); for (let i = 0; i < p.count; i++) { const k = key(i), m = sum.get(k) || [0, 0, 0]; m[0] += n.getX(i); m[1] += n.getY(i); m[2] += n.getZ(i); sum.set(k, m); } for (let i = 0; i < p.count; i++) { const m = sum.get(key(i)), l = Math.hypot(...m) || 1; n.setXYZ(i, m[0] / l, m[1] / l, m[2] / l); } return g; }
-export function createCrumbs(count = 5200) {
+export const createCrumbs = count => thinner(crumbs(count), () => lump(0, 2, 1.05));
+function crumbs(count = 5200) {
   const g = instanced(lump(2, 2, 1.05), count), rnd = random(5), seat = new Float32Array(count * 4), hang = new Float32Array(count * 2); for (let i = 0; i < count; i++) { const a = rnd() * 6.283, r = .53 * Math.sqrt(rnd()) ** .92, big = rnd(); seat.set([cos(a) * r, sin(a) * r, .0022 + .0062 * big ** 3.2 + (big > .99 ? .006 : 0), rnd()], i * 4); hang.set([rnd() * 6.28, rnd()], i * 2); }
   attribute(g, 'aSeat', 4, seat); attribute(g, 'aHang', 2, hang);
   return thing(g, { vert: `attribute vec4 aSeat; attribute vec2 aHang; varying vec3 vW,vN; varying vec2 vS; vec3 place(){ vec2 q=uBed.xy+aSeat.xy; float m=earthMask(q),k=aSeat.z*smoothstep(.12+.3*aHang.y,.55+.3*aHang.y,m)*smoothstep(0.,.3,uBed.z); float a=aHang.x,c=cos(a),s=sin(a),b=aHang.y*6.; vec3 p=position,n=normal; p.xy=mat2(c,s,-s,c)*p.xy; n.xy=mat2(c,s,-s,c)*n.xy; p.yz=mat2(cos(b),sin(b),-sin(b),cos(b))*p.yz; n.yz=mat2(cos(b),sin(b),-sin(b),cos(b))*n.yz; p.y*=1.-.35*uTamp; vW=vec3(q.x,land(q)+k*mix(.55,.18,uTamp),q.y)+p*k; vN=n; vS=vec2(aSeat.w,m); return vW; }`,

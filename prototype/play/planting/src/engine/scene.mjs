@@ -45,17 +45,17 @@ export async function createScene(canvas, { vista, onLost, pickLevel = () => 1, 
   const grade = pass(`${COMMON} varying vec2 vUv; uniform sampler2D uMap,uBloom,uSoftMap,uRays; uniform vec2 uTexel,uSunAt; uniform float uMist; ${UNFOLD} ${FAR}
     vec3 shoulder(vec3 c){ float p=max(c.r,max(c.g,c.b)),k=.62; if(p<k) return c; float n=1.-(1.-k)*(1.-k)/(p+1.-2.*k); c*=n/p; return mix(c,vec3(n),1.-1./(.11*(p-n)+1.)); }
     void main(){ vec2 q=vUv-.5; vec3 c=texture(uMap,vUv).rgb; { vec3 a=texture(uMap,vUv+vec2(uTexel.x,0.)).rgb,b=texture(uMap,vUv-vec2(uTexel.x,0.)).rgb,d=texture(uMap,vUv+vec2(0.,uTexel.y)).rgb,e=texture(uMap,vUv-vec2(0.,uTexel.y)).rgb; vec3 lo=min(c,min(min(a,b),min(d,e))),hi=max(c,max(max(a,b),max(d,e))); c=clamp(c+(c-(a+b+d+e)*.25)*(uLite>.5?.9:.40),lo,hi); } c=unfold(c);
-      vec4 f=texture(uSoftMap,vUv); float k=blurOf(vUv); for(int i=0;i<8;i++){ vec2 o=vec2(i==0||i==3||i==5?-1.:i==1||i==6?0.:1.,i<3?-1.:i<5?0.:1.); k=min(k,blurOf(vUv+o*uTexel)); } c=mix(c,f.rgb,smoothstep(.05,.24,k)); c+=texture(uBloom,vUv).rgb*vec3(.030,.024,.018)+texture(uRays,vUv).rgb*vec3(.22,.145,.08)*mix(.5,1.,uDay);
+      vec4 f=texture(uSoftMap,vUv); float k=blurOf(vUv); if(k>.05) for(int i=0;i<8;i++){ vec2 o=vec2(i==0||i==3||i==5?-1.:i==1||i==6?0.:1.,i<3?-1.:i<5?0.:1.); k=min(k,blurOf(vUv+o*uTexel)); } c=mix(c,f.rgb,smoothstep(.05,.24,k)); c+=texture(uBloom,vUv).rgb*vec3(.030,.024,.018)+texture(uRays,vUv).rgb*vec3(.22,.145,.08)*mix(.5,1.,uDay);
       c*=mix(1.30,1.06,uDay); float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(l),c,1.10); c*=mix(mix(vec3(.90,.98,1.12),vec3(.97,1.,1.03),uDay),vec3(1.04,1.,.94),smoothstep(.03,.6,l)); c*=1.-dot(q,q)*.46; c=shoulder(max(c,0.)); c=mix(1.055*pow(c,vec3(1./2.4))-.055,c*12.92,step(c,vec3(.0031308))); c=mix(c,c*c*(3.-2.*c),.34); c+=(hash1(gl_FragCoord.xy+fract(uTime)*61.)-.5)/120.; gl_FragColor=vec4(c,1.); }`,
     { ...U, uMap: { value: null }, uBloom: { value: null }, uSoftMap: { value: null }, uRays: { value: null }, uTexel: { value: new T.Vector2() }, uMist: { value: 0 }, ...focus });
 
   function resize(cssW, cssH) {
     const ratio = window.devicePixelRatio || 1, dpr = fitPixels(q, cssW, cssH, ratio), W = max2(cssW * dpr), H = max2(cssH * dpr), show = Math.max(dpr, Math.min(1, ratio)); renderer.setSize(Math.round(cssW * show), Math.round(cssH * show), false); if (W === w && H === h && T0.q === q) return;
     w = W; h = H; for (const t of Object.values(T0)) if (Array.isArray(t)) t.forEach(x => x.dispose()); else t.dispose?.(); U.uRes.value.set(w, h); camera.aspect = cssW / cssH; const small = i => [Math.max(1, w >> i), Math.max(1, h >> i)];
-    T0 = { q, air: target(w, h, { depthBuffer: true, samples: q.lite ? 4 : 8, depthTexture: new T.DepthTexture(w, h, T.UnsignedIntType) }), soft: target(...small(1)), rays: target(...small(1)), down: [1, 2, 3, 4, 5, 6].map(i => target(...small(i))), up: [1, 2, 3, 4, 5].map(i => target(...small(i))) };
+    T0 = { q, air: target(w, h, { depthBuffer: true, samples: q.lite ? 4 : 8, depthTexture: new T.DepthTexture(w, h, T.UnsignedIntType) }), soft: target(...small(1)), rays: target(...small(q.lite ? 2 : 1)), down: [1, 2, 3, 4, 5, 6].map(i => target(...small(i))), up: [1, 2, 3, 4, 5].map(i => target(...small(i))) };
   }
   const max2 = n => Math.max(2, Math.round(n)); renderer.debug.checkShaderErrors = checks; await forge(renderer, scene, camera, grade);
-  const settle = () => { U.uLite.value = q.lite ? 1 : 0; lawn.geometry.instanceCount = q.lite ? 11000 : 32000; edge.geometry.instanceCount = q.lite ? 7000 : 20000; }; settle();
+  const settle = () => { U.uLite.value = q.lite ? 1 : 0; scene.traverse(m => m.ease?.(!!q.lite)); lawn.geometry.instanceCount = q.lite ? 11000 : 32000; edge.geometry.instanceCount = q.lite ? 7000 : 20000; }; settle();
 
   // act: everything that moves by itself, worked out by act.mjs
   function render(pose, dt, act, day) {

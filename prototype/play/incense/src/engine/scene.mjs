@@ -1,7 +1,7 @@
 // The picture: the lamp's view → the study upside down for the lacquer → everything → focus → smoke and clouds → flame → glow → grade.
 import * as T from '../../../koi-release/vendor/three.js';
 import { pass, target, prepare, forge } from '../../../koi-release/src/engine/forge.mjs';
-import { LEVELS, fitPixels } from '../../../koi-release/src/quality.mjs';
+import { createTurns } from '../../../ease.mjs'; import { LEVELS, fitPixels } from '../../../koi-release/src/quality.mjs';
 import { U, COMMON, UNFOLD } from './light.mjs';
 import { createCenser } from './censer.mjs'; import { createRoom, createTop, createFlame } from './room.mjs';
 import { createSmoke } from './smoke.mjs'; import { createSea } from './sea.mjs'; import { createDawn } from './dawn.mjs';
@@ -19,7 +19,7 @@ export async function createScene(canvas, { carving, onLost, pickLevel = () => 1
   const smoke = createSmoke(glass), airScene = prepare(new T.Scene()); airScene.add(smoke.sheet); const sea = createSea(), dawn = createDawn(hill, renderer);
   const S = 2048, map = target(S, S, { depthBuffer: true, type: T.UnsignedByteType, minFilter: T.NearestFilter, magFilter: T.NearestFilter, depthTexture: Object.assign(new T.DepthTexture(S, S, T.FloatType), { minFilter: T.NearestFilter, magFilter: T.NearestFilter }) }), eye = new T.PerspectiveCamera(52, 1, 3, 18); U.uKeyMap.value = map.depthTexture; eye.position.set(...KEY); eye.lookAt(-.4, 1.2, 0); eye.updateMatrixWorld(); eye.updateProjectionMatrix(); U.uKeyView.value.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse);
 
-  const p = new T.Vector3(); let q = LEVELS[level], w = 0, h = 0, T0 = {};
+  const p = new T.Vector3(); let q = LEVELS[level], w = 0, h = 0, T0 = {}; const turns = createTurns();
   const down = pass(`precision highp float; varying vec2 vUv; uniform sampler2D uMap; uniform vec2 uPx; uniform float uFirst; vec3 s(vec2 o){ return texture(uMap,vUv+o*uPx).rgb; }
     void main(){ vec3 c=s(vec2(0.))*.25+(s(vec2(-1.,-1.))+s(vec2(1.,-1.))+s(vec2(-1.,1.))+s(vec2(1.,1.)))*.125+(s(vec2(-2.,0.))+s(vec2(2.,0.))+s(vec2(0.,-2.))+s(vec2(0.,2.)))*.0625; if(uFirst>.5){ if(!(dot(c,vec3(1.))<1e4)) c=vec3(0.); c=min(c,vec3(10.)); float l=max(max(c.r,c.g),c.b); c*=smoothstep(.45,2.2,l); } gl_FragColor=vec4(c,1.); }`, { uMap: { value: null }, uPx: { value: new T.Vector2() }, uFirst: { value: 0 } });
   const up = pass(`precision highp float; varying vec2 vUv; uniform sampler2D uMap,uSame; uniform vec2 uPx; void main(){ vec3 c=vec3(0.); for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ float w=(2.-abs(float(x)))*(2.-abs(float(y)))/16.; c+=w*texture(uMap,vUv+vec2(x,y)*uPx).rgb; } gl_FragColor=vec4(texture(uSame,vUv).rgb+c*.86,1.); }`, { uMap: { value: null }, uSame: { value: null }, uPx: { value: new T.Vector2() } });
@@ -43,10 +43,10 @@ export async function createScene(canvas, { carving, onLost, pickLevel = () => 1
   const max2 = n => Math.max(2, Math.round(n));
   function resize(cssW, cssH) {
     const ratio = window.devicePixelRatio || 1, dpr = fitPixels(q, cssW, cssH, ratio), W = max2(cssW * dpr), H = max2(cssH * dpr), out = Math.max(dpr, Math.min(1, ratio)); renderer.setSize(Math.round(cssW * out), Math.round(cssH * out), false); if (W === w && H === h && T0.q === q) return;
-    w = W; h = H; for (const t of Object.values(T0)) if (Array.isArray(t)) t.forEach(x => x.dispose()); else t.dispose?.(); camera.aspect = cssW / cssH; const small = i => [Math.max(1, w >> i), Math.max(1, h >> i)], deep = (a, b) => new T.DepthTexture(a, b, T.UnsignedIntType);
-    T0 = { q, main: target(w, h, { depthBuffer: true, samples: q === LEVELS[0] ? 8 : 4, depthTexture: deep(w, h) }), table: target(...small(1), { depthBuffer: true, samples: 4, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter }), smoke: target(w, h, { samples: q.lite ? 0 : 4 }), sea: target(...small(1), { minFilter: T.NearestFilter, magFilter: T.NearestFilter }), soft: target(...small(1)), whole: target(w, h), down: [1, 2, 3, 4, 5, 6].map(i => target(...small(i))), up: [1, 2, 3, 4, 5].map(i => target(...small(i))) };
+    w = W; h = H; turns.fresh(); for (const t of Object.values(T0)) if (Array.isArray(t)) t.forEach(x => x.dispose()); else t.dispose?.(); camera.aspect = cssW / cssH; const small = i => [Math.max(1, w >> i), Math.max(1, h >> i)], deep = (a, b) => new T.DepthTexture(a, b, T.UnsignedIntType);
+    T0 = { q, main: target(w, h, { depthBuffer: true, samples: q === LEVELS[0] ? 8 : q.lite ? 2 : 4, depthTexture: deep(w, h) }), table: target(...small(1), { depthBuffer: true, samples: q.lite ? 0 : 4, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter }), smoke: target(w, h, { samples: q.lite ? 0 : 4 }), sea: target(...small(1), { minFilter: T.NearestFilter, magFilter: T.NearestFilter }), soft: target(...small(1)), whole: target(w, h), down: [1, 2, 3, 4, 5, 6].map(i => target(...small(i))), up: [1, 2, 3, 4, 5].map(i => target(...small(i))) };
   }
-  renderer.debug.checkShaderErrors = checks; await forge(renderer, scene, camera, grade); const settle = () => { U.uLite.value = q.lite ? 1 : 0; }; settle(); smoke.clear(renderer);
+  renderer.debug.checkShaderErrors = checks; await forge(renderer, scene, camera, grade); const settle = () => { U.uLite.value = q.lite ? 1 : 0; turns.fresh(); }; settle(); smoke.clear(renderer);
   function rays(own) { const e = camera.matrixWorld.elements, t = Math.tan(camera.fov * Math.PI / 360), a = camera.aspect; own.uRayX.value = new T.Vector3(e[0], e[1], e[2]).multiplyScalar(t * a); own.uRayY.value = new T.Vector3(e[4], e[5], e[6]).multiplyScalar(t); own.uRayZ.value = new T.Vector3(-e[8], -e[9], -e[10]); }
   let last = null;
   function render(pose, dt, act, air = true) {
@@ -56,8 +56,9 @@ export async function createScene(canvas, { carving, onLost, pickLevel = () => 1
     if (dt > 0 && air) sim(dt, act);
     if (!day) {
       censer.lid(act.lid); room.take(act.chosen, act.take); flame.own.uAlight.value.set(...act.take.at, act.take.on ? act.take.hot * .42 * (act.take.at[1] > LIP + .3 ? 1 : 0) : 0);
-      renderer.setRenderTarget(map); renderer.setClearColor(0xffffff, 1); renderer.clear(true, true, false); renderer.render(lampScene, eye);
-      show(top.meshes, false); U.uFlip.value = -1; U.uCam.value.set(pose.x, -pose.y, pose.z); U.uRes.value.set(T0.table.width, T0.table.height); renderer.setRenderTarget(T0.table); renderer.setClearColor(0, 1); renderer.clear(true, true, false); renderer.render(scene, camera); show(top.meshes, true); U.uFlip.value = 1; U.uCam.value.copy(camera.position); U.uRes.value.set(w, h);
+      const now = turns.next(!!q.lite, dt, [pose.x, pose.y, pose.z, pose.yaw, pose.pitch]);
+      if (now(0)) { renderer.setRenderTarget(map); renderer.setClearColor(0xffffff, 1); renderer.clear(true, true, false); renderer.render(lampScene, eye); }
+      if (now(1)) { show(top.meshes, false); U.uFlip.value = -1; U.uCam.value.set(pose.x, -pose.y, pose.z); U.uRes.value.set(T0.table.width, T0.table.height); renderer.setRenderTarget(T0.table); renderer.setClearColor(0, 1); renderer.clear(true, true, false); renderer.render(scene, camera); show(top.meshes, true); U.uFlip.value = 1; U.uCam.value.copy(camera.position); U.uRes.value.set(w, h); }
       top.own.uMirror.value = T0.table.texture; renderer.setRenderTarget(T0.main); renderer.clear(true, true, false); renderer.render(scene, camera); top.own.uMirror.value = null; glass.uDepth.value = T0.main.depthTexture;
       lens.uniforms.uMap.value = T0.main.texture; lens.run(renderer, T0.soft);
       sea.uniforms.uLevel.value = act.sea; sea.uniforms.uAir.value = smoke.own.uAir.value; sea.uniforms.uDepth.value = T0.main.depthTexture; rays(sea.uniforms); clear.uniforms.uHas.value = act.sea > .004 ? 1 : 0; if (act.sea > .004) sea.run(renderer, T0.sea);

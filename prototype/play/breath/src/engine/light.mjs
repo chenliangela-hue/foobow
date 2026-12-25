@@ -6,7 +6,7 @@ const F = n => n.toFixed(5);
 export const U = {
   uTime: { value: 0 }, uNight: { value: 0 }, uLite: { value: 0 }, uOpen: { value: 0 }, uFlip: { value: 1 }, uLevel: { value: 0 }, uFlick: { value: 1 }, uAir: { value: 0 }, uCalm: { value: 0 },
   uRes: { value: new T.Vector2(1, 1) }, uCam: { value: new T.Vector3() }, uLamp: { value: new T.Vector3() }, uBoat: { value: new T.Matrix4() }, uBoatIn: { value: new T.Matrix4() }, uWhale: { value: new T.Vector4(0, 0, 0, 0) },
-  uGrain: { value: grainTexture() }, uHeaven: { value: null }, uSea: { value: null }, uFoam: { value: null }, uWay: { value: null }
+  uGrain: { value: grainTexture() }, uHeaven: { value: null }, uSea: { value: null }, uFoam: { value: null }, uWay: { value: null }, uPano: { value: null }
 };
 export const COMMON = /* glsl */`precision highp float; precision highp sampler2D; precision highp sampler3D;
 uniform float uTime,uNight,uLite,uOpen,uFlip,uLevel,uFlick,uAir,uCalm; uniform vec2 uRes; uniform vec3 uCam,uLamp; uniform mat4 uBoat,uBoatIn; uniform vec4 uWhale; uniform sampler2D uHeaven,uSea,uFoam,uWay;
@@ -36,7 +36,15 @@ vec3 landColour(float up,float near_){ vec3 h=mix(vec3(.050,.080,.170),vec3(.006
 float starsOut(){ return smoothstep(.10,.92,uNight); }
 vec3 skyAt(vec3 d,float lod){ vec3 c=dusk(d); vec4 k=veilCloud(d); c+=textureLod(uHeaven,heavenUv(d),lod).rgb*starsOut()*smoothstep(.0,.16,d.y)*(1.-k.a*.8); c=mix(c,k.rgb,k.a); return c; }
 // what still water sees. rough: how far the picture is smeared, up and down
-vec3 mirrored(vec3 r,float rough){ vec3 c=vec3(0.); float n=uLite>.5?3.:6.,j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); float lod=log2(1.+rough*1100.); for(float i=0.;i<n;i++){ float o=((i+j)/n-.5)*2.; vec3 d=r; d.y=abs(d.y+o*rough*1.6); d=normalize(d); float a=azimuth(d); vec3 s=dusk(d); vec4 k=veilCloud(d); s=mix(s,k.rgb,k.a)+textureLod(uHeaven,heavenUv(d),lod).rgb*starsOut()*smoothstep(.0,.16,d.y); float e=asin(clamp(d.y,0.,1.)),f=farLand(a),g=nearLand(a); s=mix(s,landColour(e/max(f,.001),0.),smoothstep(.004+rough*.3,-.004,e-f)); s=mix(s,landColour(0.,1.),smoothstep(.004+rough*.3,-.004,e-g)); c+=s; } return c/n; }
+#ifdef PANORAMA
+uniform sampler2D uPano;
+#endif
+vec3 mirrored(vec3 r,float rough){
+#ifdef PANORAMA
+  // a weak device reads the sky from the little panorama that sky.mjs painted for this picture
+  if(uLite>.5){ vec3 c=vec3(0.); float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),a=azimuth(r)/(2.*PI)+.5; for(float i=0.;i<3.;i++){ vec3 d=r; d.y=abs(d.y+((i+j)/3.-.5)*rough*3.2); c+=textureLod(uPano,vec2(a,sqrt(asin(clamp(d.y/length(d),0.,1.))/(PI*.5))),0.).rgb; } return c/3.; }
+#endif
+  vec3 c=vec3(0.); float n=uLite>.5?3.:6.,j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); float lod=log2(1.+rough*1100.); for(float i=0.;i<n;i++){ float o=((i+j)/n-.5)*2.; vec3 d=r; d.y=abs(d.y+o*rough*1.6); d=normalize(d); float a=azimuth(d); vec3 s=dusk(d); vec4 k=veilCloud(d); s=mix(s,k.rgb,k.a)+textureLod(uHeaven,heavenUv(d),lod).rgb*starsOut()*smoothstep(.0,.16,d.y); float e=asin(clamp(d.y,0.,1.)),f=farLand(a),g=nearLand(a); s=mix(s,landColour(e/max(f,.001),0.),smoothstep(.004+rough*.3,-.004,e-f)); s=mix(s,landColour(0.,1.),smoothstep(.004+rough*.3,-.004,e-g)); c+=s; } return c/n; }
 const vec3 LAMPC=vec3(1.,.50,.16)*2.7;
 vec3 seaBlue(float g){ g=max(g,0.); return vec3(.010,.150,.900)*g+vec3(.030,.560,1.050)*g*g*.85+vec3(.60,.95,1.)*g*g*g*.42; }`;
 export const LIGHT = /* glsl */`

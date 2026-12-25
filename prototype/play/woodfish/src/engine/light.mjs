@@ -1,6 +1,7 @@
 // One light for the tearoom and the garden: two warm lamps inside, the blue hour outside, a lantern or two in the rain, later the moon.
 import * as T from '../../../koi-release/vendor/three.js';
 import { GRAIN, grainTexture } from '../../../koi-release/src/engine/glsl.mjs';
+import { easier } from '../../../ease.mjs';
 import { WINDOW, TABLE, LAMP, KEY, HUNG, STONE, MOON, FISH, LATE, LATE_STEP, SPEED } from '../place.mjs';
 const V = a => `vec3(${a.map(n => n.toFixed(4)).join()})`, F = n => n.toFixed(4), v3 = a => new T.Vector3(...a);
 export const U = {
@@ -33,7 +34,7 @@ vec3 lanterns(vec3 w,vec3 n){ vec3 a=HUNG-w,b=STONE-w; float x=dot(a,a),y=dot(b,
 vec3 garden(vec3 w,vec3 n,vec3 c,float wet){ vec3 v=normalize(uCam-w); vec3 s=mix(dusk(vec3(0.,.02,-1.))*.42,dusk(normalize(vec3(n.x*.4,1.,n.z*.4)))*1.15,n.y*.5+.5); s+=vec3(.55,.62,.78)*uMoon*.34*max(dot(n,MOON),0.); vec3 col=c*(s+lanterns(w,n)); vec3 r=reflect(-v,n); float fr=.04+.96*pow(1.-max(dot(n,v),0.),5.); col+=wet*fr*(dusk(vec3(r.x,abs(r.y),r.z))*.9+vec3(.5,.56,.7)*uMoon*pow(max(dot(r,MOON),0.),40.)*2.); vec3 p=passing(w); col+=(c*2.0+.035)*GOLD*(p.x*1.7+p.y*.22); return col; }
 // ---------------- inside
 float fishShade(vec3 w,vec3 l,float far_){ float s=1.; ${FISH.map(f => `{ vec3 q=(${V([f.x, f.y + .8 * f.s, f.z])}-w)/${F(f.s)}; q.y/=.86; vec3 e=normalize(vec3(l.x,l.y/.86,l.z)); float t=dot(q,e); float d=length(q-e*t); if(t>.9&&t*${F(f.s)}<far_) s*=smoothstep(.80,1.0+.22*t,d); }`).join(' ')} return s; }
-float keyLit(vec3 w,vec3 n){ vec4 h=uKeyView*vec4(w+n*.004,1.); vec3 q=h.xyz/h.w*.5+.5; if(h.w<0.||any(lessThan(q.xy,vec2(.002)))||any(greaterThan(q.xy,vec2(.998)))) return 1.; float turn_=ign()*6.283,s=0.,m=uLite>.5?8.:16.; for(float i=0.;i<m;i++){ float a=i*2.39996+turn_,k=sqrt((i+.5)/m)*.0060; s+=step(q.z-.0011,textureLod(uKeyMap,q.xy+vec2(cos(a),sin(a))*k,0.).r); } return s/m; }
+float keyLit(vec3 w,vec3 n){ vec4 h=uKeyView*vec4(w+n*.004,1.); vec3 q=h.xyz/h.w*.5+.5; if(h.w<0.||any(lessThan(q.xy,vec2(.002)))||any(greaterThan(q.xy,vec2(.998)))) return 1.; float turn_=ign()*6.283,s=0.,m=uLite>.5?5.:16.; for(float i=0.;i<m;i++){ float a=i*2.39996+turn_,k=sqrt((i+.5)/m)*.0060; s+=step(q.z-.0011,textureLod(uKeyMap,q.xy+vec2(cos(a),sin(a))*k,0.).r); } return s/m; }
 const vec3 KEYC=vec3(1.,.640,.335)*6.6,LAMPC=vec3(1.,.470,.155)*.36;
 // the round window as a lamp: a cool disc
 vec3 windowLight(vec3 w,vec3 n){ vec3 d=EYE-vec3(0.,0.,.12)-w; float l2=dot(d,d),l=sqrt(l2); vec3 u=d/l; float c=max((dot(n,u)+.30)/1.30,0.)*clamp(-u.z+.06,0.,1.); return mix(vec3(.30,.40,.62),vec3(.17,.25,.46)+vec3(.20,.24,.32)*uMoon,uCalm)*c*2.84/(3.14*l2+1.6)*2.1; }
@@ -49,17 +50,17 @@ vec3 room(vec3 w,vec3 d,float rough){ vec3 c=mix(vec3(.012,.008,.007),vec3(.050,
 float ggx(vec3 n,vec3 v,vec3 l,float rough){ float a2=sq(rough*rough+.012); float d=sq(max(dot(n,normalize(l+v)),0.))*(a2-1.)+1.; return min(a2/(3.14*d*d),60.); }
 // c: colour of the body. metal: colour of the shine, if it is one. gloss: how much of the room is seen in it. open_: how much of the room reaches it
 vec3 indoor(vec3 w,vec3 n,vec3 v,vec3 c,vec3 metal,float rough,float gloss,float open_){ float ks,ls; vec3 l=lamps(w,n,ks,ls); float o2=open_*open_; vec3 col=c*(l*mix(.35,1.,open_)+(windowLight(w,n)+ambient(n))*o2);
-  float nv=max(dot(n,v),0.),fr=.045+.955*pow(1.-nv,5.)*(1.-rough*.85); vec3 F=(metal+(1.-metal)*fr)*gloss,r=reflect(-v,n); vec3 h=room(w,r,rough); float seen=smoothstep(0.,.75,open_+.18*(1.-rough)*open_); col+=F*h*seen;
+  float nv=max(dot(n,v),0.),fr=.045+.955*pow(1.-nv,5.)*(1.-rough*.85); vec3 F=(metal+(1.-metal)*fr)*gloss,r=reflect(-v,n); vec3 h=uLite>.5&&uFlip<0.?vec3(.036,.026,.020):room(w,r,rough); float seen=smoothstep(0.,.75,open_+.18*(1.-rough)*open_); col+=F*h*seen;
   vec3 a=KEY-w; float x=dot(a,a); a/=sqrt(x); col+=F*KEYC/x*max(dot(n,a),0.)*ks*ggx(n,v,a,max(rough,.22))*.11; a=LAMP-w; x=dot(a,a); a/=sqrt(x); col+=F*LAMPC*uFlick/(x+.012)*max(dot(n,a),0.)*ls*ggx(n,v,a,max(rough,.25))*.14;
   vec3 p=passing(w); col+=GOLD*(p.x*1.5+p.y*.10)*(c*2.2+F*.7+.010)*open_; return col; }`;
 export const UNFOLD = 'vec3 unfold(vec3 c){ return c/max(1.-max(c.r,max(c.g,c.b)),.04); }';
 export const fold = frag => frag.replace('void main()', 'void seen()') + '\nvoid main(){ if(uFlip<0.&&vW.y<uPlane-.001) discard; seen(); gl_FragColor.rgb=folded(gl_FragColor.rgb); }';
 // A thing that can be seen. cast: its twin throws a shadow from the hanging lamp. raw: the shader folds its own light
-export function thing(geometry, { vert, frag, own = {}, cast = false, raw = false, twin, ...extra }) {
+export function thing(geometry, { vert, frag, own = {}, cast = false, raw = false, twin, simple, ...extra }) {
   const uniforms = { ...U, ...own }, vertexShader = `${COMMON}${vert}\nvoid main(){ vec3 w=place();\n#ifdef SHADE\n gl_Position=uKeyView*vec4(w,1.);\n#else\n gl_Position=projectionMatrix*viewMatrix*vec4(w.x,uFlip<0.?2.*uPlane-w.y:w.y,w.z,1.);\n#endif\n}`;
   const mesh = new T.Mesh(geometry, new T.ShaderMaterial({ vertexShader, fragmentShader: `${COMMON}${LIGHT}${raw ? frag : fold(frag)}`, uniforms, side: T.DoubleSide, ...extra })); mesh.frustumCulled = false; mesh.own = uniforms;
   if (cast) { mesh.twin = new T.Mesh(twin || geometry, new T.ShaderMaterial({ vertexShader, fragmentShader: 'void main(){ gl_FragColor=vec4(1.); }', uniforms, defines: { SHADE: 1 }, side: T.DoubleSide })); mesh.twin.frustumCulled = false; }
-  return mesh;
+  if (simple) easier(mesh, simple); return mesh;
 }
 export const ADD = { transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor };
 export const attribute = (g, name, size, data) => { const b = new T.InstancedBufferAttribute(data instanceof Float32Array ? data : new Float32Array(data), size); g.setAttribute(name, b); return b; };

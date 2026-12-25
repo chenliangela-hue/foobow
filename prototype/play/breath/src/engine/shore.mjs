@@ -1,7 +1,7 @@
 // What one sees of the water and the sand: one surface from the visitor's feet to the horizon.
 import * as T from '../../../koi-release/vendor/three.js';
 import { pass, target, once } from '../../../koi-release/src/engine/forge.mjs';
-import { thing, U, COMMON } from './light.mjs';
+import { easier } from '../../../ease.mjs'; import { thing, U, COMMON } from './light.mjs';
 // Rows lie parallel to the shore, close together where waves break and wide apart far out.
 function sheet(rows, cols) {
   const g = new T.BufferGeometry(), at = new Float32Array(rows * cols * 3), ix = new Uint32Array((rows - 1) * (cols - 1) * 6); let n = 0;
@@ -21,7 +21,7 @@ export function createShore(renderer) {
     void main(){ float e=1./1024.; gl_FragColor=vec4((up(vUv+vec2(e,0.))-up(vUv-vec2(e,0.)))*9.,(up(vUv+vec2(0.,e))-up(vUv-vec2(0.,e)))*9.,grit(vUv+vec2(e,0.))-grit(vUv-vec2(e,0.)),grit(vUv+vec2(0.,e))-grit(vUv-vec2(0.,e))); }`, { ...U });
   once(() => { cells.run(renderer, lace); slopes.run(renderer, ripple); });
   const own = { uLace: { value: lace.texture }, uRipple: { value: ripple.texture }, uTwin: { value: null }, uWide: { value: 1 }, uTwinSize: { value: new T.Vector2(1, 1) }, uView: { value: new T.Matrix4() } };
-  const mesh = thing(sheet(760, 420), { own, raw: true, side: T.DoubleSide,
+  const mesh = thing(sheet(760, 420), { own, raw: true, side: T.DoubleSide, defines: { PANORAMA: 1 },
     vert: `uniform float uWide; varying vec3 vW; float far_(vec2 p){ return smoothstep(SEA.y+3.4,SEA.y+.6,p.y); }
       vec3 place(){ float d=position.y; vec2 p=vec2(uCam.x+position.x*(d*uWide+1.),uCam.z-d); vec4 s=textureLod(uSea,clamp(seaUv(p),.002,.998),0.); float b=bedAt(p); float in_=step(p.y,SEA.y+SEA.w); float y=b+(s.b>.0009?s.b:0.)*in_; if(uOpen>.5) y=mix(uLevel,y,smoothstep(SEA.y+SEA.w,SEA.y+SEA.w-.6,p.y)); float t=uLevel+.018*sin(uTime*1.05+p.x*.10)*(1.-uOpen)*smoothstep(60.,14.,-p.y); y=mix(y,t,far_(p)); vW=vec3(p.x,y,p.y); return vW; }`,
     frag: `varying vec3 vW; uniform sampler2D uLace,uRipple,uTwin; uniform vec2 uTwinSize; ${'' /* sand, wet sand, a skin of water, and the sea */}
@@ -64,6 +64,6 @@ export function createShore(renderer) {
         if(uWhale.w>.001){ vec2 o=p-uWhale.xy; o=vec2(o.x*.47-o.y*.8827,o.x*.8827+o.y*.47); float k=exp(-sq(o.x/5.2)-sq((o.y+.4)/3.4)); float t=noise(p*vec2(.8,1.6)+uTime*.4)*.7+noise(p*3.+uTime)*.5; col+=seaBlue(k*uWhale.w*t*t*.95)*.40; }
         // far out everything softens into the mist on the horizon
         float haze=1.-exp(-max(dist-22.,0.)*.0045); vec3 mist=mirrored(normalize(vec3(-v.x,.012,-v.z)),.02); col=mix(col,mist,haze*.75); gl_FragColor=vec4(folded(col),1.); }`.replace('projectionMatrix_*', 'uView*').replace('uniform vec2 uTwinSize;', 'uniform vec2 uTwinSize; uniform mat4 uView;')
-  }); mesh.renderOrder = -5;
+  }); mesh.renderOrder = -5; easier(mesh, () => sheet(380, 210));
   return { mesh, own };
 }

@@ -2,7 +2,7 @@
 import * as T from '../../../koi-release/vendor/three.js';
 import { thing, attribute, instanced } from './light.mjs';
 import { random, grow, point, FIRST, firstLeaf } from '../tree.mjs';
-import { hill, noise } from '../earth.mjs';
+import { hill, noise } from '../earth.mjs'; import { thinner, sized } from '../../../ease.mjs';
 const { sin, cos, PI, max, min, hypot } = Math, still = new T.Vector4(0, 0, 0, 0);
 
 // ---------------------------------------------------------------- one maple leaf: seven fingers from one point
@@ -23,6 +23,8 @@ export function leafGeometry(M, teeth) {
   });
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('aLeaf', new T.BufferAttribute(new Float32Array(info), 4)); g.setIndex(idx); g.computeVertexNormals(); return g;
 }
+// the same leaf for weak devices, without the triangles that have no size
+export function plainLeaf(M) { const g = leafGeometry(M, false); g.setIndex(sized(g.attributes.position.array, g.index.array)); return g; }
 // aSeat: where the blade begins, and its length. aHang: heading, how far it hangs, roll, seed
 const LEAF_VERT = /* glsl */`
 attribute vec4 aLeaf,aSeat,aHang; attribute float aTone; uniform vec4 uBase; uniform float uFlutter; varying vec3 vW,vN; varying vec4 vL; varying vec2 vT;
@@ -42,9 +44,9 @@ void main(){ vec3 v=normalize(uCam-vW),n=normalize(vN); if(dot(n,v)<0.) n=-n; fl
   float depth_=.72+.55*smoothstep(.0,.9,t)*(.6+.4*s); glow*=depth_; vec3 col=c*sun*face*.34*lit_+glow*sun*(through*.42+.10+.16*ahead)*mix(.10,1.,lit_)*.35+mix(c,c*1.5+.02,vein*.5)*skyFrom(n)*mix(.95,.34+.42*lit_,uDense)+glow*skyFrom(-n)*.10+pow(1.-abs(dot(n,v)),3.)*sun*glow*.22*lit_*(1.-uDense);
   vec3 h=normalize(L+v); float fr=.03+.5*pow(1.-max(dot(n,v),0.),4.); vec3 r=reflect(-v,n); col+=vista(vec3(r.x,abs(r.y),r.z),5.5)*fr*.34*(1.-.85*uDense)+sun*pow(max(dot(n,h),0.),44.)*.10*lit_;
   gl_FragColor=vec4(air(col*mix(1.,.60,step(.8,uDense)),vW),1.); }`;
-export function createLeaves({ geometry, count, fine = 0, base, flutter = 1, season = -1, cast = true, dense = 0 }) {
+export function createLeaves({ geometry, count, fine = 0, base, flutter = 1, season = -1, cast = true, dense = 0, plain }) {
   const g = instanced(geometry, count), seat = attribute(g, 'aSeat', 4, new Float32Array(count * 4)), hang = attribute(g, 'aHang', 4, new Float32Array(count * 4)), tone = attribute(g, 'aTone', 1, new Float32Array(count));
-  const mesh = thing(g, { vert: LEAF_VERT, frag: LEAF_FRAG, own: { uBase: { value: base }, uFlutter: { value: flutter }, uFine: { value: fine }, uOwnSeason: { value: season }, uDense: { value: dense } }, cast }); return { mesh, geometry: g, seat, hang, tone };
+  const mesh = thing(g, { vert: LEAF_VERT, frag: LEAF_FRAG, own: { uBase: { value: base }, uFlutter: { value: flutter }, uFine: { value: fine }, uOwnSeason: { value: season }, uDense: { value: dense } }, cast }); if (plain) thinner(mesh, plain); return { mesh, geometry: g, seat, hang, tone };
 }
 
 // ---------------------------------------------------------------- wood: rounded links from joint to joint
@@ -61,10 +63,10 @@ void main(){ vec3 n=normalize(vN),v=normalize(uCam-vW); float old=smoothstep(.01
   vec3 side=normalize(vS),along=cross(side,n); vec2 slope=vec2(bark(vC.x+.03,vC.y)-f,(bark(vC.x,vC.y+.006)-f)*.55*sign(along.y+.001))/.03*.105; n=normalize(n-(side*clamp(slope.x,-1.1,1.1)+along*clamp(slope.y,-.8,.8))*old*near_*(1.-.75*mossy)+vec3(g-.5)*(.18+.5*mossy)*near_);
   float s=mix(sunlit(vW,.0022,.0032)*mix(1.,dapple(vW),.4),.7,uYoung*.8),rim=pow(1.-max(dot(n,v),0.),3.); vec3 sun=sunColour(); vec3 col=c*(sun*max(dot(n,uSunDir),0.)*.62*s+skyFrom(n)*.95)+c*sun*rim*.35*s*max(dot(-v,uDisc),0.)+sun*pow(max(dot(n,normalize(uSunDir+v)),0.),26.)*.05*s*(1.-old);
   col+=mossy*vec3(.10,.12,.02)*sun*rim*.16*s; gl_FragColor=vec4(air(col,vW),1.); }`;
-export function createWood({ count, base, sides = 10, flutter = 1, moss = 0, stalk = 0, cast = true }) {
-  const tube = new T.CylinderGeometry(1, 1, 1, sides, 2, true); { const p = tube.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) + .5); }
-  const g = instanced(tube, count), put = (n, s) => attribute(g, n, s, new Float32Array(count * s)), at = { a: put('aA', 4), b: put('aB', 4), ta: put('aTa', 3), tb: put('aTb', 3), ref: put('aRef', 1) };
-  const mesh = thing(g, { vert: WOOD_VERT, frag: WOOD_FRAG, own: { uBase: { value: base }, uFlutter: { value: flutter }, uMoss: { value: moss }, uYoung: { value: stalk } }, cast });
+const tubeOf = (sides, rings) => { const tube = new T.CylinderGeometry(1, 1, 1, sides, rings, true), p = tube.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) + .5); return tube; };
+export function createWood({ count, base, sides = 10, flutter = 1, moss = 0, stalk = 0, cast = true, plain }) {
+  const g = instanced(tubeOf(sides, 2), count), put = (n, s) => attribute(g, n, s, new Float32Array(count * s)), at = { a: put('aA', 4), b: put('aB', 4), ta: put('aTa', 3), tb: put('aTb', 3), ref: put('aRef', 1) };
+  const mesh = thing(g, { vert: WOOD_VERT, frag: WOOD_FRAG, own: { uBase: { value: base }, uFlutter: { value: flutter }, uMoss: { value: moss }, uYoung: { value: stalk } }, cast }); if (plain) thinner(mesh, () => tubeOf(...plain));
   return { mesh, geometry: g, at, n: 0, begin() { this.n = 0; }, end() { g.instanceCount = this.n; for (const k in at) at[k].needsUpdate = true; },
     // one branch: points and radii in a row
     link(pts, r, n) { const p = i => [pts[i * 3], pts[i * 3 + 1], pts[i * 3 + 2]], t = i => { const a = p(max(0, i - 1)), b = p(min(n, i + 1)), d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = hypot(...d) || 1; return [d[0] / l, d[1] / l, d[2] / l]; }, mid = t(n >> 1), ref = Math.abs(mid[2]) > .75 ? 1 : 0;
@@ -73,7 +75,7 @@ export function createWood({ count, base, sides = 10, flutter = 1, moss = 0, sta
 
 // ---------------------------------------------------------------- a whole maple, at any age
 export function createMaple(tree, { base = new T.Vector4(0, 0, 0, 1), hero = false, moss = 0, flutter = 1, season = -1, cast = true, dense = 0, far = false, fold } = {}) {
-  const wood = createWood({ count: 3400, base, flutter, moss, cast, sides: far ? 8 : 18 }), leaves = createLeaves({ geometry: leafGeometry(hero ? 6 : far ? 3 : 4, false), count: tree.leaves.length, base, flutter, season, cast, dense: hero ? .4 : dense });
+  const wood = createWood({ count: 3400, base, flutter, moss, cast, sides: far ? 8 : 18, plain: far ? [5, 1] : [9, 2] }), leaves = createLeaves({ geometry: leafGeometry(hero ? 6 : far ? 3 : 4, false), count: tree.leaves.length, base, flutter, season, cast, dense: hero ? .4 : dense, plain: () => plainLeaf(hero ? 3 : 2) });
   const stalks = hero && createWood({ count: FIRST.length * 5, base, flutter, stalk: 1, sides: 8 }), first = hero && createLeaves({ geometry: leafGeometry(26, true), count: FIRST.length, base, fine: 1, flutter: .55 }), dip = FIRST.map(() => ({ a: 0, v: 0 })), blades = FIRST.map(() => ({ seat: [0, 0, 0], size: 0, yaw: 0, hang: 0, roll: 0 }));
   let shown = -1;
   // where a limb leaves the wood it grew from, it swells into it instead of meeting it like a cut pipe
@@ -130,7 +132,8 @@ function blades(n, spread, wide, tall, seg, seed, lean) { const rnd = random(see
 export function createGrass(count, kind = 'lawn') {
   const rnd = random({ lawn: 3, tuft: 4, edge: 6 }[kind]), g = instanced(kind !== 'tuft' ? blades(12, .046, .0019, .054, 3, 21, .55) : blades(16, .035, .0030, .17, 5, 22, 1.1), count), seat = new Float32Array(count * 4), hang = new Float32Array(count * 2); let n = 0;
   while (n < count) { if (kind === 'edge') { const x = (rnd() * 2 - 1) * 7.8, z = 6.6 - rnd() * 9; if (z < 3 && Math.abs(x) < 1.0 + (3.7 - z) * .72) continue; seat.set([x, z, .9 + .8 * rnd(), rnd()], n * 4); hang.set([rnd() * 6.28, rnd()], n * 2); n++; continue; } const z = 3.4 - rnd() ** .8 * 7.4, half = 1.0 + (3.7 - z) * .72, x = (rnd() * 2 - 1) * min(6.5, half + .4); const patchy = noise(x * 1.9 + 5, z * 1.9), k = kind === 'lawn' ? .55 + .9 * patchy : .5 + .7 * rnd(); if (kind !== 'lawn' && (rnd() > smooth(.55, .8, noise(x * 1.1, z * 1.1 + 8)) || hypot(x, z) < 1.05)) continue; seat.set([x, z, k, rnd()], n * 4); hang.set([rnd() * 6.28, rnd()], n * 2); n++; }
-  attribute(g, 'aSeat', 4, seat); attribute(g, 'aHang', 2, hang); return thing(g, { vert: BLADES, frag: BLADES_FRAG, cast: kind === 'tuft' });
+  attribute(g, 'aSeat', 4, seat); attribute(g, 'aHang', 2, hang); const mesh = thing(g, { vert: BLADES, frag: BLADES_FRAG, cast: kind === 'tuft' });
+  return kind === 'tuft' ? mesh : thinner(mesh, () => blades(12, .046, .0019, .054, 2, 21, .55));
 }
 const smooth = (a, b, x) => { x = max(0, min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 export function createFerns(spots) {                       // each fern: a crown of arched fronds, each frond a feather of toothed leaflets

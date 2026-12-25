@@ -26,7 +26,7 @@ export async function createScene(canvas, { onLost, pickLevel = () => 1, checks 
     w = W; h = H; for (const t of Object.values(T0)) if (Array.isArray(t)) t.forEach(x => x.dispose()); else t.dispose?.(); camera.aspect = cssW / cssH; const small = i => [Math.max(1, w >> i), Math.max(1, h >> i)];
     T0 = { q, main: target(w, h, { depthBuffer: true, samples: q.lite ? 2 : 4 }), twin: target(...small(1), { depthBuffer: true, samples: q.lite ? 0 : 4, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter }), down: [1, 2, 3, 4, 5, 6, 7].map(i => target(...small(i))), up: [1, 2, 3, 4, 5, 6].map(i => target(...small(i))) };
   }
-  renderer.debug.checkShaderErrors = checks; await forge(renderer, scene, camera, grade); const settle = () => { U.uLite.value = q.lite ? 1 : 0; }; settle();
+  renderer.debug.checkShaderErrors = checks; await forge(renderer, scene, camera, grade); const settle = () => { U.uLite.value = q.lite ? 1 : 0; shore.mesh.ease(!!q.lite); }; settle();
   const height = act => act.open ? 0 : act.tide * TIDE; let open = 0;
   // where things are, before the sea or the picture needs to know
   function set(act) {
@@ -39,7 +39,7 @@ export async function createScene(canvas, { onLost, pickLevel = () => 1, checks 
     camera.position.set(pose.x, pose.y, pose.z); camera.rotation.set(pose.pitch, pose.yaw, 0); camera.fov = pose.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld(); U.uCam.value.copy(camera.position);
     const e = camera.matrixWorld.elements, k = Math.tan(camera.fov * Math.PI / 360), a = camera.aspect; sky.own.uRayX.value.set(e[0], e[1], e[2]).multiplyScalar(k * a); sky.own.uRayY.value.set(e[4], e[5], e[6]).multiplyScalar(k); sky.own.uRayZ.value.set(-e[8], -e[9], -e[10]); shore.own.uWide.value = k * a * 1.12; shore.own.uView.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     for (const m of [...sky.meshes, shore.mesh]) m.visible = false; shore.own.uTwin.value = null; U.uFlip.value = -1; U.uCam.value.y = 2 * U.uLevel.value - camera.position.y; U.uRes.value.set(T0.twin.width, T0.twin.height); renderer.setRenderTarget(T0.twin); renderer.setClearColor(0, 0); renderer.clear(true, true, false); renderer.render(scene, camera); for (const m of [...sky.meshes, shore.mesh]) m.visible = true; U.uFlip.value = 1; U.uCam.value.y = camera.position.y; U.uRes.value.set(w, h);
-    shore.own.uTwin.value = T0.twin.texture; renderer.setRenderTarget(T0.main); renderer.setClearColor(0, 1); renderer.clear(true, true, false); renderer.render(scene, camera);
+    if (q.lite) sky.around(); shore.own.uTwin.value = T0.twin.texture; renderer.setRenderTarget(T0.main); renderer.setClearColor(0, 1); renderer.clear(true, true, false); renderer.render(scene, camera);
     let from = T0.main; T0.down.forEach((t, i) => { down.uniforms.uMap.value = from.texture; down.uniforms.uPx.value.set(1 / from.width, 1 / from.height); down.uniforms.uFirst.value = i ? 0 : 1; down.run(renderer, t); from = t; });
     for (let i = T0.up.length - 1; i >= 0; i--) { up.uniforms.uMap.value = from.texture; up.uniforms.uSame.value = T0.down[i].texture; up.uniforms.uPx.value.set(1 / from.width, 1 / from.height); up.run(renderer, T0.up[i]); from = T0.up[i]; }
     grade.uniforms.uMap.value = T0.main.texture; grade.uniforms.uBloom.value = T0.up[0].texture; grade.uniforms.uExpose.value = 1.45 + .75 * U.uNight.value; grade.run(renderer, null);

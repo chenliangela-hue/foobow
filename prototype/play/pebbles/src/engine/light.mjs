@@ -2,6 +2,7 @@
 import * as T from '../../../koi-release/vendor/three.js';
 import { GRAIN, grainTexture } from '../../../koi-release/src/engine/glsl.mjs';
 import { pass, target, once } from '../../../koi-release/src/engine/forge.mjs';
+import { easier } from '../../../ease.mjs';
 import { FIELD, STONES, ROCK, BOULDERS, bed } from '../place.mjs';
 const F = n => n.toFixed(5), LAND = { x: -7, z: -15, w: 14, d: 19.5, nx: 336, nz: 468 };
 const land = (() => { const { nx, nz } = LAND, a = new Float32Array(nx * nz); for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) a[j * nx + i] = bed(LAND.x + i / (nx - 1) * LAND.w, LAND.z + j / (nz - 1) * LAND.d); const t = new T.DataTexture(a, nx, nz, T.RedFormat, T.FloatType); t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; return t; })();
@@ -9,16 +10,16 @@ export { LAND };
 export const U = {
   uTime: { value: 0 }, uEve: { value: 0 }, uNight: { value: 0 }, uLite: { value: 0 }, uFlip: { value: 1 }, uRes: { value: new T.Vector2(1, 1) }, uCam: { value: new T.Vector3() },
   uKeyDir: { value: new T.Vector3(0, 1, 0) }, uKeyCol: { value: new T.Vector3() }, uKeyView: { value: new T.Matrix4() }, uKeyMap: { value: null }, uMoon: { value: new T.Vector4(0, 0, -1, .045) }, uMoonOn: { value: 0 },
-  uGrain: { value: grainTexture() }, uVista: { value: null }, uLand: { value: land }, uSkin: { value: null }, uCaus: { value: null }, uFlow: { value: null }, uRip: { value: null }, uGravel: { value: null },
+  uGrain: { value: grainTexture() }, uVista: { value: null }, uLand: { value: land }, uSkin: { value: null }, uCaus: { value: null }, uFlow: { value: null }, uRip: { value: null }, uGravel: { value: null }, uAir: { value: null }, uSides: { value: null },
   uStone: { value: STONES.map(() => new T.Vector4()) }, uStoneR: { value: STONES.map(s => new T.Vector3(...s.r)) }
 };
 export const COMMON = /* glsl */`precision highp float; precision highp sampler2D; precision highp sampler3D;
-uniform float uTime,uEve,uNight,uLite,uFlip,uMoonOn; uniform vec2 uRes; uniform vec3 uCam,uKeyDir,uKeyCol; uniform mat4 uKeyView; uniform vec4 uMoon,uStone[5]; uniform vec3 uStoneR[5]; uniform sampler2D uKeyMap,uVista,uLand,uSkin,uCaus,uFlow,uRip,uGravel;
+uniform float uTime,uEve,uNight,uLite,uFlip,uMoonOn; uniform vec2 uRes; uniform vec3 uCam,uKeyDir,uKeyCol; uniform mat4 uKeyView; uniform vec4 uMoon,uStone[5]; uniform vec3 uStoneR[5]; uniform sampler2D uKeyMap,uVista,uLand,uSkin,uCaus,uFlow,uRip,uGravel,uAir,uSides;
 ${GRAIN}
 #define pow(a,b) pow(max(a,1e-6),b)
 const float PI=3.14159265,G=9.81; const vec4 FIELD=vec4(${[FIELD.x0, FIELD.z0, FIELD.x1 - FIELD.x0, FIELD.z1 - FIELD.z0].map(F).join()});
 float sq(float x){ return x*x; }
-float fbm3(vec3 p){ float a=.5,s=0.; for(int i=0;i<5;i++){ s+=a*noise3(p); p=p*2.03+vec3(7.3,3.1,5.7); a*=.5; } return s; }
+float fbm3(vec3 p){ float a=.5,s=0.; if(uLite>.5){ for(int i=0;i<3;i++){ s+=a*noise3(p); p=p*2.03+vec3(7.3,3.1,5.7); a*=.5; } return s+.047; } for(int i=0;i<5;i++){ s+=a*noise3(p); p=p*2.03+vec3(7.3,3.1,5.7); a*=.5; } return s; }
 float lum(vec3 c){ return dot(c,vec3(.2126,.7152,.0722)); }
 vec2 fieldUv(vec2 p){ return (p-FIELD.xy)/FIELD.zw; }
 float inField(vec2 p){ vec2 q=abs(fieldUv(p)-.5)*2.; return 1.-smoothstep(.86,.99,max(q.x,q.y)); }
@@ -29,17 +30,19 @@ export const UNFOLD = 'vec3 unfold(vec3 c){ return c/max(1.-max(c.r,max(c.g,c.b)
 export const VISTA = /* glsl */`
 vec4 painted(vec3 d,float lod){ float a=atan(d.x,-d.z),e=asin(clamp(d.y,-1.,1.)); a=abs(a)>1.6?sign(a)*(3.2-abs(a)):a; return textureLod(uVista,vec2(a/3.2+.5,clamp((e+.25)/1.55,.004,.996)),lod); }
 float moonGlow(vec3 d){ float c=max(dot(d,uMoon.xyz),0.); return pow(c,30.)*.085+pow(c,240.)*.20+pow(c,6.)*.022; }
-vec3 vista(vec3 d,float lod){ vec4 t=painted(d,lod); if(uNight>0.) t.a=mix(t.a,smoothstep(.1,.9,painted(d,max(lod,2.6)).a),uNight); float l=lum(t.rgb),e=clamp(d.y,0.,1.),a=atan(d.x,-d.z),w=exp(-sq((a-.05)/.75));
+vec3 wholeVista(vec3 d,float lod){ vec4 t=painted(d,lod); if(uNight>0.) t.a=mix(t.a,smoothstep(.1,.9,painted(d,max(lod,2.6)).a),uNight); float l=lum(t.rgb),e=clamp(d.y,0.,1.),a=atan(d.x,-d.z),w=exp(-sq((a-.05)/.75));
   vec3 sun=mix(t.rgb,t.rgb*vec3(1.05,.72,.50)*.86,smoothstep(0.,.55,uEve));
   vec3 late=mix(vec3(l),t.rgb,.55)*vec3(.150,.088,.122)*(1.-.35*smoothstep(.6,1.,uEve)); vec3 heaven=mix(mix(vec3(.36,.20,.27),vec3(1.35,.47,.22),w*exp(-e*7.)),vec3(.085,.095,.225),smoothstep(.02,.62,e))*1.05; late=mix(late,heaven,t.a);
   vec3 night=vec3(l)*vec3(.0082,.0135,.0240)+vec3(.0010,.0018,.0038); vec3 dark=mix(vec3(.0165,.0290,.0640),vec3(.0045,.0090,.0260),smoothstep(.0,.7,e)); night=mix(night,dark,t.a)+moonGlow(d)*uMoonOn*vec3(.55,.52,.46)*mix(.55,1.,t.a);
   return mix(mix(sun,late,smoothstep(.30,.95,uEve)),night,uNight); }
+// On weak devices the valley and its light are painted small, once a frame, and only looked up here.
+vec3 vista(vec3 d,float lod){ if(uLite>.5&&lod>.9) return textureLod(uAir,vec2(atan(d.x,-d.z)/6.2831853+.5,(asin(clamp(d.y,-1.,1.))+.25)/1.83),max(lod-2.,0.)).rgb; return wholeVista(d,lod); }
 // what falls on a surface from all sides
-vec3 around(vec3 n){ vec3 up=vista(vec3(0.,1.,.02),8.),back=vista(normalize(vec3(n.x*.8,.22,-1.)),7.),front=vista(normalize(vec3(n.x,.35,.9)),8.); float u=n.y*.5+.5; vec3 c=mix(front*.30,up*.95,u*u)+back*sq(max(-n.z,0.))*.55*(1.-.35*max(n.y,0.))+front*max(n.z,0.)*.62; return c*1.05; }`;
+vec3 around(vec3 n){ vec3 up,back,front; if(uLite>.5){ float x=n.x*.484375+.5; up=textureLod(uSides,vec2(x,.1666),0.).rgb; back=textureLod(uSides,vec2(x,.5),0.).rgb; front=textureLod(uSides,vec2(x,.8333),0.).rgb; } else { up=wholeVista(vec3(0.,1.,.02),8.); back=wholeVista(normalize(vec3(n.x*.8,.22,-1.)),7.); front=wholeVista(normalize(vec3(n.x,.35,.9)),8.); } float u=n.y*.5+.5; vec3 c=mix(front*.30,up*.95,u*u)+back*sq(max(-n.z,0.))*.55*(1.-.35*max(n.y,0.))+front*max(n.z,0.)*.62; return c*1.05; }`;
 export const LIGHT = /* glsl */`
 float ggx(vec3 n,vec3 v,vec3 l,float rough){ float a2=sq(rough*rough+.002); float d=sq(max(dot(n,normalize(l+v)),0.))*(a2-1.)+1.; return a2/(PI*d*d); }
 float swirl(){ return fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); }
-float sunlit(vec3 w,float bias,float spread){ vec4 h=uKeyView*vec4(w,1.); vec3 q=h.xyz*.5+.5; float edge=max(abs(h.x),abs(h.y)); if(edge>.99||q.z>1.) return 1.; float turn=swirl()*6.283,s=0.,n=uLite>.5?6.:14.; for(float i=0.;i<n;i++){ float a=i*2.39996+turn,r=sqrt((i+.5)/n)*spread; s+=step(q.z-bias,textureLod(uKeyMap,q.xy+vec2(cos(a),sin(a))*r,0.).r); } return mix(s/n,1.,smoothstep(.88,.99,edge)); }
+float sunlit(vec3 w,float bias,float spread){ vec4 h=uKeyView*vec4(w,1.); vec3 q=h.xyz*.5+.5; float edge=max(abs(h.x),abs(h.y)); if(edge>.99||q.z>1.) return 1.; if(spread<=0.) return mix(step(q.z-bias,textureLod(uKeyMap,q.xy,0.).r),1.,smoothstep(.88,.99,edge)); float turn=swirl()*6.283,s=0.,n=uLite>.5?4.:14.; for(float i=0.;i<n;i++){ float a=i*2.39996+turn,r=sqrt((i+.5)/n)*spread; s+=step(q.z-bias,textureLod(uKeyMap,q.xy+vec2(cos(a),sin(a))*r,0.).r); } return mix(s/n,1.,smoothstep(.88,.99,edge)); }
 // sun that has come through the leaves high above: soft coins of light that wander
 float dapple(vec3 w){ vec2 p=w.xz-uKeyDir.xz/max(uKeyDir.y,.12)*w.y; p+=.035*vec2(sin(uTime*.6+p.y*2.),cos(uTime*.47+p.x*2.)); float n=noise(p*1.15+vec2(2.3,8.1))*.66+noise(p*3.6)*.34+.15*exp(-dot(p-vec2(.05,.75),p-vec2(.05,.75))/1.3)*(1.-uNight); return mix(.14,1.,smoothstep(.36,.56,n)); }
 const vec3 WATER=vec3(1.05,.50,.62);                          // how quickly the stream drinks red, green and blue
@@ -52,12 +55,23 @@ vec3 lit(vec3 w,vec3 n,vec3 v,Skin s,int own){ bool under=w.y<0.; float deep_=ma
   float nl=dot(n,L); vec3 col=s.c*(key*max(nl,0.)+amb); col+=s.glow*key*(pow(max(dot(-v,L),0.),3.)*.55+max(-nl*.6+.35,0.)*.35)+s.glow*amb*.35;
   if(!under&&s.coat>0.){ float nv=max(dot(n,v),0.),fr=.04+.96*pow(1.-nv,5.)*(1.-s.rough*.6); vec3 r=reflect(-v,n); r.y=r.y<0.?-r.y*.6:r.y; col*=1.-fr*s.coat; col+=(vista(normalize(r),1.5+s.rough*7.)*smoothstep(.15,.75,o)*fr+key*ggx(n,v,L,max(s.rough,.10))*max(nl,0.)*(.04+.96*pow(1.-max(dot(v,normalize(v+L)),0.),5.))*.8)*s.coat; }
   return col; }`;
+// The small paintings for weak devices: the valley all round, and what comes from above, behind and in front.
+export function createAir() {
+  const air = target(768, 256, { generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, wrapS: T.RepeatWrapping }), sides = target(32, 3, { magFilter: T.LinearFilter }); U.uAir.value = air.texture; U.uSides.value = sides.texture;
+  const own = { ...U, uAir: { value: null }, uSides: { value: null } }, all = pass(`${COMMON}${VISTA} varying vec2 vUv; void main(){ float a=(vUv.x-.5)*6.2831853,e=vUv.y*1.83-.25; gl_FragColor=vec4(wholeVista(vec3(sin(a)*cos(e),sin(e),-cos(a)*cos(e)),2.),1.); }`, own);
+  const three = pass(`${COMMON}${VISTA} varying vec2 vUv; void main(){ float x=(vUv.x-.5)/.484375; gl_FragColor=vec4(vUv.y<.33?wholeVista(vec3(0.,1.,.02),8.):vUv.y<.66?wholeVista(normalize(vec3(x*.8,.22,-1.)),7.):wholeVista(normalize(vec3(x,.35,.9)),8.),1.); }`, own);
+  return renderer => { all.run(renderer, air); three.run(renderer, sides); };
+}
 export const fold = frag => frag.replace('void main()', 'void seen()') + '\nvoid main(){ if(uFlip<0.&&vW.y<-.004) discard; seen(); gl_FragColor.rgb=folded(gl_FragColor.rgb); }';
 // A solid thing, its picture upside down in the stream, and its twin that only the sun sees.
-export function thing(geometry, { vert, frag, own = {}, cast = true, ...extra }) {
+export function thing(geometry, { vert, frag, own = {}, cast = true, simple, leafy = false, ...extra }) {
   const uniforms = { ...U, ...own }, vertexShader = `${COMMON}${vert}\nvoid main(){ vec3 w=place();\n#ifdef SHADE\n gl_Position=uKeyView*vec4(w,1.);\n#else\n gl_Position=projectionMatrix*viewMatrix*vec4(w.x,uFlip*w.y,w.z,1.);\n#endif\n}`;
   const mesh = new T.Mesh(geometry, new T.ShaderMaterial({ vertexShader, fragmentShader: `${COMMON}${VISTA}${LIGHT}${fold(frag)}`, uniforms, side: T.DoubleSide, ...extra })); mesh.frustumCulled = false; mesh.own = uniforms;
-  if (cast) { mesh.twin = new T.Mesh(geometry, new T.ShaderMaterial({ vertexShader, fragmentShader: `${COMMON}void main(){ gl_FragColor=vec4(1.); }`, uniforms, defines: { SHADE: 1 }, side: T.DoubleSide })); mesh.twin.frustumCulled = false; } return mesh;
+  if (cast) { mesh.twin = new T.Mesh(geometry, new T.ShaderMaterial({ vertexShader, fragmentShader: `${COMMON}void main(){ gl_FragColor=vec4(1.); }`, uniforms, defines: { SHADE: 1 }, side: T.DoubleSide })); mesh.twin.frustumCulled = false; }
+  if (simple) easier(mesh, simple);
+  // On a weak device a solid thing hides its own far side, so nobody needs to light it. In the mirror near and far change places.
+  mesh.face = (lite, mirrored) => { if (!leafy) mesh.material.side = lite ? mirrored ? T.BackSide : T.FrontSide : T.DoubleSide; };
+  return mesh;
 }
 export const attribute = (g, name, size, data) => { const b = new T.InstancedBufferAttribute(data instanceof Float32Array ? data : new Float32Array(data), size); g.setAttribute(name, b); return b; };
 export function instanced(base, count) { const g = new T.InstancedBufferGeometry(); g.index = base.index; for (const k of Object.keys(base.attributes)) g.setAttribute(k, base.attributes[k]); g.instanceCount = count; return g; }

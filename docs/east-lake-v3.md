@@ -24,7 +24,7 @@ Approved on 23 December 2026 ([#136](https://github.com/chenliangela-hue/foobow/
 - Kept only when asked: `{ place: "hill", activity: "plant-maple", version: 1, date, spot: [x, z] }` in `foobow.visits.v1`. `app/keepsakes.js` must accept a new kind of row before any page can save it, because one unknown row closes the album to protect it.
 - Coming back finds the same maple in the same place, a little taller. It cannot be kept twice, never needs water and loses nothing with time.
 - It is always called virtual. No real tree is planted or promised.
-- Not measured yet: phones and integrated graphics. The picture draws about eight million triangles; tuning for slow devices comes later by the owner's decision.
+- Not measured yet: phones. On integrated graphics (Intel UHD, 1440 x 900) it draws 34 to 37 frames a second at the lowest level, after tuning on 25 December 2026; before it was 19 to 22. While the years pass and the tree grows it is 23, before 15. The finest level draws about eight million triangles.
 
 ## The temple: sit awhile
 
@@ -35,7 +35,7 @@ Approved on 24 December 2026 ([#137](https://github.com/chenliangela-hue/foobow/
 - Kept only when asked: `{ place: "temple", activity: "sit-awhile", version: 1, date, seat }` in `foobow.visits.v1`, with a seat from 0 to 4. One row a day.
 - Coming back finds the same cushion. Nothing is counted: no minutes, no breaths, no number of visits.
 - It is always labelled an imagined hall. It is not a picture of the real rooms at Guiyuan Temple. The visitor is alone there, and no other visitor is ever shown or suggested.
-- Not measured yet: phones. On integrated graphics it draws 15 to 21 frames a second at the lowest level; tuning for slow devices comes later by the owner's decision.
+- Not measured yet: phones. On integrated graphics (Intel UHD, 1440 x 900) it draws 31 to 35 frames a second at the lowest level, after tuning on 25 December 2026; before it was 21 to 24 with stops of 0.3 s.
 
 ## The rain room: wooden fish
 
@@ -47,7 +47,7 @@ Approved on 24 December 2026. The first of the quiet moments under Wishes. A vis
 - Nothing is counted and there is no rhythm to keep. Knocking faster does not calm the rain sooner. No merit is claimed.
 - The older tap counter stays in the unlinked `#screen-blessings`. It has not been removed.
 - All sound is made in the browser. No recording is used.
-- Not measured yet: phones. On integrated graphics it draws 11 to 16 frames a second at the lowest level; tuning for slow devices comes later by the owner's decision.
+- Not measured yet: phones. On integrated graphics (Intel UHD, 1440 x 900) it draws 28 to 37 frames a second at the lowest level, after tuning on 25 December 2026; before it was 14 to 21.
 
 ## The night study: incense
 
@@ -60,7 +60,7 @@ Approved on 24 December 2026. The second of the quiet moments under Wishes. A vi
 - Nothing is counted. Stirring the smoke only makes the clouds wait; it never takes any away. No merit is claimed.
 - The older incense card stays in the unlinked `#screen-blessings`. It has not been removed.
 - All sound is made in the browser. No recording is used.
-- Not measured yet: phones. On integrated graphics it draws 17 to 19 frames a second at the lowest level, and the morning nearly stands still for its first seconds before it reaches about 27; tuning for slow devices comes later by the owner's decision.
+- Not measured yet: phones. On integrated graphics (Intel UHD, 1440 x 900) it draws 28 to 41 frames a second at the lowest level, after tuning on 25 December 2026; before it was 16 to 35, with stops of 0.3 s about twice a second before the morning.
 
 ## The blue bay: breathing
 
@@ -72,7 +72,7 @@ Approved on 24 December 2026. The third of the quiet moments under Wishes. A vis
 - No pace is asked for, no breath is held and nothing is counted on screen. The sea learns the pace the visitor shows it, within what is comfortable, and forgets it when the visit ends.
 - Kept only when asked: `{ place: "quiet", activity: "breath", version: 1, date }` in `foobow.visits.v1`. How somebody breathes is never written down, and the album refuses a row that holds it. One row a day.
 - All sound is made in the browser. No recording is used.
-- Not measured yet: phones. On integrated graphics it draws 18 to 23 frames a second at the lowest level; tuning for slow devices comes later by the owner's decision.
+- Not measured yet: phones. On integrated graphics (Intel UHD, 1440 x 900) it draws 45 to 49 frames a second at the lowest level, after tuning on 25 December 2026; before it was 19 to 20.
 
 ## The autumn stream: stream pebbles
 
@@ -85,7 +85,7 @@ Approved on 24 December 2026. The fourth of the quiet moments under Wishes. A vi
 - Kept only when asked: `{ place: "quiet", activity: "pebbles", version: 1, date }` in `foobow.visits.v1`. What was built is never written down, and the album refuses a row that says so. One row a day.
 - The older gratitude pebbles stay in the unlinked `#screen-blessings`. They have not been removed.
 - All sound is made in the browser. No recording is used.
-- Not measured yet: phones. On integrated graphics it draws 9 to 10 frames a second at the lowest level, which is not smooth; tuning for slow devices comes later by the owner's decision.
+- Not measured yet: phones. On integrated graphics (Intel UHD, 1440 x 900) it draws 30 to 32 frames a second at the lowest level, after tuning on 25 December 2026; before it was 10.
 
 ## The pavilion below the snow: prayer wheel
 
@@ -127,6 +127,14 @@ The private archive passed a separate restore of both objects, all 61 entries pl
 - Keep the current visible-tile map and [attribution](https://operations.osmfoundation.org/policies/tiles/). [Leaflet](https://github.com/Leaflet/Leaflet) has strong keyboard support and established [releases](https://www.npmjs.com/package/leaflet). A second projection, gesture and marker lifecycle adds migration risk without solving mainland availability. Reassess before a larger catalog, including the [advisory record](https://github.com/advisories/GHSA-h5cx-hfj5-x8v3).
 - Use the native [Canvas PNG encoder](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/toBlob). Drawing only allowed content prevents accidental inclusion of page text or other users' data. No remote capture service or new dependency.
 - [Baidu JSAPI 4.0](https://lbsyun.baidu.com/docs/jsapi/jsapi4/guide/concepts/load) needs a browser AK with JavaScript access enabled. Require allowed origins and documented [quota and usage authorization](https://lbsyun.baidu.com/faq/details?id=2294&title=2588). The three curated coordinates are approximate WGS84 viewpoints. Verify [conversion to BD-09](https://lbsyun.baidu.com/docs/jsapi/jsapi4/guide/concept/coord) with the supported provider path before adding the layer. On mainland networks, compare East Lake, Mo Hill and Guiyuan Temple to known landmarks. Record marker alignment at two zooms, attribution, denied-key and network failure behavior. The external search test alone cannot clear [#135](https://github.com/chenliangela-hue/foobow/issues/135). No billing changes.
+
+## Weak devices
+
+Levels 3 and 4 of `quality.mjs` are for weak devices (`q.lite`, `uLite`). Savings belong there and nowhere else, so the approved picture stays as it is.
+
+- `prototype/play/ease.mjs` holds the shared means: shadows and mirrors that take turns, simpler shapes for the same thing or the same crowd, and shapes without triangles that have no size.
+- Compare the finest level pixel by pixel with the approved version, and the lowest level by eye, side by side. At the finest level the six tuned visits differ by at most 4 of 255 steps, in single pixels.
+- Do not change anything in `prototype/play/koi-release`; a test keeps the approved sample byte for byte.
 
 ## Acceptance before release
 

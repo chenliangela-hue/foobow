@@ -19,7 +19,7 @@ mat2 turn(float a){ float c=cos(a),s=sin(a); return mat2(c,s,-s,c); }`;
 export const LIGHT = /* glsl */`
 float ign(){ return fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); }
 const vec3 CANDLEC=vec3(1.,.500,.170)*15.,KEYC=vec3(1.,.700,.420)*62.,MOONC=vec3(.40,.56,.95)*.62;
-float keyLit(vec3 w,vec3 n){ vec4 h=uKeyView*vec4(w+n*.03,1.); vec3 q=h.xyz/h.w*.5+.5; if(h.w<0.||any(lessThan(q.xy,vec2(.002)))||any(greaterThan(q.xy,vec2(.998)))) return 1.; float turn_=ign()*6.283,s=0.,m=uLite>.5?8.:16.; for(float i=0.;i<m;i++){ float a=i*2.39996+turn_,k=sqrt((i+.5)/m)*.0052; s+=step(q.z-.0009,textureLod(uKeyMap,q.xy+vec2(cos(a),sin(a))*k,0.).r); } return s/m; }
+float keyLit(vec3 w,vec3 n){ vec4 h=uKeyView*vec4(w+n*.03,1.); vec3 q=h.xyz/h.w*.5+.5; if(h.w<0.||any(lessThan(q.xy,vec2(.002)))||any(greaterThan(q.xy,vec2(.998)))) return 1.; float turn_=ign()*6.283,s=0.,m=uLite>.5?5.:16.; for(float i=0.;i<m;i++){ float a=i*2.39996+turn_,k=sqrt((i+.5)/m)*.0052; s+=step(q.z-.0009,textureLod(uKeyMap,q.xy+vec2(cos(a),sin(a))*k,0.).r); } return s/m; }
 // the shadow the censer throws from the candle: a tall soft body
 float candleLit(vec3 w){ vec3 d=CANDLE-w; float l=length(d); d/=l; float s=1.; vec4 b[3]; b[0]=vec4(0.,2.25,0.,.72); b[1]=vec4(0.,1.45,0.,.66); b[2]=vec4(0.,.30,0.,1.2); for(int i=0;i<3;i++){ vec3 q=b[i].xyz-w; float t=dot(q,d); if(i==2){ q.y*=3.2; vec3 e=normalize(d*vec3(1.,3.2,1.)); t=dot(q,e); float r=length(q-e*t); if(t>1.25) s*=smoothstep(.94,1.12,r/b[i].w); continue; } float r=length(q-d*t); if(t>b[i].w*1.05&&t<l) s*=smoothstep(.72,1.05+.10*t,r/b[i].w); } return s; }
 vec3 leafLight(vec3 q){ vec3 a=CANDLE-q; float x=dot(a,a); vec3 b=KEY-q; float y=dot(b,b); return CANDLEC*uFlick/(x+2.5)*.62+KEYC/y*.34; }
@@ -33,7 +33,7 @@ float ggx(vec3 n,vec3 v,vec3 l,float rough){ float a2=sq(rough*rough+.012); floa
 // c: colour of the body. metal: colour of the shine, if it is one. gloss: how much of the room is seen in it. open_: how much of the room reaches it
 vec3 indoor(vec3 w,vec3 n,vec3 v,vec3 c,vec3 metal,float rough,float gloss,float open_){ float ks=keyLit(w,n),cs=candleLit(w); float o2=open_*open_; vec3 a=KEY-w,b=CANDLE-w; float x=dot(a,a),y=dot(b,b); a/=sqrt(x); b/=sqrt(y); vec3 kl=KEYC/x*ks,cl=CANDLEC*uFlick/(y+.05)*cs;
   vec3 col=c*((kl*max(dot(n,a),0.)+cl*max((dot(n,b)+.08)/1.08,0.))*mix(.35,1.,open_)+(MOONC*max(dot(n,MOONL),0.)*.8+vec3(.050,.034,.028)+vec3(.13,.070,.026)*max(-n.z,0.)+vec3(.03,.02,.014)*max(n.y,0.))*o2);
-  float nv=max(dot(n,v),0.),fr=.045+.955*pow(1.-nv,5.)*(1.-rough*.85); vec3 Fr=(metal+(1.-metal)*fr)*gloss,r=reflect(-v,n); float seen=smoothstep(0.,.75,open_+.18*(1.-rough)*open_); col+=Fr*room(w,r,rough)*seen;
+  float nv=max(dot(n,v),0.),fr=.045+.955*pow(1.-nv,5.)*(1.-rough*.85); vec3 Fr=(metal+(1.-metal)*fr)*gloss,r=reflect(-v,n); float seen=smoothstep(0.,.75,open_+.18*(1.-rough)*open_); col+=Fr*(uLite>.5&&uFlip<0.?vec3(.030,.020,.015):room(w,r,rough))*seen;
   col+=Fr*(kl*max(dot(n,a),0.)*ggx(n,v,a,max(rough,.24))*.20+cl*max(dot(n,b),0.)*ggx(n,v,b,max(rough,.24))*.20+MOONC*max(dot(n,MOONL),0.)*ggx(n,v,MOONL,max(rough,.34))*.75*open_)*mix(.3,1.,open_); return col; }
 // warmth from the ember inside the lid, on what is near an opening
 vec3 emberOn(vec3 w,float shut){ return vec3(1.,.27,.045)*uEmber*shut; }`;

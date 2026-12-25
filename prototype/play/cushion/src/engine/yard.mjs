@@ -1,6 +1,6 @@
 // Outside: an old ginkgo in full gold, a yellow temple wall with a round gate, hills in the mist, and leaves that keep falling.
 import * as T from '../../../koi-release/vendor/three.js';
-import { thing, attribute, instanced, LEAVES_IN } from './light.mjs'; import { gather } from './shapes.mjs'; import { M, SURFACE } from './room.mjs';
+import { thing, attribute, instanced, LEAVES_IN } from './light.mjs'; import { gather } from './shapes.mjs'; import { thinner } from '../../../ease.mjs'; import { M, SURFACE } from './room.mjs';
 import { random, createTree, grow, point } from '../../../planting/src/tree.mjs';
 const { sin, cos, PI, hypot, max, min } = Math; const HERE = { x: -2.55, z: -8.6, s: 2.55 }; export const GROUND = -.47, TREE = HERE, GATE = { x: .15, z: -14.6, r: 1.28 };
 
@@ -11,8 +11,8 @@ function fan(M_, rings, stalk = true) {
   if (stalk) { const b = uv.length / 2; pos.push(-.012, .02, 0, .012, .02, 0, -.016, 0, .37, .016, 0, .37); uv.push(0, -1, 0, -1, 0, -1, 0, -1); idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array(uv), 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
 }
-function spray(n, seed) { // several small fans on one short shoot, for the crown of the tree
-  const f = fan(4, 1, false), rnd = random(seed), pos = [], nor = [], uv = [], idx = [], P = f.attributes.position, N = f.attributes.normal, u = f.attributes.uv, m = new T.Matrix4(), q = new T.Quaternion(), X = new T.Vector3(1, 0, 0), Y = new T.Vector3(0, 1, 0), Z = new T.Vector3(0, 0, 1), one = (axis, a) => new T.Quaternion().setFromAxisAngle(axis, a), v = new T.Vector3(); for (let i = 0; i < n; i++) { const b = uv.length / 2, a = i / n * 2 * PI + rnd(), k = .30 + rnd() * .16; q.copy(one(Y, a)).multiply(one(X, .2 + rnd() * 1.0)).multiply(one(Z, (rnd() - .5) * 1.0)); m.compose(new T.Vector3((rnd() - .5) * .9, (rnd() - .5) * .7, rnd() * 1.0), q, new T.Vector3(k, k, k)); for (let j = 0; j < P.count; j++) { v.fromBufferAttribute(P, j).applyMatrix4(m); pos.push(v.x, v.y, v.z); v.fromBufferAttribute(N, j).applyQuaternion(q); nor.push(v.x, v.y, v.z); uv.push(u.getX(j) + i * 4, u.getY(j)); } for (const t of f.index.array) idx.push(b + t); }
+function spray(n, seed, M_ = 4) { // several small fans on one short shoot, for the crown of the tree
+  const f = fan(M_, 1, false), rnd = random(seed), pos = [], nor = [], uv = [], idx = [], P = f.attributes.position, N = f.attributes.normal, u = f.attributes.uv, m = new T.Matrix4(), q = new T.Quaternion(), X = new T.Vector3(1, 0, 0), Y = new T.Vector3(0, 1, 0), Z = new T.Vector3(0, 0, 1), one = (axis, a) => new T.Quaternion().setFromAxisAngle(axis, a), v = new T.Vector3(); for (let i = 0; i < n; i++) { const b = uv.length / 2, a = i / n * 2 * PI + rnd(), k = .30 + rnd() * .16; q.copy(one(Y, a)).multiply(one(X, .2 + rnd() * 1.0)).multiply(one(Z, (rnd() - .5) * 1.0)); m.compose(new T.Vector3((rnd() - .5) * .9, (rnd() - .5) * .7, rnd() * 1.0), q, new T.Vector3(k, k, k)); for (let j = 0; j < P.count; j++) { v.fromBufferAttribute(P, j).applyMatrix4(m); pos.push(v.x, v.y, v.z); v.fromBufferAttribute(N, j).applyQuaternion(q); nor.push(v.x, v.y, v.z); uv.push(u.getX(j) + i * 4, u.getY(j)); } for (const t of f.index.array) idx.push(b + t); }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(nor), 3)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array(uv), 2)); g.setIndex(idx); return g;
 }
 // aSeat: where, and its length. aHang: heading, how far it hangs, roll, seed
@@ -30,7 +30,7 @@ export function createGinkgo({ at: TREE = HERE, seed = 23, far = false } = {}) {
   const t = grow(createTree({ seed, crown: 1.0, first: 11 }), 1), g = gather(), k = TREE.s, w = p => [TREE.x + p[0] * k * .92, GROUND + p[1] * k * 1.12, TREE.z + p[2] * k * .92], list = [], rnd = random(5);
   for (const b of t.branches) { const pts = [], r = []; for (let i = 0; i <= b.n; i++) { pts.push(w([b.pts[i * 3], b.pts[i * 3 + 1], b.pts[i * 3 + 2]])); r.push(b.r[i] * k * (b.level ? .8 : 1.15 * (1 + .8 * Math.exp(-b.pts[i * 3 + 1] * 5)))); } if (!b.level) pts[0][1] -= .15; g.tube(pts, u => { const f = u * b.n, i = min(b.n - 1, f | 0); return r[i] + (r[i + 1] - r[i]) * (f - i); }, M.timber, b.level ? b.level > 1 ? 4 : 8 : 22); }
   for (const l of t.leaves) { if (l.dies && rnd() > .45) continue; const p = w(point(l.on, l.at)); list.push([p[0] + (rnd() - .5) * .25, p[1] + (rnd() - .5) * .25, p[2] + (rnd() - .5) * .25, (.22 + rnd() * .13) * (far ? .62 : 1), l.yaw, l.down, l.roll, l.seed]); }
-  return [wood(g, { yard: true, cast: !far }), leaves(spray(6, 3), list, { flutter: far ? .3 : .6, mass: 1, yard: true, cast: !far })];
+  return [wood(g, { yard: true, cast: !far }), thinner(leaves(spray(6, 3), list, { flutter: far ? .3 : .6, mass: 1, yard: true, cast: !far }), () => spray(6, 3, 2))];
 }
 // A bough of the same tree that hangs before the doors: its shadow falls on the paper.
 export function createBoughs() {

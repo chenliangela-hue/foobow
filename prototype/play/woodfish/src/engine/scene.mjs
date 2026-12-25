@@ -1,7 +1,7 @@
 // The picture: the lamp's view → the garden upside down for the pond → the table upside down → everything → focus and glow → grade.
 import * as T from '../../../koi-release/vendor/three.js';
 import { pass, target, prepare, forge } from '../../../koi-release/src/engine/forge.mjs';
-import { LEVELS, fitPixels } from '../../../koi-release/src/quality.mjs';
+import { createTurns } from '../../../ease.mjs'; import { LEVELS, fitPixels } from '../../../koi-release/src/quality.mjs';
 import { U, COMMON, UNFOLD } from './light.mjs';
 import { createFish, createCushions } from './fish.mjs';
 import { createRoom, createTop, createMallet } from './room.mjs';
@@ -21,7 +21,7 @@ export async function createScene(canvas, { carving, onLost, pickLevel = () => 1
   [[...close, light, core], cushions, mallet, room, top].forEach((l, i) => l.forEach(m => { m.renderOrder = i - 9; }));
   const S = 2048, map = target(S, S, { depthBuffer: true, type: T.UnsignedByteType, minFilter: T.NearestFilter, magFilter: T.NearestFilter, depthTexture: Object.assign(new T.DepthTexture(S, S, T.FloatType), { minFilter: T.NearestFilter, magFilter: T.NearestFilter }) }), eye = new T.PerspectiveCamera(48, 1, .8, 4.2); U.uKeyMap.value = map.depthTexture; eye.position.set(...KEY); eye.lookAt(.02, TABLE.y + .05, .62); eye.updateMatrixWorld(); eye.updateProjectionMatrix(); U.uKeyView.value.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse);
 
-  const p = new T.Vector3(); let q = LEVELS[level], w = 0, h = 0, T0 = {};
+  const p = new T.Vector3(); let q = LEVELS[level], w = 0, h = 0, T0 = {}; const turns = createTurns();
   const down = pass(`precision highp float; varying vec2 vUv; uniform sampler2D uMap; uniform vec2 uPx; uniform float uFirst; ${UNFOLD} vec3 s(vec2 o){ vec3 c=texture(uMap,vUv+o*uPx).rgb; return c; }
     void main(){ vec3 c=s(vec2(0.))*.25+(s(vec2(-1.,-1.))+s(vec2(1.,-1.))+s(vec2(-1.,1.))+s(vec2(1.,1.)))*.125+(s(vec2(-2.,0.))+s(vec2(2.,0.))+s(vec2(0.,-2.))+s(vec2(0.,2.)))*.0625; if(uFirst>.5){ if(!(dot(c,vec3(1.))<1e4)) c=vec3(0.); c=min(c,vec3(10.)); float l=max(max(c.r,c.g),c.b); c*=smoothstep(.35,2.2,l); } gl_FragColor=vec4(c,1.); }`, { uMap: { value: null }, uPx: { value: new T.Vector2() }, uFirst: { value: 0 } });
   const up = pass(`precision highp float; varying vec2 vUv; uniform sampler2D uMap,uSame; uniform vec2 uPx; void main(){ vec3 c=vec3(0.); for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ float w=(2.-abs(float(x)))*(2.-abs(float(y)))/16.; c+=w*texture(uMap,vUv+vec2(x,y)*uPx).rgb; } gl_FragColor=vec4(texture(uSame,vUv).rgb+c*.86,1.); }`, { uMap: { value: null }, uSame: { value: null }, uPx: { value: new T.Vector2() } });
@@ -40,17 +40,19 @@ export async function createScene(canvas, { carving, onLost, pickLevel = () => 1
   const max2 = n => Math.max(2, Math.round(n));
   function resize(cssW, cssH) {
     const ratio = window.devicePixelRatio || 1, dpr = fitPixels(q, cssW, cssH, ratio), W = max2(cssW * dpr), H = max2(cssH * dpr), out = Math.max(dpr, Math.min(1, ratio)); renderer.setSize(Math.round(cssW * out), Math.round(cssH * out), false); if (W === w && H === h && T0.q === q) return;
-    w = W; h = H; for (const t of Object.values(T0)) if (Array.isArray(t)) t.forEach(x => x.dispose()); else t.dispose?.(); camera.aspect = cssW / cssH; const small = i => [Math.max(1, w >> i), Math.max(1, h >> i)], deep = (a, b) => new T.DepthTexture(a, b, T.UnsignedIntType), mirror = i => target(...small(i), { depthBuffer: true, samples: 4, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, depthTexture: deep(...small(i)) });
-    T0 = { q, air: target(w, h, { depthBuffer: true, samples: q === LEVELS[0] ? 8 : 4, depthTexture: deep(w, h) }), pond: mirror(q === LEVELS[0] ? 0 : 1), table: mirror(1), soft: target(...small(1)), whole: target(w, h), down: [1, 2, 3, 4, 5, 6].map(i => target(...small(i))), up: [1, 2, 3, 4, 5].map(i => target(...small(i))) };
+    w = W; h = H; turns.fresh(); for (const t of Object.values(T0)) if (Array.isArray(t)) t.forEach(x => x.dispose()); else t.dispose?.(); camera.aspect = cssW / cssH; const small = i => [Math.max(1, w >> i), Math.max(1, h >> i)], deep = (a, b) => new T.DepthTexture(a, b, T.UnsignedIntType), mirror = i => target(...small(i), { depthBuffer: true, samples: q.lite ? 0 : 4, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, depthTexture: deep(...small(i)) });
+    T0 = { q, air: target(w, h, { depthBuffer: true, samples: q === LEVELS[0] ? 8 : q.lite ? 2 : 4, depthTexture: deep(w, h) }), pond: mirror(q === LEVELS[0] ? 0 : 1), table: mirror(1), soft: target(...small(1)), whole: target(w, h), down: [1, 2, 3, 4, 5, 6].map(i => target(...small(i))), up: [1, 2, 3, 4, 5].map(i => target(...small(i))) };
   }
-  renderer.debug.checkShaderErrors = checks; fish.choose(1); await forge(renderer, scene, camera, grade); fish.choose(-1); const settle = () => { U.uLite.value = q.lite ? 1 : 0; }; settle();
+  renderer.debug.checkShaderErrors = checks; fish.choose(1); await forge(renderer, scene, camera, grade); fish.choose(-1); const settle = () => { U.uLite.value = q.lite ? 1 : 0; turns.fresh(); for (const m of scene.children) m.ease?.(!!q.lite); }; settle();
   function upside(to, plane, pose) { U.uFlip.value = -1; U.uPlane.value = plane; U.uCam.value.set(pose.x, 2 * plane - pose.y, pose.z); U.uRes.value.set(to.width, to.height); renderer.setRenderTarget(to); renderer.setClearColor(0, 1); renderer.clear(true, true, false); renderer.render(scene, camera); U.uFlip.value = 1; U.uCam.value.copy(camera.position); U.uRes.value.set(w, h); }
   function render(pose, dt, act) {
     renderer.info.reset(); U.uTime.value += dt; U.uCalm.value = act.calm; U.uRain.value = act.rain; U.uMoon.value = act.moon; U.uWind.value = act.wind; U.uFall.value = act.fall; U.uLate.value.set(act.late); act.knocks.forEach((k, i) => U.uKnock.value[i].set(...k.at, k.age)); U.uInside.value = act.inside; U.uGlow.value.set(...act.glow); U.uTurns.value.set(...act.turns); U.uKick.value.set(act.chosen ?? 1, act.kick); const t = U.uTime.value; U.uFlick.value = 1 + .035 * Math.sin(t * 5.1) + .025 * Math.sin(t * 12.7); mallet[0].pose(act.mallet);
     camera.position.set(pose.x, pose.y, pose.z); camera.rotation.set(pose.pitch, pose.yaw, 0); camera.fov = pose.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
-    renderer.setRenderTarget(map); renderer.setClearColor(0xffffff, 1); renderer.clear(true, true, false); renderer.render(lampScene, eye);
-    fish.choose(act.fine ?? -1); const inside = [...room, ...top, ...mallet, ...cushions, ...close, light, core]; show(inside, false); show(pond, false); upside(T0.pond, 0, pose);
-    if (pose.z > 0) { fish.whole(true); show([...room, ...mallet, ...cushions, light, core], true); upside(T0.table, TABLE.y, pose); fish.whole(false); } show(inside, true); show(pond, true);
+    const now = turns.next(!!q.lite, dt, [pose.x, pose.y, pose.z, pose.yaw, pose.pitch, act.calm, act.moon]);
+    if (now(0)) { renderer.setRenderTarget(map); renderer.setClearColor(0xffffff, 1); renderer.clear(true, true, false); renderer.render(lampScene, eye); }
+    // a weak device draws every fish from the lighter carving
+    fish.choose(q.lite ? -1 : act.fine ?? -1); const inside = [...room, ...top, ...mallet, ...cushions, ...close, light, core]; show(inside, false); show(pond, false); if (now(0)) upside(T0.pond, 0, pose);
+    if (pose.z > 0 && now(1)) { fish.whole(true); show([...room, ...mallet, ...cushions, light, core], true); upside(T0.table, TABLE.y, pose); fish.whole(false); } show(inside, true); show(pond, true);
     pond[0].own.uMirror.value = T0.pond.texture; top[0].own.uMirror.value = T0.table.texture; top[0].own.uMirrorDepth.value = T0.table.depthTexture; renderer.setRenderTarget(T0.air); renderer.setClearColor(0, 1); renderer.clear(true, true, false); renderer.render(scene, camera); pond[0].own.uMirror.value = top[0].own.uMirror.value = top[0].own.uMirrorDepth.value = null;
     focus.uDepth.value = T0.air.depthTexture; focus.uFocus.value.set(pose.focus, pose.blur, pose.near, pose.deep); lens.uniforms.uMap.value = T0.air.texture; lens.run(renderer, T0.soft); clear.uniforms.uMap.value = T0.air.texture; clear.uniforms.uSoftMap.value = T0.soft.texture; clear.uniforms.uTexel.value.set(1 / w, 1 / h); clear.run(renderer, T0.whole);
     glass.uLens.value.set(pose.focus, pose.blur, pose.near, 2 * Math.tan(pose.fov * Math.PI / 360)); glass.uDepth.value = T0.air.depthTexture; renderer.render(wetScene, camera);
