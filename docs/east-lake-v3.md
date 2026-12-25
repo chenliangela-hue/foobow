@@ -87,6 +87,21 @@ Approved on 24 December 2026. The fourth of the quiet moments under Wishes. A vi
 - All sound is made in the browser. No recording is used.
 - Not measured yet: phones. On integrated graphics it draws 9 to 10 frames a second at the lowest level, which is not smooth; tuning for slow devices comes later by the owner's decision.
 
+## The pavilion below the snow: prayer wheel
+
+Approved on 24 December 2026. The fifth of the quiet moments under Wishes. Before dawn a gilded wheel stands in a small pavilion on a terrace, facing an imagined snow mountain above a sea of clouds. A hand, a button or the wind may turn it, and all three count the same. As it turns, the first sunlight comes down from the summit to the ridges and the clouds. It reaches the visitor last, and the wheel goes on turning in the wind. Every step works with a pointer, a finger, the keyboard or a screen reader, without motion, and in still pictures. No turning gesture is needed.
+
+- Code: `prototype/play/wheel/`. It borrows `forge`, `quality`, `copy` and `card` from `koi-release` and adds no dependency. `src/visit.mjs` holds the rules, `src/act.mjs` the movement, `src/engine/` the picture, `src/sound.mjs` the sounds.
+- The mountains and clouds are our own: worked out by a stream-power erosion after Braun and Willett, "A very efficient O(n), implicit and parallel method to solve the stream power equation" (Geomorphology 2013), and painted once into `assets/range-*.webp` and `assets/clouds.webp`. The moment at which the sun reaches each spot is painted too, so the light really comes down the slopes. No photograph, map or terrain data was used, and no real peak is named.
+- The wheel carries the six syllables om mani padme hum. The letters in `assets/relief.webp` and `assets/flag.webp` were drawn with Noto Sans Tibetan (Copyright 2015 Google, SIL Open Font License 1.1); the font itself is not shipped.
+- Customs, after the [Rubin Museum](https://rubinmuseum.org/projecthimalayanart/essays/prayer-wheel/): the wheel turns with the sun, clockwise seen from above. The other way it only leans, and a line says so kindly. No readable mantra is ever drawn on the ground. The flags hang in their order: blue, white, red, green, yellow. A reader who practises this tradition has not yet looked at it.
+- Turns are not counted on screen, no merit is promised and no belief is asked for. The mountain is called imagined.
+- Ways in: Wishes, then Prayer wheel under Quiet moments (`/app/?view=wishes&page=wheel`), the contents list and the album. `wheelAddress()` in `app/app.js` builds every address.
+- Kept only when asked: `{ place: "quiet", activity: "wheel", version: 1, date }` in `foobow.visits.v1`. How long somebody turned it is never written down, and the album refuses a row that says so. One row a day.
+- The older prayer wheel stays in the unlinked `#screen-blessings`. It has not been removed.
+- All sound is made in the browser. No recording is used.
+- Measured at 1440 x 900: 61 frames a second on a GTX 1650 Ti. On integrated graphics (Intel UHD) 47 on arrival, 55 at the wheel and 37 at sunrise, at the lowest level, so the sunrise misses the 20 ms budget there. The visit's own files are 2.4 MiB. Phones are not measured yet; tuning for slow devices comes later by the owner's decision.
+
 ## Asset and provider decisions
 
 Keep scene identity independent of presentation. Version a collection together with its seasonal day and night artwork, thumbnails, audio arrangements, habitat-compatible species, reduced-motion variant and fallback. Require origin, credit, rights, derivative/export permission, locale coverage, sizes and a named review before public use. Changing a collection must preserve the place, progress, sound choice and saved records. An older record always has a text equivalent. Roll back by restoring the previous reviewed collection and code together. Do not rewrite the local album.

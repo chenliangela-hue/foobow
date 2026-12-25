@@ -33,7 +33,7 @@ function album(rows, language = 'en', protocol = 'https:') {
     localStorage:{getItem:()=>stored,setItem(key,value){assert.equal(key,'foobow.visits.v1');stored=value;writes++;},removeItem(){stored=null;writes++;}},
     document:{getElementById:byId,createElement:element,querySelector:()=>null},
     openCard:(...args)=>cards.push(args),navigateTo(){},showWaters(){},waterMap:{visit(){}} });
-  for (const name of ['koiReleaseAddress','lotusAddress','plantingAddress','cushionAddress','woodfishAddress','incenseAddress','breathAddress','pebblesAddress','mapReturn']) vm.runInContext(declaration(name),context);
+  for (const name of ['koiReleaseAddress','lotusAddress','plantingAddress','cushionAddress','woodfishAddress','incenseAddress','breathAddress','pebblesAddress','wheelAddress','mapReturn']) vm.runInContext(declaration(name),context);
   vm.runInContext(albumSource.replace('import("./postcard.mjs")','Promise.resolve({openCard})')+';globalThis.album=keepsakes;',context);
   return {context,byId,assigned,cards,get rows(){return JSON.parse(stored ?? '[]');},get raw(){return stored;},get writes(){return writes;}};
 }
@@ -114,7 +114,7 @@ test('opened as a file, nothing points at the visit',()=>{
 
 test('cards of the maple and the lotus carry a picture of their own visit',async()=>{
   const card=await read('app/postcard.mjs'),pictures=[...card.matchAll(/"([a-z-]+)":"\.\.\/(play\/[^"]+\.webp)"/g)];
-  assert.deepEqual(pictures.map(m=>m[1]).sort(),['breath','incense','morning-lotus','pebbles','plant-maple','sit-awhile','wooden-fish']);
+  assert.deepEqual(pictures.map(m=>m[1]).sort(),['breath','incense','morning-lotus','pebbles','plant-maple','sit-awhile','wheel','wooden-fish']);
   for (const [,,path] of pictures) assert.ok((await stat(new URL('../prototype/'+path,import.meta.url))).size>1e4,path);
 });
 

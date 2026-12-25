@@ -19,6 +19,9 @@
 /* And with the autumn stream. */
 @font-face { font-family:"Frame Han"; src:url(fonts/creek-han.woff2) format("woff2"); font-display:swap; unicode-range:U+53E0,U+6DA7,U+79CB; }
 @font-face { font-family:"Frame Kana"; src:url(fonts/creek-kana.woff2) format("woff2"); font-display:swap; unicode-range:U+306D,U+4E08,U+592B,U+5CA9,U+5F8C,U+6E13,U+79CB,U+91CD; }
+/* And with the mountain before dawn. */
+@font-face { font-family:"Frame Han"; src:url(fonts/snow-han.woff2) format("woff2"); font-display:swap; unicode-range:U+4EAD,U+7528,U+7F15,U+96EA,U+98CE; }
+@font-face { font-family:"Frame Kana"; src:url(fonts/snow-kana.woff2) format("woff2"); font-display:swap; unicode-range:U+3075,U+521D,U+5C4A,U+964D,U+96EA,U+9802,U+98A8; }
 @font-face { font-family:"Frame Thai"; src:url(fonts/thai.woff2) format("woff2"); font-display:swap; unicode-range:U+0E00-0E7F; }
 @font-face { font-family:"Frame Roman"; src:url(fonts/roman.woff2) format("woff2"); font-display:swap; }
 :root { --frame-font:"Frame Roman","Frame Thai","Frame Han","Songti SC",STSong,serif; --frame-top:78px; --frame-strip:58px; --frame-dock:0px; }

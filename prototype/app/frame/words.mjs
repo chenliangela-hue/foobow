@@ -10,6 +10,7 @@ const NAMES = {
   incense: ['一炷香', 'Incense', 'Encens', 'Incienso', 'ธูปหนึ่งดอก', 'お香'],
   breath: ['一呼一吸', 'Breathing', 'Respirer', 'Respirar', 'หายใจ', '呼吸'],
   pebbles: ['溪石', 'Stream pebbles', 'Galets du ruisseau', 'Piedras del arroyo', 'หินในลำธาร', '小川の石'],
+  wheel: ['转经轮', 'Prayer wheel', 'Moulin à prières', 'Rueda de oración', 'กงล้อมนตรา', 'マニ車'],
   lotus: ['观荷', 'Watch the lotus', 'Regarder le lotus', 'Mirar el loto', 'ชมดอกบัว', '蓮を眺める'],
   today: ['首页', 'Home', 'Accueil', 'Inicio', 'หน้าแรก', 'ホーム'],
   map: ['善行地图', 'Map', 'Carte', 'Mapa', 'แผนที่', '地図'],

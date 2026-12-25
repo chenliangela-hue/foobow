@@ -186,6 +186,21 @@ function createWishes() {
         intro:"想像の小川、秋の夕方。石を岩の上に重ねたり、水の中へ置いたり。夜になると、最後の石がひとりでにやって来ます。"},
       th:{title:"หินในลำธาร",go:"ไปที่ลำธาร",note:"จะวางบนหินหรือในน้ำก็ดีทั้งนั้น",
         intro:"ลำธารในจินตนาการยามฤดูใบไม้ร่วง วางหินซ้อนบนหินใหญ่ หรือวางลงในน้ำ เมื่อค่ำลง หินก้อนสุดท้ายจะมาเอง"}
+    },
+    wheel: {
+      picture:"../play/wheel/assets/still-gather.webp", address:() => wheelAddress(),
+      "zh-Hans":{title:"转经轮",go:"去看经轮",note:"推一推，或让风来转，都很好。",
+        intro:"一座想象中的雪山，天还没亮。轻轻转动经轮，第一缕光就从山顶慢慢走下来，最后来到你这里。不用信什么，也不用数。"},
+      en:{title:"Prayer wheel",go:"Go to the wheel",note:"By hand or by the wind: both are right.",
+        intro:"An imagined mountain before dawn. Turn the wheel gently, and the first light walks down from the summit until it reaches you."},
+      fr:{title:"Moulin à prières",go:"Aller au moulin",note:"À la main ou par le vent, tout est bien.",
+        intro:"Une montagne imaginée, avant l’aube. Tournez doucement le moulin : la lumière descend du sommet et vient jusqu’à vous."},
+      es:{title:"Rueda de oración",go:"Ir a la rueda",note:"Con la mano o con el viento: todo está bien.",
+        intro:"Una montaña imaginada, antes del alba. Gira la rueda con suavidad y la primera luz bajará desde la cumbre hasta ti."},
+      ja:{title:"マニ車",go:"マニ車のそばへ",note:"手で回しても、風にまかせても大丈夫。",
+        intro:"想像の雪山、夜明け前。マニ車をそっと回すと、最初の光が頂から降りてきて、最後にあなたのもとへ届きます。"},
+      th:{title:"กงล้อมนตรา",go:"ไปที่กงล้อ",note:"จะหมุนด้วยมือหรือให้ลมช่วยก็ดีทั้งนั้น",
+        intro:"ภูเขาหิมะในจินตนาการก่อนฟ้าสาง หมุนกงล้อเบา ๆ แล้วแสงแรกจะค่อย ๆ ลงมาจากยอดเขา จนมาถึงคุณ"}
     }
   };
   // Lots 3, 8 and 9 take turns, so drawing again always brings a different one.

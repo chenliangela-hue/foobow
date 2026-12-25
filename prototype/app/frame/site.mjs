@@ -10,7 +10,8 @@ export const GAMES = {
   muyu: { folder: '../woodfish/', place: 'quiet' },
   incense: { folder: '../incense/', place: 'quiet' },
   breath: { folder: '../breath/', place: 'quiet' },
-  pebbles: { folder: '../pebbles/', place: 'quiet' }
+  pebbles: { folder: '../pebbles/', place: 'quiet' },
+  wheel: { folder: '../wheel/', place: 'quiet' }
 };
 
 const waiting = (id, more = {}) => ({ id, kind: 'slot', status: 'waiting', ...more });
@@ -46,7 +47,7 @@ export const SITE = [
     { id: 'incense', group: 'quiet', kind: 'game', game: 'incense', status: 'ready' },
     { id: 'breath', group: 'quiet', kind: 'game', game: 'breath', status: 'ready' },
     { id: 'pebbles', group: 'quiet', kind: 'game', game: 'pebbles', status: 'ready' },
-    waiting('wheel', { group: 'quiet', art: 'blue-hour', thing: 'wheel' }),
+    { id: 'wheel', group: 'quiet', kind: 'game', game: 'wheel', status: 'ready' },
     waiting('lantern', { group: 'quiet', art: 'blue-hour', thing: 'lamp' })
   ] },
 

@@ -20,6 +20,9 @@ const keepsakes = (() => {
     creek:["The autumn stream","秋天的溪涧","Le ruisseau d’automne","El arroyo de otoño","ลำธารฤดูใบไม้ร่วง","秋の渓流"],
     pebbles:["Stream pebbles","溪石","Galets du ruisseau","Piedras del arroyo","หินในลำธาร","小川の石"],
     stream:["An imagined stream","想象中的小溪","Un ruisseau imaginé","Un arroyo imaginado","ลำธารในจินตนาการ","想像の小川"],
+    pavilion:["The pavilion below the snow","雪山下的小亭","Le pavillon sous les neiges","El pabellón bajo la nieve","ศาลาใต้ภูเขาหิมะ","雪山のふもとの東屋"],
+    wheel:["Prayer wheel","转经轮","Moulin à prières","Rueda de oración","กงล้อมนตรา","マニ車"],
+    mountain:["An imagined mountain","想象中的雪山","Une montagne imaginée","Una montaña imaginada","ภูเขาในจินตนาการ","想像の雪山"],
     room:["An imagined room","想象中的房间","Une pièce imaginée","Una habitación imaginada","ห้องในจินตนาการ","想像の部屋"],
     hall:["An imagined hall","想象中的殿堂","Une salle imaginée","Una sala imaginada","วิหารในจินตนาการ","想像のお堂"],
     fish:["Kohaku koi","红白锦鲤","Carpe koï Kohaku","Koi Kohaku","ปลาคาร์ปโคฮากุ","紅白の錦鯉"],
@@ -38,7 +41,7 @@ const keepsakes = (() => {
     east:["East Lake","东湖","Lac de l’Est","Lago del Este","ทะเลสาบตะวันออก","東湖"]
   };
   // How each kind of visit is named: its place, what was done there, and that it is virtual.
-  const named = {"release-fish":["east","fish","virtual"],"morning-lotus":["east","lotus","place"],"plant-maple":["hill","maple","planting"],"sit-awhile":["temple","sit","hall"],"wooden-fish":["rain","muyu","room"],"incense":["night","incense","room"],"breath":["bay","breath","sea"],"pebbles":["creek","pebbles","stream"]};
+  const named = {"release-fish":["east","fish","virtual"],"morning-lotus":["east","lotus","place"],"plant-maple":["hill","maple","planting"],"sit-awhile":["temple","sit","hall"],"wooden-fish":["rain","muyu","room"],"incense":["night","incense","room"],"breath":["bay","breath","sea"],"pebbles":["creek","pebbles","stream"],"wheel":["pavilion","wheel","mountain"]};
   const locale = () => normalizeLocale(state.language);
   const text = name => copy[name][["en","zh-Hans","fr","es","th","ja"].indexOf(locale())] || copy[name][0];
   const panel = byId("lakeKeepsake");
@@ -58,7 +61,7 @@ const keepsakes = (() => {
           Number.isInteger(row.fish) && row.fish >= 0 && row.fish <= 2) ||
          (row.place === "quiet" && row.activity === "incense" && Object.keys(row).length === 5 &&
           Number.isInteger(row.incense) && row.incense >= 0 && row.incense <= 2) ||
-         (row.place === "quiet" && ["breath", "pebbles"].includes(row.activity) && Object.keys(row).length === 4)) &&
+         (row.place === "quiet" && ["breath", "pebbles", "wheel"].includes(row.activity) && Object.keys(row).length === 4)) &&
         typeof row.date === "string" && /^\d{4}-\d\d-\d\d$/.test(row.date) &&
         new Date(row.date).toISOString().startsWith(row.date))) throw new Error("Unknown album format");
     return rows;
@@ -102,7 +105,7 @@ const keepsakes = (() => {
   }
   function addressOf(activity) {
     const from = "/app/?view=profile";
-    const to = {"morning-lotus":lotusAddress,"plant-maple":plantingAddress,"sit-awhile":cushionAddress,"wooden-fish":woodfishAddress,"incense":incenseAddress,"breath":breathAddress,"pebbles":pebblesAddress}[activity];
+    const to = {"morning-lotus":lotusAddress,"plant-maple":plantingAddress,"sit-awhile":cushionAddress,"wooden-fish":woodfishAddress,"incense":incenseAddress,"breath":breathAddress,"pebbles":pebblesAddress,"wheel":wheelAddress}[activity];
     return to ? to(from) : koiReleaseAddress("lake", from);
   }
   function revisit(activity = "release-fish") {
