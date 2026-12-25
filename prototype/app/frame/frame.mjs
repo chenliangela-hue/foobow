@@ -87,10 +87,10 @@ export function mount({ ordinaryLinks = false, baseAddress = '' } = {}) {
     if (from !== lastAddress || locale !== lastLocale) {
       $('contentsList').innerHTML = contentsMarkup(locale,game => {
         if (game === 'koi') return ordinaryLinks ? $('homeKoi').getAttribute('href') : koiReleaseAddress('lake');
-        const folder = {lotus:'/morning-lotus/',tree:'/planting/',cushion:'/cushion/',muyu:'/woodfish/',incense:'/incense/',breath:'/breath/',pebbles:'/pebbles/',wheel:'/wheel/'}[game];
+        const folder = {lotus:'/morning-lotus/',tree:'/planting/',cushion:'/cushion/',muyu:'/woodfish/',incense:'/incense/',breath:'/breath/',pebbles:'/pebbles/',wheel:'/wheel/',lantern:'/lantern/'}[game];
         if (!folder) return null;
         if (ordinaryLinks) return location.protocol === 'file:' ? null : $('homeKoi').getAttribute('href').replace('/koi-release/', folder);
-        return {lotus:lotusAddress,tree:plantingAddress,cushion:cushionAddress,muyu:woodfishAddress,incense:incenseAddress,breath:breathAddress,pebbles:pebblesAddress,wheel:wheelAddress}[game](from);
+        return {lotus:lotusAddress,tree:plantingAddress,cushion:cushionAddress,muyu:woodfishAddress,incense:incenseAddress,breath:breathAddress,pebbles:pebblesAddress,wheel:wheelAddress,lantern:lanternAddress}[game](from);
       },baseAddress);
       lastAddress = from; lastLocale = locale;
     }

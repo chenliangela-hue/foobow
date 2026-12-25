@@ -17,7 +17,7 @@ const declaration = name => {
   assert.ok(match, name + ' exists');
   return match[0];
 };
-const addresses = ['koiReleaseAddress','lotusAddress','plantingAddress','cushionAddress','woodfishAddress','incenseAddress','breathAddress','pebblesAddress','wheelAddress','mapReturn'];
+const addresses = ['koiReleaseAddress','lotusAddress','plantingAddress','cushionAddress','woodfishAddress','incenseAddress','breathAddress','pebblesAddress','wheelAddress','lanternAddress','mapReturn'];
 const HOME = '/app/?view=wishes&page=wheel';
 const turned = date => ({ place:'quiet', activity:'wheel', version:1, date });
 const built = date => ({ place:'quiet', activity:'pebbles', version:1, date });
@@ -68,7 +68,7 @@ const imagined = [/想象/,/imagined/,/imaginé/,/imaginad[oa]/,/จินตน
 test('the prayer wheel stands in the quiet group, after the pebbles',()=>{
   const groups=grouped(destination('wishes'));
   assert.deepEqual(groups.map(g=>g.id),['heart','reflect','quiet']);
-  assert.deepEqual(groups.at(-1).pages.map(p=>p.id),['muyu','incense','breath','pebbles','wheel']);
+  assert.deepEqual(groups.at(-1).pages.map(p=>p.id),['muyu','incense','breath','pebbles','wheel','lantern']);
   const r=route.parse(new URL(HOME,'https://example.test').search);
   assert.equal(r.view,'wishes');assert.equal(r.page,'wheel');
   assert.equal(route.address(r),'?view=wishes&page=wheel');

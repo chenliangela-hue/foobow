@@ -102,6 +102,21 @@ Approved on 24 December 2026. The fifth of the quiet moments under Wishes. Befor
 - All sound is made in the browser. No recording is used.
 - Measured at 1440 x 900: 61 frames a second on a GTX 1650 Ti. On integrated graphics (Intel UHD) 47 on arrival, 55 at the wheel and 37 at sunrise, at the lowest level, so the sunrise misses the 20 ms budget there. The visit's own files are 2.4 MiB. Phones are not measured yet; tuning for slow devices comes later by the owner's decision.
 
+## The landing among the hills: sky lantern
+
+Approved on 25 December 2026. The sixth and last of the quiet moments under Wishes. At the end of an old jetty an unlit paper lantern hangs from a bamboo pole, on an imagined lake among steep hills at dusk. Held by a hand, or lit with a button, it slowly fills with warm air. An opened hand or a button lets it go. The far shore answers, first with a few lanterns and then with up to 3,200, all mirrored in the water. The visitor may send more, or rise with their own lantern, which stays in the picture all the way. Every step works with a pointer, a finger, the keyboard or a screen reader, without motion, and in still pictures.
+
+- Code: `prototype/play/lantern/`. It borrows `forge`, `quality`, `copy` and `card` from `koi-release` and adds no dependency. `src/visit.mjs` holds the rules, `src/act.mjs` and `src/flight.mjs` the movement, `src/engine/` the picture, `src/sound.mjs` the sounds.
+- Prior art looked at: [Valley of Lanterns](https://github.com/letazancode/valley-of-lanterns) (MIT; the idea that one lantern starts many, and a mirrored river), [Wish Lanterns](https://github.com/orbworlds/wish-lanterns) (MIT; it shares typed wishes, which we never do) and [Lantern Riverside 3D](https://github.com/Xiao-Lu-Liu/lantern-riverside-3d) (MIT; about 50 MB). No code was copied.
+- The hills, the bamboo and the ink lotus are our own, painted once by our own shaders into `assets/`. No photograph, map or terrain data was used and no real place is named. The 福 seal in `assets/lotus.webp` was drawn with Noto Serif SC (SIL Open Font License 1.1).
+- Real sky lanterns start fires, hurt animals and leave litter ([RSPCA](https://rspca.org.uk/adviceandwelfare/litter/skylanterns)). The visit does not teach anybody to release one: its last words say that this lantern flies only here, nothing falls and nothing burns.
+- Lanterns are not counted on screen, no wish is typed, no merit is promised.
+- Ways in: Wishes, then Sky lantern under Quiet moments (`/app/?view=wishes&page=lantern`), the contents list and the album. `lanternAddress()` in `app/app.js` builds every address.
+- Kept only when asked: `{ place: "quiet", activity: "lantern", version: 1, date }` in `foobow.visits.v1`. How many were sent is never written down, and the album refuses a row that says so. One row a day.
+- The older loving-kindness lantern card and the drifting lantern of the old screens stay where they are, unlinked. They have not been removed.
+- All sound is made in the browser. No recording is used.
+- Measured at 1440 x 900: 61 frames a second on a GTX 1650 Ti. On integrated graphics (Intel UHD) 31 to 38 at the lowest level, so it misses the 20 ms budget there. Phones are not measured yet; tuning for slow devices comes later by the owner's decision.
+
 ## Asset and provider decisions
 
 Keep scene identity independent of presentation. Version a collection together with its seasonal day and night artwork, thumbnails, audio arrangements, habitat-compatible species, reduced-motion variant and fallback. Require origin, credit, rights, derivative/export permission, locale coverage, sizes and a named review before public use. Changing a collection must preserve the place, progress, sound choice and saved records. An older record always has a text equivalent. Roll back by restoring the previous reviewed collection and code together. Do not rewrite the local album.

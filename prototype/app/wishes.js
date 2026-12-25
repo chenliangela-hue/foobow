@@ -201,6 +201,21 @@ function createWishes() {
         intro:"想像の雪山、夜明け前。マニ車をそっと回すと、最初の光が頂から降りてきて、最後にあなたのもとへ届きます。"},
       th:{title:"กงล้อมนตรา",go:"ไปที่กงล้อ",note:"จะหมุนด้วยมือหรือให้ลมช่วยก็ดีทั้งนั้น",
         intro:"ภูเขาหิมะในจินตนาการก่อนฟ้าสาง หมุนกงล้อเบา ๆ แล้วแสงแรกจะค่อย ๆ ลงมาจากยอดเขา จนมาถึงคุณ"}
+    },
+    lantern: {
+      picture:"../play/lantern/assets/still-full.webp", address:() => lanternAddress(),
+      "zh-Hans":{title:"天灯",go:"去放一盏灯",note:"用手捧着，或按一下按钮，都可以。",
+        intro:"一片想象中的湖，天快黑了。捧住一盏纸灯，等它暖起来，再松开手。它升上去，远处的灯也一盏一盏亮了。这盏灯只在这里飞，不会落下。"},
+      en:{title:"Sky lantern",go:"Go to the lantern",note:"Hold it, or press a button: both are right.",
+        intro:"An imagined lake at dusk. Warm a paper lantern, then let it go. It rises, and light answers from the hills. It flies only here, so nothing falls."},
+      fr:{title:"Lanterne céleste",go:"Aller à la lanterne",note:"Tenez-la, ou touchez un bouton : tout est bien.",
+        intro:"Un lac imaginé, au crépuscule. Réchauffez une lanterne de papier, puis laissez-la partir. Elle monte, et les collines s’éclairent."},
+      es:{title:"Farol volador",go:"Ir al farol",note:"Sostenlo o pulsa un botón: todo está bien.",
+        intro:"Un lago imaginado, al anochecer. Da calor a un farol de papel y luego déjalo ir. Sube, y las colinas responden con luz."},
+      ja:{title:"天灯",go:"天灯のそばへ",note:"手を添えても、ボタンでも大丈夫。",
+        intro:"想像の湖、日の暮れるころ。紙の灯りを温めて、そっと手を離します。昇っていくと、遠くの灯りがひとつずつ応えます。飛ぶのはここだけです。"},
+      th:{title:"โคมลอย",go:"ไปที่โคม",note:"จะประคองด้วยมือหรือกดปุ่มก็ได้ทั้งนั้น",
+        intro:"ทะเลสาบในจินตนาการยามพลบค่ำ ประคองโคมกระดาษให้อุ่น แล้วปล่อยมือ โคมลอยขึ้นไป แล้วแสงจากขุนเขาก็ค่อย ๆ ตอบกลับมา"}
     }
   };
   // Lots 3, 8 and 9 take turns, so drawing again always brings a different one.

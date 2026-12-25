@@ -2447,6 +2447,11 @@ function wheelAddress(from = "/app/?view=wishes&page=wheel") {
   return address ? address.replace("/play/koi-release/", "/play/wheel/") : null;
 }
 
+function lanternAddress(from = "/app/?view=wishes&page=lantern") {
+  const address = koiReleaseAddress("lake", from);
+  return address ? address.replace("/play/koi-release/", "/play/lantern/") : null;
+}
+
 // The map as the visitor left it: the same place, layout and filter.
 function mapReturn(place) {
   const query = new URLSearchParams({ view: waterMap.mode === "village" ? "rituals" : "map", place });
