@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { withStaticServer } from '../helpers.mjs';
 import { dailyChoice } from '../../apps/api/src/daily.mjs';
+import { stillPictures, phase, releaseKoi, diveKoi, surfaceKoi } from './koi-helpers.mjs';
 
 test.beforeEach(async ({page}) => {
   await page.route(/^https?:\/\/(?!127\.0\.0\.1:)/, route => route.abort());
@@ -73,6 +74,7 @@ test('blocked storage and missing Web Audio still allow quiet play', async ({pag
 });
 
 test('music waits for consent and pauses when the page leaves', async ({page}) => {
+  await stillPictures(page);
   await withStaticServer(async base => {
     await page.goto(base + '/app/');
     const play = page.locator('#lakeSong');
@@ -82,9 +84,13 @@ test('music waits for consent and pauses when the page leaves', async ({page}) =
     await page.locator('#lakeVolume').press('ArrowRight');
     await expect(page.locator('#lakeVolume')).toHaveValue('25');
     await page.locator('.nav-item[data-target="map"]').click();
+    await page.locator('[data-paint=lake]').click();
     await page.locator('#spotActionBtn').click();
-    await expect(play).toHaveAttribute('aria-pressed', 'true');
-    await play.click();
+    await expect(page).toHaveURL(/\/play\/koi-release\//);
+    await expect(page.locator('#sound')).toHaveAttribute('aria-pressed', 'false');
+    // The page listens once its buttons have words; an earlier press is lost.
+    await expect(page.locator('#primary')).toHaveText(/\S/);
+    await page.locator('#back').click();
     await expect(play).toHaveAttribute('aria-pressed', 'false');
     await page.locator('.nav-item[data-target="today"]').click();
     await play.click();
@@ -96,10 +102,10 @@ test('music waits for consent and pauses when the page leaves', async ({page}) =
 test('landscape navigation and private reflections survive a return without leaking inputs',async ({page})=>{
   await withStaticServer(async base=>{
     await page.goto(base+'/?lang=zh-Hans');
-    await expect(page.locator('#langSelect')).toHaveValue('zh-Hans');
-    await expect(page.locator('#siteNav a')).toHaveCount(5);
+    await expect(page.locator('#languageSelect')).toHaveValue('zh-Hans');
+    await expect(page.locator('#topNav a')).toHaveCount(5);
     await expect(page.locator('[data-lake-song]')).toHaveAttribute('aria-pressed','false');
-    await page.locator('#siteNav a').nth(2).click();
+    await page.locator('#topNav a').nth(2).click();
     await expect(page.locator('#screen-wishes')).toBeVisible();
     await expect(page.locator('#languageSelect')).toHaveValue('zh-Hans');
     const field=page.locator('#privateWish');
@@ -114,63 +120,72 @@ test('landscape navigation and private reflections survive a return without leak
 });
 
 test('landscape places keep a usable list even without a mainland browser key', async ({page})=>{
+  await stillPictures(page);
   await withStaticServer(async base=>{
     await page.goto(base+'/app/?view=map');
-    await expect(page.locator('[data-marker]')).toHaveCount(3);
-    for (const marker of await page.locator('[data-marker]').all()) {
+    await expect(page.locator('[data-paint]')).toHaveCount(3);
+    await expect(page.locator('#paintedMap svg')).toBeVisible();
+    for (const marker of await page.locator('[data-paint]').all()) {
       await expect(marker).toBeVisible();
       expect(await marker.evaluate(element=>{
         const point=element.getBoundingClientRect();
-        const map=element.closest('.water-frame').getBoundingClientRect();
+        const map=element.closest('.chart').getBoundingClientRect();
         return point.left >= map.left && point.right <= map.right;
       })).toBe(true);
     }
-    await page.locator('[data-marker=temple]').press('Enter');
+    await page.locator('[data-paint=temple]').press('Enter');
     await expect(page.locator('#spotName')).toContainText('Guiyuan');
+    await page.locator('#mapModeOsmBtn').click();
     await page.selectOption('#region','cn');
     await expect(page.locator('#regionStatus')).toContainText('Baidu');
     await expect(page.locator('#waterTiles img')).toHaveCount(0);
-    await page.locator('[data-visit=lake]').click();
+    await page.locator('[data-paint=lake]').click();
     await page.locator('#spotActionBtn').click();
-    await expect(page.locator('#deedPlace')).toContainText('East Lake');
-    await page.locator('#returnMap').click();
-    await expect(page.locator('[data-visit=lake]')).toHaveAttribute('aria-pressed','true');
+    await expect(page).toHaveURL(/\/play\/koi-release\//);
+    await expect(page.locator('[data-t=place]').first()).toContainText('East Lake');
+    await page.locator('#back').click();
+    await expect(page.locator('[data-paint=lake]')).toHaveAttribute('aria-pressed','true');
   });
 });
 
 test('landscape underwater view opens after release, pauses and returns without credit', async ({page})=>{
+  test.setTimeout(180_000); // draws the real 3D scene, often without a graphics card
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await withStaticServer(async base=>{
     await page.goto(base+'/app/?view=water');
+    await page.locator('[data-paint=lake]').click();
     await page.locator('#spotActionBtn').click();
-    const dive=page.locator('#dive');
-    await expect(dive).toBeHidden();
-    for(let i=0;i<3;i++)await page.locator('[data-deed-action]').press('Enter');
-    await dive.click();
-    await expect(page.locator('#swim')).toBeVisible();
-    await expect(page.locator('#swim')).toContainText('Cyprinus rubrofuscus');
-    const pause = page.locator('#swimPause');
-    await expect(page.locator('#swim [role=status]')).not.toContainText('Entering');
-    if (await pause.isVisible()) {
-      await page.keyboard.press('ArrowLeft');
-      await pause.click();
-      await expect(pause).toHaveText('Resume');
-      await pause.click();
-      await expect(pause).toHaveText('Pause');
-      await page.locator('#swim canvas').evaluate(c=>c.dispatchEvent(new Event('webglcontextlost')));
-      await expect(page.locator('#swim [role=status]')).toContainText('Still underwater');
+    await phase(page, 'arrive');
+    await expect(page.locator('#second')).toBeHidden();
+    await releaseKoi(page);
+    await diveKoi(page);
+    await expect(page.locator('#whereFish')).toContainText('Koi view');
+    const pause = page.locator('#pause');
+    await expect(page.locator('#line')).not.toContainText('Entering');
+    await page.keyboard.press('ArrowLeft');
+    await pause.click();
+    await expect(pause).toHaveAttribute('aria-pressed', 'true');
+    await pause.click();
+    await expect(pause).toHaveAttribute('aria-pressed', 'false');
+    if ((await page.locator('html').getAttribute('class') || '').includes('awake')) {
+      await page.locator('#lake').evaluate(c=>c.dispatchEvent(new Event('webglcontextlost', {cancelable:true})));
+      await expect(page.locator('html')).not.toHaveClass(/awake/);
+      await expect(page.locator('#notice')).toBeVisible();
+      await expect(page.locator('#still')).toHaveAttribute('src',/still-swim\.webp$/);
     }
     await page.keyboard.press('Escape');
-    await expect(dive).toBeFocused();
-    await expect(page.locator('#performRitual')).toBeEnabled();
-    expect(await page.evaluate(()=>window.state.deeds)).toBe(0);
-    await page.locator('[data-deed-reset]').click();
-    await expect(dive).toBeHidden();
-    await page.emulateMedia({reducedMotion:'reduce'});
-    for (let i=0;i<3;i++) await page.locator('[data-deed-action]').click();
-    await dive.click();
-    await expect(page.locator('#swim [role=status]')).toContainText('Still underwater');
-    await expect(page.locator('#swim canvas')).toHaveCount(0);
-    await page.locator('#surface').click();
-    expect(await page.evaluate(()=>window.state.deeds)).toBe(0);
+    if (await page.locator('html').getAttribute('data-phase') === 'rise') await page.locator('#primary').click();
+    await phase(page, 'shore');
+    await expect(page.locator('#keep')).toBeEnabled();
+    expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('foobow.prototype.state.v1')).deeds)).toBe(0);
+    await stillPictures(page); // the first visit above used the real 3D scene
+    await page.reload();
+    await phase(page, 'arrive');
+    await releaseKoi(page);
+    await diveKoi(page);
+    await expect(page.locator('#primary')).toBeHidden();
+    await surfaceKoi(page);
+    await page.locator('#map').click();
+    await expect.poll(()=>page.evaluate(()=>window.state?.deeds)).toBe(0);
   });
 });

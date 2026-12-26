@@ -318,7 +318,7 @@ function buildPostCard(post, dict) {
     if (post.supported) {
       if (typeof playZenChime === "function") playZenChime();
       if (typeof spawnFloatingMerit === "function") {
-        spawnFloatingMerit(support, typeof getMeritText === "function" ? getMeritText(1) : "功德 +1");
+        spawnFloatingMerit(support);
       }
     }
     saveState();

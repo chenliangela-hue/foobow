@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { withStaticServer } from '../helpers.mjs';
+import { stillPictures } from './koi-helpers.mjs';
 
 test.beforeEach(async ({ page }) => {
   await page.route(/^https?:\/\/(?!127\.0\.0\.1:)/, route => route.abort());
@@ -10,15 +11,17 @@ test('Today starts quietly with one navigation and a reachable check-in', async 
     await page.goto(base + '/app/');
     await expect(page.locator('#zenMiniPlayer')).toBeHidden();
     await expect(page.locator('nav:visible')).toHaveCount(1);
-    await expect(page.locator('.mood.selected')).toBeInViewport();
+    await expect(page.locator('.mood[aria-pressed=true]')).toBeInViewport();
     await page.locator('[data-mood="grateful"]').press('Enter');
-    await expect(page.locator('[data-mood="grateful"]')).toHaveClass(/selected/);
+    await expect(page.locator('[data-mood="grateful"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('[data-mood="grateful"]')).toBeFocused();
-    await page.locator('#openChantsHeaderBtn').click();
+    await page.locator('.nav-item[data-target="profile"]').click();
+    await page.locator('#sub a[href*="page=settings"]').click();
+    await page.locator('#albumChants').click();
     await expect(page.locator('#chantsDialog')).toBeVisible();
     await page.keyboard.press('Escape');
-    await page.locator('#seniorToggle').click();
-    await page.locator('#themeToggle').click();
+    await page.locator('#readingSize [value=large]').check();
+    await page.locator('#profileTheme [value=dark]').check();
     for (const target of ['today', 'profile', 'community', 'map']) {
       await page.locator('.nav-item[data-target="' + target + '"]').click();
       await expect(page.locator('#screen-' + target)).toBeVisible();
@@ -43,10 +46,12 @@ test('water choices follow the selected language', async ({ page }) => {
 });
 
 test('deed search has a recoverable empty state and Map opens the matching deed', async ({ page }) => {
+  await stillPictures(page);
   await withStaticServer(async base => {
     await page.goto(`${base}/app/`);
     const nav = page.locator('.bottom-nav');
     await nav.locator('[data-target="map"]').click();
+    await page.locator('#placeListMode').click();
     await page.locator('#openCatalog').click();
     const search = page.getByRole('searchbox', { name: 'Search deeds' });
     await search.fill('zz-no-matching-deed');
@@ -60,12 +65,14 @@ test('deed search has a recoverable empty state and Map opens the matching deed'
     await search.fill('zz-no-matching-deed');
     await nav.locator('[data-target="map"]').click();
     await page.locator('#spotActionBtn').click();
-    await expect(page.locator('#screen-deeds')).toHaveClass(/active/);
+    await expect(page).toHaveURL(/\/play\/koi-release\//);
+    await expect(page.locator('#whereFish')).toContainText('Kohaku');
+    await page.locator('#back').click();
     await expect(page.locator('#deedSearchInput')).toHaveValue('');
     await expect(search).toBeHidden();
-    await expect(page.locator('#ritualTitle')).toContainText('Fish Release');
-    await expect(page.locator('#ritualTitle')).toBeFocused();
-    await page.locator('#browseDeeds').click();
+    await expect(page.locator('#spotActionBtn')).toBeVisible();
+    await page.locator('#placeListMode').click();
+    await page.locator('#openCatalog').press('Enter');
     await expect(search).toBeVisible();
     await expect(page.locator('#deedList [data-deed-id]')).toHaveCount(19);
   });
@@ -76,9 +83,11 @@ test('personal settings and local community draft are clearly labeled', async ({
     await page.goto(`${base}/app/`);
     const nav = page.locator('.bottom-nav');
     await nav.locator('[data-target="profile"]').click();
-    await expect(page.getByRole('heading', { name: 'Privacy and data' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Merit progress' })).toBeVisible();
+    await page.locator('#sub a[href*="page=privacy"]').click();
+    await expect(page.getByRole('heading', { name: 'Privacy', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Merit progress' })).toBeHidden();
     await nav.locator('[data-target="community"]').click();
+    await page.locator('#kindnessWall > summary').click();
     await expect(page.getByText('Posts in this preview stay on this device.')).toBeVisible();
     await expect(page.getByText('Illustrative preview')).toBeVisible();
   });

@@ -269,18 +269,10 @@ function playWheelChime() {
   });
 }
 
-function getMeritText(delta = 1) {
-  const loc = normalizeLocale(state.language);
-  const sign = delta >= 0 ? "+" : "";
-  if (loc === "zh-Hans") {
-    const pool = ["功德 " + sign + delta, "福报 " + sign + delta, "善念 " + sign + delta, "烦恼 -1", "心生欢喜"];
-    return pool[Math.floor(Math.random() * pool.length)];
-  }
-  if (loc === "ja") return "功徳 " + sign + delta;
-  if (loc === "th") return "บุญ " + sign + delta;
-  if (loc === "fr") return "Mérite " + sign + delta;
-  if (loc === "es") return "Mérito " + sign + delta;
-  return "Karma " + sign + delta;
+// The words that float up after a kind act. They never count anything.
+function getMeritText() {
+  const words = { en: "A quiet joy", "zh-Hans": "心生欢喜", fr: "Une joie douce", es: "Una alegría serena", th: "ใจเบิกบาน", ja: "心おだやか" };
+  return words[normalizeLocale(state.language)] || words.en;
 }
 
 function spawnFloatingMerit(targetEl, text) {
@@ -288,7 +280,7 @@ function spawnFloatingMerit(targetEl, text) {
   const rect = targetEl.getBoundingClientRect();
   const span = document.createElement("span");
   span.className = "floating-merit";
-  span.textContent = text || getMeritText(1);
+  span.textContent = text || getMeritText();
 
   const x = rect.left + rect.width / 2 + (Math.random() * 24 - 12);
   const y = rect.top + rect.height * 0.3 + (Math.random() * 10 - 5);
@@ -308,17 +300,7 @@ function updateKarma(delta, sourceEl) {
   renderStats();
   renderProgress();
 
-  const ring = document.querySelector(".karma-ring");
-  if (ring) {
-    ring.classList.remove("glow");
-    void ring.offsetWidth;
-    ring.classList.add("glow");
-    window.setTimeout(() => ring.classList.remove("glow"), 1200);
-  }
-  const anchor = sourceEl || ring;
-  if (anchor) {
-    spawnFloatingMerit(anchor, getMeritText(delta));
-  }
+  if (sourceEl) spawnFloatingMerit(sourceEl);
 }
 
 function renderDailyThought() {
@@ -388,21 +370,15 @@ function renderProfileActivity() {
     const when = document.createElement("time");
     when.className = "activity-when";
     when.dateTime = new Date(entry.at).toISOString();
-    when.textContent = new Date(entry.at).toLocaleDateString();
+    when.textContent = new Date(entry.at).toLocaleDateString(normalizeLocale(state.language), { dateStyle: "long" });
     li.append(dot, text, when);
     list.append(li);
   });
 }
 
 function renderStats() {
-  setText("karmaValue", state.karma);
   setText("deedCount", state.deeds);
   setText("profileLightsCount", state.lightsReleased ?? 0);
-  setText("streakLabel", dictionary().streakLabel.replace("%{count}", state.streak));
-  const stats = dictionary().profileMenuStats
-    .replace("%{karma}", state.karma)
-    .replace("%{streak}", state.streak);
-  setText("profileMenuStats", stats);
 }
 
 let selectedPlace;
@@ -428,7 +404,7 @@ function renderMoods() {
 
   data.moods.forEach((mood) => {
     const button = document.createElement("button");
-    button.className = `mood${state.mood === mood.id ? " selected" : ""}`;
+    button.className = "mood";
     button.type = "button";
     button.dataset.mood = mood.id;
     const moodKey = "mood" + mood.id.charAt(0).toUpperCase() + mood.id.slice(1);
@@ -595,7 +571,7 @@ function renderSelectedDeed() {
   const deed = data.deeds.find(item => item.id === state.selectedDeed);
   if (!deed) return;
   if (document.getElementById("screen-deeds").classList.contains("active") &&
-      new URLSearchParams(location.search).get("view") === "deeds") visitor.record("deeds",true);
+      visitor.current?.view === "deeds") visitor.record("deeds",true);
   document.querySelectorAll("#deedList .deed-item").forEach((item) => {
     const chosen = item.dataset.deedId === deed.id;
     item.classList.toggle("selected", chosen);
@@ -1039,7 +1015,6 @@ function completeFocusedRitual() {
   if (!state.focusReady) return;
   const btn = document.getElementById("completeFocusedRitual");
   playZenChime();
-  if (btn) spawnFloatingMerit(btn, dictionary().meritGain || "功德 +7");
   updateKarma(7, btn);
   state.focusProgress = 0;
   state.focusReady = false;
@@ -1066,8 +1041,16 @@ function renderMapChoice() {
   photo.setAttribute("src", artwork || "../assets/lake/arrival.webp");
   setText("mapModeOsmBtn", ["Real map","地理地图","Carte réelle","Mapa real","แผนที่จริง","実地図"][I18N.locales.indexOf(normalizeLocale(state.language))]);
   document.getElementById("spotActionBtn").disabled = waterMode && !waterMap.valid;
+  const more = document.getElementById("spotMoreBtn");
+  more.hidden = !waterMode || !waterMap.valid || water?.place?.id !== "lake" || !lotusAddress();
+  more.textContent = keepsakes.text("lotus");
   const title = copy["spot_name_" + key] || spot.name;
-  setText("spotName", waterMode ? (water?.spot === spot ? title + " · " : "") + waterMap.label() : title);
+  const selectedName = waterMap.label();
+  setText("spotName", waterMode ? selectedName : title);
+  document.getElementById("spotName").classList.toggle("point",waterMode && waterMap.valid && !water?.place && !water?.spot);
+  const habitat = water?.kind || water?.habitat;
+  setText("spotKind", waterMode ? water?.place ? waterMap.placeKind(water.place) : copy[habitat === "river" ? "waterRiver" : habitat === "sea" ? "waterSea" : "waterLake"] : copy["spot_category_" + key] || spot.category);
+  setText("spotVirtual", visitor.say("virtual"));
   setText("spotText", waterMode ? copy.virtualWater : copy["deed_short_" + id.replaceAll("-", "_")] || spot.text);
   setText("spotActionBtn", copy["deed_title_" + id.replaceAll("-", "_")] || copy.beginKindness);
   if (waterMode && water?.place && waterMap.valid) {
@@ -1089,46 +1072,40 @@ function renderSpot(spotId) {
   saveState();
 }
 
-function showWaters(active, spot, initial = "lake") {
+function showWaters(active, spot, initial = "places", mode) {
   waterMode = active;
-  document.getElementById("worldMapSurface").hidden = active;
-  document.getElementById("embeddedOsmViewport").hidden = !active;
-  document.querySelector(".atlas-map").classList.toggle("geographic",active);
-  document.getElementById("mapModeGlobalBtn").setAttribute("aria-pressed", String(!active));
-  document.getElementById("mapModeOsmBtn").setAttribute("aria-pressed", String(active && !waterMap.listMode));
-  document.getElementById("placeListMode").setAttribute("aria-pressed", String(active && waterMap.listMode));
-  if (active && (spot || !waterMap.selection)) waterMap.visit(initial, spot);
+  waterMap.setMode(active ? mode || (spot || initial !== "places" ? "real" : waterMap.mode === "village" ? "painted" : waterMap.mode) : "village");
+  if (active && (spot || !waterMap.selection)) waterMap.visit(spot ? "lake" : initial, spot);
   else renderMapChoice();
-  if (document.getElementById("screen-map").classList.contains("active")) visitor.record("map",true);
 }
 
-function openStillness() {
-  const zh = normalizeLocale(state.language) === "zh-Hans";
+function openStillness(opener = document.activeElement) {
+  const lang = I18N.locales.indexOf(normalizeLocale(state.language));
   const room = document.createElement("dialog");
   room.className = "stillness";
-  room.setAttribute("aria-label", zh ? "独自静坐" : "Solo meditation");
-  room.innerHTML = "<h2></h2><p></p><form method='dialog'><button></button></form>";
-  room.querySelector("h2").textContent = zh ? "归元寺 · 静坐" : "Guiyuan · Sit awhile";
-  room.querySelector("p").textContent = zh ? "轻轻呼吸。想离开时，随时都可以。" : "Notice one breath. Stay for as long as you like.";
-  room.querySelector("button").textContent = zh ? "返回地图" : "Back to map";
-  room.onclose = () => room.remove();
+  room.innerHTML = "<h2 id='stillnessTitle'></h2><p></p><form method='dialog'><button></button></form>";
+  room.setAttribute("aria-labelledby","stillnessTitle");
+  room.querySelector("h2").textContent = ["Guiyuan · Sit awhile","归元寺 · 静坐","Guiyuan · Un moment assis","Guiyuan · Siéntate un momento","กุยหยวน · นั่งพักสักครู่","帰元寺 · 静かに座る"][lang];
+  room.querySelector("p").textContent = ["Notice one breath. Stay for as long as you like.","轻轻呼吸。想离开时，随时都可以。","Respirez doucement. Restez aussi longtemps que vous le souhaitez.","Respira con calma. Quédate el tiempo que quieras.","หายใจเบา ๆ อยู่นานเท่าที่ต้องการ","静かに呼吸を感じてください。好きなだけここにいてください。"][lang];
+  room.querySelector("button").textContent = dictionary().returnMap;
+  room.onclose = () => { room.remove(); opener?.focus({preventScroll:true}); };
   document.body.append(room);
   room.showModal();
 }
 
 function openAtlas() {
-  showWaters(true, null, "places");
+  showWaters(true, null, "places", "painted");
 }
-document.getElementById("mapModeGlobalBtn").onclick = () => showWaters(false);
-document.getElementById("mapModeOsmBtn").onclick = () => {
-  waterMap.setList(false);
-  showWaters(true);
+document.getElementById("mapModeGlobalBtn").onclick = () => {
+  showWaters(false);
+  visitor.record("map");
 };
-document.getElementById("placeListMode").onclick = () => {
-  waterMap.setList(true);
-  showWaters(true);
-  if (!waterMap.selection?.place) waterMap.visit("places");
-};
+for (const [id,mode] of [["mapModeInkBtn","painted"],["placeListMode","list"],["mapModeOsmBtn","real"]]) {
+  document.getElementById(id).onclick = () => {
+    showWaters(true,null,"places",mode);
+    visitor.record("map");
+  };
+}
 document.getElementById("returnMap").onclick = () => {
   navigateTo("map");
   document.getElementById("spotActionBtn").focus();
@@ -1147,52 +1124,33 @@ function renderLocationJourneys() {
   if (!grid) return;
   const copy = dictionary();
   const journeys = Object.entries(data.spots).filter(([, spot]) => spot.journey);
-  grid.replaceChildren();
-  if (sources) sources.replaceChildren();
-
+  // Retain the controls so locale changes do not take keyboard focus away.
   journeys.forEach(([spotId, spot]) => {
     const key = spotId.replace(/-/g, "_");
-    const count = Number(state.mapJourneys?.[spotId] || 0);
-    const countTemplate = count === 1 ? copy.mapJourneyCount : copy.mapJourneyCountPlural;
-    const button = document.createElement("button");
-    button.className = "world-journey-card";
-    button.type = "button";
-    button.dataset.journeyId = spotId;
+    let button = grid.querySelector('[data-journey-id="'+spotId+'"]');
+    if (!button) {
+      button = document.createElement("button");
+      button.className = "far";
+      button.type = "button";
+      button.dataset.journeyId = spotId;
+      button.innerHTML = "<span><b></b><small></small></span><span></span>";
+      grid.append(button);
+    }
     button.setAttribute("aria-pressed", String(state.selectedSpot === spotId));
-
-    const flag = document.createElement("span");
-    flag.className = "journey-flag";
-    flag.setAttribute("aria-hidden", "true");
-    flag.textContent = spot.journey.flag;
-
-    const text = document.createElement("span");
-    text.className = "journey-copy";
-    const region = document.createElement("span");
-    region.className = "journey-region";
-    region.textContent = spot.journey.region;
-    const name = document.createElement("strong");
-    name.textContent = copy[`spot_name_${key}`] || spot.name;
-    const fact = document.createElement("small");
-    fact.textContent = copy[`journey_fact_${key}`] || spot.text;
-    const countEl = document.createElement("span");
-    countEl.className = "journey-count";
-    countEl.textContent = (countTemplate || "%{count} virtual deeds").replace("%{count}", count);
-    text.append(region, name, fact, countEl);
-
-    const arrow = document.createElement("span");
-    arrow.className = "journey-arrow";
-    arrow.setAttribute("aria-hidden", "true");
-    arrow.textContent = "→";
-    button.append(flag, text, arrow);
-    grid.append(button);
-
+    button.querySelector("b").textContent = copy[`spot_name_${key}`] || spot.name;
+    button.querySelector("small").textContent = new Intl.DisplayNames([normalizeLocale(state.language)],{type:"region"}).of(spot.journey.country);
+    button.lastElementChild.textContent = copy[`journey_fact_${key}`] || spot.text;
     if (sources) {
-      const source = document.createElement("a");
-      source.href = spot.journey.sourceUrl;
-      source.target = "_blank";
-      source.rel = "noopener";
+      let source = sources.querySelector('[data-source="'+spotId+'"]');
+      if (!source) {
+        source = document.createElement("a");
+        source.dataset.source = spotId;
+        source.href = spot.journey.sourceUrl;
+        source.target = "_blank";
+        source.rel = "noopener";
+        sources.append(source);
+      }
       source.textContent = `${copy.mapJourneySource || "Place context"}: ${spot.journey.sourceName}`;
-      sources.append(source);
     }
   });
 }
@@ -1216,6 +1174,7 @@ function renderMapPins() {
 function renderCategoryFilters() {
   ["mapLayerRow", "deedCategoryRow"].forEach((containerId) => {
     const row = document.getElementById(containerId);
+    const focusCategory = row.contains(document.activeElement) ? document.activeElement.dataset.categoryId : null;
     row.replaceChildren();
 
     data.categories.forEach((category) => {
@@ -1237,6 +1196,7 @@ function renderCategoryFilters() {
         }
       });
       row.append(button);
+      if (focusCategory === category.id) button.focus({preventScroll:true});
     });
   });
 }
@@ -1949,7 +1909,6 @@ function setupIncense() {
 
     state.incenseLitCount += 1;
     updateKarma(1, btn);
-    spawnFloatingMerit(btn, getMeritText(1));
     logActivity("incense");
     saveState();
 
@@ -2172,7 +2131,7 @@ function setupPrayerWheel() {
         lastKarmaAwardTime = now;
         updateKarma(1, drum);
       } else {
-        spawnFloatingMerit(drum, getMeritText(1));
+        spawnFloatingMerit(drum);
       }
       saveState();
     }
@@ -2321,17 +2280,10 @@ function applyTranslations() {
   if (typeof renderChantsPlaylist === "function") {
     renderChantsPlaylist();
   }
-  if (typeof renderProfileAccount === "function") {
-    renderProfileAccount();
-  }
+  profile.account();
   if (typeof updateMuyuGoal === "function") {
     updateMuyuGoal();
   }
-}
-
-function renderSettings() {
-  document.getElementById("settingPrivateJournal").checked = state.settings.privateJournal;
-  document.getElementById("settingDonationReceipts").checked = state.settings.donationReceipts;
 }
 
 function renderAlmanac() {
@@ -2339,7 +2291,7 @@ function renderAlmanac() {
   const dateEl = document.getElementById("almanacDate");
   if (dateEl) {
     const today = new Date();
-    const options = { month: "short", day: "numeric", weekday: "short" };
+    const options = { weekday: "long", month: "long", day: "numeric" };
     try {
       dateEl.textContent = today.toLocaleDateString(state.language === "zh-Hans" ? "zh-CN" : state.language, options);
     } catch {
@@ -2357,10 +2309,8 @@ function renderAll() {
   document.body.classList.toggle("dark", state.theme === "dark");
   refreshBackdrop();
   document.body.classList.toggle("senior-mode", Boolean(state.settings.seniorMode));
-  document.getElementById("seniorToggle").setAttribute("aria-pressed", String(Boolean(state.settings.seniorMode)));
   applyTranslations();
   wishes.render(normalizeLocale(state.language));
-  visitor.render();
   keepsakes.render();
   renderDailyThought();
   renderAlmanac();
@@ -2378,16 +2328,16 @@ function renderAll() {
   renderLamps();
   renderProgress();
   renderProfileActivity();
-  renderProfileAccount();
+  profile.account();
   // The community feed lives in community.js, which loads after this module.
   if (typeof renderCommunityFeed === "function") renderCommunityFeed();
-  renderSettings();
   renderFocusSession();
   if (typeof renderKindnessGarden === "function") renderKindnessGarden();
   updateMuyuGoal();
   document.getElementById("journalEntry").value = state.journal;
   renderInvitation();
   renderCheckin();
+  visitor.render();
 }
 
 function navigateTo(target) {
@@ -2412,49 +2362,6 @@ function navigateTo(target) {
   refreshBackdrop();
 }
 
-document.querySelectorAll(".nav-item").forEach((button) => {
-  button.addEventListener("click", () => {
-    navigateTo(button.dataset.target);
-    if (button.dataset.target === "map" && !waterMap.selection) openAtlas();
-    window.scrollTo({ top: 0, behavior: "instant" });
-  });
-});
-
-// Profile menu (top-right): opens on click, closes on outside click or Escape.
-(function setupProfileMenu() {
-  const trigger = document.getElementById("profileMenuButton");
-  const dropdown = document.getElementById("profileDropdown");
-  if (!trigger || !dropdown) return;
-
-  function setOpen(open) {
-    dropdown.hidden = !open;
-    trigger.setAttribute("aria-expanded", String(open));
-  }
-
-  trigger.addEventListener("click", (event) => {
-    event.stopPropagation();
-    setOpen(dropdown.hidden);
-  });
-
-  document.addEventListener("click", (event) => {
-    if (!dropdown.hidden && !dropdown.contains(event.target) && event.target !== trigger) {
-      setOpen(false);
-    }
-  });
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") setOpen(false);
-  });
-
-  const openProfile = document.getElementById("openProfileMenuItem");
-  if (openProfile) {
-    openProfile.addEventListener("click", () => {
-      navigateTo("profile");
-      setOpen(false);
-    });
-  }
-})();
-
 document.querySelectorAll(".atlas-pin").forEach((pin) => {
   pin.addEventListener("click", () => renderSpot(pin.dataset.spotId));
 });
@@ -2463,12 +2370,13 @@ function setupLocationJourneys() {
   const grid = document.getElementById("worldJourneyGrid");
   if (!grid) return;
   grid.addEventListener("click", (event) => {
-    const card = event.target.closest(".world-journey-card");
+    const card = event.target.closest("[data-journey-id]");
     const spotId = card?.dataset.journeyId;
     const spot = spotId ? data.spots[spotId] : null;
     if (!spot) return;
     renderSpot(spotId);
     showWaters(true, spot);
+    visitor.record("map",true);
     renderLocationJourneys();
     document.getElementById("spotActionBtn").focus();
     document.querySelector(".atlas-map").scrollIntoView({block:"start"});
@@ -2493,22 +2401,95 @@ function openMatchingDeed(id, origin = null) {
   if (origin) window.scrollTo({ top: 0, behavior: "instant" });
 }
 
-document.getElementById("spotActionBtn").addEventListener("click", () => {
+function koiReleaseAddress(place, from = "/app/?view=map&place=lake") {
+  if (location.protocol === "file:" || place !== "lake") return null;
+  const query = new URLSearchParams({ lang: normalizeLocale(state.language), from });
+  return "/play/koi-release/?" + query;
+}
+
+function lotusAddress(from) {
+  const address = koiReleaseAddress("lake", from);
+  return address ? address.replace("/play/koi-release/", "/play/morning-lotus/") : null;
+}
+
+function plantingAddress(from = "/app/?view=map&place=hill") {
+  const address = koiReleaseAddress("lake", from);
+  return address ? address.replace("/play/koi-release/", "/play/planting/") : null;
+}
+
+function cushionAddress(from = "/app/?view=map&place=temple") {
+  const address = koiReleaseAddress("lake", from);
+  return address ? address.replace("/play/koi-release/", "/play/cushion/") : null;
+}
+
+function woodfishAddress(from = "/app/?view=wishes&page=muyu") {
+  const address = koiReleaseAddress("lake", from);
+  return address ? address.replace("/play/koi-release/", "/play/woodfish/") : null;
+}
+
+function incenseAddress(from = "/app/?view=wishes&page=incense") {
+  const address = koiReleaseAddress("lake", from);
+  return address ? address.replace("/play/koi-release/", "/play/incense/") : null;
+}
+
+function breathAddress(from = "/app/?view=wishes&page=breath") {
+  const address = koiReleaseAddress("lake", from);
+  return address ? address.replace("/play/koi-release/", "/play/breath/") : null;
+}
+
+function pebblesAddress(from = "/app/?view=wishes&page=pebbles") {
+  const address = koiReleaseAddress("lake", from);
+  return address ? address.replace("/play/koi-release/", "/play/pebbles/") : null;
+}
+
+function wheelAddress(from = "/app/?view=wishes&page=wheel") {
+  const address = koiReleaseAddress("lake", from);
+  return address ? address.replace("/play/koi-release/", "/play/wheel/") : null;
+}
+
+function lanternAddress(from = "/app/?view=wishes&page=lantern") {
+  const address = koiReleaseAddress("lake", from);
+  return address ? address.replace("/play/koi-release/", "/play/lantern/") : null;
+}
+
+// The map as the visitor left it: the same place, layout and filter.
+function mapReturn(place) {
+  const query = new URLSearchParams({ view: waterMap.mode === "village" ? "rituals" : "map", place });
+  const setting = place === "lake" ? "water" : place;
+  if (visitor.current?.setting === setting) query.set("setting", setting);
+  if (["list", "real"].includes(waterMap.mode)) query.set("layout", waterMap.mode);
+  return "/app/?" + query;
+}
+
+function openLotus() {
+  if (!waterMode || !waterMap.valid || waterMap.selection.place?.id !== "lake") return;
+  const address = lotusAddress(mapReturn("lake"));
+  if (address) location.assign(address);
+}
+
+function openMapActivity(opener = document.getElementById("spotActionBtn")) {
   const spot = data.spots[state.selectedSpot] || data.spots["east-lake"];
   if (waterMode && !waterMap.valid) return;
   const place = waterMode ? waterMap.selection.place : null;
-  if (place?.id === "temple") return openStillness();
+  const address = place?.id === "hill" ? plantingAddress(mapReturn("hill")) :
+    place?.id === "temple" ? cushionAddress(mapReturn("temple")) : koiReleaseAddress(place?.id);
+  if (address) return location.assign(address);
+  // Opened from a file, the temple keeps its plain window.
+  if (place?.id === "temple") return openStillness(opener);
   const id = waterMode ? place?.deed || "release-fish" : spot.deedId;
   openMatchingDeed(id, {
     id, name: document.getElementById("spotName").textContent,
     water: waterMode ? waterMap.selection : null,
     journey: waterMode && waterMap.selection.spot === spot && spot.journey ? state.selectedSpot : null
   });
-});
+}
+document.getElementById("spotActionBtn").addEventListener("click",event=>openMapActivity(event.currentTarget));
+document.getElementById("spotMoreBtn").addEventListener("click",openLotus);
 document.getElementById("beginKindness").addEventListener("click", () => {
   if (selectedPlace === "release-fish") {
     navigateTo("map");
-    showWaters(true);
+    showWaters(true,null,"lake","real");
+    visitor.record("map",true);
     document.getElementById("mapModeOsmBtn").focus({preventScroll: true});
     window.scrollTo({top: 0, behavior: "instant"});
   } else {
@@ -2580,19 +2561,6 @@ document.getElementById("blessingForm").addEventListener("submit", (event) => {
   renderBlessings();
 });
 
-document.getElementById("themeToggle").addEventListener("click", () => {
-  state.theme = state.theme === "dark" ? "light" : "dark";
-  lakeAppearance.save({ ...lakeAppearance.choice, mode:state.theme });
-  saveState();
-  renderAll();
-});
-
-document.getElementById("seniorToggle").addEventListener("click", () => {
-  state.settings.seniorMode = !state.settings.seniorMode;
-  saveState();
-  renderAll();
-});
-
 document.getElementById("soundscapeToggle").addEventListener("click", () => {
   soundscapePlaying = !soundscapePlaying;
   if (soundscapePlaying) {
@@ -2613,35 +2581,6 @@ document.getElementById("languageSelect").addEventListener("change", (event) => 
   visitor.record(document.querySelector(".screen.active").id.slice(7),true);
   try { localStorage.setItem("foobow.locale.v1", state.language); } catch { /* Session only */ }
   saveState();
-  renderAll();
-});
-
-["settingPrivateJournal", "settingDonationReceipts"].forEach((id) => {
-  document.getElementById(id).addEventListener("change", (event) => {
-    const key = event.target.dataset.settingKey;
-    state.settings[key] = event.target.checked;
-    saveState();
-  });
-});
-
-document.getElementById("exportDataButton").addEventListener("click", () => {
-  const payload = JSON.stringify(state, null, 2);
-  const blob = new Blob([payload], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = "foobow-local-data.json";
-  anchor.click();
-  URL.revokeObjectURL(url);
-});
-
-document.getElementById("deleteDataButton").addEventListener("click", () => {
-  const confirmed = window.confirm("Delete local prototype data on this device?");
-  if (!confirmed) return;
-  localStorage.removeItem(storageKey);
-  selectedPlace = undefined;
-  state = structuredClone(data.defaultState);
-  window.state = state;
   renderAll();
 });
 
@@ -2761,12 +2700,6 @@ function setupImpactDialog() {
 
       submitBtn.textContent = "Support Confirmed · 感谢随喜护持";
       submitBtn.disabled = true;
-
-      pushActivity(`Offered voluntary support ($${selectedAmount}.00 USD, 0 karma awarded)`);
-      saveState();
-      renderProfile();
-
-      showActionWhisper("Voluntary support received. 0 karma awarded (Pure Giving Decoupled).");
     });
   }
 }
@@ -3001,7 +2934,7 @@ function setupSanskritPlayer() {
   }
   const miniTrackBtn = document.getElementById("miniPlayerTrackBtn");
   const miniOpenFullBtn = document.getElementById("miniOpenFullBtn");
-  const openHeaderBtn = document.getElementById("openChantsHeaderBtn");
+  const openHeaderBtn = document.getElementById("albumChants");
   const chantsDialog = document.getElementById("chantsDialog");
 
   const openChantsModal = () => {
@@ -3078,13 +3011,13 @@ function setupSanskritPlayer() {
         saveState();
         renderStats();
         if (meritToast) {
-          meritToast.textContent = copy.chantsCompleteSuccess || "本次禅修圆满，功德 +10";
+          meritToast.textContent = copy.chantsCompleteSuccess || "本次禅修圆满";
           meritToast.hidden = false;
           setTimeout(() => { meritToast.hidden = true; }, 4000);
         }
         spawnRisingLotusFlowers(9);
         playZenChime();
-        pushActivity("Completed Sanskrit Chants meditation session (+10 karma)");
+        logActivity("deed");
         chantMeditationSeconds = 0;
       } else {
         if (meritToast) {
@@ -3320,7 +3253,6 @@ function setupTonightRitual() {
       if (glow) glow.classList.add("lit");
       playZenChime();
       updateKarma(3, lightBtn);
-      spawnFloatingMerit(lightBtn, dictionary().karmaLabel ? "+3" : "晚安 +3");
       logActivity("deed");
       state.journal = state.journal || "Completed tonight's gentle sleep ritual. Mind settled into peace.";
       saveState();
@@ -3425,83 +3357,12 @@ function setupWaterRipples() {
   });
 }
 
-function renderProfileAccount(user) {
-  const auth = window.FoobowAuth;
-  const currentUser = user || (auth ? auth.getUser() : null);
-  if (!currentUser) return;
-
-  const dict = dictionary();
-  const isGuest = currentUser.isGuest;
-
-  const statusLabel = document.getElementById("accountStatusLabel");
-  const statusPill = document.getElementById("accountStatusPill");
-  const syncPill = document.getElementById("accountSyncPill");
-  const loggedInView = document.getElementById("accountLoggedInView");
-  const guestView = document.getElementById("accountGuestView");
-  const accountUserAvatar = document.getElementById("accountUserAvatar");
-  const accountUserName = document.getElementById("accountUserName");
-  const accountUserEmail = document.getElementById("accountUserEmail");
-  const profileAvatar = document.getElementById("profileAvatar");
-  const profileTitle = document.getElementById("profile-title");
-  const profileEmail = document.getElementById("profileUserEmail");
-  const topNavAvatar = document.getElementById("topNavAvatar");
-  const dropdownAvatar = document.getElementById("dropdownAvatar");
-  const dropdownUserName = document.getElementById("dropdownUserName");
-  const dropdownSignOutBtn = document.getElementById("dropdownSignOutBtn");
-  const dropdownAccountNote = document.getElementById("dropdownAccountNote");
-
-  if (!isGuest) {
-    if (statusLabel) {
-      const providerLabel = currentUser.provider ? currentUser.provider.charAt(0).toUpperCase() + currentUser.provider.slice(1) : "SSO";
-      statusLabel.textContent = `${providerLabel} Verified`;
-    }
-    if (statusPill) statusPill.classList.remove("guest");
-    if (syncPill) syncPill.hidden = false;
-    if (loggedInView) loggedInView.hidden = false;
-    if (guestView) guestView.hidden = true;
-
-    if (accountUserAvatar) accountUserAvatar.textContent = currentUser.avatar || "A";
-    if (accountUserName) accountUserName.textContent = currentUser.name || "Kind Soul";
-    if (accountUserEmail) accountUserEmail.textContent = currentUser.email || "";
-
-    if (profileAvatar) profileAvatar.textContent = currentUser.avatar || "A";
-    if (profileTitle) profileTitle.textContent = currentUser.name || "Quiet Helper";
-    if (profileEmail) profileEmail.textContent = currentUser.email || dict.profileCopy || "Cloud synced. Merit safely preserved.";
-
-    if (topNavAvatar) topNavAvatar.textContent = currentUser.avatar || "A";
-    if (dropdownAvatar) dropdownAvatar.textContent = currentUser.avatar || "A";
-    if (dropdownUserName) dropdownUserName.textContent = currentUser.name || "Your merit";
-    if (dropdownSignOutBtn) dropdownSignOutBtn.hidden = false;
-    if (dropdownAccountNote) {
-      dropdownAccountNote.textContent = dict.accountSyncSuccess || "Merit and rituals synced with cloud.";
-    }
-  } else {
-    if (statusLabel) statusLabel.textContent = dict.accountGuestBadge || "Local Guest Mode";
-    if (statusPill) statusPill.classList.add("guest");
-    if (syncPill) syncPill.hidden = true;
-    if (loggedInView) loggedInView.hidden = true;
-    if (guestView) guestView.hidden = false;
-
-    if (profileAvatar) profileAvatar.textContent = "F";
-    if (profileTitle) profileTitle.textContent = ["Quiet Helper","访客","Visiteur","Visitante","ผู้เยี่ยมชม","ゲスト"][I18N.locales.indexOf(normalizeLocale(state.language))];
-    if (profileEmail) profileEmail.textContent = dict.profileCopy || "You’re browsing as a guest.";
-
-    if (topNavAvatar) topNavAvatar.textContent = "F";
-    if (dropdownAvatar) dropdownAvatar.textContent = "F";
-    if (dropdownUserName) dropdownUserName.textContent = dict.profileMenuTitle || "Your merit";
-    if (dropdownSignOutBtn) dropdownSignOutBtn.hidden = true;
-    if (dropdownAccountNote) {
-      dropdownAccountNote.textContent = dict.profileMenuNote || "Sign in for a synced account in the Foobow mobile app.";
-    }
-  }
-}
-
 function setupAccountAuth() {
   const auth = window.FoobowAuth;
   if (!auth) return;
 
   auth.onAuthStateChanged((user) => {
-    renderProfileAccount(user);
+    profile.account(user);
   });
 
   const googleBtn = document.getElementById("ssoGoogleBtn");
@@ -3561,16 +3422,6 @@ function setupAccountAuth() {
     signOutBtn.addEventListener("click", async () => {
       await auth.signOut();
       playZenChime();
-    });
-  }
-
-  const dropdownSignOutBtn = document.getElementById("dropdownSignOutBtn");
-  if (dropdownSignOutBtn) {
-    dropdownSignOutBtn.addEventListener("click", async () => {
-      await auth.signOut();
-      playZenChime();
-      const dropdown = document.getElementById("profileDropdown");
-      if (dropdown) dropdown.hidden = true;
     });
   }
 
@@ -3711,7 +3562,6 @@ function setupSkyLanterns() {
 }
 
 // Retired gallery deep links now open the map.
-const initialView = new URLSearchParams(window.location.search);
 state.theme = lakeAppearance.resolve().light;
 lakeAppearance.system.addEventListener("change", () => {
   if (lakeAppearance.choice.mode === "system") {
@@ -3724,15 +3574,6 @@ try {
   const preferred = localStorage.getItem("foobow.locale.v1");
   if (I18N.locales.includes(preferred)) state.language = preferred;
 } catch { /* Use the in-memory preference. */ }
-if (initialView.get("view") === "deeds") {
-  const requested = data.deeds.find(deed => deed.id === initialView.get("deed"));
-  if (requested) {
-    state.activeCategory = requested.categoryKey;
-    state.selectedDeed = requested.id;
-  }
-}
-const requestedLocale = initialView.get("lang");
-if (requestedLocale === "zh" || I18N.locales.includes(requestedLocale)) state.language = normalizeLocale(requestedLocale);
 
 setupBlessings();
 setupLocationJourneys();
@@ -3745,7 +3586,6 @@ setupWaterRipples();
 setupAccountAuth();
 setupRedesignInteractions();
 setupSkyLanterns();
-visitor.start();
 
 setupBackdrop();
 

@@ -8,7 +8,20 @@ const words = {
   th:["คำอวยพรถึงคุณ","ข้อความใหม่","ไม่เกิน 80 ตัวอักษร งดข้อมูลส่วนตัว","ดาวน์โหลด","ปิด","ขอให้วันนี้ราบรื่น","ลดข้อความหรือลบข้อมูลติดต่อ","ใช้รูปไม่ได้ โปรดคัดลอกข้อความ"]
 };
 
-function landscape(c, label) {
+// A visit that has a picture of its own carries it on its card. The koi keeps the drawn lake below.
+// If a picture cannot be used, the card shows the same landscape without a koi.
+const pictures = {"lantern":"../play/lantern/assets/still-shore.webp","wheel":"../play/wheel/assets/still-shore.webp","pebbles":"../play/pebbles/assets/still-shore.webp","breath":"../play/breath/assets/still-rest.webp","incense":"../play/incense/assets/still-rest.webp","wooden-fish":"../play/woodfish/assets/still-rest.webp","sit-awhile":"../play/cushion/assets/still-rest.webp","plant-maple":"../play/planting/assets/still-rest.webp","morning-lotus":"../play/morning-lotus/assets/still-shore.webp"};
+const PLATE = {x:64,y:64,w:952,h:744};
+function plate(c, label, picture) {
+  const {x,y,w,h} = PLATE, scale = Math.max(w/picture.naturalWidth,h/picture.naturalHeight), sw = w/scale, sh = h/scale;
+  c.fillStyle="#fbf4e4"; c.fillRect(0,0,1080,1350);
+  c.drawImage(picture,(picture.naturalWidth-sw)*.47,(picture.naturalHeight-sh)/2,sw,sh,x,y,w,h);
+  c.strokeStyle="#c9a86a"; c.lineWidth=2; c.strokeRect(x-14,y-14,w+28,h+28);
+  c.fillStyle="#8a6a3c"; c.font="32px serif"; c.textAlign="center";
+  c.fillText(label+"   /   Foobow",540,1268,940);
+}
+
+function landscape(c, label, fish) {
   const sky = c.createLinearGradient(0,0,0,1350);
   for (const [at,color] of [[0,"#f8f1db"],[.55,"#f5d5ae"],[.71,"#b6ccbd"],[1,"#245454"]]) sky.addColorStop(at,color);
   c.fillStyle=sky;
@@ -31,7 +44,7 @@ function landscape(c, label) {
     c.fillRect(x,y,10+25*Math.sin(i)**2,1.6);
     c.fillRect(700+Math.sin(i*7)*i*.8,y,9+17*Math.cos(i)**2,1.8);
   }
-  if (label) {
+  if (fish) {
     c.save(); c.translate(310,1090); c.rotate(-.52);
     c.strokeStyle="#ffffedaa"; c.lineWidth=3;
     for(const r of [94,116]) {c.beginPath(); c.ellipse(25,5,r,r*.58,.52,0,Math.PI*2); c.stroke();}
@@ -46,7 +59,7 @@ function landscape(c, label) {
   c.fillText(label ? label+"   /   Foobow" : "福报    Foobow",540,1268,940);
 }
 
-export function openCard(locale,label) {
+export function openCard(locale,label,activity) {
   const [title,prompt,hint,download,close,initial,warning,failure]=words[locale]||words.en;
   const dialog=document.createElement("dialog");
   dialog.id="postcard";
@@ -62,14 +75,23 @@ export function openCard(locale,label) {
   input.placeholder=initial;
   save.textContent=download;
   dialog.querySelector("#closeCard").textContent=close;
+  // A picture opened from a file would stop the card from being saved, so it is not used there.
+  let picture=null,waiting=!!pictures[activity] && location.protocol!=="file:";
+  if (waiting) {
+    const img=new Image();
+    img.onload=()=>{picture=img;waiting=false;if(dialog.open)draw();};
+    img.onerror=()=>{waiting=false;if(dialog.open)draw();};
+    img.src=new URL(pictures[activity],import.meta.url).href;
+  }
   function draw() {
     if (!c) { status.textContent=failure; save.disabled=true; return; }
-    landscape(c,label);
+    if (waiting) { c.fillStyle="#fbf4e4"; c.fillRect(0,0,1080,1350); save.disabled=true; return; }
+    if (picture) plate(c,label,picture); else landscape(c,label,label && !pictures[activity]);
     const message=input.value.trim()||initial;
     const glyphs=splitter ? Array.from(splitter.segment(message),s=>s.segment) : Array.from(message);
     const lines=[""];
     c.font=(glyphs.length<=22 ? 68 : 47)+"px serif";
-    c.fillStyle="#204d45"; c.textAlign="center";
+    c.fillStyle=picture ? "#4a2a1c" : "#204d45"; c.textAlign="center";
     for(const ch of glyphs.slice(0,80)){
       if(c.measureText(lines.at(-1)+ch).width>880) lines.push("");
       lines[lines.length-1]+=ch;
@@ -77,7 +99,7 @@ export function openCard(locale,label) {
     save.disabled=glyphs.length>80 || lines.length>5 || /@|https?:|(?:\d[\s()+.-]*){7,}/i.test(message);
     status.textContent=save.disabled ? warning : "";
     canvas.setAttribute("aria-label",save.disabled ? title : label+" "+message);
-    if(!save.disabled) lines.forEach((line,i)=>c.fillText(line,540,324+86*(i-(lines.length-1)/2),880));
+    if(!save.disabled) lines.forEach((line,i)=>c.fillText(line,540,(picture ? 1040 : 324)+86*(i-(lines.length-1)/2),880));
   }
   save.onclick=()=>{
     draw();

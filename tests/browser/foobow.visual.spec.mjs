@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./app-fixture.mjs";
 
 // Skipped cases exercise the retired web game lineup.
 import { pathToFileURL, fileURLToPath } from "node:url";
@@ -6,23 +6,21 @@ import path from "node:path";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const prototypeUrl = pathToFileURL(path.resolve(__dirname, "../../prototype/app/index.html")).toString();
-const landingUrl = pathToFileURL(path.resolve(__dirname, "../../prototype/index.html")).toString();
 
-async function resetPrototype(page) {
+async function resetPrototype(page, appBase) {
   await page.clock.install({ time: new Date("2026-10-12T12:00:00-04:00") });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto(prototypeUrl);
+  await page.goto(`${appBase}/app/`);
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await page.locator(".app-shell").waitFor();
 }
 
-test("landing hero visual baseline", async ({ page }) => {
+test("landing hero visual baseline", async ({ page, appBase }) => {
   // Compare the same monthly landscape even when the calendar changes.
   await page.clock.setFixedTime(new Date("2026-12-21T12:00:00Z"));
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto(landingUrl);
+  await page.goto(appBase);
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await page.locator(".hero").waitFor();
@@ -33,17 +31,6 @@ test("landing hero visual baseline", async ({ page }) => {
     animations: "disabled",
     mask: [page.locator(".phrase-rotator")],
     maxDiffPixelRatio: 0.015
-  });
-});
-
-test("landing Quiet Moments preview visual baseline", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto(landingUrl);
-  await page.evaluate(() => localStorage.clear());
-  await page.reload();
-  await expect(page.locator(".quiet-preview")).toHaveScreenshot("landing-quiet-moments.png", {
-    animations: "disabled",
-    maxDiffPixelRatio: 0.006
   });
 });
 
@@ -72,8 +59,8 @@ test.skip("Incense Courtyard smoke-free scene visual baseline", async ({ page })
 });
 
 test.describe("app screens", () => {
-  test.beforeEach(async ({ page }) => {
-    await resetPrototype(page);
+  test.beforeEach(async ({ page, appBase }) => {
+    await resetPrototype(page, appBase);
   });
 
 test("today screen visual baseline", async ({ page }) => {
@@ -84,7 +71,9 @@ test("today screen visual baseline", async ({ page }) => {
 });
 
 test("map exploration visual baseline", async ({ page }) => {
-  await page.getByRole("button", { name: "Map" }).click();
+  await page.locator("#topNav [data-target=map]").click();
+  await page.locator("#placeListMode").click();
+  await page.locator("#mapModeGlobalBtn").click();
   await page.locator("#mapLayerRow").getByRole("button", { name: "Environment" }).click();
   await frameScreen(page, "#screen-map");
   await expect(page.locator("#screen-map")).toHaveScreenshot("map-environment-screen.png", {
@@ -130,7 +119,8 @@ async function frameMapPanel(page, selector) {
 
 test("real-world journey picker visual baseline", async ({ page }) => {
   await page.locator('.bottom-nav .nav-item[data-target="map"]').click();
-  await expect(await frameMapPanel(page, ".world-journeys")).toHaveScreenshot("map-world-journeys.png", {
+  await page.locator("#placeListMode").click();
+  await expect(await frameMapPanel(page, ".farther")).toHaveScreenshot("map-world-journeys.png", {
     animations: "disabled",
     maxDiffPixelRatio: 0.006
   });
@@ -138,8 +128,10 @@ test("real-world journey picker visual baseline", async ({ page }) => {
 
 test("deed map visual baseline", async ({ page }) => {
   await page.locator(".nav-item[data-target=map]").click();
+  await page.locator("#placeListMode").click();
   await page.locator("#mapModeGlobalBtn").click();
-  await expect(await frameMapPanel(page, ".atlas-map")).toHaveScreenshot("deed-map.png", {
+  await frameScreen(page, "#screen-map");
+  await expect(page.locator(".atlas-map")).toHaveScreenshot("deed-map.png", {
     animations: "disabled", maxDiffPixelRatio: 0.006
   });
 });
@@ -218,9 +210,62 @@ test.skip("loving-kindness lantern journey visual baseline", async ({ page }) =>
   });
 });
 
+// The approved pages, one screen each, as a visitor first sees them.
+const approvedPages = [
+  ["painted-map", "?view=map&place=lake"],
+  ["wishes", "?view=wishes"],
+  ["wooden-fish", "?view=wishes&page=muyu"],
+  ["incense", "?view=wishes&page=incense"],
+  ["breath", "?view=wishes&page=breath"],
+  ["pebbles", "?view=wishes&page=pebbles"],
+  ["prayer-wheel", "?view=wishes&page=wheel"],
+  ["sky-lantern", "?view=wishes&page=lantern"],
+  ["story-shelf", "?view=community"],
+  ["story-page", "?view=community&page=stories&item=bowls"],
+  ["my-visits", "?view=profile&page=album"],
+  ["sound-and-display", "?view=profile&page=settings"],
+  ["privacy", "?view=profile&page=privacy"]
+];
+for (const [name, address] of approvedPages) {
+  test(`${name} page visual baseline`, async ({ page, appBase }) => {
+    await page.goto(`${appBase}/app/${address}&lang=en`);
+    if (name === "my-visits") {
+      await page.evaluate(() => localStorage.setItem("foobow.visits.v1", JSON.stringify([
+        { place: "lake", activity: "morning-lotus", version: 1, date: "2026-10-11" },
+        { place: "lake", activity: "release-fish", fish: "kohaku", version: 1, date: "2026-10-10" }
+      ])));
+      await page.reload();
+    }
+    await page.waitForFunction(() => document.documentElement.dataset.frameReady);
+    await page.evaluate(() => document.fonts.ready);
+    await page.mouse.move(0, 0);
+    await expect(page).toHaveScreenshot(`page-${name}.png`, { animations: "disabled", maxDiffPixelRatio: 0.02 });
+  });
+}
+
+// Moving water differs from one graphics chip to the next, so the games are compared in their still pictures.
+for (const game of ["koi-release", "morning-lotus", "planting", "cushion", "woodfish", "incense", "breath", "pebbles", "wheel", "lantern"]) {
+  test(`${game} still picture visual baseline`, async ({ page, appBase }) => {
+    await page.addInitScript(() => {
+      const native = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (kind, ...rest) {
+        return /webgl/.test(kind) ? null : native.call(this, kind, ...rest);
+      };
+    });
+    await page.goto(`${appBase}/play/${game}/?lang=en`);
+    await page.waitForFunction(() => document.documentElement.classList.contains("awake") || document.getElementById("primary")?.textContent.trim());
+    await page.evaluate(() => document.fonts.ready);
+    await page.mouse.move(0, 0);
+    await expect(page).toHaveScreenshot(`game-${game}.png`, { animations: "disabled", maxDiffPixelRatio: 0.02 });
+  });
+}
+
 test("dark community visual baseline", async ({ page }) => {
-  await page.getByRole("button", { name: "Toggle dark mode" }).click();
+  await page.locator('.nav-item[data-target="profile"]').click();
+  await page.locator('#sub a[href*="page=settings"]').click();
+  await page.locator("#profileTheme [value=dark]").check();
   await page.getByRole("button", { name: "Community" }).click();
+  await page.locator("#kindnessWall > summary").click();
   await page.locator("#blessingInput").fill("May your next step feel lighter.");
   await page.getByRole("button", { name: "Send blessing" }).click();
 

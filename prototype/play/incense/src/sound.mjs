@@ -1,0 +1,36 @@
+// Silent until asked. Everything is made on the spot: a quiet room, an ember, a breath, a seven-stringed qin, and morning.
+// A string is the plucked loop of Karplus and Strong (1983): a short noise that goes round and loses its brightness.
+export const NOTES = [98, 110, 130.81, 146.83, 164.81, 196, 220, 261.63, 293.66]; // five tones, no wrong ones among them
+export function createSound(make = () => new (window.AudioContext || window.webkitAudioContext)()) {
+  let ctx, master, hall, wet, hush, hiss, hissTone, wind, windTone, on = false, next = 0, bird = 0, last = 4, dawnWas = false; const strings = new Map(), now = () => ctx.currentTime;
+  const filter = (type, f, q = .5) => { const n = ctx.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q; return n; }, gain = v => { const g = ctx.createGain(); g.gain.value = v; return g; };
+  function open() {
+    ctx = make(); master = gain(0); master.connect(ctx.destination); const R = ctx.sampleRate, K = R * .1 | 0;
+    const tail = ctx.createBuffer(2, R * 2.6 | 0, R); for (let c = 0; c < 2; c++) { const t = tail.getChannelData(c); let l = 0; for (let i = 0; i < t.length; i++) { const u = i / t.length; l += ((Math.random() * 2 - 1) - l) * (.38 - .34 * u); t[i] = l * (1 - u) ** 3.6 * Math.min(1, i / 300); } } hall = ctx.createConvolver(); hall.buffer = tail; wet = gain(.55); hall.connect(wet).connect(master);
+    const noise = ctx.createBuffer(2, R * 6, R); for (let c = 0; c < 2; c++) { const d = noise.getChannelData(c); let a = 0; for (let i = 0; i < d.length; i++) { a += ((Math.random() * 2 - 1) - a) * .35; d[i] = a; } for (let i = 0; i < K; i++) { const u = i / K; d[i] = d[i] * u + d[d.length - K + i] * (1 - u); } }
+    const loop = () => { const s = ctx.createBufferSource(); s.buffer = noise; s.loop = true; s.loopEnd = (noise.length - K) / R; s.start(0); return s; };
+    hush = gain(0); loop().connect(filter('lowpass', 210)).connect(hush).connect(master); hiss = gain(0); hissTone = filter('bandpass', 900, .5); loop().connect(hissTone).connect(hiss).connect(master); wind = gain(0); windTone = filter('bandpass', 340, .7); loop().connect(windTone).connect(wind).connect(master);
+  }
+  function string(f) { // one pluck, kept for the next time
+    if (strings.has(f)) return strings.get(f); const R = ctx.sampleRate, n = R * 5 | 0, b = ctx.createBuffer(1, n, R), d = b.getChannelData(0), N = R / f, L = Math.floor(N - .5), frac = N - .5 - L, line = new Float32Array(L + 1); let s = 0; for (let i = 0; i <= L; i++) { s += ((Math.random() * 2 - 1) - s) * .34; line[i] = s; } let mean = 0; for (const v of line) mean += v / (L + 1); for (let i = 0; i <= L; i++) line[i] -= mean;
+    const keep = Math.pow(.001, 1 / (f * (6.4 - f * .010))); let p = 0, old = 0; for (let i = 0; i < n; i++) { const a = line[p], c = line[(p + 1) % (L + 1)], v = a + (c - a) * (1 - frac), y = (v * .5 + old * .5) * keep; old = v; line[p] = y; d[i] = y * Math.min(1, i / 60) * Math.min(1, (n - i) / 4000); p = (p + 1) % (L + 1); } let peak = 0; for (const v of d) peak = Math.max(peak, Math.abs(v)); for (let i = 0; i < n; i++) d[i] /= peak; strings.set(f, b); return b; }
+  const pluck = (f, t, v, slide = 0) => { const s = ctx.createBufferSource(), g = gain(v), low = filter('lowpass', 1500 + f * 4); s.buffer = string(f); if (slide) { s.playbackRate.setValueAtTime(1, t + .28); s.playbackRate.linearRampToValueAtTime(slide, t + .55); } s.connect(low).connect(g); g.connect(master); g.connect(hall); s.start(t); };
+  const ring = (f, t, v, tau, parts) => { for (const [k, a, d] of parts) { const o = ctx.createOscillator(), g = gain(0); o.frequency.value = f * k; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * a, t + .006); g.gain.setTargetAtTime(0, t + .006, tau * d); o.connect(g); g.connect(master); g.connect(hall); o.start(t); o.stop(t + tau * d * 8); } };
+  const burst = (t, len, f, q, v, rise = .01) => { const R = ctx.sampleRate, b = ctx.createBuffer(1, len * R | 0, R), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const s = ctx.createBufferSource(), g = gain(0), k = filter('bandpass', f, q); s.buffer = b; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + rise); g.gain.setTargetAtTime(0, t + rise, (len - rise) * .28); s.connect(k).connect(g); g.connect(master); g.connect(hall); s.start(t); return k; };
+  return {
+    get on() { return on; }, get context() { return ctx; },
+    toggle() { try { on = !on; if (on) { if (!ctx) open(); ctx.resume().catch(() => {}); next = now() + 1.2; bird = now() + 1; } } catch { return on = false; } if (ctx) { master.gain.cancelScheduledValues(now()); master.gain.setTargetAtTime(on ? .8 : 0, now(), .3); if (!on) setTimeout(() => !on && ctx.suspend(), 1300); } return on; },
+    hold(v) { if (ctx && on) v ? ctx.suspend() : ctx.resume(); },
+    breathe() { if (!on || !ctx) return; const t = now() + .01, k = burst(t, 2.0, 620, .8, .085, .5); k.frequency.linearRampToValueAtTime(430, t + 1.6); for (let i = 0; i < 5; i++) burst(t + .4 + Math.random() * 1.3, .02, 2600 + 1800 * Math.random(), 3, .05 * Math.random(), .001); },
+    light() { if (!on || !ctx) return; burst(now() + .01, .9, 1500, .6, .06, .12); },
+    lid() { if (!on || !ctx) return; ring(620, now() + .01, .085, .42, [[1, 1, 1], [2.32, .5, .7], [3.91, .28, .45], [5.7, .14, .3]]); },
+    // still: how quiet the air is; the qin plays only then, and slowly. ember: how much it glows. dawn: whether it is morning
+    follow({ still, ember, swell, dawn, thread }) {
+      if (!on || !ctx) return; const t = now(); hush.gain.setTargetAtTime(dawn ? .10 : .34, t, .8); hiss.gain.setTargetAtTime(dawn ? 0 : .010 + .020 * Math.min(1.4, ember) * thread + .012 * (1 - still), t, .25); hissTone.frequency.setTargetAtTime(900 + 1500 * swell, t, .3); wind.gain.setTargetAtTime(dawn ? .20 : .0, t, 1.6); windTone.frequency.setTargetAtTime(330 + 110 * Math.sin(t * .37) + 60 * Math.sin(t * .91), t, .5);
+      if (dawn && !dawnWas) { ring(130.81, t + .6, .20, 3.4, [[.5, .5, 1.3], [1, 1, 1], [1.19, .42, .8], [1.5, .30, .7], [2, .42, .6], [2.52, .22, .4], [3.01, .12, .3]]); next = t + 4.5; bird = t + 2.2; } dawnWas = !!dawn;
+      if (thread > .6 && t > next && still > .72) { const jump = [-2, -1, -1, 1, 1, 2, 3][Math.random() * 7 | 0]; last = last + jump < 0 || last + jump >= NOTES.length ? 4 : last + jump; const v = .20 + .10 * Math.random(); pluck(NOTES[last], t + .02, v, Math.random() < .28 ? 1.1225 : 0); if (Math.random() < .30) pluck(NOTES[Math.max(0, last - 4)], t + .05, v * .7); next = t + (Math.random() < .34 ? .95 : 2.3 + Math.random() * 2.4); } else if (still < .5) next = Math.max(next, t + 1.6);
+      if (dawn && t > bird) { const f = 2300 + 1500 * Math.random(), n = 2 + Math.random() * 3 | 0; for (let i = 0; i < n; i++) { const o = ctx.createOscillator(), g = gain(0), a = t + .05 + i * .16; o.frequency.setValueAtTime(f * (1 + .12 * Math.random()), a); o.frequency.exponentialRampToValueAtTime(f * (.82 + .4 * Math.random()), a + .10); g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(.018, a + .02); g.gain.linearRampToValueAtTime(0, a + .11); o.connect(g); g.connect(hall); g.connect(master); o.start(a); o.stop(a + .13); } bird = t + 1.8 + Math.random() * 3.6; }
+    },
+    close() { ctx?.close?.(); }
+  };
+}

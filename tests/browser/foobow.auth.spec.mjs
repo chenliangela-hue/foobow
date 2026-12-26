@@ -1,21 +1,16 @@
-import { test, expect } from "@playwright/test";
-import { pathToFileURL, fileURLToPath } from "node:url";
-import path from "node:path";
+import { test, expect } from "./app-fixture.mjs";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const appUrl = pathToFileURL(`${path.resolve(__dirname, "../../prototype/app/index.html")}`).toString();
-
-test.beforeEach(async ({ page }) => {
-  await page.goto(appUrl);
+test.beforeEach(async ({ page, appBase }) => {
+  await page.goto(`${appBase}/app/`);
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await page.locator(".app-shell").waitFor();
   await page.locator(".bottom-nav .nav-item[data-target='profile']").click();
+  await page.locator('#sub a[href*="page=account"]').click();
   await expect(page.locator("#screen-profile")).toHaveClass(/active/);
 });
 
-test.describe("Foobow User Account, SSO & Cloud Sync", () => {
+test.describe("Foobow optional account preview", () => {
   test("profile screen defaults to guest mode with SSO sign-in options", async ({ page }) => {
     // Profile head defaults
     const profileTitle = page.locator("#profile-title");
@@ -29,7 +24,10 @@ test.describe("Foobow User Account, SSO & Cloud Sync", () => {
     await expect(accountCard).toBeVisible();
 
     const statusLabel = page.locator("#accountStatusLabel");
-    await expect(statusLabel).toContainText("Guest");
+    await expect(statusLabel).toBeHidden();
+    await expect(page.locator("#accountCardTitle")).toHaveText("Signing in is optional");
+    await expect(page.locator("#accountPreview")).toContainText("sample account");
+    await expect(page.locator("#accountPreview")).toContainText("Nothing is sent and nothing is synced");
 
     const syncPill = page.locator("#accountSyncPill");
     await expect(syncPill).toBeHidden();
@@ -50,7 +48,7 @@ test.describe("Foobow User Account, SSO & Cloud Sync", () => {
     await expect(demoBtn).toBeVisible();
   });
 
-  test("demo sign-in elevates guest to authenticated user with cloud sync", async ({ page }) => {
+  test("demo sign-in shows a sample session without claiming verification or sync", async ({ page }) => {
     // Click demo sign in
     await page.locator("#ssoDemoBtn").click();
 
@@ -62,31 +60,33 @@ test.describe("Foobow User Account, SSO & Cloud Sync", () => {
     await expect(guestView).toBeHidden();
 
     // User details match demo user
-    const userName = page.locator("#accountUserName");
+    const userName = page.locator("#profile-title");
     await expect(userName).toHaveText("Alex Tan");
 
-    const userEmail = page.locator("#accountUserEmail");
+    const userEmail = page.locator("#profileUserEmail");
     await expect(userEmail).toHaveText("demo@foobow.local");
 
-    const userAvatar = page.locator("#accountUserAvatar");
+    const userAvatar = page.locator("#profileAvatar");
     await expect(userAvatar).toHaveText("A");
 
     // Profile header updates
     await expect(page.locator("#profile-title")).toHaveText("Alex Tan");
     await expect(page.locator("#profileAvatar")).toHaveText("A");
 
-    // Sync pill shows active cloud sync
+    // A sample must never imply verified identity or cloud synchronization.
     const syncPill = page.locator("#accountSyncPill");
-    await expect(syncPill).toBeVisible();
-    await expect(syncPill).toContainText("Synced");
+    await expect(syncPill).toBeHidden();
+    await expect(page.locator("#accountStatusLabel")).toBeVisible();
+    await expect(page.locator("#accountStatusLabel")).toContainText("Sample account");
+    await expect(page.locator("#accountStatusLabel")).not.toContainText(/Synced|Verified/);
 
-    // Top navigation avatar updates
-    await expect(page.locator("#topNavAvatar")).toHaveText("A");
+    // Account avatar reflects the signed-in session.
+    await expect(page.locator("#profileAvatar")).toHaveText("A");
 
-    // Cloud sync action works
-    await page.locator("#accountSyncNowBtn").click();
+    // Cloud actions stay unavailable for the sample session.
+    await expect(page.locator("#accountSyncNowBtn")).toBeHidden();
     const syncMsg = page.locator("#accountSyncMessage");
-    await expect(syncMsg).toBeVisible();
+    await expect(syncMsg).toBeHidden();
 
     // Sign out reverts to guest mode cleanly
     await page.locator("#accountSignOutBtn").click();
@@ -106,22 +106,22 @@ test.describe("Foobow User Account, SSO & Cloud Sync", () => {
     const loggedInView = page.locator("#accountLoggedInView");
     await expect(loggedInView).toBeVisible();
 
-    const userName = page.locator("#accountUserName");
+    const userName = page.locator("#profile-title");
     await expect(userName).toContainText("Lotus Friend");
 
-    const userEmail = page.locator("#accountUserEmail");
+    const userEmail = page.locator("#profileUserEmail");
     await expect(userEmail).toHaveText("lotus.friend@example.com");
+    await expect(page.locator("#accountStatusLabel")).toContainText("Sample account");
+    await expect(page.locator("#accountStatusLabel")).not.toContainText(/Synced|Verified/);
+    await expect(page.locator("#accountSyncPill")).toBeHidden();
 
-    // Dropdown reflects session
-    await page.locator("#profileMenuButton").click();
-    const dropdown = page.locator("#profileDropdown");
-    await expect(dropdown).toBeVisible();
+    // Account page reflects the session and exposes sign-out.
+    const account = page.locator("#accountCard");
+    await expect(account).toBeVisible();
+    const signOut = page.locator("#accountSignOutBtn");
+    await expect(signOut).toBeVisible();
 
-    const dropdownSignOut = page.locator("#dropdownSignOutBtn");
-    await expect(dropdownSignOut).toBeVisible();
-
-    // Dropdown sign out
-    await dropdownSignOut.click();
+    await signOut.click();
     await expect(loggedInView).toBeHidden();
     await expect(page.locator("#accountGuestView")).toBeVisible();
   });

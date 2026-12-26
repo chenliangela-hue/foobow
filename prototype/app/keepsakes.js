@@ -3,11 +3,37 @@ const keepsakes = (() => {
   const key = "foobow.visits.v1";
   const byId = id => document.getElementById(id);
   const copy = {
+    lotus:["Watch the lotus","观荷","Regarder le lotus","Mirar el loto","ชมดอกบัว","蓮を眺める"],
+    place:["Virtual place","虚拟场景","Lieu virtuel","Lugar virtual","สถานที่เสมือนจริง","バーチャルの風景"],
+    hill:["Mo Hill","磨山","Mont Mo","Colina Mo","เขาโม่","磨山"],
+    maple:["Plant a maple","种一株青枫","Planter un érable","Planta un arce","ปลูกต้นเมเปิล","青もみじを植える"],
+    planting:["Virtual planting","虚拟植树","Plantation virtuelle","Plantación virtual","ปลูกต้นไม้เสมือนจริง","バーチャル植樹"],
+    temple:["Guiyuan Temple","归元寺","Temple Guiyuan","Templo Guiyuan","วัดกุยหยวน","帰元寺"],
+    sit:["Sit awhile","静坐片刻","S’asseoir un moment","Siéntate un rato","นั่งนิ่งสักครู่","しばし坐る"],
+    rain:["The rain room","听雨的茶室","La chambre de pluie","La sala de la lluvia","ห้องฟังฝน","雨を聴く茶室"],
+    muyu:["Wooden fish","木鱼","Poisson de bois","Pez de madera","ปลาไม้","木魚"],
+    night:["The night study","夜里的书斋","Le cabinet de nuit","El estudio de noche","ห้องหนังสือยามค่ำ","夜の書斎"],
+    incense:["Incense","一炷香","Encens","Incienso","ธูปหนึ่งดอก","お香"],
+    bay:["The blue bay","蓝色的海湾","La baie bleue","La bahía azul","อ่าวสีคราม","青い入り江"],
+    breath:["Breathing","一呼一吸","Respirer","Respirar","หายใจ","呼吸"],
+    sea:["An imagined sea","想象中的海","Une mer imaginée","Un mar imaginado","ทะเลในจินตนาการ","想像の海"],
+    creek:["The autumn stream","秋天的溪涧","Le ruisseau d’automne","El arroyo de otoño","ลำธารฤดูใบไม้ร่วง","秋の渓流"],
+    pebbles:["Stream pebbles","溪石","Galets du ruisseau","Piedras del arroyo","หินในลำธาร","小川の石"],
+    stream:["An imagined stream","想象中的小溪","Un ruisseau imaginé","Un arroyo imaginado","ลำธารในจินตนาการ","想像の小川"],
+    pavilion:["The pavilion below the snow","雪山下的小亭","Le pavillon sous les neiges","El pabellón bajo la nieve","ศาลาใต้ภูเขาหิมะ","雪山のふもとの東屋"],
+    wheel:["Prayer wheel","转经轮","Moulin à prières","Rueda de oración","กงล้อมนตรา","マニ車"],
+    mountain:["An imagined mountain","想象中的雪山","Une montagne imaginée","Una montaña imaginada","ภูเขาในจินตนาการ","想像の雪山"],
+    landing:["The landing among the hills","山水之间的渡口","Le ponton des collines","El embarcadero entre las colinas","ท่าน้ำกลางขุนเขา","山と水のあいだの渡し場"],
+    lantern:["Sky lantern","天灯","Lanterne céleste","Farol volador","โคมลอย","天灯"],
+    lake:["An imagined lake","想象中的湖","Un lac imaginé","Un lago imaginado","ทะเลสาบในจินตนาการ","想像の湖"],
+    room:["An imagined room","想象中的房间","Une pièce imaginée","Una habitación imaginada","ห้องในจินตนาการ","想像の部屋"],
+    hall:["An imagined hall","想象中的殿堂","Une salle imaginée","Una sala imaginada","วิหารในจินตนาการ","想像のお堂"],
     fish:["Kohaku koi","红白锦鲤","Carpe koï Kohaku","Koi Kohaku","ปลาคาร์ปโคฮากุ","紅白の錦鯉"],
     invite:["Meet a Kohaku koi in the shallows. Let it swim free, then see the lake through its eyes.","在浅水边与一尾红白锦鲤相遇。送它游远，再随它潜入湖底。","Rencontrez une carpe koï, puis explorez le lac à travers ses yeux.","Conoce a un koi y contempla el lago a través de sus ojos.","พบปลาคาร์ปแล้วมองทะเลสาบผ่านดวงตาของมัน","浅瀬で紅白の錦鯉に出会い、その目で湖を眺めます。"],
     arrive:["Visit East Lake","走近东湖","Visiter le lac de l’Est","Visitar el Lago del Este","เยือนทะเลสาบตะวันออก","東湖を訪ねる"],
     virtual:["Virtual release","虚拟放流","Remise à l’eau virtuelle","Liberación virtual","ปล่อยปลาเสมือนจริง","バーチャル放流"],
-    album:["My visits","我的足迹","Mes visites","Mis visitas","การมาเยือนของฉัน","私の足あと"],
+    album:["My visits","我的足迹","Mes visites","Mis visitas","การเยือนของฉัน","訪れた記録"],
+    none:["No visits kept yet. The map is a good place to start.","还没有留下足迹。去地图看看吧。","Aucune visite gardée. Commencez par la carte.","Aún no hay visitas. Empieza por el mapa.","ยังไม่มีการเยือน เริ่มจากแผนที่ได้เลย","まだ記録はありません。地図から始めましょう。"],
     privacy:["Only in this browser. Visible to others who use it.","仅保存在此浏览器。共用浏览器的人也可见。","Visible par toute personne utilisant ce navigateur uniquement.","Solo en este navegador. Quienes lo usan pueden verlo.","บันทึกในเบราว์เซอร์นี้เท่านั้น ผู้ใช้ร่วมกันมองเห็นได้","このブラウザだけに保存。共用する人にも見えます。"],
     save:["Save here","保存在本机","Garder ici","Guardar aquí","เก็บไว้ที่นี่","ここに保存"],
     saved:["Saved in this browser","已保存在此浏览器","Enregistré ici","Guardado aquí","บันทึกแล้ว","保存しました"],
@@ -17,6 +43,8 @@ const keepsakes = (() => {
     back:["Revisit","重访","Revenir","Volver","ไปอีกครั้ง","再訪する"],
     east:["East Lake","东湖","Lac de l’Est","Lago del Este","ทะเลสาบตะวันออก","東湖"]
   };
+  // How each kind of visit is named: its place, what was done there, and that it is virtual.
+  const named = {"release-fish":["east","fish","virtual"],"morning-lotus":["east","lotus","place"],"plant-maple":["hill","maple","planting"],"sit-awhile":["temple","sit","hall"],"wooden-fish":["rain","muyu","room"],"incense":["night","incense","room"],"breath":["bay","breath","sea"],"pebbles":["creek","pebbles","stream"],"wheel":["pavilion","wheel","mountain"],"lantern":["landing","lantern","lake"]};
   const locale = () => normalizeLocale(state.language);
   const text = name => copy[name][["en","zh-Hans","fr","es","th","ja"].indexOf(locale())] || copy[name][0];
   const panel = byId("lakeKeepsake");
@@ -25,8 +53,18 @@ const keepsakes = (() => {
   function read() {
     const rows = JSON.parse(localStorage.getItem(key) ?? "[]");
     // Never overwrite a newer or damaged schema with a partial read.
-    if (!Array.isArray(rows) || !rows.every(row => row?.place === "lake" && row.fish === "kohaku" &&
-        row.version === 1 && row.activity === "release-fish" && Object.keys(row).length === 5 &&
+    if (!Array.isArray(rows) || !rows.every(row => row?.version === 1 &&
+        ((row.place === "lake" && row.activity === "release-fish" && row.fish === "kohaku" && Object.keys(row).length === 5) ||
+         (row.place === "lake" && row.activity === "morning-lotus" && Object.keys(row).length === 4) ||
+         (row.place === "hill" && row.activity === "plant-maple" && Object.keys(row).length === 5 &&
+          Array.isArray(row.spot) && row.spot.length === 2 && row.spot.every(n => Number.isFinite(n) && Math.abs(n) <= 1)) ||
+         (row.place === "temple" && row.activity === "sit-awhile" && Object.keys(row).length === 5 &&
+          Number.isInteger(row.seat) && row.seat >= 0 && row.seat <= 4) ||
+         (row.place === "quiet" && row.activity === "wooden-fish" && Object.keys(row).length === 5 &&
+          Number.isInteger(row.fish) && row.fish >= 0 && row.fish <= 2) ||
+         (row.place === "quiet" && row.activity === "incense" && Object.keys(row).length === 5 &&
+          Number.isInteger(row.incense) && row.incense >= 0 && row.incense <= 2) ||
+         (row.place === "quiet" && ["breath", "pebbles", "wheel", "lantern"].includes(row.activity) && Object.keys(row).length === 4)) &&
         typeof row.date === "string" && /^\d{4}-\d\d-\d\d$/.test(row.date) &&
         new Date(row.date).toISOString().startsWith(row.date))) throw new Error("Unknown album format");
     return rows;
@@ -35,7 +73,8 @@ const keepsakes = (() => {
     const lang = locale();
     import("./postcard.mjs").then(({openCard}) => {
       if (source.getClientRects().length && !document.querySelector("#postcard")) {
-        openCard(lang, visit ? text("east")+" · "+text("virtual") : "");
+        const [place,,note] = named[visit?.activity] || named["release-fish"];
+        openCard(lang, visit ? text(place)+" · "+text(note) : "", visit?.activity);
       }
     }).catch(() => {
       const message = source.id === "storyGreeting" ? "storySource" :
@@ -57,17 +96,24 @@ const keepsakes = (() => {
       keep.disabled = done;
       keep.textContent = text(done ? "saved" : "save");
     }
-    try { saved(read().some(row=>row.date===date)); } catch { saved(false); }
+    try { saved(read().some(row=>row.activity===visit.activity && row.date===date)); } catch { saved(false); }
     keep.onclick = () => {
       try {
         const rows = read();
-        if (!rows.some(row=>row.date===date)) localStorage.setItem(key, JSON.stringify([visit,...rows]));
+        if (!rows.some(row=>row.activity===visit.activity && row.date===date)) localStorage.setItem(key, JSON.stringify([visit,...rows]));
         saved(true);
         byId("keepResult").textContent = text("saved");
       } catch { byId("keepResult").textContent = text("failed"); }
     };
   }
-  function revisit() {
+  function addressOf(activity) {
+    const from = "/app/?view=profile";
+    const to = {"morning-lotus":lotusAddress,"plant-maple":plantingAddress,"sit-awhile":cushionAddress,"wooden-fish":woodfishAddress,"incense":incenseAddress,"breath":breathAddress,"pebbles":pebblesAddress,"wheel":wheelAddress,"lantern":lanternAddress}[activity];
+    return to ? to(from) : koiReleaseAddress("lake", from);
+  }
+  function revisit(activity = "release-fish") {
+    const address = addressOf(activity);
+    if (address) return location.assign(address);
     navigateTo("map");
     showWaters(true);
     waterMap.visit("places");
@@ -80,25 +126,36 @@ const keepsakes = (() => {
     const status = byId("albumStatus");
     status.textContent = "";
     list.replaceChildren();
-    const button = (label,action) => {
+    const button = (label,action,style="keep-text") => {
       const b = document.createElement("button");
       b.type = "button";
+      b.className = style;
       b.textContent = text(label);
       b.onclick = action;
       return b;
     };
     try {
       const rows = read();
-      const format = new Intl.DateTimeFormat(locale(),{dateStyle:"medium", timeZone:"UTC"});
-      for (const {date} of rows) {
+      const format = new Intl.DateTimeFormat(locale(),{dateStyle:"long", timeZone:"UTC"});
+      for (const entry of rows) {
+        const {date,activity} = entry;
+        const [place,name,note] = named[activity];
         const row = document.createElement("div");
-        const label = document.createElement("span");
-        label.textContent = text("east")+" · "+text("fish")+" · "+format.format(new Date(date));
-        const visit = button("back",revisit);
+        const label = document.createElement("div");
+        const title = document.createElement("h3");
+        const when = document.createElement("time");
+        const acts = document.createElement("div");
+        title.textContent = text(place)+" · "+text(name);
+        when.dateTime = date;
+        when.textContent = format.format(new Date(date))+" · "+text(note);
+        label.append(title,when);
+        // Only the newest visit, the one in the picture, has the strong button.
+        const visit = button("back",()=>revisit(activity),list.childElementCount ? "keep-text" : "keep-press");
+        visit.hidden = activity !== "release-fish" && !addressOf(activity);
         visit.dataset.revisit = "";
         const forget = button("remove",()=>{
           try {
-            const next = read().filter(item=>item.date!==date);
+            const next = read().filter(item=>item.activity!==activity || item.date!==date);
             if (next.length) localStorage.setItem(key,JSON.stringify(next));
             else localStorage.removeItem(key);
             render();
@@ -106,16 +163,23 @@ const keepsakes = (() => {
           } catch { status.textContent = text("failed"); }
         });
         forget.dataset.forget = "";
-        row.append(label,visit,button("card",e=>card(true,e.currentTarget)),forget);
+        acts.className = "keep-acts";
+        acts.append(visit,button("card",e=>card(entry,e.currentTarget)),forget);
+        row.append(label,acts);
         list.append(row);
       }
     } catch { status.textContent = text("failed"); }
-    if (!list.childElementCount) list.append(button("arrive",()=>{
-      navigateTo("map");
-      showWaters(true);
-      waterMap.visit("places");
-      byId("spotActionBtn").focus();
-    }));
+    if (!list.childElementCount) {
+      const none = document.createElement("p");
+      none.textContent = text("none");
+      if (!status.textContent) list.append(none);
+      list.append(button("arrive",()=>{
+        navigateTo("map");
+        showWaters(true);
+        waterMap.visit("places");
+        byId("spotActionBtn").focus();
+      },"keep-press"));
+    }
   }
   return {render,offer,text,end() { panel.hidden = true; keep.onclick = null; }};
 })();

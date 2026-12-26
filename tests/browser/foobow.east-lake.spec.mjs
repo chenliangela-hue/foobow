@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { withStaticServer } from '../helpers.mjs';
 import { readFile } from 'node:fs/promises';
+import { stillPictures, phase, enterKoi, releaseKoi as release, diveKoi, surfaceKoi } from './koi-helpers.mjs';
 
 test.beforeEach(async ({page}) => {
   await page.route(/^https?:\/\/(?!127\.0\.0\.1:)/, route => route.abort());
@@ -8,20 +9,27 @@ test.beforeEach(async ({page}) => {
 
 async function shore(page, base) {
   await page.goto(base + '/app/?view=map&lang=en');
-  await page.locator('[data-visit=lake]').click();
+  await page.locator('[data-paint=lake]').click();
   await page.locator('#spotActionBtn').click();
-  await expect(page.locator('#ritualTitle')).toContainText('Kohaku');
-  await expect(page.locator('#dive')).toHaveCount(0);
+  await expect(page).toHaveURL(/\/play\/koi-release\/\?lang=en&from=/);
+  await phase(page, 'arrive');
+  await expect(page.locator('#whereFish')).toContainText('Kohaku');
 }
 
-async function release(page) {
-  const action = page.locator('[data-deed-action]');
-  await action.press('Enter');
-  await expect(action).toContainText('Release');
-  await action.press('Space');
-  await expect(page.locator('#dive')).toBeVisible();
-  await expect(page.locator('#dive')).toBeFocused();
-}
+test('a legacy lake address replaces its history entry without a Back loop', async ({page}) => {
+  await stillPictures(page);
+  await withStaticServer(async base => {
+    await page.goto(base + '/app/?view=map&place=temple&lang=ja');
+    await page.goto(base + '/app/?view=deeds&place=lake&deed=release-fish&lang=ja');
+    await expect(page).toHaveURL(/\/play\/koi-release\/\?lang=ja&from=/);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
+    await page.goBack();
+    await expect(page).toHaveURL(/\/app\/\?view=map&place=temple&lang=ja$/);
+    await expect(page.locator('[data-paint=temple]')).toHaveAttribute('aria-pressed', 'true');
+    await page.goForward();
+    await expect(page).toHaveURL(/\/play\/koi-release\/\?lang=ja&from=/);
+  });
+});
 
 test('the landing landscape can be pinned without sound or an early 3D download', async ({page}) => {
   const requests = [];
@@ -36,11 +44,11 @@ test('the landing landscape can be pinned without sound or an early 3D download'
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-season','summer');
     await expect(page.locator('html')).toHaveAttribute('data-light','dark');
-    await expect(page.locator('#headerEnter')).toHaveAttribute('aria-pressed','false');
+    await expect(page.locator('#lakeSong')).toHaveAttribute('aria-pressed','false');
     expect(requests.some(url => url.includes('/three/'))).toBe(false);
     await page.locator('#quietMomentsCta').click();
     await expect(page.locator('body')).toHaveClass(/dark/);
-    await expect(page.locator('[data-visit=lake]')).toHaveAttribute('aria-pressed','true');
+    await expect(page.locator('[data-paint=lake]')).toHaveAttribute('aria-pressed','true');
   });
 });
 
@@ -64,12 +72,13 @@ test('scene collections preview, cancel and recover independently from theme and
     await page.reload();
     await expect(page.locator('.hero .lake')).toHaveAttribute('src',/stream\.webp$/);
     await page.goto(base+'/app/?view=profile&lang=en');
-    await expect(page.locator('#profileCollection')).toHaveValue('garden-v1');
+    await page.locator('#sub a[href*="page=settings"]').click();
+    await expect(page.locator('#profileCollection [value=garden-v1]')).toBeChecked();
     await expect(page.locator('.album-cover')).toHaveAttribute('src',/stream\.webp$/);
-    await page.selectOption('#profileCollection','lake-v1');
+    await page.locator('#profileCollection [value=lake-v1]').check();
     await expect(page.locator('.album-cover')).toHaveAttribute('src',/arrival\.webp$/);
     await expect(page.locator('body')).toHaveClass(/dark/);
-    await page.selectOption('#profileCollection','garden-v1');
+    await page.locator('#profileCollection [value=garden-v1]').check();
     await page.route('**/stream.webp', r=>r.abort());
     await page.goto(base+'/?lang=en');
     await expect(page.locator('.hero .lake')).toHaveAttribute('src',/arrival\.webp$/);
@@ -78,33 +87,42 @@ test('scene collections preview, cancel and recover independently from theme and
 });
 
 test('one virtual guest encounter, optional swim, local only, revisit and remove', async ({page}) => {
+  await stillPictures(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await withStaticServer(async base => {
     await shore(page,base);
-    const action = page.locator('[data-deed-action]');
-    await action.press('Enter');
-    await page.locator('[data-deed-reset]').click();
-    await expect(action).not.toContainText('Release');
+    await enterKoi(page);
+    await page.keyboard.press('Escape');
+    await phase(page, 'arrive');
+    await expect(page.locator('#primary')).not.toContainText('Send it on its way');
     await release(page);
     const stored = () => page.evaluate(() => localStorage.getItem('foobow.visits.v1'));
     expect(await stored()).toBeNull();
     await expect(page.locator('#performRitual')).toBeHidden();
-    await page.locator('#dive').click();
-    await expect(page.locator('#swim')).toBeVisible();
+    await diveKoi(page);
     await page.keyboard.press('Escape');
-    await expect(page.locator('#dive')).toBeFocused();
-    await page.locator('#keepVisit').click();
+    if (await page.locator('html').getAttribute('data-phase') === 'rise') await page.locator('#primary').click();
+    await phase(page, 'shore');
+    await expect(page.locator('#farewell')).toBeVisible();
+    await page.locator('#keep').press('Enter');
     const [visit] = JSON.parse(await stored());
     expect(visit).toEqual({place:'lake',fish:'kohaku',activity:'release-fish',version:1,date:expect.stringMatching(/^\d{4}-\d\d-\d\d$/)});
-    await expect(page.locator('#keepVisit')).toBeDisabled();
-    await page.locator('#returnMap').click();
-    await expect(page.locator('[data-visit=lake]')).toHaveAttribute('aria-pressed','true');
+    await expect(page.locator('#keep')).toBeDisabled();
+    await page.locator('#map').click();
+    await expect(page.locator('[data-paint=lake]')).toHaveAttribute('aria-pressed','true');
     await page.goto(base + '/app/?view=profile&lang=en');
+    await expect(page.locator('#visits')).toContainText('Kohaku');
     await page.locator('[data-revisit]').click();
+    expect(new URL(page.url()).searchParams.get('from')).toBe('/app/?view=profile');
     await release(page);
-    await expect(page.locator('#keepVisit')).toBeDisabled();
+    await page.locator('#second').click();
+    await phase(page, 'shore');
+    await page.locator('#keep').click();
+    await expect(page.locator('#keep')).toBeDisabled();
     expect(JSON.parse(await stored())).toHaveLength(1);
-    expect(await page.evaluate(()=>window.state.deeds)).toBe(0);
-    await page.locator('nav [data-target=profile]').first().click();
+    await page.locator('#map').click();
+    await expect(page).toHaveURL(/\/app\/\?view=profile$/);
+    await expect.poll(()=>page.evaluate(()=>window.state?.deeds)).toBe(0);
     await page.locator('[data-forget]').click();
     await expect(page.locator('[data-revisit]')).toHaveCount(0);
     await page.reload();
@@ -123,21 +141,22 @@ test('changing a score is quiet by default and preserves the visitor’s sound c
   });
   await withStaticServer(async base=>{
     await page.goto(base+'/app/?view=profile&lang=en');
+    await page.locator('#sub a[href*="page=settings"]').click();
     const scores=page.locator('#soundtrack');
     const play=page.locator('#albumSong');
-    await expect(scores.locator('option')).toHaveCount(3,{timeout:1800});
-    await scores.selectOption('bamboo-v1');
+    await expect(scores.locator('input[type=radio]')).toHaveCount(3,{timeout:1800});
+    await scores.locator('[value=bamboo-v1]').check();
     expect(await page.evaluate(()=>window.notesPlayed)).toEqual([]);
     await play.click();
     await expect.poll(()=>page.evaluate(()=>window.notesPlayed.length)).toBeGreaterThan(0);
     const first=await page.evaluate(()=>window.notesPlayed.splice(0)[0]);
-    await scores.selectOption('moon-v1');
+    await scores.locator('[value=moon-v1]').check();
     await expect(play).toHaveAttribute('aria-pressed','true');
     await expect.poll(()=>page.evaluate(()=>window.notesPlayed.length)).toBeGreaterThan(0);
     expect(await page.evaluate(()=>window.notesPlayed[0])).not.toBe(first);
     await play.click();
     await page.reload();
-    await expect(scores).toHaveValue('moon-v1');
+    await expect(scores.locator('[value=moon-v1]')).toBeChecked();
     await expect(play).toHaveAttribute('aria-pressed','false');
     await page.goto(base+'/?lang=en');
     await page.locator('#landscapeButton').click();
@@ -150,35 +169,59 @@ test('changing a score is quiet by default and preserves the visitor’s sound c
   });
 });
 
-test('opted-in music softens underwater, returns to shore and can be stopped during the dive', async ({page})=>{
+for (const mode of ['still pictures', 'reduced motion']) test(`a touch before the lake has loaded still brings the koi, with ${mode}`, async ({ page }) => {
+  test.setTimeout(120_000);
+  const faults = []; let open; const loaded = new Promise(done => { open = done; });
+  page.on('pageerror', error => faults.push(error.message));
+  if (mode === 'still pictures') await stillPictures(page); else await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.route(/koi-release\/assets\/vista\.webp/, async route => { await loaded; await route.continue(); });
+  await withStaticServer(async base => {
+    await page.goto(base + '/play/koi-release/?lang=en', { waitUntil: 'commit' });
+    await enterKoi(page);
+    await page.locator('#primary').press('Enter');
+    open();
+    await expect(page.locator('#primary')).toContainText('Send it on its way', { timeout: 45_000 });
+    expect(faults).toEqual([]);
+  });
+});
+
+test('opted-in lake sound softens underwater, returns to shore and can be stopped during the dive', async ({page})=>{
+  test.setTimeout(180_000); // draws the real 3D scene, often without a graphics card
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.addInitScript(()=>{
     const create = AudioContext.prototype.createBiquadFilter;
     AudioContext.prototype.createBiquadFilter = function(...args) {
       const filter = create.apply(this,args);
-      window.testCutoff = filter.frequency;
+      (window.testFilters ??= []).push(filter);
       return filter;
     };
   });
   await withStaticServer(async base=>{
     await shore(page,base);
-    const cutoff = ()=>page.evaluate(()=>window.testCutoff?.value ?? 0);
+    const cutoff = ()=>page.evaluate(()=>window.testFilters?.find(f=>f.type==='lowpass')?.frequency.value ?? 0);
     expect(await cutoff()).toBe(0);
-    await page.locator('#lakeSong').click();
+    await page.locator('#sound').click();
     await expect.poll(cutoff,{timeout:2200}).toBeGreaterThan(10000);
     await release(page);
-    await page.locator('#dive').click();
+    await diveKoi(page);
     await expect.poll(cutoff).toBeLessThan(1500);
-    await page.locator('#surface').click();
+    await surfaceKoi(page);
     await expect.poll(cutoff).toBeGreaterThan(10000);
-    await page.locator('#dive').click();
-    await page.locator('#swimMute').press('Enter');
-    await expect(page.locator('#swimMute')).toBeHidden();
-    await expect(page.locator('#surface')).toBeFocused();
-    await page.keyboard.press('Escape');
-    await expect(page.locator('#lakeSong')).toHaveAttribute('aria-pressed','false');
-    await page.locator('#dive').click();
-    await expect(page.locator('#swimMute')).toBeHidden();
-    await page.keyboard.press('Escape');
+    // The rest is about the switch, not the scene: go on with still pictures.
+    await page.locator('#lake').evaluate(c=>c.dispatchEvent(new Event('webglcontextlost',{cancelable:true})));
+    await page.locator('#again').click();
+    await release(page);
+    await diveKoi(page);
+    await page.locator('#sound').press('Enter');
+    await expect(page.locator('#sound')).toHaveAttribute('aria-pressed','false');
+    await expect(page.locator('#sound')).toBeFocused();
+    await surfaceKoi(page);
+    await expect(page.locator('#sound')).toHaveAttribute('aria-pressed','false');
+    await page.locator('#again').click();
+    await release(page);
+    await diveKoi(page);
+    await expect(page.locator('#sound')).toHaveAttribute('aria-pressed','false');
+    await surfaceKoi(page);
   });
 });
 
@@ -189,22 +232,37 @@ test('no storage or motion required, independent portrait, cancellation clears i
   });
   await withStaticServer(async base=>{
     await shore(page,base);
-    await page.locator('[data-deed-stage]').click();
-    await page.locator('[data-deed-action]').click();
-    await expect(page.locator('[data-deed-stage] canvas')).toHaveCount(0);
-    await page.locator('#keepVisit').click();
-    await expect(page.locator('#keepResult')).toContainText('could not');
-    await page.locator('#makeCard').click();
+    await page.goto(page.url()+'&still');
+    await release(page);
+    await page.locator('#second').click();
+    await phase(page, 'shore');
+    await expect(page.locator('html')).not.toHaveClass(/awake/);
+    await expect(page.locator('#still')).toBeVisible();
+    await page.locator('#keep').click();
+    await expect(page.locator('#keepNote')).toContainText('Not saved');
+    await page.locator('#card').click();
+    await expect(page.locator('#cardImage')).toHaveAttribute('src',/^data:image\/png/);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#card')).toBeFocused();
+    await page.locator('#card').click();
+    const [portrait]=await Promise.all([page.waitForEvent('download'),page.locator('#cardSave').click()]);
+    const portraitBytes=await readFile(await portrait.path());
+    expect([portraitBytes.readUInt32BE(16),portraitBytes.readUInt32BE(20)]).toEqual([1200,1600]);
+    await page.keyboard.press('Escape');
+    await page.locator('#map').click();
+    await page.locator('#topNav [data-target=wishes]').click();
+    // The app's editable card still clears cancelled private text.
+    await page.locator('#wishCard').click();
     await page.locator('#cardCaption').fill('A little peace');
     await page.keyboard.press('Escape');
-    await expect(page.locator('#makeCard')).toBeFocused();
-    await page.locator('#makeCard').click();
+    await expect(page.locator('#wishCard')).toBeFocused();
+    await page.locator('#wishCard').click();
     await expect(page.locator('#cardCaption')).toHaveValue('');
     const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#saveCard').click()]);
     const bytes=await readFile(await download.path());
     expect([bytes.readUInt32BE(16),bytes.readUInt32BE(20)]).toEqual([1080,1350]);
     expect(bytes.includes('A little peace')).toBe(false);
-    expect(await page.evaluate(()=>window.state.deeds)).toBe(0);
+    await expect.poll(()=>page.evaluate(()=>window.state?.deeds)).toBe(0);
   });
 });
 
@@ -213,9 +271,9 @@ test('mainland preference survives reload, list and Baidu search agree without t
   page.on('request',r=>{if(r.url().includes('tile.openstreetmap.org'))tiles.push(r.url())});
   await page.addInitScript(()=>localStorage.setItem('foobow.region','cn'));
   await withStaticServer(async base=>{
-    await page.goto(base+'/app/?view=map&lang=zh-Hans');
+    await page.goto(base+'/app/?view=map&layout=real&lang=zh-Hans');
     for (const [key,name] of [['hill','磨山'],['temple','归元寺'],['lake','东湖']]) {
-      await page.locator('[data-visit='+key+']').press('Enter');
+      await page.locator('[data-paint='+key+']').press('Enter');
       const dest=new URL(await page.locator('#baiduPlace').getAttribute('href'));
       expect(dest.origin).toBe('https://map.baidu.com');
       expect(decodeURIComponent(dest.pathname)).toBe('/search/武汉'+name);
@@ -224,5 +282,448 @@ test('mainland preference survives reload, list and Baidu search agree without t
     }
     expect(tiles).toHaveLength(0);
     await expect(page.locator('.water-frame')).toBeHidden();
+    const address=page.url();
+    await page.reload();
+    await expect(page.locator('.atlas-map')).toHaveAttribute('data-mode','real');
+    await expect(page.locator('.atlas-map')).toHaveAttribute('data-paper','baidu');
+    await expect(page.locator('#mapModeOsmBtn')).toBeVisible();
+    expect(tiles).toHaveLength(0);
+    expect(page.url()).toBe(address);
+    await page.selectOption('#region','world');
+    await expect(page.locator('.atlas-map')).toHaveAttribute('data-mode','real');
+    expect(page.url()).toBe(address);
+    await expect.poll(()=>tiles.length).toBeGreaterThan(0);
+  });
+});
+
+test('the hill: plant a maple, keep it, find it again from the album, and return where it was opened', async ({page}) => {
+  await stillPictures(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await withStaticServer(async base => {
+    const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('foobow.visits.v1') || '[]'));
+    const press = async next => { await page.locator('#primary').click(); await phase(page, next); };
+    await page.goto(base+'/app/?view=map&place=hill&layout=list&lang=en');
+    await page.locator('[data-visit=hill] .press').click();
+    await expect(page).toHaveURL(/\/play\/planting\/\?lang=en&from=/);
+    await expect(page.locator('#primary')).toHaveText('Come up the hill');
+    for (const next of ['choose', 'settle', 'settle', 'settle', 'water', 'rest', 'shore']) await press(next);
+    await expect(page.locator('#farewell')).toContainText('A virtual planting');
+    expect(await stored()).toEqual([]);
+    await page.locator('#keep').click();
+    await expect(page.locator('#keep')).toBeDisabled();
+    expect((await stored()).map(({date, ...row}) => row)).toEqual([{ place: 'hill', activity: 'plant-maple', version: 1, spot: [0, 0] }]);
+    await page.locator('#map').click();
+    await expect(page).toHaveURL(/view=map&place=hill&layout=list/);
+    await page.goto(base+'/app/?view=profile&lang=en');
+    await expect(page.locator('#visits h3')).toHaveText('Mo Hill · Plant a maple');
+    await page.locator('#visits [data-revisit]').click();
+    await expect(page.locator('#welcome')).toContainText('The maple you planted is still here');
+    await press('water');
+    await page.locator('#back').click();
+    await expect(page).toHaveURL(/view=profile/);
+    expect(await stored()).toHaveLength(1);
+    await page.locator('#visits [data-forget]').click();
+    expect(await stored()).toEqual([]);
+    // An old bookmark of the tree deed opens the hill.
+    await page.goto(base+'/app/?view=deeds&place=hill&deed=plant-tree&lang=en');
+    await expect(page).toHaveURL(/\/play\/planting\//);
+  });
+});
+
+test('a maple card waits for its own picture, and never shows a koi when the picture is missing', async ({page}) => {
+  // The koi's red patch: a colour the landscape does not have at this spot.
+  const patch = () => page.locator('#postcard canvas').evaluate(c => [...c.getContext('2d').getImageData(317, 1086, 1, 1).data].slice(0, 3).join());
+  const open = async row => {
+    await page.evaluate(v => localStorage.setItem('foobow.visits.v1', JSON.stringify([v])), row);
+    await page.reload();
+    await page.locator('#visits .keep-text').first().click();
+    await expect(page.locator('#postcard')).toBeVisible();
+  };
+  const maple = { place: 'hill', activity: 'plant-maple', version: 1, date: '2026-12-23', spot: [0, 0] };
+  await withStaticServer(async base => {
+    let release; const held = new Promise(done => { release = done; });
+    await page.route('**/planting/assets/still-rest.webp', async route => { await held; await route.continue(); });
+    await page.goto(base+'/app/?view=profile&lang=en');
+    await open(maple);
+    await expect(page.locator('#saveCard')).toBeDisabled();
+    release();
+    await expect(page.locator('#saveCard')).toBeEnabled();
+    const [file] = await Promise.all([page.waitForEvent('download'), page.locator('#saveCard').click()]);
+    expect(file.suggestedFilename()).toBe('Foobow.png');
+    await page.unroute('**/planting/assets/still-rest.webp');
+    await page.route('**/planting/assets/still-rest.webp', route => route.abort());
+    await open(maple);
+    await expect(page.locator('#saveCard')).toBeEnabled();
+    const without = await patch();
+    await open({ place: 'lake', activity: 'release-fish', fish: 'kohaku', version: 1, date: '2026-12-23' });
+    expect(await patch()).toBe('200,82,50');
+    expect(without).not.toBe('200,82,50');
+  });
+});
+
+test('the temple: choose a cushion, sit, keep it, find it again from the album, and return where it was opened', async ({page}) => {
+  await stillPictures(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await withStaticServer(async base => {
+    const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('foobow.visits.v1') || '[]'));
+    const press = async next => { await page.locator('#primary').click(); await phase(page, next); };
+    await page.goto(base+'/app/?view=map&place=temple&layout=list&lang=en');
+    await expect(page.locator('[data-visit=temple]')).toContainText('imagined');
+    await page.locator('[data-visit=temple] .press').click();
+    await expect(page).toHaveURL(/\/play\/cushion\/\?lang=en&from=/);
+    await expect(page.locator('#primary')).toHaveText('Step inside');
+    await press('choose');
+    await press('breathe');
+    await page.locator('#second').click();
+    await phase(page, 'rest');
+    await press('shore');
+    await expect(page.locator('#farewell')).toContainText('An imagined hall');
+    expect(await stored()).toEqual([]);
+    await page.locator('#keep').click();
+    await expect(page.locator('#keep')).toBeDisabled();
+    expect((await stored()).map(({date, ...row}) => row)).toEqual([{ place: 'temple', activity: 'sit-awhile', version: 1, seat: 1 }]);
+    await page.locator('#map').click();
+    await expect(page).toHaveURL(/view=map&place=temple&layout=list/);
+    await page.goto(base+'/app/?view=profile&lang=en');
+    await expect(page.locator('#visits h3')).toHaveText('Guiyuan Temple · Sit awhile');
+    await page.locator('#visits [data-revisit]').click();
+    await expect(page.locator('#welcome')).toContainText('The cushion you sat on is still here');
+    await press('choose');
+    await page.locator('#back').click();
+    await expect(page).toHaveURL(/view=profile/);
+    expect(await stored()).toHaveLength(1);
+    // Its card waits for its own picture.
+    await page.locator('#visits .keep-text').first().click();
+    await expect(page.locator('#saveCard')).toBeEnabled();
+    await page.keyboard.press('Escape');
+    await page.locator('#visits [data-forget]').click();
+    expect(await stored()).toEqual([]);
+  });
+});
+
+test('the wooden fish: open it from Wishes, knock, keep it, find it again from the album, and return where it was opened', async ({page}) => {
+  await stillPictures(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await withStaticServer(async base => {
+    const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('foobow.visits.v1') || '[]'));
+    const press = async next => { await page.locator('#primary').click(); await phase(page, next); };
+    await page.goto(base+'/app/?view=wishes&lang=en');
+    await page.locator('#privateWish').fill('test-only words');
+    await page.locator('#sub').getByRole('link', { name: 'Wooden fish' }).click();
+    await expect(page).toHaveURL(/view=wishes&page=muyu/);
+    await expect(page).toHaveTitle('Wooden fish · Foobow');
+    await expect(page.locator('#wishIntro')).toContainText('imagined');
+    await expect(page.locator('#privateWish')).toBeHidden();
+    // The way in is in sight without scrolling, above the bar of a phone.
+    const door = page.locator('#wishVisit'), seen = await door.evaluate(e => { const r = e.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.bottom - 3) === e; });
+    expect(seen).toBe(true);
+    await door.click();
+    await expect(page).toHaveURL(/\/play\/woodfish\/\?lang=en&from=/);
+    await expect(page.locator('#primary')).toHaveText('Come to the table');
+    await press('choose');
+    await press('play');
+    await page.locator('#primary').click();
+    await page.locator('#second').click();
+    await phase(page, 'rest');
+    await press('shore');
+    await expect(page.locator('#farewell')).toContainText('An imagined room');
+    expect(await stored()).toEqual([]);
+    await page.locator('#keep').click();
+    await expect(page.locator('#keep')).toBeDisabled();
+    expect((await stored()).map(({date, ...row}) => row)).toEqual([{ place: 'quiet', activity: 'wooden-fish', version: 1, fish: 1 }]);
+    await page.locator('#map').click();
+    await expect(page).toHaveURL(/view=wishes&page=muyu/);
+    await expect(page.locator('#wishes-title')).toHaveText('Wooden fish');
+    await page.locator('#sub').getByRole('link', { name: 'A blessing' }).click();
+    await expect(page.locator('#privateWish')).toHaveValue('');
+    await expect(page.locator('#wishVisit')).toBeHidden();
+    await page.goto(base+'/app/?view=profile&lang=en');
+    await expect(page.locator('#visits h3')).toHaveText('The rain room · Wooden fish');
+    await page.locator('#visits [data-revisit]').click();
+    await expect(page.locator('#welcome')).toContainText('The wooden fish you played is still here');
+    await press('choose');
+    await page.locator('#back').click();
+    await expect(page).toHaveURL(/view=profile/);
+    expect(await stored()).toHaveLength(1);
+    // Its card waits for its own picture.
+    await page.locator('#visits .keep-text').first().click();
+    await expect(page.locator('#saveCard')).toBeEnabled();
+    await page.keyboard.press('Escape');
+    await page.locator('#visits [data-forget]').click();
+    expect(await stored()).toEqual([]);
+  });
+});
+
+test('the incense: open it from Wishes, let the clouds gather, keep it, find it again from the album, and return where it was opened', async ({page}) => {
+  await stillPictures(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await withStaticServer(async base => {
+    const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('foobow.visits.v1') || '[]'));
+    const press = async next => { await page.locator('#primary').click(); await phase(page, next); };
+    await page.goto(base+'/app/?view=wishes&lang=en');
+    await page.locator('#privateWish').fill('test-only words');
+    await page.locator('#sub').getByRole('link', { name: 'Incense' }).click();
+    await expect(page).toHaveURL(/view=wishes&page=incense/);
+    await expect(page).toHaveTitle('Incense · Foobow');
+    await expect(page.locator('#wishIntro')).toContainText('imagined');
+    await expect(page.locator('#privateWish')).toBeHidden();
+    // The way in is in sight without scrolling, above the bar of a phone.
+    const door = page.locator('#wishVisit'), seen = await door.evaluate(e => { const r = e.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.bottom - 3) === e; });
+    expect(seen).toBe(true);
+    await door.click();
+    await expect(page).toHaveURL(/\/play\/incense\/\?lang=en&from=/);
+    await expect(page.locator('#primary')).toHaveText('Sit at the table');
+    await press('choose');
+    await press('play');
+    for (let breath = 0; breath < 4; breath++) await page.locator('#primary').click();
+    await phase(page, 'rest');
+    await press('shore');
+    await expect(page.locator('#farewell')).toContainText('An imagined room');
+    expect(await stored()).toEqual([]);
+    await page.locator('#keep').click();
+    await expect(page.locator('#keep')).toBeDisabled();
+    expect((await stored()).map(({date, ...row}) => row)).toEqual([{ place: 'quiet', activity: 'incense', version: 1, incense: 0 }]);
+    await page.locator('#map').click();
+    await expect(page).toHaveURL(/view=wishes&page=incense/);
+    await expect(page.locator('#wishes-title')).toHaveText('Incense');
+    await page.locator('#sub').getByRole('link', { name: 'A blessing' }).click();
+    await expect(page.locator('#privateWish')).toHaveValue('');
+    await expect(page.locator('#wishVisit')).toBeHidden();
+    await page.goto(base+'/app/?view=profile&lang=en');
+    await expect(page.locator('#visits h3')).toHaveText('The night study · Incense');
+    await page.locator('#visits [data-revisit]').click();
+    await expect(page.locator('#welcome')).toContainText('The scent of your last visit still lingers here');
+    await press('choose');
+    await page.locator('#back').click();
+    await expect(page).toHaveURL(/view=profile/);
+    expect(await stored()).toHaveLength(1);
+    // Its card waits for its own picture.
+    await page.locator('#visits .keep-text').first().click();
+    await expect(page.locator('#saveCard')).toBeEnabled();
+    await page.keyboard.press('Escape');
+    await page.locator('#visits [data-forget]').click();
+    expect(await stored()).toEqual([]);
+  });
+});
+
+test('the breath visit: open it from Wishes, breathe until the boat floats, keep it, find it again from the album, and return where it was opened', async ({page}) => {
+  await stillPictures(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await withStaticServer(async base => {
+    const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('foobow.visits.v1') || '[]'));
+    const press = async next => { await page.locator('#primary').click(); await phase(page, next); };
+    await page.goto(base+'/app/?view=wishes&lang=en');
+    await page.locator('#privateWish').fill('test-only words');
+    await page.locator('#sub').getByRole('link', { name: 'Breathing' }).click();
+    await expect(page).toHaveURL(/view=wishes&page=breath/);
+    await expect(page).toHaveTitle('Breathing · Foobow');
+    await expect(page.locator('#wishIntro')).toContainText('imagined');
+    await expect(page.locator('#privateWish')).toBeHidden();
+    // The way in is in sight without scrolling, above the bar of a phone.
+    const door = page.locator('#wishVisit'), seen = await door.evaluate(e => { const r = e.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.bottom - 3) === e; });
+    expect(seen).toBe(true);
+    await door.click();
+    await expect(page).toHaveURL(/\/play\/breath\/\?lang=en&from=/);
+    await expect(page.locator('#primary')).toHaveText('Walk to the water');
+    await press('play');
+    await expect(page.locator('#primary')).toHaveText('Take one breath');
+    for (let breath = 0; breath < 4; breath++) await page.locator('#primary').click();
+    await phase(page, 'rest');
+    // The last breath never steps into the boat as well: for half a second the button waits.
+    await page.waitForTimeout(600);
+    await press('shore');
+    await expect(page.locator('#farewell')).toContainText('An imagined sea');
+    expect(await stored()).toEqual([]);
+    await page.locator('#keep').click();
+    await expect(page.locator('#keep')).toBeDisabled();
+    expect((await stored()).map(({date, ...row}) => row)).toEqual([{ place: 'quiet', activity: 'breath', version: 1 }]);
+    await page.locator('#map').click();
+    await expect(page).toHaveURL(/view=wishes&page=breath/);
+    await expect(page.locator('#wishes-title')).toHaveText('Breathing');
+    await page.locator('#sub').getByRole('link', { name: 'A blessing' }).click();
+    await expect(page.locator('#privateWish')).toHaveValue('');
+    await expect(page.locator('#wishVisit')).toBeHidden();
+    await page.goto(base+'/app/?view=profile&lang=en');
+    await expect(page.locator('#visits h3')).toHaveText('The blue bay · Breathing');
+    await page.locator('#visits [data-revisit]').click();
+    await expect(page.locator('#welcome')).toContainText('The sea remembers you, and the lamp is still lit');
+    await press('play');
+    await page.locator('#back').click();
+    await expect(page).toHaveURL(/view=profile/);
+    expect(await stored()).toHaveLength(1);
+    // Its card waits for its own picture.
+    await page.locator('#visits .keep-text').first().click();
+    await expect(page.locator('#saveCard')).toBeEnabled();
+    await page.keyboard.press('Escape');
+    await page.locator('#visits [data-forget]').click();
+    expect(await stored()).toEqual([]);
+  });
+});
+
+test('the stream pebbles: open them from Wishes, set every stone, let the moon come, keep it, find it again from the album, and return where it was opened', async ({page}) => {
+  await stillPictures(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await withStaticServer(async base => {
+    const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('foobow.visits.v1') || '[]'));
+    const press = async next => { await page.locator('#primary').click(); await phase(page, next); };
+    await page.goto(base+'/app/?view=wishes&lang=en');
+    await page.locator('#privateWish').fill('test-only words');
+    await page.locator('#sub').getByRole('link', { name: 'Stream pebbles' }).click();
+    await expect(page).toHaveURL(/view=wishes&page=pebbles/);
+    await expect(page).toHaveTitle('Stream pebbles · Foobow');
+    await expect(page.locator('#wishIntro')).toContainText('imagined');
+    await expect(page.locator('#privateWish')).toBeHidden();
+    // The way in is in sight without scrolling, above the bar of a phone.
+    const door = page.locator('#wishVisit'), seen = await door.evaluate(e => { const r = e.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.bottom - 3) === e; });
+    expect(seen).toBe(true);
+    await door.click();
+    await expect(page).toHaveURL(/\/play\/pebbles\/\?lang=en&from=/);
+    await expect(page.locator('#primary')).toHaveText('Walk to the stream');
+    await press('play');
+    await expect(page.locator('#primary')).toHaveText('Set a stone');
+    // On the rock or in the water: both are right, in any order.
+    for (const way of ['#primary', '#second', '#primary', '#primary', '#second']) await page.locator(way).click();
+    await phase(page, 'rest');
+    // The last stone never calls the moon as well: for half a second the button waits.
+    await page.waitForTimeout(600);
+    await press('shore');
+    await expect(page.locator('#farewell')).toContainText('An imagined stream');
+    expect(await stored()).toEqual([]);
+    await page.locator('#keep').click();
+    await expect(page.locator('#keep')).toBeDisabled();
+    expect((await stored()).map(({date, ...row}) => row)).toEqual([{ place: 'quiet', activity: 'pebbles', version: 1 }]);
+    await page.locator('#map').click();
+    await expect(page).toHaveURL(/view=wishes&page=pebbles/);
+    await expect(page.locator('#wishes-title')).toHaveText('Stream pebbles');
+    await page.locator('#sub').getByRole('link', { name: 'A blessing' }).click();
+    await expect(page.locator('#privateWish')).toHaveValue('');
+    await expect(page.locator('#wishVisit')).toBeHidden();
+    await page.goto(base+'/app/?view=profile&lang=en');
+    await expect(page.locator('#visits h3')).toHaveText('The autumn stream · Stream pebbles');
+    await page.locator('#visits [data-revisit]').click();
+    await expect(page.locator('#welcome')).toContainText('The stones are back in the stream, waiting for your hand');
+    await press('play');
+    await page.locator('#back').click();
+    await expect(page).toHaveURL(/view=profile/);
+    expect(await stored()).toHaveLength(1);
+    // Its card waits for its own picture.
+    await page.locator('#visits .keep-text').first().click();
+    await expect(page.locator('#saveCard')).toBeEnabled();
+    await page.keyboard.press('Escape');
+    await page.locator('#visits [data-forget]').click();
+    expect(await stored()).toEqual([]);
+  });
+});
+
+test('the prayer wheel: open it from Wishes, turn it by hand and by wind, wait for the light, keep it, find it again from the album, and return where it was opened', async ({page}) => {
+  await stillPictures(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await withStaticServer(async base => {
+    const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('foobow.visits.v1') || '[]'));
+    const press = async next => { await page.locator('#primary').click(); await phase(page, next); };
+    await page.goto(base+'/app/?view=wishes&lang=en');
+    await page.locator('#privateWish').fill('test-only words');
+    await page.locator('#sub').getByRole('link', { name: 'Prayer wheel' }).click();
+    await expect(page).toHaveURL(/view=wishes&page=wheel/);
+    await expect(page).toHaveTitle('Prayer wheel · Foobow');
+    await expect(page.locator('#wishIntro')).toContainText('imagined');
+    await expect(page.locator('#privateWish')).toBeHidden();
+    // The way in is in sight without scrolling, above the bar of a phone.
+    const door = page.locator('#wishVisit'), seen = await door.evaluate(e => { const r = e.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.bottom - 3) === e; });
+    expect(seen).toBe(true);
+    await door.click();
+    await expect(page).toHaveURL(/\/play\/wheel\/\?lang=en&from=/);
+    await expect(page.locator('#primary')).toHaveText('Walk to the wheel');
+    await press('play');
+    await expect(page.locator('#primary')).toHaveText('Turn the wheel');
+    // A hand and the wind count the same.
+    for (const way of ['#primary', '#second', '#primary', '#second']) await page.locator(way).click();
+    await phase(page, 'rest');
+    // The last turn never calls the sun as well: for a moment the button waits.
+    await page.waitForTimeout(800);
+    await press('shore');
+    await expect(page.locator('#farewell')).toContainText('An imagined mountain');
+    expect(await stored()).toEqual([]);
+    await page.locator('#keep').click();
+    await expect(page.locator('#keep')).toBeDisabled();
+    expect((await stored()).map(({date, ...row}) => row)).toEqual([{ place: 'quiet', activity: 'wheel', version: 1 }]);
+    await page.locator('#map').click();
+    await expect(page).toHaveURL(/view=wishes&page=wheel/);
+    await expect(page.locator('#wishes-title')).toHaveText('Prayer wheel');
+    await page.locator('#sub').getByRole('link', { name: 'A blessing' }).click();
+    await expect(page.locator('#privateWish')).toHaveValue('');
+    await expect(page.locator('#wishVisit')).toBeHidden();
+    await page.goto(base+'/app/?view=profile&lang=en');
+    await expect(page.locator('#visits h3')).toHaveText('The pavilion below the snow · Prayer wheel');
+    await page.locator('#visits [data-revisit]').click();
+    await expect(page.locator('#welcome')).toContainText('The wind has kept it turning for you');
+    await press('play');
+    await page.locator('#back').click();
+    await expect(page).toHaveURL(/view=profile/);
+    expect(await stored()).toHaveLength(1);
+    // Its card waits for its own picture.
+    await page.locator('#visits .keep-text').first().click();
+    await expect(page.locator('#saveCard')).toBeEnabled();
+    await page.keyboard.press('Escape');
+    await page.locator('#visits [data-forget]').click();
+    expect(await stored()).toEqual([]);
+  });
+});
+
+test('the sky lantern: open it from Wishes, light it, let it go, send one more, rise with it, keep it, find it again from the album, and return where it was opened', async ({page}) => {
+  await stillPictures(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await withStaticServer(async base => {
+    const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('foobow.visits.v1') || '[]'));
+    const press = async next => { await page.locator('#primary').click(); await phase(page, next); };
+    await page.goto(base+'/app/?view=wishes&lang=en');
+    await page.locator('#privateWish').fill('test-only words');
+    await page.locator('#sub').getByRole('link', { name: 'Sky lantern' }).click();
+    await expect(page).toHaveURL(/view=wishes&page=lantern/);
+    await expect(page).toHaveTitle('Sky lantern · Foobow');
+    await expect(page.locator('#wishIntro')).toContainText('imagined');
+    await expect(page.locator('#privateWish')).toBeHidden();
+    // The way in is in sight without scrolling, above the bar of a phone.
+    const door = page.locator('#wishVisit'), seen = await door.evaluate(e => { const r = e.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.bottom - 3) === e; });
+    expect(seen).toBe(true);
+    await door.click();
+    await expect(page).toHaveURL(/\/play\/lantern\/\?lang=en&from=/);
+    await expect(page.locator('#primary')).toHaveText('Walk to the lantern');
+    await press('play');
+    await expect(page.locator('#primary')).toHaveText('Light it');
+    await page.locator('#primary').click();
+    await expect(page.locator('#primary')).toHaveText('Let it go');
+    await press('rest');
+    await expect(page.locator('#second')).toHaveText('Send one more');
+    // Letting go never also leaves the shore: for a moment the button waits.
+    await page.waitForTimeout(800);
+    await page.locator('#second').click();
+    await phase(page, 'rest');
+    await press('shore');
+    await expect(page.locator('#farewell')).toContainText('An imagined lake');
+    expect(await stored()).toEqual([]);
+    await page.locator('#keep').click();
+    await expect(page.locator('#keep')).toBeDisabled();
+    expect((await stored()).map(({date, ...row}) => row)).toEqual([{ place: 'quiet', activity: 'lantern', version: 1 }]);
+    await page.locator('#map').click();
+    await expect(page).toHaveURL(/view=wishes&page=lantern/);
+    await expect(page.locator('#wishes-title')).toHaveText('Sky lantern');
+    await page.locator('#sub').getByRole('link', { name: 'A blessing' }).click();
+    await expect(page.locator('#privateWish')).toHaveValue('');
+    await expect(page.locator('#wishVisit')).toBeHidden();
+    await page.goto(base+'/app/?view=profile&lang=en');
+    await expect(page.locator('#visits h3')).toHaveText('The landing among the hills · Sky lantern');
+    await page.locator('#visits [data-revisit]').click();
+    await expect(page.locator('#welcome')).toContainText('By the water, another lantern is waiting for you');
+    await press('play');
+    await page.locator('#back').click();
+    await expect(page).toHaveURL(/view=profile/);
+    expect(await stored()).toHaveLength(1);
+    // Its card waits for its own picture.
+    await page.locator('#visits .keep-text').first().click();
+    await expect(page.locator('#saveCard')).toBeEnabled();
+    await page.keyboard.press('Escape');
+    await page.locator('#visits [data-forget]').click();
+    expect(await stored()).toEqual([]);
   });
 });

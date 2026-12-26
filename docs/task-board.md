@@ -1,5 +1,10 @@
 # Foobow Task Board
 
+## East Lake · Game 1 · [#145](https://github.com/chenliangela-hue/foobow/issues/145) and [#152](https://github.com/chenliangela-hue/foobow/issues/152)
+
+- In review — Approved koi game connected to lake entry, legacy links and album revisit; custom camera and rules retained; browser checks passed on 22 December 2026.
+- In review — Menus, sub-menus, phone bar and contents page from the approved site structure (#150); unit and browser checks passed on 22 December 2026. The front page still has its older look, and five visual baselines need new pictures before release.
+
 ## PRD v3 · Application structure
 
 [Delivery order and acceptance criteria](prd-v3-delivery.md) · [Plan #151](https://github.com/chenliangela-hue/foobow/issues/151)

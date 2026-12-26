@@ -91,5 +91,5 @@ const lakeAppearance = (() => {
     try { localStorage.setItem(key,JSON.stringify(choice)); }
     catch { /* This page keeps the selection until navigation. */ }
   }
-  return { choice, seasons, system, resolve, save, options, paint, get score(){ return scores.get(choice.score); } };
+  return { lists:{collection:collections, score:scores}, choice, seasons, system, resolve, save, options, paint, get score(){ return scores.get(choice.score); } };
 })();

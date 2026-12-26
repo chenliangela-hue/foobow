@@ -1,20 +1,26 @@
-import { expect, test } from "@playwright/test";
-import { pathToFileURL, fileURLToPath } from "node:url";
-import path from "node:path";
+import { expect, savedPoints, test } from "./app-fixture.mjs";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+// Retune the existing preference without changing the active scene.
+async function chooseTheme(page, mode) {
+  await page.locator(`#profileTheme [value=${mode}]`).evaluate(input => {
+    input.checked = true;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+}
 
-const prototypeUrl = pathToFileURL(`${path.resolve(__dirname, "../../prototype/app/index.html")}`).toString();
+async function openDisplaySettings(page) {
+  await page.locator('.nav-item[data-target="profile"]').click();
+  await page.locator('#sub a[href*="page=settings"]').click();
+}
 
-test.beforeEach(async ({ page }) => {
-  await page.goto(prototypeUrl);
+test.beforeEach(async ({ page, appBase }) => {
+  await page.goto(`${appBase}/app/`);
   await page.evaluate(() => localStorage.clear());
   await page.reload();
 });
 
 test("daily ritual, map, deed, community, and profile flows work", async ({ page }) => {
-  await expect(page).toHaveTitle("Foobow · 福报");
+  await expect(page).toHaveTitle("Foobow \u00b7 \u798f\u62a5");
   const brand = page.getByRole("link", { name: /Foobow home/ });
   await expect(brand).toBeVisible();
   await expect(brand).toHaveAttribute("href", "/");
@@ -23,23 +29,35 @@ test("daily ritual, map, deed, community, and profile flows work", async ({ page
   await expect(page.locator("#recommendedDeed")).toHaveText("Anonymous blessing");
 
   await page.getByRole("button", { name: "Check in", exact: true }).click();
-  await expect(page.locator("#karmaValue")).toHaveText("4");
+  await expect.poll(() => savedPoints(page)).toBe(4);
 
-  await page.getByRole("button", { name: "Map" }).click();
-  await expect(page.locator('[data-marker="lake"]')).toBeVisible();
+  await page.locator("#topNav [data-target=map]").click();
+  await expect(page.locator('[data-paint="lake"]')).toBeVisible();
+  await page.locator("#placeListMode").click();
   await page.getByRole("button", { name: "Village", exact: true }).click();
   await page.getByLabel(/Toronto crosswalk/).click();
   await expect(page.locator("#spotName")).toHaveText("Toronto crosswalk");
 
+  await page.locator("#placeListMode").click();
   await page.locator("#openCatalog").click();
   await page.locator("#deedList").getByText("Anonymous blessing").first().click();
   await expect(page.locator("#ritualTitle")).toHaveText("Anonymous blessing");
-  await expect(page.locator("#karmaValue")).toHaveText("4");
-  await page.getByRole("button", { name: "Record a symbolic deed" }).click();
-  await expect(page.locator("#karmaValue")).toHaveText("9");
+  await expect.poll(() => savedPoints(page)).toBe(4);
+  const activity = page.locator('[data-deed-scene="anonymous-blessing"]');
+  const record = page.getByRole("button", { name: "Record a symbolic deed" });
+  await expect(record).toBeHidden();
+  for (let gesture = 0; gesture < 3; gesture += 1) {
+    await activity.locator("[data-deed-action]").press("Enter");
+  }
+  await expect(activity).toHaveAttribute("data-complete", "true");
+  await expect.poll(() => savedPoints(page)).toBe(4);
+  await expect(record).toBeEnabled();
+  await record.click();
+  await expect.poll(() => savedPoints(page)).toBe(9);
 
   // Scope to the bottom nav: a "Community" deed-category filter shares the name.
   await page.locator(".bottom-nav").getByRole("button", { name: "Community" }).click();
+  await page.locator("#kindnessWall > summary").click();
   await page.locator("#blessingInput").fill("May your next step feel lighter.");
   await page.getByRole("button", { name: "Send blessing" }).click();
   await expect(page.locator(".blessing p").first()).toHaveText("May your next step feel lighter.");
@@ -48,21 +66,48 @@ test("daily ritual, map, deed, community, and profile flows work", async ({ page
   await expect(page.locator("button", { hasText: "Reported for review" }).first()).toBeDisabled();
 
   await page.getByRole("button", { name: "Profile" }).click();
+  await page.locator('#sub a[href*="page=privacy"]').click();
   await expect(page.locator("#exportDataButton")).toBeVisible();
   await expect(page.locator("#deleteDataButton")).toBeVisible();
 
+  await page.locator('#sub a[href*="page=account"]').click();
   await page.getByRole("button", { name: "Donate" }).click();
   await expect(page.locator("#impactDialog")).toHaveJSProperty("open", true);
   await expect(page.locator("#impactDialog")).toContainText("does not buy luck, virtue, or guaranteed karma");
 });
 
+test("finishing a chant session and offering support end calmly, without points", async ({ page }) => {
+  const faults = [];
+  page.on("pageerror", error => faults.push(error.message));
+  await openDisplaySettings(page);
+  await page.locator("#albumChants").click();
+  await page.evaluate(() => { chantMeditationSeconds = 31; });
+  await page.locator("#chantsCompleteSessionBtn").click();
+  await expect(page.locator("#chantsMeritToast")).toHaveText("Meditation session complete!");
+  expect(await page.evaluate(() => [chantMeditationSeconds, window.state.activity[0].kind])).toEqual([0, "deed"]);
+  await page.keyboard.press("Escape");
+
+  await page.locator('#sub a[href*="page=account"]').click();
+  await page.getByRole("button", { name: "Donate" }).click();
+  await page.locator("#submitDonationBtn").click();
+  await expect(page.locator("#donationReceiptArea")).toBeVisible();
+  expect(faults).toEqual([]);
+});
+
+test("a kind act is answered with words, never a number", async ({ page }) => {
+  await page.evaluate(() => updateKarma(5, document.querySelector("#beginKindness")));
+  await expect(page.locator(".floating-merit")).toHaveText("A quiet joy");
+});
+
 test("theme, language, and local persistence work", async ({ page }) => {
-  await page.getByRole("button", { name: "Toggle dark mode" }).click();
+  await openDisplaySettings(page);
+  await page.locator("#profileTheme [value=dark]").check();
   await expect(page.locator("body")).toHaveClass(/dark/);
 
   await page.selectOption("#languageSelect", "zh-Hans");
   await expect(page.locator("html")).toHaveAttribute("lang", "zh-Hans");
 
+  await page.locator('.nav-item[data-target="today"]').click();
   await page.locator("#journalEntry").fill("A private note that should persist.");
   await page.reload();
   await expect(page.locator("#journalEntry")).toHaveValue("A private note that should persist.");
@@ -88,13 +133,13 @@ test("only the selected page and appearance request a backdrop", async ({ page }
   await expect(page.locator(".dark-group [data-tab=today] img")).toBeAttached();
   expect([...requested]).toEqual(["tab-today-dark.png", "tab-map-dark.png"]);
 
-  await page.getByRole("button", { name: "Toggle dark mode" }).click();
+  await chooseTheme(page, "light");
   const lightMap = page.locator(".light-group .cinematic-backdrop-layer.active[data-tab=map] img");
   await expect(lightMap).toHaveJSProperty("complete", true);
   expect([...requested]).toEqual(["tab-today-dark.png", "tab-map-dark.png", "tab-map-light.png"]);
 });
 
-test("a corrupt CDN backdrop falls back to the bundled page image", async ({ page }) => {
+test("a corrupt CDN backdrop falls back to the bundled page image", async ({ page, appBase }) => {
   await page.evaluate(() => localStorage.setItem("foobow_cdn_url", "https://cdn.example.test/foobow/"));
   await page.route("https://cdn.example.test/foobow/backgrounds/tab-today-light.png", route =>
     route.fulfill({ contentType: "image/png", body: "not a decodable image" }));
@@ -102,7 +147,7 @@ test("a corrupt CDN backdrop falls back to the bundled page image", async ({ pag
   await page.reload();
   await cdnRequest;
   const today = page.locator(".light-group .cinematic-backdrop-layer.active[data-tab=today] img");
-  await expect(today).toHaveAttribute("src", /^file:.*\/backgrounds\/tab-today-light\.png$/);
+  await expect(today).toHaveAttribute("src", `${appBase}/assets/foobow/backgrounds/tab-today-light.png`);
   await expect(today).toHaveJSProperty("complete", true);
 });
 
@@ -124,6 +169,7 @@ test("a delayed backdrop does not replace the later selected scene", async ({ pa
     await page.locator(".bottom-nav").getByRole("button", { name: "Map" }).click();
     await mapRequest;
     await expect(page.locator(".light-group .cinematic-backdrop-layer.active")).toHaveAttribute("data-tab", "today");
+    await page.locator("#placeListMode").click();
     await page.locator("#openCatalog").click();
     await expect(page.locator(".light-group .cinematic-backdrop-layer.active")).toHaveAttribute("data-tab", "deeds");
   } finally {
@@ -135,12 +181,15 @@ test("a delayed backdrop does not replace the later selected scene", async ({ pa
 });
 
 test("category filters narrow map spots and deed catalog", async ({ page }) => {
-  await page.getByRole("button", { name: "Map" }).click();
+  await page.locator("#topNav [data-target=map]").click();
+  await page.locator("#placeListMode").click();
+  await page.locator("#mapModeGlobalBtn").click();
   await page.locator("#mapLayerRow").getByRole("button", { name: "Elders" }).click();
   await expect(page.locator("#spotName")).toHaveText("Toronto crosswalk");
-  await expect(page.getByLabel(/East Lake/)).toBeHidden();
+  await expect(page.locator("#screen-map").getByLabel(/East Lake/)).toBeHidden();
   await expect(page.getByLabel(/Toronto crosswalk/)).toBeVisible();
 
+  await page.locator("#placeListMode").click();
   await page.locator("#openCatalog").click();
   await expect(page.locator("#deedTypeCount")).toHaveText("4 shown");
   await expect(page.getByRole("button", { name: /(?:Help elder cross street|扶老奶奶过马路)/ })).toBeVisible();
@@ -150,15 +199,27 @@ test("category filters narrow map spots and deed catalog", async ({ page }) => {
 });
 
 test("keyboard users can reach controls and activate deed cards", async ({ page }) => {
-  const remaining = new Set(["Switch language", "Toggle dark mode", "Choose water", "Calm", "Heavy"]);
+  const remaining = new Set(["Language", "Choose water", "Calm", "Heavy"]);
   for (let index = 0; index < 32 && remaining.size > 0; index += 1) {
     await page.keyboard.press("Tab");
-    const label = await page.evaluate(() => document.activeElement?.ariaLabel || document.activeElement?.textContent?.trim());
+    const label = await page.evaluate(() => document.activeElement?.ariaLabel || (document.activeElement?.querySelector("strong") || document.activeElement)?.textContent?.trim());
     remaining.delete(label);
   }
   expect([...remaining]).toEqual([]);
 
+  await page.locator('.nav-item[data-target="profile"]').focus();
+  await page.keyboard.press("Enter");
+  await page.locator('#sub a[href*="page=settings"]').focus();
+  await page.keyboard.press("Enter");
+  await page.locator("#profileTheme [value=light]").focus();
+  await expect(page.locator("#profileTheme [value=light]")).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator("#profileTheme [value=dark]")).toBeChecked();
+  await expect(page.locator("#profileTheme [value=dark]")).toBeFocused();
+  await expect(page.locator("body")).toHaveClass(/dark/);
+
   await page.locator(".nav-item[data-target=map]").click();
+  await page.locator("#placeListMode").click();
   await page.locator("#openCatalog").click();
   await page.getByRole("button", { name: /Clean a coastline/ }).focus();
   await page.keyboard.press("Enter");
@@ -166,24 +227,27 @@ test("keyboard users can reach controls and activate deed cards", async ({ page 
 });
 
 test("senior readability mode enlarges type and persists", async ({ page }) => {
-  const toggle = page.getByRole("button", { name: "Toggle senior readability mode" });
-  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await openDisplaySettings(page);
+  const toggle = page.locator("#readingSize [value=large]");
+  await expect(toggle).not.toBeChecked();
 
   await toggle.click();
   await expect(page.locator("body")).toHaveClass(/senior-mode/);
-  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await expect(toggle).toBeChecked();
   const fontSize = await page.evaluate(() => getComputedStyle(document.body).fontSize);
   expect(Number.parseFloat(fontSize)).toBeGreaterThan(16);
 
   await page.reload();
   await expect(page.locator("body")).toHaveClass(/senior-mode/);
 
-  await page.getByRole("button", { name: "Toggle senior readability mode" }).click();
+  await openDisplaySettings(page);
+  await page.locator("#readingSize [value=regular]").check();
   await expect(page.locator("body")).not.toHaveClass(/senior-mode/);
 });
 
 test("soundscape audio control is opt-in, toggles, and survives retuning", async ({ page }) => {
   await page.locator(".nav-item[data-target=map]").click();
+  await page.locator("#placeListMode").click();
   await page.locator("#openCatalog").click();
   const toggle = page.locator("#soundscapeToggle");
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
@@ -205,30 +269,33 @@ test("soundscape audio control is opt-in, toggles, and survives retuning", async
   // Reload must never resume audio on its own.
   await page.reload();
   await page.locator(".nav-item[data-target=map]").click();
+  await page.locator("#placeListMode").click();
   await page.locator("#openCatalog").click();
   await expect(page.locator("#soundscapeToggle")).toHaveAttribute("aria-pressed", "false");
 });
 
-test("Today karma is a progress display and the daily check-in earns karma", async ({ page }) => {
-  const karma = page.locator("#karmaValue");
-  const initialKarma = Number(await karma.textContent());
-
-  await page.getByLabel("Karma progress").click();
-  await expect(karma).toHaveText(String(initialKarma));
-
+test("Today shows no points or streak, and a check-in is only remembered", async ({ page }) => {
+  const today = page.locator("#screen-today");
+  await expect(today.locator("#karmaValue, #streakLabel, .karma-ring")).toHaveCount(0);
+  for (const language of ["en", "zh-Hans", "fr", "es", "th", "ja"]) {
+    await page.locator("#languageSelect").selectOption(language);
+    await expect(today.locator(".day-note")).not.toContainText(/\d/);
+  }
+  await page.locator("#languageSelect").selectOption("en");
   await page.locator("#completeDaily").click();
-  await expect(karma).toHaveText(String(initialKarma + 4));
+  await expect(page.locator("#completeDaily")).toBeDisabled();
+  expect(await page.evaluate(() => window.state.activity[0].kind)).toBe("checkin");
 });
 
-test("profile menu opens, shows merit, and can open the profile screen", async ({ page }) => {
-  await expect(page.locator("#profileDropdown")).toBeHidden();
-  await page.locator("#profileMenuButton").click();
-  await expect(page.locator("#profileDropdown")).toBeVisible();
-  await expect(page.locator("#profileMenuStats")).not.toBeEmpty();
-
-  await page.locator("#openProfileMenuItem").click();
+test("profile navigation opens the album and account without retired merit panels", async ({ page }) => {
+  await expect(page.locator("#screen-profile")).not.toHaveClass(/active/);
+  await page.locator('.nav-item[data-target="profile"]').click();
+  await expect(page.locator("#lakeAlbum")).toBeVisible();
+  await expect(page.locator(".progress-panel")).toBeHidden();
+  await page.locator('#sub a[href*="page=account"]').click();
   await expect(page.locator("#screen-profile")).toHaveClass(/active/);
-  await expect(page.locator("#profileDropdown")).toBeHidden();
+  await expect(page.locator("#accountCard")).toBeVisible();
+  await expect(page.locator("#lakeAlbum")).toBeHidden();
 });
 
 test("top navigation switches screens and stays in sync on wide viewports", async ({ page }) => {
@@ -298,13 +365,15 @@ test("text stays readable in all four theme combinations", async ({ page }) => {
       };
     });
 
-  const dark = page.getByRole("button", { name: "Toggle dark mode" });
-  const senior = page.getByRole("button", { name: "Toggle senior readability mode" });
+  await openDisplaySettings(page);
+  const dark = page.locator("#profileTheme [value=dark]");
+  const senior = page.locator("#readingSize [value=large]");
+  await page.locator("#profileTheme [value=light]").check();
 
   for (const combo of ["light", "light+senior", "dark+senior", "dark"]) {
     if (combo === "light+senior") await senior.click();
-    if (combo === "dark+senior") await dark.click();
-    if (combo === "dark") await senior.click();
+    if (combo === "dark+senior") await dark.check();
+    if (combo === "dark") await page.locator("#readingSize [value=regular]").check();
 
     const ratios = await measure();
     expect.soft(ratios.ink, `${combo}: ink on surface`).toBeGreaterThanOrEqual(4.5);
@@ -314,7 +383,7 @@ test("text stays readable in all four theme combinations", async ({ page }) => {
 
 test("core design tokens meet WCAG contrast thresholds", async ({ page }) => {
   const ratios = await page.evaluate(() => {
-    const styles = getComputedStyle(document.documentElement);
+    const styles = getComputedStyle(document.body);
     const token = (name) => styles.getPropertyValue(name).trim();
     const hexToRgb = (hex) => {
       const normalized = hex.replace("#", "");
@@ -392,12 +461,12 @@ test("illustrated screen callouts keep readable contrast in light and dark theme
       };
     }, { foregroundSelector, backgroundSelector });
 
-  expect((await contrastFor(".mood.selected", ".mood.selected")).ratio, "selected Calm mood").toBeGreaterThanOrEqual(4.5);
-  expect((await contrastFor("#dailyThought", ".hero-panel")).ratio, "daily thought").toBeGreaterThanOrEqual(4.5);
-  expect((await contrastFor(".experience-feature .experience-action", ".experience-feature .experience-action")).ratio, "3D sanctuary entry").toBeGreaterThanOrEqual(4.5);
+  expect((await contrastFor(".mood[aria-pressed=true]", ".mood[aria-pressed=true]")).ratio, "selected Calm mood").toBeGreaterThanOrEqual(4.5);
+  expect((await contrastFor("#dailyThought", ".day-words")).ratio, "daily thought").toBeGreaterThanOrEqual(4.5);
+  expect((await contrastFor("#beginKindness", "#beginKindness")).ratio, "way to begin").toBeGreaterThanOrEqual(4.5);
 
-  await page.getByRole("button", { name: "Map" }).click();
-  await page.getByRole("button", { name: "Toggle dark mode" }).click();
+  await page.locator("#topNav [data-target=map]").click();
+  await chooseTheme(page, "dark");
   await page.locator(".spot-detail").evaluate((element) =>
     Promise.all(element.getAnimations().map((animation) => animation.finished.catch(() => undefined)))
   );

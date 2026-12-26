@@ -1,6 +1,6 @@
 // One opt-in player. A score change fades the current phrase into a fresh one.
 (() => {
-  const home = document.getElementById("langSelect");
+  const home = document.getElementById("homeKoi") ? document.getElementById("languageSelect") : null;
   const homeLabels = {
     en: ["Play music", "Pause music", "Volume"], "zh-Hans": ["听音乐","暂停音乐","音量"],
     fr: ["Musique","Pause","Volume"], es: ["Música","Pausa","Volumen"],
@@ -59,7 +59,7 @@
   function render() {
     const words = home ? (homeLabels[home.value] || homeLabels.en) : null;
     for (const button of buttons) {
-      button.textContent = words ? words[session ? 1 : 0] : dictionary()[session ? "pauseSong" : "playSong"];
+      button.textContent = button.dataset.frameWord || (words ? words[session ? 1 : 0] : dictionary()[session ? "pauseSong" : "playSong"]);
       button.setAttribute("aria-pressed", String(Boolean(session)));
       button.disabled = !Audio;
     }
