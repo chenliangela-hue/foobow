@@ -20,7 +20,11 @@ function createWaterMap(onChange) {
     {id:"temple", lat:30.54775, lng:114.25371,
       art:"../assets/lake/cushion.webp", name:["Guiyuan Temple","归元寺","Temple Guiyuan","Templo Guiyuan","วัดกุยหยวน","帰元寺"],
       action:["Sit awhile","静坐片刻","S’asseoir un moment","Siéntate un rato","นั่งนิ่งสักครู่","しばし坐る"],
-      intro:["A quiet morning hall, imagined for you alone. Choose a cushion, and the doors open a little with each slow breath.","一座想象中的清晨殿堂，只有你一人。选一张垫子坐下，每一次慢慢的呼吸，殿门都会多开一点。","Une salle imaginée, calme au matin, rien que pour vous. Choisissez un coussin : à chaque respiration lente, les portes s’ouvrent un peu.","Una sala imaginada, en la calma de la mañana, solo para ti. Elige un cojín y, con cada respiración lenta, las puertas se abren un poco.","วิหารในจินตนาการยามเช้า มีเพียงคุณคนเดียว เลือกเบาะนั่ง แล้วประตูจะเปิดออกทีละนิดทุกครั้งที่หายใจช้า ๆ","想像のお堂の静かな朝。ここにいるのは、あなただけ。座布団を選んで坐ると、ゆっくり息をするたびに扉が少しずつ開きます。"]}
+      intro:["A quiet morning hall, imagined for you alone. Choose a cushion, and the doors open a little with each slow breath.","一座想象中的清晨殿堂，只有你一人。选一张垫子坐下，每一次慢慢的呼吸，殿门都会多开一点。","Une salle imaginée, calme au matin, rien que pour vous. Choisissez un coussin : à chaque respiration lente, les portes s’ouvrent un peu.","Una sala imaginada, en la calma de la mañana, solo para ti. Elige un cojín y, con cada respiración lenta, las puertas se abren un poco.","วิหารในจินตนาการยามเช้า มีเพียงคุณคนเดียว เลือกเบาะนั่ง แล้วประตูจะเปิดออกทีละนิดทุกครั้งที่หายใจช้า ๆ","想像のお堂の静かな朝。ここにいるのは、あなただけ。座布団を選んで坐ると、ゆっくり息をするたびに扉が少しずつ開きます。"]},
+    {id:"street", lat:30.5552, lng:114.3019,
+      art:"../assets/lake/lane.webp", name:["Tanhualin","昙华林","Tanhualin","Tanhualin","ถานหัวหลิน","曇華林"],
+      action:["Light a lamp","点一盏灯","Allumer une lampe","Enciende una lámpara","จุดไฟหนึ่งดวง","灯りをひとつ"],
+      intro:["An old lane after the rain, imagined for you. Light the lamp by a door and the night flowers open. Behind each door are a few small, kind things to do.","一条想象中的老巷，雨刚停。点亮门前的灯，昙花就开了。每一扇门后，都有几件可以做的小小善事。","Une vieille ruelle imaginée, après la pluie. Allumez la lampe d’une porte et les fleurs de nuit s’ouvrent. Derrière chaque porte, quelques petits gestes de bonté.","Un viejo callejón imaginado, tras la lluvia. Enciende la lámpara de una puerta y se abren las flores nocturnas. Tras cada puerta hay pequeños gestos de bondad.","ตรอกเก่าในจินตนาการหลังฝนหยุด จุดไฟหน้าประตู แล้วดอกไม้ยามค่ำคืนจะบาน หลังประตูแต่ละบานมีเรื่องดีเล็ก ๆ ให้ทำ","雨あがりの、想像の古い路地。戸口に灯りをともすと、月下美人が開きます。どの戸の向こうにも、小さな親切がいくつか待っています。"]}
   ];
   const region = document.getElementById("region");
   const link = document.getElementById("baiduPlace");
@@ -32,7 +36,7 @@ function createWaterMap(onChange) {
   const word = key => visitor.say(key);
   const matchesSetting = place => !setting || (setting === "water" ? place.kind === "lake" : place.id === setting);
   function setSetting(value) {
-    setting = ["water","hill","temple"].includes(value) ? value : null;
+    setting = ["water","hill","temple","street"].includes(value) ? value : null;
     for (const button of document.querySelectorAll("[data-water]")) {
       button.hidden = Boolean(setting) && (setting !== "water" || button.dataset.water !== "lake");
     }
@@ -43,7 +47,7 @@ function createWaterMap(onChange) {
   }
   try { if (localStorage.getItem("foobow.region") === "cn") region.value = "cn"; } catch { /* Optional preference. */ }
   const mainland = () => region.value === "cn";
-  const positions = {lake:"822,392",hill:"908,556",temple:"462,476"};
+  const positions = {lake:"822,392",hill:"908,556",temple:"462,476",street:"652,406"};
   const markers = places.map(place => {
     const marker = document.createElement("button");
     marker.type = "button";
@@ -221,7 +225,7 @@ function createWaterMap(onChange) {
   }
 
   function placeKind(place) {
-    return word("city") + " · " + word(place.id === "lake" ? "water" : place.id === "hill" ? "hills" : "temples");
+    return word("city") + " · " + word(place.id === "lake" ? "water" : place.id === "hill" ? "hills" : place.id === "street" ? "streets" : "temples");
   }
   function syncSurfaces() {
     atlas.dataset.mode = mode;

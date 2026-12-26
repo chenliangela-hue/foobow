@@ -37,7 +37,7 @@ function album(rows, language = 'en', protocol = 'https:') {
     localStorage:{getItem:()=>stored,setItem(_k,value){stored=value;writes++;},removeItem(){stored=null;writes++;}},
     openCard:(...args)=>cards.push(args), navigateTo(){},showWaters(){},waterMap:{visit(){}} });
   vm.runInContext(declaration('koiReleaseAddress'),context);
-  for (const name of ['lotusAddress','plantingAddress','cushionAddress','woodfishAddress','incenseAddress','breathAddress','pebblesAddress','wheelAddress','lanternAddress','mapReturn']) vm.runInContext(declaration(name),context);
+  for (const name of ['lotusAddress','plantingAddress','cushionAddress','woodfishAddress','incenseAddress','breathAddress','pebblesAddress','wheelAddress','lanternAddress','streetAddress','mapReturn']) vm.runInContext(declaration(name),context);
   // Stub only the lazy postcard module; execute the album's real handlers and captions.
   vm.runInContext(albumSource.replace('import("./postcard.mjs")','Promise.resolve({openCard})')+';globalThis.album=keepsakes;',context);
   return {context,byId,assigned,cards,get rows(){return JSON.parse(stored);},get raw(){return stored;},get writes(){return writes;}};
@@ -118,7 +118,7 @@ for (const [i,language] of words.LOCALES.entries()) {
       }
     }
     assert.equal(words.name('lotus',language),lotusNames[i]);
-    const html=contentsMarkup(language,game=>game==='lotus'?f.context.lotusAddress():game==='tree'?f.context.plantingAddress():game==='cushion'?f.context.cushionAddress():game==='muyu'?f.context.woodfishAddress():game==='incense'?f.context.incenseAddress():game==='breath'?f.context.breathAddress():game==='pebbles'?f.context.pebblesAddress():game==='wheel'?f.context.wheelAddress():game==='lantern'?f.context.lanternAddress():f.context.koiReleaseAddress('lake'));
+    const html=contentsMarkup(language,game=>game==='lotus'?f.context.lotusAddress():game==='tree'?f.context.plantingAddress():game==='cushion'?f.context.cushionAddress():game==='muyu'?f.context.woodfishAddress():game==='incense'?f.context.incenseAddress():game==='breath'?f.context.breathAddress():game==='pebbles'?f.context.pebblesAddress():game==='wheel'?f.context.wheelAddress():game==='lantern'?f.context.lanternAddress():game==='lamps'?f.context.streetAddress():f.context.koiReleaseAddress('lake'));
     assert.ok(html.includes('/play/morning-lotus/?lang='+language+'&amp;from='));
     assert.ok(html.includes('>'+lotusNames[i]+'</a>'));
   });
@@ -136,11 +136,11 @@ test('file previews hide lotus contents and album revisit buttons',()=>{
 
 test('only ready games with existing folders appear in the site list',async()=>{
   const games=[...site.everyPage()].filter(({page})=>page.kind==='game');
-  assert.deepEqual(games.map(({page})=>page.game),['koi','lotus','tree','cushion','muyu','incense','breath','pebbles','wheel','lantern']);
+  assert.deepEqual(games.map(({page})=>page.game),['koi','lotus','tree','cushion','lamps','muyu','incense','breath','pebbles','wheel','lantern']);
   for (const {page} of games) {
     assert.equal(page.status,'ready');
     const game=site.GAMES[page.game]; assert.ok(game);
-    assert.equal(game.place,{tree:'hill',cushion:'temple',muyu:'quiet',incense:'quiet',breath:'quiet',pebbles:'quiet',wheel:'quiet',lantern:'quiet'}[page.game]||'lake');
+    assert.equal(game.place,{tree:'hill',cushion:'temple',lamps:'street',muyu:'quiet',incense:'quiet',breath:'quiet',pebbles:'quiet',wheel:'quiet',lantern:'quiet'}[page.game]||'lake');
     const folder=new URL(game.folder,new URL('../prototype/play/koi-release/',import.meta.url));
     assert.equal((await stat(folder)).isDirectory(),true);
     assert.equal((await stat(new URL('index.html',folder))).isFile(),true);
@@ -215,7 +215,7 @@ test('contents refresh the lotus return address when the current page or map lay
   const globals={document:{documentElement:{dataset:{},style:{setProperty(){}}},getElementById:el,
       querySelector:node,addEventListener:(type,fn)=>listeners.set(type,fn)},
     window:{addEventListener(){}},matchMedia:()=>({matches:false}),ResizeObserver:class{observe(){}},
-    visitor:{start(){}},koiReleaseAddress:f.context.koiReleaseAddress,lotusAddress:f.context.lotusAddress,plantingAddress:f.context.plantingAddress,cushionAddress:f.context.cushionAddress,woodfishAddress:f.context.woodfishAddress,incenseAddress:f.context.incenseAddress,breathAddress:f.context.breathAddress,pebblesAddress:f.context.pebblesAddress,wheelAddress:f.context.wheelAddress,lanternAddress:f.context.lanternAddress};
+    visitor:{start(){}},koiReleaseAddress:f.context.koiReleaseAddress,lotusAddress:f.context.lotusAddress,plantingAddress:f.context.plantingAddress,cushionAddress:f.context.cushionAddress,woodfishAddress:f.context.woodfishAddress,incenseAddress:f.context.incenseAddress,breathAddress:f.context.breathAddress,pebblesAddress:f.context.pebblesAddress,wheelAddress:f.context.wheelAddress,lanternAddress:f.context.lanternAddress,streetAddress:f.context.streetAddress};
   const previous=Object.keys(globals).map(key=>Object.getOwnPropertyDescriptor(globalThis,key));
   try {
     Object.assign(globalThis,globals);mount();
@@ -262,7 +262,7 @@ test('the place list keeps koi first and adds one quiet lotus button, hidden for
       openLotus:()=>{context.opened=context.map.selection.place.id;}});
     vm.runInContext(source+';globalThis.map=createWaterMap(()=>{});',context);
     context.map.visit('places');
-    assert.deepEqual(list.children.map(row=>row.children[1].children.filter(n=>n.tagName==='button').length),[2,1,1]);
+    assert.deepEqual(list.children.map(row=>row.children[1].children.filter(n=>n.tagName==='button').length),[2,1,1,1]);
     const lake=list.children[0].children[1],more=lake.children.at(-1);
     assert.equal(lake.children.at(-2).className,'press');assert.equal(more.type,'button');assert.equal(more.className,'text');
     assert.equal(more.hidden,protocol==='file:');

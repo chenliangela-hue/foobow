@@ -195,7 +195,7 @@ test('map kind filters cover markers and list, replace a hidden selection and re
   const map=context.map;
   map.visit('places');
   map.choosePlace(map.findPlace('hill'));
-  for (const [filter,place] of [['water','lake'],['hill','hill'],['temple','temple']]) {
+  for (const [filter,place] of [['water','lake'],['hill','hill'],['temple','temple'],['street','street']]) {
     map.setSetting(filter);
     assert.equal(map.selection.place.id,place);
     assert.deepEqual(list.children.filter(n=>!n.hidden).map(n=>n.dataset.visit),[place]);
@@ -203,7 +203,7 @@ test('map kind filters cover markers and list, replace a hidden selection and re
     assert.equal(el('mapModeGlobalBtn').hidden,true);
   }
   map.setSetting(null);
-  assert.equal(list.children.filter(n=>!n.hidden).length,3);
+  assert.equal(list.children.filter(n=>!n.hidden).length,4);
   assert.ok(water.every(n=>!n.hidden));
   assert.equal(el('mapModeGlobalBtn').hidden,false);
   map.visit('river');assert.equal(map.selection.kind,'river');

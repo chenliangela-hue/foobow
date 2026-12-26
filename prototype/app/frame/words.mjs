@@ -6,6 +6,8 @@ export const LANGUAGES = ['简体中文', 'English', 'Français', 'Español', '�
 const NAMES = {
   tree: ['种一株青枫', 'Plant a maple', 'Planter un érable', 'Planta un arce', 'ปลูกต้นเมเปิล', '青もみじを植える'],
   cushion: ['静坐片刻', 'Sit awhile', 'S’asseoir un moment', 'Siéntate un rato', 'นั่งนิ่งสักครู่', 'しばし坐る'],
+  street: ['昙华林', 'Tanhualin', 'Tanhualin', 'Tanhualin', 'ถานหัวหลิน', '曇華林'],
+  lamps: ['点一盏灯', 'Light a lamp', 'Allumer une lampe', 'Enciende una lámpara', 'จุดไฟหนึ่งดวง', '灯りをひとつ'],
   muyu: ['木鱼', 'Wooden fish', 'Poisson de bois', 'Pez de madera', 'ปลาไม้', '木魚'],
   incense: ['一炷香', 'Incense', 'Encens', 'Incienso', 'ธูปหนึ่งดอก', 'お香'],
   breath: ['一呼一吸', 'Breathing', 'Respirer', 'Respirar', 'หายใจ', '呼吸'],
@@ -62,8 +64,9 @@ export const WORDS = {
   water: ['水域', 'Water', 'Eau', 'Agua', 'แหล่งน้ำ', '水辺'],
   hills: ['山林', 'Hills', 'Collines', 'Colinas', 'ภูเขา', '山林'],
   temples: ['寺院', 'Temples', 'Temples', 'Templos', 'วัด', '寺院'],
+  streets: ['街巷', 'Streets', 'Rues', 'Calles', 'ถนน', '街並み'],
 };
-export const SETTING_WORDS = { water: 'water', hill: 'hills', temple: 'temples' };
+export const SETTING_WORDS = { water: 'water', hill: 'hills', temple: 'temples', street: 'streets' };
 
 const at = l => Math.max(0, LOCALES.indexOf(l));
 export const name = (id, l) => NAMES[id]?.[at(l)];

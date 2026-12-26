@@ -2452,6 +2452,11 @@ function lanternAddress(from = "/app/?view=wishes&page=lantern") {
   return address ? address.replace("/play/koi-release/", "/play/lantern/") : null;
 }
 
+function streetAddress(from = "/app/?view=map&place=street") {
+  const address = koiReleaseAddress("lake", from);
+  return address ? address.replace("/play/koi-release/", "/play/street/") : null;
+}
+
 // The map as the visitor left it: the same place, layout and filter.
 function mapReturn(place) {
   const query = new URLSearchParams({ view: waterMap.mode === "village" ? "rituals" : "map", place });
@@ -2472,10 +2477,13 @@ function openMapActivity(opener = document.getElementById("spotActionBtn")) {
   if (waterMode && !waterMap.valid) return;
   const place = waterMode ? waterMap.selection.place : null;
   const address = place?.id === "hill" ? plantingAddress(mapReturn("hill")) :
-    place?.id === "temple" ? cushionAddress(mapReturn("temple")) : koiReleaseAddress(place?.id);
+    place?.id === "temple" ? cushionAddress(mapReturn("temple")) :
+    place?.id === "street" ? streetAddress(mapReturn("street")) : koiReleaseAddress(place?.id);
   if (address) return location.assign(address);
   // Opened from a file, the temple keeps its plain window.
   if (place?.id === "temple") return openStillness(opener);
+  // And the street, whose doors hold many deeds, opens the list of them.
+  if (place?.id === "street") return navigateTo("deeds");
   const id = waterMode ? place?.deed || "release-fish" : spot.deedId;
   openMatchingDeed(id, {
     id, name: document.getElementById("spotName").textContent,

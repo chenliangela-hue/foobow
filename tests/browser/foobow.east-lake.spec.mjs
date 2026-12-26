@@ -272,7 +272,7 @@ test('mainland preference survives reload, list and Baidu search agree without t
   await page.addInitScript(()=>localStorage.setItem('foobow.region','cn'));
   await withStaticServer(async base=>{
     await page.goto(base+'/app/?view=map&layout=real&lang=zh-Hans');
-    for (const [key,name] of [['hill','磨山'],['temple','归元寺'],['lake','东湖']]) {
+    for (const [key,name] of [['hill','磨山'],['temple','归元寺'],['street','昙华林'],['lake','东湖']]) {
       await page.locator('[data-paint='+key+']').press('Enter');
       const dest=new URL(await page.locator('#baiduPlace').getAttribute('href'));
       expect(dest.origin).toBe('https://map.baidu.com');
@@ -716,6 +716,61 @@ test('the sky lantern: open it from Wishes, light it, let it go, send one more, 
     await page.locator('#visits [data-revisit]').click();
     await expect(page.locator('#welcome')).toContainText('By the water, another lantern is waiting for you');
     await press('play');
+    await page.locator('#back').click();
+    await expect(page).toHaveURL(/view=profile/);
+    expect(await stored()).toHaveLength(1);
+    // Its card waits for its own picture.
+    await page.locator('#visits .keep-text').first().click();
+    await expect(page.locator('#saveCard')).toBeEnabled();
+    await page.keyboard.press('Escape');
+    await page.locator('#visits [data-forget]').click();
+    expect(await stored()).toEqual([]);
+  });
+});
+
+test('the old street: open it from the map, light two doors, open a deed and come back to its door, keep it, find it again from the album', async ({page}) => {
+  await stillPictures(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await withStaticServer(async base => {
+    const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('foobow.visits.v1') || '[]'));
+    const press = async (id, next) => { await page.waitForTimeout(800); await page.locator(id).click(); await phase(page, next); };
+    await page.goto(base+'/app/?view=map&lang=en');
+    await page.locator('#sub').getByRole('link', { name: 'Streets' }).click();
+    await expect(page).toHaveURL(/view=map&setting=street/);
+    await expect(page.locator('[data-paint]:visible')).toHaveCount(1);
+    await expect(page.locator('#spotName')).toContainText('Tanhualin');
+    await page.locator('#spotActionBtn').click();
+    await expect(page).toHaveURL(/\/play\/street\/\?lang=en&from=/);
+    await press('#primary', 'door');
+    await press('#primary', 'choose');
+    // The name of the door takes the focus, and its deeds are ordinary links.
+    await expect(page.locator('#dName')).toBeFocused();
+    await expect(page.locator('#dList a')).toHaveCount(4);
+    // Another door by its name, with the keyboard.
+    await page.waitForTimeout(800);
+    await page.locator('#doors button').nth(4).press('Enter');
+    await phase(page, 'door');
+    await press('#primary', 'choose');
+    await page.locator('[data-deed=unplug-devices]').press('Enter');
+    await expect(page).toHaveURL(/view=deeds&deed=unplug-devices/);
+    await page.goBack();
+    // Back at the same door, its lamp still lit, and nothing written down.
+    await phase(page, 'choose');
+    await expect(page.locator('#doors [aria-current]')).toHaveClass(/lit/);
+    await expect(page.locator('#dList a')).toHaveCount(1);
+    expect(await stored()).toEqual([]);
+    await press('#whole', 'rest');
+    await press('#primary', 'shore');
+    await expect(page.locator('#farewell')).toContainText('An imagined lane');
+    await page.locator('#keep').click();
+    await expect(page.locator('#keep')).toBeDisabled();
+    expect((await stored()).map(({date, ...row}) => row)).toEqual([{ place: 'street', activity: 'five-lamps', version: 1 }]);
+    await page.locator('#map').click();
+    await expect(page).toHaveURL(/view=map&place=street&setting=street|view=map&setting=street&place=street/);
+    await page.goto(base+'/app/?view=profile&lang=en');
+    await expect(page.locator('#visits h3')).toHaveText('Tanhualin · Light a lamp');
+    await page.locator('#visits [data-revisit]').click();
+    await press('#primary', 'door');
     await page.locator('#back').click();
     await expect(page).toHaveURL(/view=profile/);
     expect(await stored()).toHaveLength(1);

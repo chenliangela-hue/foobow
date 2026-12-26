@@ -123,7 +123,7 @@ test('landscape places keep a usable list even without a mainland browser key', 
   await stillPictures(page);
   await withStaticServer(async base=>{
     await page.goto(base+'/app/?view=map');
-    await expect(page.locator('[data-paint]')).toHaveCount(3);
+    await expect(page.locator('[data-paint]')).toHaveCount(4);
     await expect(page.locator('#paintedMap svg')).toBeVisible();
     for (const marker of await page.locator('[data-paint]').all()) {
       await expect(marker).toBeVisible();

@@ -123,16 +123,16 @@ test('on a phone the longest place name stays on the real map',()=>{
 test('each list row retains its primary action that selects and opens, and locale changes retain controls',()=>{
   const f=fixture();f.map.setMode('list');
   const actions=f.list.children.map(row=>row.children[1].children.find(button=>button.className==='press'));
-  assert.deepEqual(f.list.children.map(row=>row.dataset.visit),['lake','hill','temple']);
+  assert.deepEqual(f.list.children.map(row=>row.dataset.visit),['lake','hill','temple','street']);
   for (const [i,action] of actions.entries()) {
     action.listeners.click();
-    assert.equal(f.opened.at(-1)[0],['lake','hill','temple'][i]);
+    assert.equal(f.opened.at(-1)[0],['lake','hill','temple','street'][i]);
     assert.equal(f.opened.at(-1)[1],action);
   }
   for(const language of locales){f.context.state.language=language;f.map.label();
     assert.deepEqual(f.list.children.map(row=>row.children[1].children.find(button=>button.className==='press')),actions);
-    assert.equal(f.map.label(),f.map.findPlace('temple').name[locales.indexOf(language)]);
-    assert.ok(f.map.placeKind(f.map.findPlace('temple')).includes(words.say('city',language)));
+    assert.equal(f.map.label(),f.map.findPlace('street').name[locales.indexOf(language)]);
+    assert.ok(f.map.placeKind(f.map.findPlace('street')).includes(words.say('city',language)));
   }
 });
 
@@ -210,14 +210,14 @@ test('overseas countries use visitor-language names while journey and source con
 test('map actions keep the koi, planting and cushion builders, and the plain seat with the correct opener in a file',()=>{
   const f=fixture(), calls=[], opener={};
   Object.assign(f.context,{waterMode:true,waterMap:f.map,data:{spots:{'east-lake':{deedId:'release-fish'}}},
-    koiReleaseAddress:id=>id==='lake'?'/play/koi-release/':null,mapReturn:id=>id,plantingAddress:from=>from==='hill'?'/play/planting/':null,cushionAddress:from=>from==='temple'?'/play/cushion/':null,location:{assign:address=>calls.push(address)},
+    koiReleaseAddress:id=>id==='lake'?'/play/koi-release/':null,mapReturn:id=>id,plantingAddress:from=>from==='hill'?'/play/planting/':null,cushionAddress:from=>from==='temple'?'/play/cushion/':null,streetAddress:from=>from==='street'?'/play/street/':null,location:{assign:address=>calls.push(address)},
     openMatchingDeed:id=>calls.push(id),openStillness:button=>calls.push(button)});
   f.context.state.selectedSpot='east-lake';
   vm.runInContext(app.match(/^function openMapActivity\([^]*?^}/m)[0],f.context);
-  for(const id of ['lake','hill','temple']){f.map.choosePlace(f.map.findPlace(id));f.context.openMapActivity(opener);}
-  assert.deepEqual(calls,['/play/koi-release/','/play/planting/','/play/cushion/']);
+  for(const id of ['lake','hill','temple','street']){f.map.choosePlace(f.map.findPlace(id));f.context.openMapActivity(opener);}
+  assert.deepEqual(calls,['/play/koi-release/','/play/planting/','/play/cushion/','/play/street/']);
   // Opened as a file, the temple keeps its plain window and the hill its old scene.
-  f.context.cushionAddress=()=>null;f.context.openMapActivity(opener);assert.equal(calls.at(-1),opener);
+  f.map.choosePlace(f.map.findPlace('temple'));f.context.cushionAddress=()=>null;f.context.openMapActivity(opener);assert.equal(calls.at(-1),opener);
   f.context.plantingAddress=()=>null;f.map.choosePlace(f.map.findPlace('hill'));f.context.openMapActivity(opener);
   assert.equal(calls.at(-1),'plant-tree');
 });

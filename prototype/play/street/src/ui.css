@@ -1,0 +1,49 @@
+/* The koi visit's interface, on the blue of an evening after rain. */
+@font-face { font-family: "Lane Han"; src: url(../assets/fonts/han.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Lane Kana"; src: url(../assets/fonts/kana.woff2) format("woff2"); font-display: swap; }
+:root { --serif: "Lake Roman", "Lake Thai", "Lake Han", "Lane Han", "Songti SC", "Noto Serif SC", STSong, serif; }
+:lang(ja) { --serif: "Lake Roman", "Lake Kana", "Lane Kana", "Hiragino Mincho ProN", "Yu Mincho", serif; }
+html, body { background: #0a1020; } #scene { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } #scene.may { cursor: pointer; } #still { object-position: 70% 50%; }
+[data-phase] #veil { background: linear-gradient(0deg, rgba(8, 11, 22, .66), rgba(8, 11, 22, .26) 17%, transparent 32%), linear-gradient(180deg, rgba(8, 12, 26, .50), transparent 16%); }
+[data-phase=arrive] #veil { background: radial-gradient(60% 30% at 50% 108%, rgba(8, 11, 22, .70), transparent 75%), linear-gradient(90deg, rgba(8, 12, 28, .50), rgba(8, 12, 28, .24) 26%, transparent 46%), linear-gradient(180deg, rgba(8, 12, 26, .46), transparent 18%); }
+[data-phase=choose] #veil { background: linear-gradient(90deg, rgba(8, 11, 24, .84), rgba(8, 11, 24, .62) 26%, transparent 52%), linear-gradient(180deg, rgba(8, 12, 26, .40), transparent 16%); }
+[data-phase=shore] #veil { background: linear-gradient(90deg, rgba(8, 11, 24, .88), rgba(8, 11, 24, .68) 27%, rgba(8, 11, 24, .22) 44%, transparent 58%), linear-gradient(180deg, rgba(8, 12, 26, .40), transparent 16%); }
+[data-phase=arrive] .bar, [data-phase=approach] .bar { color: var(--cream); text-shadow: 0 1px 14px rgba(0, 0, 0, .5); }
+#welcome { color: #fff3dd; text-shadow: 0 2px 26px rgba(6, 9, 24, .7); } #welcome p { color: #fbe6c3; text-shadow: 0 1px 14px rgba(6, 9, 24, .9); }
+#line { text-shadow: 0 0 4px rgba(8, 11, 24, .8), 0 1px 16px rgba(8, 11, 24, .95); } .bar, .where { text-shadow: 0 0 5px rgba(8, 11, 24, .8), 0 1px 14px rgba(8, 11, 24, .8); }
+#farewell h2 { word-break: keep-all; font-size: 46px; text-wrap: balance; } #farewell, #door { text-shadow: 0 0 6px rgba(8, 11, 24, .85), 0 1px 18px rgba(8, 11, 24, .95); }
+#door { position: absolute; left: clamp(24px, 9vw, 150px); top: 50%; transform: translateY(-50%); z-index: 2; width: min(86vw, 350px); }
+#door h2 { font-weight: 400; font-size: 44px; letter-spacing: .12em; line-height: 1.2; outline: none; text-wrap: balance; } html:not(:lang(zh)):not(:lang(ja)) #door h2 { font-size: 38px; letter-spacing: .01em; } #door > p { margin-top: 8px; color: #f3d79f; letter-spacing: .04em; text-wrap: pretty; }
+#door ul { list-style: none; padding: 0; margin: 24px 0 12px; } #door li { border-top: 1px solid rgba(226, 189, 122, .34); } #door li:last-child { border-bottom: 1px solid rgba(226, 189, 122, .34); }
+#door li a { min-height: 60px; padding: 8px 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 20px; line-height: 1.35; letter-spacing: .04em; text-decoration: none; transition: color .3s; } :is(:lang(zh), :lang(ja)) #door li a { letter-spacing: .08em; } #door li a:hover { color: #ffe3ad; }
+#door li svg { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--gold); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .5s var(--ease); } #door li a:hover svg { transform: translateX(5px); }
+.ways { display: flex; flex-wrap: wrap; gap: 0 26px; } .ways .plain { padding: 0; text-align: start; }
+/* the five doors by name: a lamp for each, dark or lit */
+#doors { position: absolute; z-index: 3; top: max(var(--edge), env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; gap: 2px 8px; } #doors button { position: relative; min-height: 44px; padding: 0 12px 0 26px; font-size: 16px; letter-spacing: .04em; opacity: .84; white-space: nowrap; text-shadow: 0 0 5px rgba(8, 11, 24, .9), 0 1px 14px rgba(8, 11, 24, .9); transition: opacity .3s; }
+#doors button::before { content: ""; position: absolute; left: 9px; top: 50%; width: 7px; height: 7px; margin-top: -4px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--gold); transition: background .8s, box-shadow .8s; } #doors .lit::before { background: #ffd58a; box-shadow: 0 0 12px 3px rgba(255, 190, 96, .65); }
+#doors button:is(:hover, [aria-current]) { opacity: 1; } #doors [aria-current]::after { content: ""; position: absolute; left: 26px; right: 12px; bottom: 7px; height: 1px; background: var(--gold); }
+[data-phase=choose] #guide, [data-phase=choose] .where { visibility: hidden; } #guide { pointer-events: none; } #guide button { pointer-events: auto; } #line { text-wrap: balance; } :is(:lang(zh), :lang(ja)) :is(#line, #door h2) { word-break: keep-all; }
+.where { pointer-events: none; bottom: auto; top: calc(var(--edge) + 54px); } #farewell p + p { max-width: 24em; text-wrap: pretty; }
+/* on a wide screen the words stand beside the flowers, over dark stones */
+@media (min-width: 1101px) { #welcome { left: 8vw; } [data-phase=bloom] #guide { left: 27%; width: 44vw; } }
+@media (max-width: 1100px) { #doors { top: calc(var(--edge) + 52px); left: calc(var(--edge) - 9px); transform: none; right: 8px; overflow-x: auto; scrollbar-width: none; mask: linear-gradient(90deg, #000 calc(100% - 26px), transparent); } #doors::after { content: ""; flex: 0 0 22px; } :is([data-phase=door], [data-phase=choose]) .where { display: none; } }
+@media (max-width: 640px) {
+  .where { top: calc(var(--edge) + 50px); } #welcome, html:not(:lang(zh)):not(:lang(ja)) #welcome { top: 92px; transform: none; } #farewell h2 { font-size: 27px; } #farewell .meta, #farewell .meta + p { font-size: 14px; line-height: 1.45; margin-top: 6px; }
+  /* the names of the doors lie on lit walls here: the evening is a little deeper behind them */
+  :is([data-phase=door], [data-phase=choose]) #scene::after { content: ""; position: absolute; inset: 0 0 auto; height: 190px; pointer-events: none; background: linear-gradient(180deg, rgba(8, 11, 24, .82), rgba(8, 11, 24, .62) 55%, transparent); }
+  [data-phase=choose] #notice { visibility: hidden; } /* the note about still pictures would lie on the two ways on */
+  #doors { gap: 0; } #doors button { font-size: 14px; padding: 0 9px 0 19px; letter-spacing: 0; } #doors button::before { left: 6px; width: 6px; height: 6px; } #doors [aria-current]::after { left: 19px; right: 9px; }
+  [data-phase=arrive] #veil { background: radial-gradient(90% 26% at 50% 106%, rgba(8, 11, 22, .72), transparent 75%), linear-gradient(180deg, rgba(8, 12, 28, .56), rgba(8, 12, 28, .26) 36%, transparent 56%); }
+  [data-phase=choose] #veil, [data-phase=shore] #veil { background: linear-gradient(0deg, rgba(8, 11, 24, .95), rgba(8, 11, 24, .84) 40%, transparent 62%), linear-gradient(180deg, rgba(8, 12, 26, .50), transparent 14%); }
+  #door { left: 24px; right: 24px; width: auto; top: auto; bottom: max(18px, env(safe-area-inset-bottom)); transform: none; } #door h2 { font-size: 30px; } html:not(:lang(zh)):not(:lang(ja)) #door h2 { font-size: 27px; } #door > p { margin-top: 4px; font-size: 16px; } #door ul { margin: 10px 0 4px; } #door li a { min-height: 48px; padding: 5px 0; font-size: 17px; line-height: 1.3; } .ways .plain { font-size: 16px; }
+  #farewell { top: auto; bottom: max(22px, env(safe-area-inset-bottom)); transform: none; animation: none; } .stack { flex-flow: row wrap; gap: 0 22px; margin: 12px 0 2px; } .stack .pill { flex: 0 0 auto; white-space: nowrap; margin: 0 100% 4px 0; min-height: 48px; } .stack .plain { font-size: 15px; }
+}
+@media (max-width: 380px) { .quiet { font-size: 15px; gap: 8px; white-space: nowrap; padding-right: 0; letter-spacing: .02em; } .tools { gap: 0; } .lang select { padding: 10px 2px; font-size: 13px; letter-spacing: 0; } .icon { width: 40px; } :is(:lang(zh), :lang(ja)) #welcome { top: 78px; } :is(:lang(zh), :lang(ja)) #welcome h1 { font-size: 38px; } :is(:lang(zh), :lang(ja)) #welcome p { font-size: 14px; letter-spacing: .10em; } }
+/* a phone lying on its side, or a low window */
+@media (max-height: 560px) {
+  :is(:lang(zh), :lang(ja)) #welcome h1 { font-size: clamp(26px, 8.4vh, 44px); letter-spacing: .12em; } #welcome { top: 54%; }
+  [data-phase=choose] #veil { background: linear-gradient(90deg, rgba(8, 11, 24, .88), rgba(8, 11, 24, .74) 44%, transparent 66%), linear-gradient(180deg, rgba(8, 12, 26, .50), transparent 24%); }
+  #doors { top: max(var(--edge), env(safe-area-inset-top)); left: 50%; right: auto; transform: translateX(-50%); max-width: 46vw; } .where { display: none; }
+  #door { top: 64px; bottom: 8px; transform: none; overflow-y: auto; width: min(52vw, 410px); right: auto; } #door h2, html:not(:lang(zh)):not(:lang(ja)) #door h2 { font-size: 24px; } #door > p { margin-top: 2px; font-size: 14px; } #door ul { margin: 6px 0 2px; } #door li a { min-height: 44px; padding: 2px 0; font-size: 16px; }
+  #farewell { top: 64px; bottom: auto; transform: none; max-width: 60vw; animation: none; } #farewell h2 { font-size: 26px; } #farewell .meta, #farewell .meta + p { font-size: 14px; line-height: 1.4; margin-top: 2px; } #farewell .stack { flex-flow: row wrap; align-items: center; gap: 0 20px; margin: 8px 0 0; } #farewell .stack .pill { flex: 0 0 auto; min-height: 46px; margin: 0 100% 0 0; }
+}

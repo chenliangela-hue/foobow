@@ -39,8 +39,8 @@ body.dark .atlas-map {
 #waterTiles { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: crosshair; } #waterTiles img { position: absolute; width: 256px; height: 256px; max-width: none; pointer-events: none; filter: sepia(.24) hue-rotate(-14deg) saturate(.66); }
 body.dark #waterTiles img { filter: invert(.9) hue-rotate(180deg) saturate(.55) sepia(.12) brightness(.92); }
 #waterTiles:focus-visible::after { content: "+"; position: absolute; top: 50%; left: 50%; translate: -50% -50%; font-size: 2rem; line-height: 1; color: #2a2019; text-shadow: 0 0 3px #fff; }
-/* three neighbours: the lake speaks upward, the hill and the temple downward, so no name covers another */
-#geoMarkers button { flex-direction: column; gap: 5px; translate: -50% -14px; } #geoMarkers [data-marker=lake] { flex-direction: column-reverse; translate: -50% calc(-100% + 14px); }
+/* four neighbours in a row: the temple and the lake speak upward, the street and the hill downward, so no name covers another */
+#geoMarkers button { flex-direction: column; gap: 5px; translate: -50% -14px; } #geoMarkers :is([data-marker=lake], [data-marker=temple]) { flex-direction: column-reverse; translate: -50% calc(-100% + 14px); }
 #waterPin { position: absolute; pointer-events: none; translate: -50% -50%; width: 14px; height: 14px; box-sizing: content-box; border: 3px solid var(--raised); border-radius: 50%; background: var(--seal); box-shadow: 0 0 0 1.5px var(--seal), 0 0 0 11px color-mix(in srgb, var(--seal) 18%, transparent); }
 .water-zoom { position: absolute; right: var(--edge); top: 94px; display: grid; border-radius: 999px; background: var(--raised); box-shadow: 0 2px 16px var(--shade); overflow: hidden; } .water-zoom button { width: 48px; height: 48px; border: 0; background: none; font-size: 1.4rem; line-height: 1; } .water-zoom button + button { border-top: 1px solid var(--hair); }
 .water-credit { position: absolute; right: 0; bottom: 0; padding: 2px 10px; font: 400 .8125rem/1.6 system-ui, sans-serif; color: #2a2019; background: #fffaf0e6; }
@@ -88,6 +88,8 @@ body.dark #waterTiles img { filter: invert(.9) hue-rotate(180deg) saturate(.55) 
   /* under the map comes the place and its button, then the tools */
   #embeddedOsmViewport:not([hidden]) { display: contents; } .atlas-map[data-mode=village] { background: var(--bg); }
   .atlas-pin { flex-direction: column; gap: 4px; translate: -50% -14px; left: 26%; top: 30%; } .atlas-pin[data-spot-id=toronto-crosswalk] { left: 72%; top: 30%; } .atlas-pin[data-spot-id=reading-room] { left: 50%; top: 52%; } .atlas-pin[data-spot-id=amazon-grove] { left: 27%; top: 75%; } .atlas-pin[data-spot-id=night-corridor] { left: 73%; top: 75%; }
+  .pin[data-paint=lake] { flex-direction: column-reverse; gap: 0; margin: 22px 0 0; transform: translate(-50%, -100%); } /* so does the painted map on a phone: the lake upward, the street to its left */
+  .pin[data-paint=street] { flex-direction: row-reverse; margin-left: 22px; transform: translateX(-100%); }
   .on-map { display: none; } .pin span, #geoMarkers span, .atlas-pin span { font-size: .9375rem; }
   .map-modes { right: 12px; top: 10px; } .map-modes button { padding: 0 15px; font-size: .9375rem; } [data-mode=list] .map-modes { margin: 14px var(--edge) 0; }
   .water-zoom { right: auto; top: auto; left: 12px; bottom: 12px; display: flex; } .water-zoom button { width: 44px; height: 44px; } .water-zoom button + button { border-top: 0; border-left: 1px solid var(--hair); } .map-tools, .atlas-map .layer-row { position: static; order: 2; padding: 0 var(--edge) 24px; } .region-line { margin: 0; } #waterHelp { background: none; box-shadow: none; padding: 0; max-width: none; } .atlas-map #waterHelp { order: 3; flex-basis: 100%; } .region-line select, .water-tools, .atlas-map .layer-row button { box-shadow: inset 0 0 0 1px var(--hair); }

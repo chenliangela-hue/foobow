@@ -7,6 +7,7 @@ export const GAMES = {
   lotus: { folder: '../morning-lotus/', place: 'lake' },
   tree: { folder: '../planting/', place: 'hill' },
   cushion: { folder: '../cushion/', place: 'temple' },
+  lamps: { folder: '../street/', place: 'street' },
   muyu: { folder: '../woodfish/', place: 'quiet' },
   incense: { folder: '../incense/', place: 'quiet' },
   breath: { folder: '../breath/', place: 'quiet' },
@@ -31,6 +32,9 @@ export const SITE = [
     ] },
     { id: 'temple', kind: 'place', status: 'ready', setting: 'temple', at: [462, 476], art: 'dawn', pages: [
       { id: 'cushion', kind: 'game', game: 'cushion', status: 'ready' }
+    ] },
+    { id: 'street', kind: 'place', status: 'ready', setting: 'street', at: [652, 406], art: 'village', pages: [
+      { id: 'lamps', kind: 'game', game: 'lamps', status: 'ready' }
     ] }
   ] },
 
@@ -69,7 +73,7 @@ export const SITE = [
   ] }
 ];
 
-export const SETTINGS = ['water', 'hill', 'temple'];
+export const SETTINGS = ['water', 'hill', 'temple', 'street'];
 
 export const destination = id => SITE.find(d => d.id === id);
 export const shown = pages => pages.filter(p => p.status === 'ready');
