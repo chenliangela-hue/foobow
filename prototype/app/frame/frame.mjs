@@ -27,8 +27,8 @@ export function submenu(r, locale) {
 export function contentsMarkup(locale, gameAddress, baseAddress = '') {
   const localLink = (r,text) => link(r,text,false,baseAddress);
   const li = (r,p) => {
-    if (p.kind === 'deed') return `<li>${localLink({view:'deeds',page:r.page,item:p.id},name(p.id,locale))}</li>`;
-    if (p.kind !== 'game') return `<li>${localLink(r,name(p.id,locale))}</li>`;
+    if (p.kind === 'deed' && !(p.game && gameAddress(p.game))) return `<li>${localLink({view:'deeds',page:r.page,item:p.id},name(p.id,locale))}</li>`;
+    if (!p.game) return `<li>${localLink(r,name(p.id,locale))}</li>`;
     const href = gameAddress(p.game);
     return href ? `<li><a href="${esc(href)}">${name(p.id,locale)}</a></li>` : '';
   };
@@ -88,10 +88,10 @@ export function mount({ ordinaryLinks = false, baseAddress = '' } = {}) {
     if (from !== lastAddress || locale !== lastLocale) {
       $('contentsList').innerHTML = contentsMarkup(locale,game => {
         if (game === 'koi') return ordinaryLinks ? $('homeKoi').getAttribute('href') : koiReleaseAddress('lake');
-        const folder = {lotus:'/morning-lotus/',tree:'/planting/',cushion:'/cushion/',muyu:'/woodfish/',incense:'/incense/',breath:'/breath/',pebbles:'/pebbles/',wheel:'/wheel/',lantern:'/lantern/',lamps:'/street/'}[game];
+        const folder = {lotus:'/morning-lotus/',tree:'/planting/',cushion:'/cushion/',muyu:'/woodfish/',incense:'/incense/',breath:'/breath/',pebbles:'/pebbles/',wheel:'/wheel/',lantern:'/lantern/',lamps:'/street/',shore:'/shore/'}[game];
         if (!folder) return null;
         if (ordinaryLinks) return location.protocol === 'file:' ? null : $('homeKoi').getAttribute('href').replace('/koi-release/', folder);
-        return {lotus:lotusAddress,tree:plantingAddress,cushion:cushionAddress,muyu:woodfishAddress,incense:incenseAddress,breath:breathAddress,pebbles:pebblesAddress,wheel:wheelAddress,lantern:lanternAddress,lamps:streetAddress}[game](from);
+        return {lotus:lotusAddress,tree:plantingAddress,cushion:cushionAddress,muyu:woodfishAddress,incense:incenseAddress,breath:breathAddress,pebbles:pebblesAddress,wheel:wheelAddress,lantern:lanternAddress,lamps:streetAddress,shore:shoreAddress}[game](from);
       },baseAddress);
       lastAddress = from; lastLocale = locale;
     }

@@ -44,7 +44,24 @@ const visitor = (() => {
     if (!model) return [];
     const locale = normalizeLocale(state.language);
     return model.site.shown(model.site.child(model.site.destination("map"),place)?.pages || []).filter(page => page.kind === "deed")
-      .map(({id}) => ({id, name:model.words.name(id,locale), address:model.route.address({view:"deeds",page:place,item:id})}));
+      .map(page => {
+        const address = visitAddress(page,mapReturn(place));
+        return {id:page.id, name:model.words.name(page.id,locale), visit:Boolean(address),
+          address:address || model.route.address({view:"deeds",page:place,item:page.id})};
+      });
+  }
+
+  // A deed that has grown into a visit of its own is done there. Opened as a file, there is none.
+  function visitAddress(page, from) {
+    return ({shore:shoreAddress})[page?.game]?.(from) || null;
+  }
+
+  function visitOf(id) {
+    if (!model) return null;
+    const locale = normalizeLocale(state.language);
+    const page = model.site.destination("map").pages.map(place => model.site.child(place,id)).find(page => page?.kind === "deed");
+    const address = visitAddress(page,"/app/"+model.route.address({view:"deeds",item:id}));
+    return address && {address, label:model.words.say("toWater",locale)+" · "+model.words.name(page.game,locale)};
   }
 
   function render() {
@@ -147,6 +164,9 @@ const visitor = (() => {
       showWaters(true);
       waterMap.choosePlace(place);
       el("spotActionBtn").click();
+    } else if (view === "deeds" && model && place && visitAddress(model.site.child(model.site.child(model.site.destination("map"),place.id),params.get("deed")))) {
+      location.replace(shoreAddress());
+      return; // As above: this document is leaving.
     } else if (view === "deeds") {
       const deed = data.deeds.find(item => item.id === params.get("deed"));
       // Reached by way of its place, a deed keeps that place one step away.
@@ -200,5 +220,5 @@ const visitor = (() => {
   }
   restore(true);
 
-  return {start,render,record,title,restore,deedsAt, say:key=>model?.words.say(key,normalizeLocale(state.language)) || "", get current(){ return current; }};
+  return {start,render,record,title,restore,deedsAt,visitOf, say:key=>model?.words.say(key,normalizeLocale(state.language)) || "", get current(){ return current; }};
 })();

@@ -139,8 +139,22 @@ The owner decided where every good deed lives (`samples/site-structure/HANDOFF.m
 
 - One list: the entries with `kind: 'deed'` in `prototype/app/frame/site.mjs`. The place card, the list of places and the contents page read it. To give a place another deed, add one line there and its names in `words.mjs`; a test keeps those names equal to the title on the deed's own page.
 - `/app/?view=deeds&place=lake&deed=winter-birds` opens the deed with its place above it and a way back to the same line on the card. An address with a place where the deed does not live is read without the place. `/app/?view=deeds&deed=winter-birds` opens the full page of deeds, as it always did.
-- Nothing is saved, and the pages of the deeds themselves did not change.
+- Nothing is saved. A deed that has grown into a visit names it with `game` on its line: the card, the list, the contents page and the address with the place then open the visit, and the deed's own page shows the way there. So far that is only `coastline-cleanup`.
 - Opened as a file, the site list does not load, so the card shows no deeds. They stay in the list of all good deeds.
+
+## The clear water: the first deed of East Lake with a visit of its own
+
+The look was approved on 26 December 2026. In an imagined bay, before sunrise, tall trees stand in still water and five lost things float between them. A hand or a button lifts them out one by one. Where each one lay, the water clears and the trees come back to it. When all are out, or when the visitor says it is enough, the sun comes through the trunks and a small boat carries them out to the open lake.
+
+- Code: `prototype/play/shore/`. It borrows `forge`, `quality`, `copy` and `card` from `koi-release` and adds no dependency. `src/visit.mjs` holds the rules, `src/place.mjs` the bay and the things, `src/act.mjs` and `src/camera.mjs` the movement, `src/engine/` the picture, `src/sound.mjs` the sounds.
+- Prior art looked at: [three-good-godrays](https://github.com/ameobea/three-good-godrays) for the idea of light shafts read from the shadow map; it needs another dependency, so ours are written fresh. Clean-up games such as [Marine Patch](https://devpark.itch.io/marine-patch) and [Ripple Effect](https://devpost.com/software/ripple-effect) work with scores and targets, which we never do. No code was copied.
+- We found no source for a flooded cypress forest at East Lake itself, so the visit is always labelled as an imagined bay. No photograph, map data, brand or real place is shown.
+- One thing is enough, and nothing is counted on screen. There is no score, no time limit and no promise of merit.
+- Ways in: the deed's line on the card of East Lake, in the list and on the contents page, the album, and the old address `/app/?view=deeds&place=lake&deed=coastline-cleanup`. `shoreAddress()` in `app/app.js` builds every address.
+- The older drawn beach stays at `/app/?view=deeds&deed=coastline-cleanup`, with a link to the visit under its name. Opened as a file, only the drawn beach is there.
+- Kept only when asked: `{ place: "lake", activity: "clear-water", version: 1, date }` in `foobow.visits.v1`. What was lifted out, and how much, is never written down, and the album refuses a row that says so. One row a day.
+- All sound is made in the browser. No recording is used. Letters are subsets of Noto Serif SC and JP (SIL Open Font License 1.1).
+- Measured at 1440 x 900: 52 to 58 frames a second on a GTX 1650 Ti. On integrated graphics (Intel UHD) 13 to 16 at the lowest level, so it misses the 20 ms budget there. Phones are not measured yet; tuning for slow devices comes later by the owner's decision.
 
 ## Asset and provider decisions
 
