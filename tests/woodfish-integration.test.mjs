@@ -18,7 +18,7 @@ const declaration = name => {
   assert.ok(match, name + ' exists');
   return match[0];
 };
-const addresses = ['koiReleaseAddress','lotusAddress','plantingAddress','cushionAddress','woodfishAddress','incenseAddress','breathAddress','pebblesAddress','wheelAddress','lanternAddress','mapReturn'];
+const addresses = ['koiReleaseAddress','lotusAddress','plantingAddress','cushionAddress','woodfishAddress','incenseAddress','breathAddress','pebblesAddress','wheelAddress','lanternAddress','streetAddress','mapReturn'];
 const HOME = '/app/?view=wishes&page=muyu';
 const knocked = (date, fish = 2) => ({ place:'quiet', activity:'wooden-fish', version:1, date, fish });
 const sat = date => ({ place:'temple', activity:'sit-awhile', version:1, date, seat:3 });

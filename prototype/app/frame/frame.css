@@ -25,6 +25,9 @@
 /* And with the lake at dusk. */
 @font-face { font-family:"Frame Han"; src:url(fonts/dusk-han.woff2) format("woff2"); font-display:swap; unicode-range:U+5347,U+53E3,U+6309,U+6367,U+6696,U+6E21,U+94AE,U+98DE; }
 @font-face { font-family:"Frame Kana"; src:url(fonts/dusk-kana.woff2) format("woff2"); font-display:swap; unicode-range:U+3076,U+30BF,U+30DC,U+5FDC,U+6607,U+6DFB,U+6E21,U+6E29; }
+/* And with the old lane. */
+@font-face { font-family:"Frame Han"; src:url(fonts/lane-han.woff2) format("woff2"); font-display:swap; unicode-range:U+51E0,U+534E,U+5DF7,U+6247,U+6619,U+82B1,U+8857; }
+@font-face { font-family:"Frame Kana"; src:url(fonts/lane-kana.woff2) format("woff2"); font-display:swap; unicode-range:U+4E26,U+53E3,U+53E4,U+5411,U+6238,U+66C7,U+7F8E,U+83EF,U+8857; }
 @font-face { font-family:"Frame Thai"; src:url(fonts/thai.woff2) format("woff2"); font-display:swap; unicode-range:U+0E00-0E7F; }
 @font-face { font-family:"Frame Roman"; src:url(fonts/roman.woff2) format("woff2"); font-display:swap; }
 :root { --frame-font:"Frame Roman","Frame Thai","Frame Han","Songti SC",STSong,serif; --frame-top:78px; --frame-strip:58px; --frame-dock:0px; }
@@ -123,6 +126,10 @@ body.dark #contents::after, [data-light=dark] #contents::after { filter:brightne
   [data-menu=side] #sub a { padding:0 11px; white-space:nowrap; }
   [data-menu=side] #sub a[aria-current]::before { left:11px; right:11px; top:auto; bottom:4px; width:auto; height:1.5px; border-radius:0; background:var(--gold); }
   [data-menu=side] #sub ul:first-of-type li:first-child a { margin-left:-11px; }
+  [data-menu=map] #sub ul { gap:0; }
+  [data-menu=map] #sub a { padding:0 11px; }
+  [data-menu=map] #sub a[aria-current]::after { left:11px; right:11px; }
+  [data-menu=map] #sub li:first-child a { margin-left:-11px; }
   #sub { mask:linear-gradient(90deg,#000 calc(100% - 44px),transparent); }
   #sub::after { content:""; flex:0 0 30px; }
   #contentsList { grid-template-columns:1fr; gap:0; padding:74px var(--edge) 48px; }

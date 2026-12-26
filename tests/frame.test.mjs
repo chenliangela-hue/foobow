@@ -107,6 +107,8 @@ test('every rendered menu uses real ready-page links in all six languages', asyn
     assert.ok(contents.includes('/play/tree/?from=album'));
     assert.ok(contents.includes(w.name('tree',locale)));
     assert.ok(contents.includes('/play/cushion/?from=album'));
+    assert.ok(contents.includes('/play/lamps/?from=album'));
+    assert.ok(contents.includes(w.name('lamps',locale)));
     assert.ok(contents.includes(w.name('cushion',locale)));
     assert.ok(contents.includes('/play/muyu/?from=album'));
     assert.ok(contents.includes(w.name('muyu',locale)));
