@@ -6,7 +6,6 @@ test("prototype JavaScript has valid syntax", async () => {
   const dataSource = await readText("prototype/app/data.js");
   const authSource = await readText("prototype/app/auth.js");
   const source = await readText("prototype/app/app.js");
-  const game3dSource = await readText("prototype/app/game3d.js");
   const ritualEngineSource = await readText("prototype/app/ritual-engine.js");
   const landingSource = await readText("prototype/landing.js");
   const landingI18n = await readText("prototype/landing.i18n.js");
@@ -14,7 +13,6 @@ test("prototype JavaScript has valid syntax", async () => {
   assert.doesNotThrow(() => new Function(authSource));
   assert.doesNotThrow(() => new Function(ritualEngineSource));
   assert.doesNotThrow(() => new Function(source));
-  assert.doesNotThrow(() => new Function(game3dSource));
   assert.doesNotThrow(() => new Function(landingI18n));
   assert.doesNotThrow(() => new Function(landingSource));
 });
@@ -51,7 +49,6 @@ test("site serves the landing at root and the app under /app over HTTP", async (
     assert.match(html, /auth\.js/);
     assert.match(html, /app\.js/);
     assert.match(html, /water-map\.js/);
-    assert.doesNotMatch(html, /<script[^>]+game3d\.js/);
   });
 });
 

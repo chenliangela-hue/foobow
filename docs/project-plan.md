@@ -53,7 +53,7 @@ Move Foobow from a product concept into a disciplined MVP project with docs, tas
 - Replace hardcoded prototype content with structured sample data.
 - Add richer map/deed/ranking interactions.
 - Add keyboard and responsive interaction QA.
-- Current status: PA audit layout findings from `docs/pa-audit-2026-06-07.md` are fixed in the prototype CSS and protected by refreshed mobile/desktop visual baselines.
+- Current status: PA audit layout findings from `docs/history/pa-audit-2026-06-07.md` are fixed in the prototype CSS and protected by refreshed mobile/desktop visual baselines.
 
 ### Milestone 3: MVP App Scaffold
 

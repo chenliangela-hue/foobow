@@ -97,11 +97,8 @@ Foobow should feel calm, premium, emotionally warm, and trustworthy. It should a
 - [Background Collections, Appearance and Rotation Roadmap](docs/background-theme-roadmap-2026-11.md)
 - [Together, Geographic Rankings and Game Discovery Roadmap](docs/rankings-and-together-roadmap-2026-11.md)
 - [Music, Soundscapes and Global Audio Controls Roadmap](docs/music-and-audio-roadmap-2026-11.md)
-- [Sprint Audit And Next Plan](docs/sprint-audit-and-next-plan.md)
 - [Calm Ritual Feature Spec](docs/calm-ritual-feature-spec.md)
 - [Acceptance Criteria](docs/acceptance-criteria.md)
-- [Test Report](docs/test-report.md)
-- [PA Audit 2026-06-07](docs/pa-audit-2026-06-07.md)
 - [ADR 001 Mobile Stack](docs/adr-001-mobile-stack.md)
 - [ADR 002 Backend Stack](docs/adr-002-backend-stack.md)
 - [Auth Strategy](docs/auth-strategy.md)
@@ -118,7 +115,18 @@ Foobow should feel calm, premium, emotionally warm, and trustworthy. It should a
 - [Payments Roadmap](docs/payments-roadmap.md)
 - [AI Blessings (provider-agnostic)](docs/ai-blessings.md)
 - [Community Safety by Design](docs/community-safety.md)
-- [Memory](memory.md)
+
+### Earlier records
+
+Finished audits and notes, kept for reference. They do not describe the product today.
+
+- [Memory](docs/history/memory.md)
+- [Sprint Audit And Next Plan](docs/history/sprint-audit-and-next-plan.md)
+- [Test Report](docs/history/test-report.md)
+- [PA Audit 2026-06-07](docs/history/pa-audit-2026-06-07.md)
+- [Web Audit 2026-11-26](docs/history/foobow-web-audit-2026-11-26.md)
+- [Good Deeds Scene Refresh](docs/history/good-deeds-scene-refresh.md)
+- [Web Peace Game Research](docs/history/web-peace-game-research.md)
 
 ## Verification
 

@@ -4,7 +4,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import vm from 'node:vm';
 import { keepsake } from '../prototype/play/koi-release/src/visit.mjs';
 
-const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
+const read = async path => (await readFile(new URL('../' + path, import.meta.url), 'utf8')).replaceAll('\r\n', '\n');
 const app = await read('prototype/app/app.js');
 const album = await read('prototype/app/keepsakes.js');
 const visitorSource = await read('prototype/app/visit.js');
