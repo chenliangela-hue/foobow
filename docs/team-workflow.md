@@ -54,20 +54,19 @@ So: a new session for every task, high effort, never maximum. Start nothing new 
 
 ## Queue
 
-Each row starts only when the row above it has passed. Rows marked "together" can overlap.
+Live since 25 December 2026 ([#158](https://github.com/chenliangela-hue/foobow/pull/158)): the site frame, the new front page, map, wishes, stories and profile pages, and ten visits: koi, morning lotus, maple, temple cushion, wooden fish, incense, breathing, stream pebbles, prayer wheel and sky lantern. Badges and merit points are gone from sight. The owner tested the release on a phone. How each visit is built is in [east-lake-v3.md](east-lake-v3.md).
+
+Each row starts only when the owner asks for it.
 
 | # | Task | Builds | Checks that decide it | Issue |
 | --- | --- | --- | --- | --- |
-| 1 | Koi release inside the app | Codex | Looks like the approved sample at two sizes. Map, language, album, old links and Back all work | #145, #152 |
-| 2 | Site frame: menus, sub-menus, phone bar, contents page around the present screens | Codex | The sample's walk, run on the app. Every old address still opens | #150 |
-| 3 | Map, then Wishes, then Community and Profile, one task each | Codex | Same walk, plus each page's own tests. No feature lost | #150 |
-| 3d | Move the other good deeds and features to their new places. Retire badges and merit points | Codex, two tasks | Every deed opens from the map and from its old address. No merit number on any page in six languages. Saved data unchanged | #150 |
-| 4 | First release | Claude checks | Full suites, preview on real phone sizes, then the live site | #134 |
-| 5a | 观荷 Morning lotus: the falling dewdrop, finished | Claude | The owner approves one picture and the motion | #155 |
-| 5b | Lotus rules, words, map entry, and an album that accepts more than koi (together with 5a) | Codex | Unit tests. Koi visits already saved still show | #155 |
-| 6 | Wish lamp, tree, temple cushion, then the quiet rituals | Same split as 5 | Same as 5 | #136, #137 |
+| 1 | Move the other good deeds to their places on the map, with Tanhualin as a new place (tables in `samples/site-structure/HANDOFF.md`) | Claude makes the place's first finished picture, Codex connects the deeds | Every deed opens from the map and from its old address. Saved data unchanged | #150, #155 |
+| 2 | The entries still marked `waiting` in `prototype/app/frame/site.mjs`, one at a time | Same split as a visit | The owner approves the look first. The sample's walk, run on the app | #150 |
+
+A new visit follows the same steps as the ten that are live: Claude makes the finished look, the owner approves the pictures, then it is connected with its rules, six languages, album row and tests.
 
 ## Waiting for the owner
 
 - A place for the village map view, support for a verified cause, the community wall, and the `/sanctuary` and `/play` pages. They stay at their present addresses until then.
-- Music rights (#147). Until then the games play water sounds only.
+- Music rights (#147). Until then the visits play only sounds made in the browser.
+- Somebody who practises Tibetan Buddhism to look at the prayer wheel.

@@ -1,4 +1,5 @@
 import { fishView } from './fish-view.mjs';
+import { eastLake } from './east-lake.mjs';
 // A small holding basket sits in the shallows. All the artwork is local to this scene.
 const repeat = (n, draw) => Array.from({ length: n }, (_, i) => draw(i)).join('');
 const radians = Math.PI / 180;
@@ -247,6 +248,7 @@ function swim(fish, elapsed) {
 }
 
 export default function fish({ stage, t, signal, update, reduced, water }) {
+  if (water?.place?.id === 'lake') return eastLake({stage,t,signal,update,reduced});
   const habitat = water?.kind || water?.habitat || 'lake';
   const marine = habitat === 'sea';
   const drawFish = marine ? seaBream : koi;

@@ -8,7 +8,7 @@ test("prototype includes baseline accessibility and safety copy", async () => {
     "aria-label=\"Primary\"",
     "aria-live=\"polite\"",
     "aria-label=\"Switch language\"",
-    "aria-label=\"Toggle dark mode\"",
+    "id=\"profileTheme\"",
     "exportDataButton",
     "deleteDataButton",
     "It does not buy luck, virtue, or guaranteed karma."

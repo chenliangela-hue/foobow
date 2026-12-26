@@ -8,99 +8,54 @@
     <meta property="og:title" content="Foobow · 福报" />
     <meta property="og:description" content="Gentle good, done gently — a calm daily ritual for your peace of mind." />
     <meta property="og:type" content="website" />
-    <link rel="preload" as="image" href="assets/lake/arrival.webp" />
+    <script src="appearance.js"></script>
     <link rel="stylesheet" href="assets/lake/type.css" />
-    <link rel="stylesheet" href="landing.css" />
+    <link rel="stylesheet" href="app/frame/frame.css" />
+    <link rel="stylesheet" href="home.css" />
   </head>
   <body>
-    <header class="site-header">
-      <a class="brand" href="#top" aria-label="Foobow 福报 home">
-        <img src="assets/lake/lotus.svg" alt="" width="42" height="36" />
-        <span class="brand-word"><span lang="zh-Hans">福报 </span>Foobow</span>
-      </a>
-      <nav class="site-nav" id="siteNav" aria-label="Sections"></nav>
-      <div class="header-actions">
-        <button type="button" id="headerEnter" data-lake-song aria-pressed="false">听音乐</button>
-        <input id="lakeVolume" type="range" min="0" max="100" value="24" hidden>
-        <div class="lang-switch">
-          <label class="visually-hidden" for="langSelect" id="langSwitchLabel">Language</label>
-          <select id="langSelect" aria-labelledby="langSwitchLabel"></select>
-        </div>
-      </div>
-    </header>
-
-    <main id="top">
-      <section class="hero" aria-labelledby="invitation">
-        <img class="lake" fetchpriority="high" src="assets/lake/arrival.webp" alt="" />
-        <div class="hero-content">
-          <h1 id="invitation"><span data-i18n="heroTitle">A little more</span> <em data-i18n="heroEnd">peace.</em></h1>
-          <p class="hero-sub" data-i18n="heroSubtitle">Choose a place for a small act of kindness.</p>
-          <div class="hero-actions">
-            <a class="btn" id="quietMomentsCta" href="/app/?view=map" data-i18n="quietCta">Explore the map</a>
+    <div class="app-shell" data-frame-links>
+      <header class="topbar">
+        <a class="app-brand" href="/" aria-label="Foobow home — back to landing page">
+          <svg viewBox="0 0 52 44" aria-hidden="true"><path d="M26 35C14 25 17 13 26 3c9 10 12 22 0 32Z"/><path d="M26 35C10 33 7 21 7 12c6 1 10 4 12 8m7 15c16-2 19-14 19-23-6 1-10 4-12 8M9 23l-7-1q5 18 24 14 19 4 24-14l-7 1"/></svg>
+          <span lang="zh-Hans">福报</span> <span>Foobow</span>
+        </a>
+        <nav class="bottom-nav" id="topNav" aria-label="Primary"></nav>
+        <div class="top-actions">
+          <button id="contentsOpen" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h8"/></svg><span>Contents</span></button>
+          <div class="song-dock" id="lakeDock">
+            <button type="button" data-lake-song id="lakeSong" aria-pressed="false">Play music</button>
+            <input type="range" id="lakeVolume" min="0" max="100" value="24" aria-label="Music volume" hidden>
           </div>
+          <select class="lang-select" id="languageSelect" aria-label="Switch language"></select>
         </div>
-        <div id="lakeScene" aria-hidden="true"></div>
-        <div class="offering">
-          <button id="offer" type="button"><img class="orb" src="assets/lake/lotus.svg" alt="" width="25" height="22" /><span data-i18n="floatLotus">Float a lotus</span></button>
-          <blockquote class="phrase-rotator" aria-live="polite" aria-atomic="true" hidden>
-            <p id="phraseZh" lang="zh-Hans"></p>
-            <p id="phraseGloss"></p>
-          </blockquote>
-        </div>
-      </section>
+      </header>
+<!-- Everything between the header and the scripts. Ids are the ones the present scripts and tests use. -->
+<main id="main">
+<section class="home hero" aria-labelledby="invitation">
+  <div class="land"><img class="lake" fetchpriority="high" alt=""></div>
+  <div class="welcome"><h1 id="invitation"><span data-home="homeTitle"></span><span class="seal" lang="zh-Hans" aria-hidden="true">福报</span></h1><p data-home="homeLine"></p><a class="press" id="quietMomentsCta" href="/app/?view=map"><span data-home="explore"></span><svg viewBox="0 0 24 24"><path d="M4 12h15m-5-5 5 5-5 5"/></svg></a></div>
+  <div class="shore">
+    <a class="now" id="homeKoi" href="/play/koi-release/"><small data-home="now"></small><span class="to"><span id="koiName"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-5-5 5 5-5 5"/></svg></span></a>
+    <div class="gifts"><button id="landscapeButton" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 18 7-9 5 7m-2-3 3-3 7 8"/><circle cx="17" cy="6" r="2"/></svg><span></span></button>
+    <button id="offer" type="button"><svg viewBox="0 0 52 44" aria-hidden="true"><path d="M26 35C14 25 17 13 26 3c9 10 12 22 0 32Z"/><path d="M26 35C10 33 7 21 7 12c6 1 10 4 12 8m7 15c16-2 19-14 19-23-6 1-10 4-12 8"/></svg><span data-i18n="floatLotus"></span></button></div>
+  </div>
+  <div id="lakeScene" aria-hidden="true"></div>
+  <blockquote class="phrase-rotator" aria-live="polite" aria-atomic="true" hidden><p id="phraseZh" lang="zh-Hans"></p><p id="phraseGloss"></p></blockquote>
+</section>
+<section class="words" id="wisdom" aria-labelledby="phrasesTitle"><p id="coupletTagline" lang="zh-Hans"></p><div><h2 id="phrasesTitle" data-i18n="phrasesTitle"></h2><p class="hush" data-i18n="phrasesSubtitle"></p><details><summary data-i18n="wisdom"></summary><div class="phrase-wall" id="phraseWall"></div></details></div></section>
+<section class="ethics" aria-labelledby="ethicsTitle"><h2 id="ethicsTitle" data-i18n="ethicsTitle"></h2><p class="ethics-body" data-i18n="ethicsBody"></p></section>
+</main>
+<footer class="site-footer"><p class="footer-blessing" data-i18n="footerBlessing"></p><p class="footer-note" data-i18n="footerNote"></p></footer>
+<dialog id="landscapes" aria-labelledby="landscapeTitle"><form method="dialog"><h2 id="landscapeTitle"></h2><img id="landscapePreview" alt=""><label><span></span><select id="collection"></select></label><label><span></span><select id="cadence"></select></label><label><span></span><select id="season"></select></label><label><span></span><select id="appearance"></select></label><label><span></span><select id="soundtrack"></select></label><div><button value="cancel" type="button" id="cancelLandscape" class="text"></button><button class="press" id="applyLandscape"></button></div></form></dialog>
 
-      <section id="worlds" class="quiet-preview" aria-labelledby="quietPreviewTitle">
-        <div class="quiet-preview-copy">
-          <h2 id="quietPreviewTitle" data-i18n="quietTitle">Map of kindness</h2>
-          <p data-i18n="quietBody">Release a virtual fish in a river, lake or sea. No real animals are moved.</p>
-          <a class="btn" id="enterCta" href="/app/" data-i18n="enter">Enter Foobow</a>
-          <a class="btn" href="/app/?view=water" data-i18n="play">Choose water</a>
-        </div>
-        <div class="quiet-preview-rituals" aria-hidden="true">
-          <img src="assets/lake/stream.webp" alt="">
-          <img src="assets/lake/village.webp" alt="">
-          <img src="assets/lake/arrival.webp" alt="">
-        </div>
-      </section>
-
-      <section class="gates" id="gates" aria-labelledby="gatesTitle">
-        <h2 data-i18n="gatesTitle" id="gatesTitle">Gates of kindness</h2>
-        <p class="section-sub" data-i18n="gatesSubtitle"></p>
-        <div class="gate-grid" id="gateGrid"></div>
-      </section>
-
-      <section class="steps" id="how" aria-labelledby="stepsTitle">
-        <h2 data-i18n="stepsTitle" id="stepsTitle">How it works</h2>
-        <ol class="step-list" id="stepList"></ol>
-      </section>
-
-      <section class="phrases" id="wisdom" aria-labelledby="phrasesTitle">
-        <h2 data-i18n="phrasesTitle" id="phrasesTitle">Words to carry with you</h2>
-        <p class="section-sub" data-i18n="phrasesSubtitle"></p>
-        <details><summary data-i18n="wisdom">Wisdom</summary><div class="phrase-wall" id="phraseWall"></div></details>
-        <p id="coupletTagline" lang="zh-Hans"></p>
-      </section>
-
-      <section class="ethics" aria-labelledby="ethicsTitle">
-        <div class="ethics-inner">
-          <h2 data-i18n="ethicsTitle" id="ethicsTitle">Gentle by promise</h2>
-          <p data-i18n="meritBody"></p>
-          <p class="ethics-body" data-i18n="ethicsBody"></p>
-        </div>
-      </section>
-
-      <section class="final-cta">
-        <a class="btn btn-primary btn-lg btn-gold" href="/app/" data-i18n="enter">Enter Foobow</a>
-      </section>
-    </main>
-
-    <footer class="site-footer">
-      <p class="footer-blessing" data-i18n="footerBlessing"></p>
-      <p class="footer-note" data-i18n="footerNote"></p>
-    </footer>
+    </div>
+    <dialog id="contents" aria-labelledby="contentsOpen"><button id="contentsClose" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button><div id="contentsList"></div></dialog>
 
     <script src="landing.i18n.js"></script>
+    <script src="landscape.js"></script>
     <script src="landing.js"></script>
     <script src="app/lake-music.js"></script>
+    <script type="module" src="app/frame/frame.mjs" data-frame-base="/app/"></script>
   </body>
 </html>

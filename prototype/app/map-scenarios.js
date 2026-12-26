@@ -19,7 +19,7 @@
       sanctuary: "Lake Merritt Wildlife Refuge",
       environment: "Tidal lagoon, migratory bird refuge, and urban lakeside park",
       journey: {
-        flag: "🇺🇸",
+        country: "US",
         region: "United States",
         sourceName: "City of Oakland",
         sourceUrl: "https://www.oaklandca.gov/Community/Parks-Facilities/Parks/Lakeside-Park"
@@ -40,7 +40,7 @@
       sanctuary: "Lake Biwa Living Waters",
       environment: "Ancient freshwater lake, endemic species habitat, and regional water source",
       journey: {
-        flag: "🇯🇵",
+        country: "JP",
         region: "Japan",
         sourceName: "Shiga Prefecture",
         sourceUrl: "https://www.pref.shiga.lg.jp/biwako-system/18934.html"

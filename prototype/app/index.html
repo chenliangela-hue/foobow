@@ -4,9 +4,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Foobow · 福报</title>
+    <script src="../destinations.js"></script>
+    <script src="visit.js"></script>
     <link rel="stylesheet" href="../assets/lake/type.css">
     <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="map-journeys.css">
     <link rel="stylesheet" href="peace-garden.css">
     <link rel="stylesheet" href="storybook-rituals.css">
     <link rel="stylesheet" href="peace-games.css">
@@ -14,6 +15,16 @@
     <link rel="stylesheet" href="deed-studio.css">
     <link rel="stylesheet" href="deed-scenes.css">
     <link rel="stylesheet" href="atlas.css">
+    <link rel="stylesheet" href="east-lake.css">
+    <link rel="stylesheet" href="visit.css">
+    <link rel="stylesheet" href="reading.css">
+    <link rel="stylesheet" href="frame/frame.css">
+    <link rel="stylesheet" href="wishes.css">
+    <link rel="stylesheet" href="today.css">
+    <link rel="stylesheet" href="community.css">
+    <link rel="stylesheet" href="large-text.css">
+    <link rel="stylesheet" href="profile.css">
+    <link rel="stylesheet" href="map.css">
   </head>
   <body>
     <div class="cinematic-backdrop cinematic-backdrop-container" id="backdropContainer" aria-hidden="true">
@@ -56,133 +67,70 @@
     <div class="app-shell">
       <header class="topbar">
         <a class="app-brand" href="/" aria-label="Foobow home — back to landing page">
-          <img src="../assets/lake/lotus.svg" width="38" height="34" alt="">
-          <span class="brand-word">Foobow</span>
+          <svg viewBox="0 0 52 44" aria-hidden="true"><path d="M26 35C14 25 17 13 26 3c9 10 12 22 0 32Z"/><path d="M26 35C10 33 7 21 7 12c6 1 10 4 12 8m7 15c16-2 19-14 19-23-6 1-10 4-12 8M9 23l-7-1q5 18 24 14 19 4 24-14l-7 1"/></svg>
+          <span lang="zh-Hans">福报</span> <span>Foobow</span>
         </a>
-
-        <nav class="bottom-nav" id="topNav" aria-label="Primary">
-          <button class="nav-item top-nav-item active" type="button" data-target="today" aria-current="page">Today</button>
-          <button class="nav-item top-nav-item" type="button" data-target="map">Map</button>
-          <button class="nav-item top-nav-item" type="button" data-target="wishes">Wishes</button>
-          <button class="nav-item top-nav-item" type="button" data-target="community">Community</button>
-          <button class="nav-item top-nav-item" type="button" data-target="profile">Profile</button>
-        </nav>
-
+        <nav class="bottom-nav" id="topNav" aria-label="Primary"></nav>
         <div class="top-actions">
-          <select class="lang-select" id="languageSelect" aria-label="Switch language"></select>
-          <button class="icon-button chants-top-btn" id="openChantsHeaderBtn" type="button" aria-label="Sanskrit Chants & Meditation" title="Sanskrit Chants & Meditation"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4m4-9v14m5-17v20m5-16v12m4-8v4"/></svg></button>
-          <button class="icon-button" id="themeToggle" type="button" aria-label="Toggle dark mode">◐</button>
-          <button class="icon-button" id="seniorToggle" type="button" aria-label="Toggle senior readability mode" aria-pressed="false">Aa</button>
-          <div class="profile-menu">
-            <button class="profile-trigger" id="profileMenuButton" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="profileDropdown" aria-label="Your account menu">
-              <span class="avatar-mini" id="topNavAvatar" aria-hidden="true">F</span>
-            </button>
-            <div class="profile-dropdown" id="profileDropdown" role="menu" aria-labelledby="profileMenuButton" hidden>
-              <div class="profile-card">
-                <span class="avatar-lg" id="dropdownAvatar" aria-hidden="true">F</span>
-                <div>
-                  <p class="profile-name" id="dropdownUserName" data-i18n="profileMenuTitle">Your merit</p>
-                  <p class="profile-sub" id="profileMenuStats"></p>
-                </div>
-              </div>
-              <button class="menu-link" id="openProfileMenuItem" type="button" role="menuitem" data-i18n="profileMenuOpen">Open profile</button>
-              <button class="menu-link sso-shortcut-btn" id="dropdownSignOutBtn" type="button" role="menuitem" data-i18n="accountSignOut" hidden>Sign out</button>
-              <p class="menu-note" id="dropdownAccountNote" data-i18n="profileMenuNote">Sign in for a synced account in the Foobow mobile app.</p>
-            </div>
+          <button id="contentsOpen" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h8"/></svg><span>Contents</span></button>
+          <div class="song-dock" id="lakeDock">
+            <button type="button" data-lake-song id="lakeSong" aria-pressed="false">Play music</button>
+            <input type="range" id="lakeVolume" min="0" max="100" value="24" aria-label="Music volume" hidden>
           </div>
+          <select class="lang-select" id="languageSelect" aria-label="Switch language"></select>
         </div>
       </header>
-
+      <div id="frameBody">
+        <nav id="sub" aria-label="Pages"></nav>
       <main>
         <p role="status" id="storageNotice" data-i18n="storageNotice" hidden></p>
         <section class="screen active" id="screen-today" aria-labelledby="today-title">
-          <div class="hero-panel">
-            <div>
-              <h1 id="today-title" data-i18n="todayTitle">Do one quiet good deed.</h1>
-              <p class="daily-thought" id="dailyThought"></p>
-            </div>
-            <div class="song-dock" id="lakeDock">
-              <button type="button" data-lake-song id="lakeSong" aria-pressed="false">Play music</button>
-              <input type="range" id="lakeVolume" min="0" max="100" value="24" aria-label="Music volume" hidden>
-            </div>
-          </div>
+<div class="day">
+  <div class="day-open">
+    <div class="day-words">
+      <p class="day-date" id="almanacDate"></p>
+      <h1 id="today-title" data-i18n="todayTitle">Do one quiet good deed.</h1>
+      <p id="dailyThought"></p>
+      <h2 id="invitation" data-i18n="moodTitle">How are you arriving?</h2>
+      <div id="moodGrid" role="group" aria-labelledby="invitation"></div>
+      <div class="day-deed">
+        <h3 id="recommendedDeed" aria-live="polite"></h3>
+        <div class="day-acts">
+          <button type="button" class="day-press" id="beginKindness" data-i18n="beginKindness">Begin this deed</button>
+          <a href="?view=map" class="day-text" id="homeExplore"></a>
+        </div>
+      </div>
+    </div>
+    <div class="village-map">
+      <div class="day-view" aria-hidden="true"><div class="day-paint"><img src="../assets/lake/village.webp" fetchpriority="high" alt=""><i class="day-light"></i></div><i class="day-petals"><b></b><b></b><b></b><b></b><b></b><b></b></i></div>
+      <div class="day-paint day-pins">
+        <button type="button" data-place="release-fish"><span data-i18n="lake">Lotus pond</span></button>
+        <button type="button" data-place="elder-crosswalk"><span data-i18n="crossing">Village</span></button>
+        <button type="button" data-place="coastline-cleanup"><span data-i18n="coast">Shore</span></button>
+        <button type="button" data-place="anonymous-blessing"><span data-i18n="lantern">Lanterns</span></button>
+      </div>
+    </div>
+  </div>
 
-          <section class="village" aria-labelledby="invitation">
-            <div class="village-map">
-              <img src="../assets/lake/village.webp" fetchpriority="high" alt="">
-              <button data-place="release-fish" data-i18n="lake">Lotus pond</button>
-              <button data-place="elder-crosswalk" data-i18n="crossing">Village</button>
-              <button data-place="coastline-cleanup" data-i18n="coast">Shore</button>
-              <button data-place="anonymous-blessing" data-i18n="lantern">Lanterns</button>
-            </div>
-            <div class="invitation">
-              <h2 id="invitation" data-i18n="invitation">Choose a place or a feeling</h2>
-              <div class="mood-grid" id="moodGrid"></div>
-              <h3 id="recommendedDeed" aria-live="polite"></h3>
-              <button class="primary-action" id="beginKindness" data-i18n="beginKindness">Begin this deed</button>
-              <div class="day-note">
-                <button id="completeDaily" data-i18n="checkIn">Check in</button>
-                <span id="streakLabel"></span>
-                <div class="karma-ring" aria-label="Karma progress">
-                  <span id="karmaValue"></span>
-                  <small data-i18n="karmaLabel">karma</small>
-                </div>
-              </div>
-            </div>
-          </section>
+  <div class="day-below">
+    <section aria-labelledby="almanac-title">
+      <h2 id="almanac-title" data-i18n="almanacTitle">Auspicious deeds for mindful living</h2>
+      <div class="day-omen"><b lang="zh-Hans" aria-hidden="true">宜</b><div><h3 data-i18n="almanacSuits">Good for today</h3><p id="almanacSuitable1"></p><p id="almanacSuitable2"></p></div></div>
+      <div class="day-omen aside"><b lang="zh-Hans" aria-hidden="true">忌</b><div><h3 data-i18n="almanacAside">Better set aside</h3><p id="almanacAvoid1"></p><p id="almanacAvoid2"></p></div></div>
+      <p id="almanacVerse"></p>
+    </section>
+    <section aria-labelledby="journal-title">
+      <header><h2 id="journal-title" data-i18n="journalTitle">Kindness journal</h2><small data-i18n="localNote">This browser only</small></header>
+      <textarea id="journalEntry" aria-labelledby="journal-title" rows="5" data-i18n-placeholder="journalPlaceholder"></textarea>
+      <div class="day-note"><button type="button" class="day-text" id="completeDaily" data-i18n="checkIn">Check in</button></div>
+    </section>
+  </div>
 
-          <section class="experience-feature" aria-labelledby="experience-feature-title">
-            <div class="experience-feature-art" aria-hidden="true"></div>
-            <div><h3 id="experience-feature-title" data-i18n="waterTitle">Map of kindness</h3>
-              <p data-i18n="virtualWater">Choose water for a symbolic release.</p>
-              <a class="experience-action" href="?view=water" data-i18n="chooseWater">Choose water</a>
-            </div>
-          </section>
-
-          <section class="mini-world-card tilt-card" id="miniWorldCard" aria-labelledby="mini-world-title">
-            <div class="mini-world-content">
-              <div class="mini-world-badge" data-i18n="manySmallDeedsSubtitle">Global Kindness Map</div>
-              <h3 id="mini-world-title" data-i18n="manySmallDeedsTitle">Many Small Deeds · A Brighter World</h3>
-              <div class="mini-world-actions-row">
-                <button class="primary-action mini-world-cta" id="exploreMapCta" type="button" data-i18n="exploreTheMapBtn">Explore Sanctuary →</button>
-              </div>
-            </div>
-          </section>
-
-          <section class="almanac-panel" aria-labelledby="almanac-title">
-            <div class="section-heading">
-              <div>
-                <p class="eyebrow" data-i18n="almanacEyebrow">Daily Zen Almanac · 今日黄历</p>
-                <h3 id="almanac-title" data-i18n="almanacTitle">Auspicious deeds for mindful living</h3>
-              </div>
-              <span class="soft-pill" id="almanacDate">Mindful Day</span>
-            </div>
-            <div class="almanac-grid">
-              <div class="almanac-col">
-                <span class="almanac-badge suitable-badge">宜</span>
-                <div class="almanac-items">
-                  <span class="almanac-tag" id="almanacSuitable1">慈心放生 · Release fish</span>
-                  <span class="almanac-tag" id="almanacSuitable2">燃香静坐 · Kindle incense</span>
-                </div>
-              </div>
-              <div class="almanac-col">
-                <span class="almanac-badge avoid-badge">忌</span>
-                <div class="almanac-items">
-                  <span class="almanac-tag" id="almanacAvoid1">浮躁争执 · Impatience</span>
-                  <span class="almanac-tag" id="almanacAvoid2">妄念挂碍 · Attachment</span>
-                </div>
-              </div>
-            </div>
-            <p class="almanac-verse" id="almanacVerse">善念一动，天地皆宽。Every mindful deed brings boundless calm.</p>
-          </section>
-
-          <section class="panel">
-            <div class="section-heading">
-              <h3 id="journal-title" data-i18n="journalTitle">Karma journal</h3>
-              <span class="soft-pill" data-i18n="localNote">This browser only</span>
-            </div>
-            <textarea id="journalEntry" aria-labelledby="journal-title" rows="3" data-i18n-placeholder="journalPlaceholder" placeholder="Today I want to release one worry and do one kind thing."></textarea>
-          </section>
+  <ul class="day-ways">
+    <li><a href="?view=water"><strong data-i18n="chooseWater">Choose water</strong><span data-i18n="virtualWater">Release a virtual fish in a river, lake or sea. No real animals are moved.</span></a></li>
+    <li id="miniWorldCard"><button type="button" id="exploreMapCta"><strong data-i18n="manySmallDeedsTitle">Many Small Deeds · A Brighter World</strong><span data-i18n="manySmallDeedsSubtitle">Global Kindness Map</span></button></li>
+  </ul>
+</div>
         </section>
 
         <section class="screen" id="screen-blessings" aria-labelledby="blessings-title">
@@ -474,7 +422,7 @@
               <span id="incenseStatusText" data-i18n="incenseBurning">Burning peacefully with mindful presence</span>
             </div>
 
-            <button class="primary-action" id="kindleIncenseBtn" type="button" data-i18n="incenseLight">Kindle incense (+1 karma)</button>
+            <button class="primary-action" id="kindleIncenseBtn" type="button" data-i18n="incenseLight">Kindle incense</button>
           </section>
 
           <section class="muyu-card">
@@ -671,74 +619,108 @@
         </section>
 
         <section class="screen" id="screen-wishes" aria-labelledby="wishes-title">
-          <div class="wish-room">
-            <h2 id="wishes-title"></h2>
-            <p></p>
-            <div class="wish-options"></div>
-            <label id="wishLabel" for="privateWish"></label>
-            <textarea id="privateWish" rows="3" maxlength="400" autocomplete="off" spellcheck="false" aria-describedby="wishPrivacy"></textarea>
-            <small id="wishPrivacy"></small>
-            <div><button id="reflect" class="primary-action" type="button"></button><button id="clearWish" type="button"></button></div>
-            <output aria-live="polite" id="wishReply"></output>
-          </div>
+<!-- Replaces the inside of #screen-wishes. data-scene is "lamp", "slip" or, for the way into a visit, "visit"; the class "lit" is on while an answer shows. -->
+<div class="wish-room" data-scene="lamp">
+  <div class="wish-write">
+    <h2 id="wishes-title" tabindex="-1"></h2>
+    <p id="wishIntro" class="hush"></p><!-- hidden for the two pages under "For someone" -->
+    <label id="wishLabel" class="wish-sr" for="privateWish"></label>
+    <textarea id="privateWish" rows="4" maxlength="400" autocomplete="off" spellcheck="false" aria-describedby="wishPrivacy"></textarea>
+    <p id="wishPrivacy" class="small"></p>
+    <div class="wish-acts">
+      <a id="wishVisit" class="wish-press" hidden></a>
+      <button id="reflect" class="wish-press" type="button"></button>
+      <button id="clearWish" class="wish-text" type="button" hidden></button>
+    </div>
+    <output id="wishReply" aria-live="polite"></output>
+    <button id="wishCard" class="wish-text" type="button"></button>
+  </div>
+  <figure class="wish-picture" aria-hidden="true">
+    <img src="../assets/lake/rain-room.webp" alt="" decoding="async">
+    <div class="wish-glow"></div>
+    <img class="wish-scene" alt="" decoding="async"><!-- the picture of a visit, fetched when its page is opened -->
+    <img class="wish-lamp" src="../assets/lake/flame.webp" alt="" decoding="async">
+    <div class="wish-slip"><p></p></div><!-- the same words as #wishReply -->
+  </figure>
+</div>
         </section>
 
         <section class="screen" id="screen-map" aria-labelledby="map-title">
-          <section class="atlas-map">
-            <header>
-              <h2 id="map-title" data-i18n="waterTitle">Map of kindness</h2>
-              <div class="map-modes">
-                <button id="mapModeGlobalBtn" aria-pressed="true" data-i18n="places">Places</button>
-                <button id="mapModeOsmBtn" aria-pressed="false" data-i18n="chooseWater">Choose water</button>
-              </div>
-            </header>
-            <div id="worldMapSurface" class="village-map">
-              <img src="../assets/lake/village.webp" alt="">
-              <button class="atlas-pin" data-spot-id="east-lake" data-i18n="pin0" aria-label="East Lake good deed spot"></button>
-              <button class="atlas-pin" data-spot-id="toronto-crosswalk" data-i18n="pin1" aria-label="Toronto crosswalk good deed spot"></button>
-              <button class="atlas-pin" data-spot-id="amazon-grove" data-i18n="pin2" aria-label="Amazon restoration good deed spot"></button>
-              <button class="atlas-pin" data-spot-id="night-corridor" data-i18n="pin3" aria-label="Night walk good deed spot"></button>
-              <button class="atlas-pin" data-spot-id="reading-room" data-i18n="readTogether" aria-label="Shared reading room good deed spot"></button>
-            </div>
-            <div id="embeddedOsmViewport" hidden>
-              <div class="place-list"></div>
-              <div class="region-line">
-                <select id="region" aria-label="Map region"><option value="world">World · OSM</option><option value="cn">中国大陆 · 百度地图</option></select>
-                <a id="baiduPlace" target="_blank" rel="noopener noreferrer" hidden></a>
-                <small id="regionStatus" role="status"></small>
-              </div>
-              <div class="water-tools"><button data-water="lake" data-i18n="waterLake">Lake</button><button data-water="river" data-i18n="waterRiver">River</button><button data-water="sea" data-i18n="waterSea">Sea</button></div>
-              <div class="water-frame">
-                <div id="waterTiles" tabindex="0" role="group" aria-describedby="waterHelp"></div>
-                <div id="geoMarkers"></div>
-                <span id="waterPin" aria-hidden="true"></span>
-                <div class="water-zoom"><button id="waterPlus" aria-label="Zoom in">+</button><button id="waterMinus" aria-label="Zoom out">−</button></div>
-                <a class="water-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
-              </div>
-              <p id="waterHelp" role="status"></p>
-            </div>
-            <div class="spot-detail">
-              <img class="place-photo" src="../assets/lake/arrival.webp" alt="">
-              <div><h3 id="spotName"></h3><p id="spotText"></p></div>
-              <button class="primary-action" id="spotActionBtn"></button>
-            </div>
-            <div class="map-catalog">
-              <div class="layer-row" id="mapLayerRow" aria-label="Map category filters"></div>
-              <button id="openCatalog" data-i18n="navDeeds">Deeds</button>
-            </div>
-          </section>
-          <section class="world-journeys" aria-labelledby="worldJourneysTitle">
-            <div class="world-journeys-heading">
-              <div>
-                <p class="eyebrow" data-i18n="mapJourneyEyebrow">WORLD JOURNEYS</p>
-                <h3 id="worldJourneysTitle" data-i18n="mapJourneyTitle">Choose a real place. Leave a virtual ripple.</h3>
-              </div>
-              <p data-i18n="mapJourneySubtitle">Travel through living waters in the United States and Japan, then complete a location-aware symbolic deed.</p>
-            </div>
-            <div class="world-journey-grid" id="worldJourneyGrid"></div>
-            <div class="journey-sources" id="journeySources"></div>
-            <p class="journey-safety-note" id="journeySafetyNote" data-i18n="mapJourneySafety">Every release here is entirely virtual. No animals are moved, purchased, or introduced into real ecosystems.</p>
-          </section>
+<!-- Replaces the inside of <section id="screen-map">. Texts shown here are examples: the app fills them in the visitor's language. -->
+<section class="atlas-map" data-mode="painted">
+  <h2 id="map-title" class="sr" data-i18n="waterTitle">Map of kindness</h2>
+
+  <!-- 1 · the painted map: water, hills and roofs drawn by ink-map.mjs, then one pin per place -->
+  <div class="chart" id="paintedMap">
+    <div class="ink-holder" aria-hidden="true"></div>
+    <span class="on-map river" data-at="700,262"></span><span class="on-map city" data-at="676,372"></span>
+    <!-- <button type="button" class="pin" data-paint="lake" data-at="822,392" aria-pressed="true"><i></i><span>East Lake</span></button> -->
+  </div>
+
+  <!-- 2 · the real map, with everything it can do today. When data-paper is set on .atlas-map, #paintedMap is shown with it -->
+  <div class="chart" id="embeddedOsmViewport" hidden>
+    <div class="water-frame">
+      <div id="waterTiles" tabindex="0" role="group" aria-describedby="waterHelp"></div>
+      <div id="geoMarkers"></div>
+      <span id="waterPin" aria-hidden="true"></span>
+      <div class="water-zoom"><button type="button" id="waterPlus" aria-label="Zoom in">+</button><button type="button" id="waterMinus" aria-label="Zoom out">−</button></div>
+      <a class="water-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+    </div>
+    <div class="map-tools">
+      <div class="water-tools"><button type="button" data-water="lake" data-i18n="waterLake">Lake</button><button type="button" data-water="river" data-i18n="waterRiver">River</button><button type="button" data-water="sea" data-i18n="waterSea">Sea</button></div>
+      <p id="waterHelp" role="status"></p>
+      <div class="region-line">
+        <select id="region" aria-label="Map region"><option value="world">World · OSM</option><option value="cn">中国大陆 · 百度地图</option></select>
+        <a id="baiduPlace" target="_blank" rel="noopener noreferrer" hidden></a>
+        <small id="regionStatus" role="status"></small>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 · the village view, as today -->
+  <div class="chart" id="worldMapSurface" hidden>
+    <img src="../assets/lake/village.webp" alt="">
+    <button class="atlas-pin" data-spot-id="east-lake" aria-label="East Lake good deed spot"><span data-i18n="pin0"></span></button>
+    <button class="atlas-pin" data-spot-id="toronto-crosswalk" aria-label="Toronto crosswalk good deed spot"><span data-i18n="pin1"></span></button>
+    <button class="atlas-pin" data-spot-id="amazon-grove" aria-label="Amazon restoration good deed spot"><span data-i18n="pin2"></span></button>
+    <button class="atlas-pin" data-spot-id="night-corridor" aria-label="Night walk good deed spot"><span data-i18n="pin3"></span></button>
+    <button class="atlas-pin" data-spot-id="reading-room" aria-label="Shared reading room good deed spot"><span data-i18n="readTogether"></span></button>
+  </div>
+  <div class="layer-row" id="mapLayerRow" aria-label="Map category filters" hidden></div>
+
+  <div class="map-modes">
+    <button type="button" id="mapModeInkBtn" aria-pressed="true">Map</button>
+    <button type="button" id="placeListMode" aria-pressed="false">Places</button>
+    <button type="button" id="mapModeOsmBtn" aria-pressed="false">Real map</button>
+  </div>
+  <p class="drawn">Drawn by hand, not to scale</p>
+
+  <!-- the chosen place, over the map on wide screens and under it on a phone -->
+  <article class="spot-detail">
+    <div class="pic"><img class="place-photo" src="../assets/lake/arrival.webp" alt=""></div>
+    <div class="about">
+      <div aria-live="polite"><h3 id="spotName"></h3><p class="small" id="spotKind"></p><p id="spotText"></p></div>
+      <button type="button" class="press" id="spotActionBtn"></button>
+      <button type="button" class="text" id="spotMoreBtn" hidden></button>
+      <p class="small" id="spotVirtual"></p>
+    </div>
+  </article>
+
+  <!-- 4 · the list. Its last part is the home of the places beyond Wuhan, the village and all good deeds -->
+  <div class="places" id="placeList" hidden>
+    <ol class="place-list">
+      <!-- <li data-visit="lake"><div class="pic"><img src="../assets/lake/arrival.webp" alt="" loading="lazy"></div><div><h3>East Lake</h3><p class="small">Wuhan · Water</p><p>…</p><button type="button" class="press">Meet a koi</button></div></li> -->
+    </ol>
+    <section class="farther" aria-labelledby="worldJourneysTitle">
+      <h3 id="worldJourneysTitle" data-i18n="mapJourneyTitle"></h3>
+      <p class="small" id="journeySafetyNote" data-i18n="mapJourneySafety"></p>
+      <div id="worldJourneyGrid"><!-- <button type="button" class="far" data-journey-id="lake-biwa"><span><b>Lake Biwa, Shiga</b><small>Japan</small></span><span>fact</span></button> --></div>
+      <button type="button" class="far village-row" id="mapModeGlobalBtn"><img src="../assets/lake/village.webp" alt="" loading="lazy"><span><b>Village</b></span></button>
+      <div class="ends"><button type="button" class="text" id="openCatalog" data-i18n="navDeeds"></button><div class="journey-sources" id="journeySources"></div></div>
+    </section>
+  </div>
+</section>
+
         </section>
 
         <section class="screen" id="screen-deeds" aria-labelledby="deeds-title">
@@ -781,6 +763,11 @@
             <div id="ritualScene"></div>
             <footer class="deed-footer">
               <p id="deedNotice"></p>
+              <div id="lakeKeepsake" hidden>
+                <button id="keepVisit" type="button"></button>
+                <button id="makeCard" type="button"></button>
+                <small id="keepResult" role="status"></small>
+              </div>
               <button class="primary-action" id="performRitual" type="button" data-i18n="deedRecord" hidden disabled>Record a symbolic deed</button>
               <p id="ritualDedication" role="status" tabindex="-1" hidden></p>
               <button type="button" class="primary-action" id="reflectToday" data-i18n="reflect" hidden>Write a reflection</button>
@@ -878,7 +865,28 @@
           </section>
         </section>
 
-        <section class="screen" id="screen-community" aria-labelledby="community-title">
+        <section class="screen" id="screen-community" aria-labelledby="storiesTitle">
+<div class="tales">
+  <div id="talesShelf">
+    <header class="tales-band">
+      <div class="tales-land" aria-hidden="true"><img src="../assets/lake/village.webp" alt="" decoding="async"></div>
+      <h2 id="storiesTitle" tabindex="-1"></h2>
+    </header>
+    <div class="tales-line"><p id="storySource"></p><button type="button" id="storyGreeting" class="tales-text"></button></div>
+    <ul id="storyShelf"></ul><!-- <li><a data-frame-go data-story="bench" href="?view=community&page=stories&item=bench"><span class="tales-picture"><img …></span><h3>…</h3></a></li> -->
+  </div>
+  <article id="storyPage" aria-labelledby="storyTitle" hidden>
+    <a id="storyBack" data-frame-go href="?view=community&amp;page=stories"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5m5-5-5 5 5 5"/></svg><span></span></a>
+    <div class="tale-picture"><img alt="" decoding="async"></div>
+    <div class="tale">
+      <h2 id="storyTitle" tabindex="-1"></h2>
+      <p id="storyBody"></p>
+      <a id="storyNext" data-frame-go><small></small><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-5-5 5 5-5 5"/></svg></a>
+    </div>
+  </article>
+</div>
+<details id="kindnessWall">
+  <summary></summary>
           <div class="section-heading">
             <div>
               <p class="eyebrow" data-i18n="communityEyebrow">Community</p>
@@ -946,96 +954,95 @@
               <button type="button">Support</button>
             </article>
           </div>
+</details>
         </section>
 
         <section class="screen" id="screen-profile" aria-labelledby="profile-title">
-          <div class="profile-head">
-            <div class="avatar" id="profileAvatar">F</div>
-            <div>
-              <p class="eyebrow" data-i18n="profileEyebrow">Profile</p>
-              <h2 id="profile-title">Quiet Helper</h2>
-              <p id="profileUserEmail" data-i18n="profileCopy">You’re browsing as a guest.</p>
-            </div>
-          </div>
+<div class="keep">
+  <section id="lakeAlbum" data-profile-page="album" aria-labelledby="albumTitle">
+    <header class="keep-head"><h2 id="albumTitle" tabindex="-1"></h2><p id="albumPrivacy"></p></header>
+    <img class="album-cover" alt="" decoding="async">
+    <div id="visits"></div>
+    <p id="albumStatus" class="keep-said" role="status"></p>
+  </section>
+  <section id="saved-wishes" class="keep-more" data-profile-page="album" aria-labelledby="saved-wishes-title" hidden>
+    <h3 id="saved-wishes-title" data-experience="savedWishes">Saved wishes</h3>
+    <ul class="lamp-list" id="lampList"></ul>
+  </section>
+  <section id="pastVisits" class="keep-more" data-profile-page="album" aria-labelledby="activityTitle">
+    <h3 id="activityTitle" data-i18n="activityTitle">Recent activity</h3>
+    <ul class="activity-list" id="activityList"></ul>
+  </section>
 
-          <section class="panel account-card" id="accountCard" aria-labelledby="accountCardTitle">
-            <div class="account-card-header">
-              <div class="account-badge-row">
-                <span class="auth-status-pill" id="accountStatusPill">
-                  <span class="auth-status-dot"></span>
-                  <span id="accountStatusLabel" data-i18n="accountGuestBadge">Local Guest Mode</span>
-                </span>
-                <span class="auth-sync-pill" id="accountSyncPill" hidden>
-                  <span class="sync-icon">☁</span>
-                  <span data-i18n="accountSyncBadge">Cloud Synced</span>
-                </span>
-              </div>
-              <h3 id="accountCardTitle" data-i18n="accountCardTitle">Sanctuary Account & Sync</h3>
-              <p class="account-card-sub" id="accountCardSubtitle" data-i18n="accountCardSubtitle">Sign in with Google, Apple, or Email to keep your merit and rituals safely synced across devices.</p>
-            </div>
+  <section id="preferences" class="keep-page" data-profile-page="settings" aria-labelledby="preferencesTitle">
+    <h2 id="preferencesTitle" tabindex="-1"></h2>
+    <form id="choices">
+      <fieldset id="profileTheme"></fieldset>
+      <fieldset id="readingSize"></fieldset>
+      <fieldset id="profileCollection"></fieldset>
+      <fieldset id="soundtrack"></fieldset>
+      <div class="keep-acts">
+        <button type="button" id="albumSong" class="keep-press" data-lake-song aria-pressed="false"></button>
+        <button type="button" id="albumChants" class="keep-text"></button>
+      </div>
+    </form>
+  </section>
 
-            <!-- View for Signed-In Users -->
-            <div class="account-logged-in-view" id="accountLoggedInView" hidden>
-              <div class="account-user-banner">
-                <div class="account-user-avatar" id="accountUserAvatar">A</div>
-                <div class="account-user-details">
-                  <strong class="account-user-name" id="accountUserName">Alex Tan</strong>
-                  <span class="account-user-email" id="accountUserEmail">demo@foobow.local</span>
-                </div>
-              </div>
-              <div class="account-actions-row">
-                <button class="account-btn secondary" id="accountSyncNowBtn" type="button">
-                  <span aria-hidden="true">🔄</span> <span data-i18n="accountSyncNow">Sync now</span>
-                </button>
-                <button class="account-btn outline" id="accountSignOutBtn" type="button" data-i18n="accountSignOut">Sign out</button>
-              </div>
-              <p class="account-sync-message" id="accountSyncMessage" role="status" aria-live="polite" hidden></p>
-            </div>
+  <section id="privacySettings" class="keep-page" data-profile-page="privacy" aria-labelledby="privacyTitle">
+    <h2 id="privacyTitle" tabindex="-1"></h2>
+    <p id="privacyLine" class="keep-lead"></p>
+    <ul id="keptHere"></ul>
+    <div class="keep-acts">
+      <button type="button" id="exportDataButton" class="keep-press"></button>
+      <button type="button" id="clearVisits" class="keep-text"></button>
+      <button type="button" id="deleteDataButton" class="keep-text"></button>
+    </div>
+    <p id="privacySaid" class="keep-said" role="status"></p>
+  </section>
 
-            <!-- View for Guest / Signed-Out Users -->
-            <div class="account-guest-view" id="accountGuestView">
-              <div class="sso-btn-stack">
-                <button class="sso-btn sso-btn-google" id="ssoGoogleBtn" type="button">
-                  <svg class="sso-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+  <section id="accountCard" class="keep-page" data-profile-page="account" aria-labelledby="profile-title">
+    <header class="keep-who">
+      <span id="profileAvatar" aria-hidden="true">F</span>
+      <div><h2 id="profile-title" tabindex="-1">Quiet Helper</h2><p id="profileUserEmail"></p></div>
+    </header>
+    <p id="accountStatusLabel" hidden></p>
+    <p id="accountSyncPill" hidden data-i18n="accountSyncBadge">Cloud Synced</p>
+    <div id="accountLoggedInView" hidden>
+      <div class="keep-acts">
+        <button type="button" id="accountSyncNowBtn" class="keep-press" data-i18n="accountSyncNow" hidden>Sync now</button>
+        <button type="button" id="accountSignOutBtn" class="keep-press" data-i18n="accountSignOut">Sign out</button>
+      </div>
+      <p id="accountSyncMessage" class="keep-said" role="status" hidden></p>
+    </div>
+    <div id="accountGuestView">
+      <h3 id="accountCardTitle"></h3>
+      <p id="accountPreview"></p>
+      <div class="keep-doors">
+        <button type="button" id="ssoGoogleBtn"><svg class="sso-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
                     <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.8-2.4 3.65v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.14z"/>
                     <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.24v3.15C3.26 21.36 7.33 24 12 24z"/>
                     <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.24C.45 8.16 0 9.98 0 12s.45 3.84 1.24 5.42l4.04-3.15z"/>
                     <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.24 6.58l4.04 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
-                  </svg>
-                  <span data-i18n="accountContinueGoogle">Continue with Google</span>
-                </button>
-                <button class="sso-btn sso-btn-apple" id="ssoAppleBtn" type="button">
-                  <svg class="sso-icon" width="18" height="18" viewBox="0 0 170 170" aria-hidden="true" fill="currentColor">
+                  </svg><span data-i18n="accountContinueGoogle">Continue with Google</span></button>
+        <button type="button" id="ssoAppleBtn"><svg class="sso-icon" width="18" height="18" viewBox="0 0 170 170" aria-hidden="true" fill="currentColor">
                     <path d="M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.35.13-9.16-1.9-14.42-6.08-3.69-3.08-7.83-7.93-12.43-14.55-7.79-11.29-13.88-24.31-18.27-39.06-4.39-14.75-6.59-28.72-6.59-41.91 0-16.71 4.54-30.77 13.62-42.18 9.08-11.41 20.37-17.29 33.87-17.65 4.35 0 9.29 1.14 14.82 3.42 5.53 2.28 9.4 3.47 11.61 3.58 1.96 0 6.08-1.25 12.35-3.75s11.53-3.63 15.78-3.39c12.18.76 22.38 5.16 30.6 13.2-10.87 6.64-16.19 15.77-15.96 27.39.22 9.02 3.63 16.64 10.23 22.84 6.6 6.2 14.46 9.89 23.58 11.08-2.61 7.82-5.77 15.76-9.47 23.82zM119.22 31.84c0-7.72 2.76-14.93 8.28-21.63 5.53-6.7 12.28-10.21 20.26-10.21.22 1.08.33 2.06.33 2.93 0 7.61-2.93 14.89-8.79 21.84-5.87 6.96-12.93 10.66-21.19 11.1-.33-1.41-.5-2.75-.5-4.03z"/>
-                  </svg>
-                  <span data-i18n="accountContinueApple">Continue with Apple</span>
-                </button>
-              </div>
-
-              <div class="sso-email-divider">
-                <span class="divider-line"></span>
-                <span class="divider-text">or</span>
-                <span class="divider-line"></span>
-              </div>
-
-              <form class="sso-email-form" id="ssoEmailForm">
-                <input class="sso-email-input" id="ssoEmailInput" type="email" placeholder="Enter your email address..." required aria-label="Email address" data-i18n-placeholder="accountEmailPlaceholder">
-                <button class="account-btn primary" id="ssoEmailSubmitBtn" type="submit" data-i18n="accountSendLink">Send Magic Link</button>
-              </form>
-
-              <div class="account-demo-row">
-                <button class="account-demo-btn" id="ssoDemoBtn" type="button" data-i18n="accountQuickDemo">Try Demo User (1-Click)</button>
-              </div>
-
-              <p class="account-guest-notice" data-i18n="accountGuestNotice">Your actions are currently stored safely on this device. Sign in anytime to preserve them in the cloud.</p>
-            </div>
-          </section>
-          <div class="stat-grid">
+                  </svg><span data-i18n="accountContinueApple">Continue with Apple</span></button>
+        <form id="ssoEmailForm">
+          <input id="ssoEmailInput" type="email" autocomplete="email" placeholder="Enter your email address..." required aria-label="Email address" data-i18n-placeholder="accountEmailPlaceholder">
+          <button id="ssoEmailSubmitBtn" type="submit"></button>
+        </form>
+      </div>
+      <button type="button" id="ssoDemoBtn" class="keep-text"></button>
+    </div>
+    <div class="keep-give"><button type="button" id="donateButton" class="keep-text" data-i18n="donate">Donate</button></div>
+  </section>
+</div>
+          <div class="stat-grid" hidden>
             <div><strong id="deedCount">42</strong><span data-i18n="statDeeds">deeds</span></div>
             <div><strong id="profileLightsCount">14</strong><span data-i18n="statLightsReleased">lights released</span></div>
           </div>
 
-          <section class="panel progress-panel">
+          <section class="panel progress-panel" hidden>
             <div class="section-heading">
               <h3 data-i18n="progressTitle">Merit progress</h3>
               <span class="soft-pill" id="progressNext"></span>
@@ -1047,22 +1054,9 @@
             <div class="milestone-row" id="milestoneRow"></div>
           </section>
 
-          <section class="panel">
-            <div class="section-heading">
-              <h3 data-i18n="activityTitle">Recent activity</h3>
-            </div>
-            <ul class="activity-list" id="activityList"></ul>
-          </section>
-
-          <section class="panel" id="saved-wishes" aria-labelledby="saved-wishes-title" hidden>
-            <h3 id="saved-wishes-title" data-experience="savedWishes">Saved wishes</h3>
-            <ul class="lamp-list" id="lampList"></ul>
-          </section>
-
-          <section class="panel">
+          <section class="panel" hidden>
             <div class="section-heading">
               <h3 data-i18n="badgesTitle">Badges</h3>
-              <button class="text-button" id="donateButton" type="button" data-i18n="donate">Donate</button>
             </div>
             <div class="badge-row">
               <span>7-day ritual</span>
@@ -1070,17 +1064,9 @@
               <span>Quiet supporter</span>
             </div>
           </section>
-          <section class="panel settings-panel">
-            <h3 data-i18n="settingsTitle">Privacy and data</h3>
-            <label><input id="settingPrivateJournal" data-setting-key="privateJournal" type="checkbox" checked> <span data-i18n="settingPrivacy">Private journal</span></label>
-            <label><input id="settingDonationReceipts" data-setting-key="donationReceipts" type="checkbox" checked> <span data-i18n="settingReceipts">Donation receipts</span></label>
-            <div class="privacy-actions">
-              <button class="text-button" id="exportDataButton" type="button" data-i18n="exportData">Export data</button>
-              <button class="text-button danger" id="deleteDataButton" type="button" data-i18n="deleteData">Delete local data</button>
-            </div>
-          </section>
         </section>
       </main>
+      </div>
 
       <p class="action-whisper" id="actionWhisper" role="status" aria-live="polite"></p>
 
@@ -1107,6 +1093,8 @@
       </aside>
 
     </div>
+
+    <dialog id="contents" aria-labelledby="contentsOpen"><button id="contentsClose" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button><div id="contentsList"></div></dialog>
 
     <dialog id="impactDialog" class="zen-dialog">
       <div class="dialog-body ethical-support-body">
@@ -1285,7 +1273,7 @@
               <div class="tonight-lamp-lantern">🪔</div>
             </div>
             <p class="tonight-blessing-verse" id="tonightBlessingVerse" data-i18n="tonightBlessingVerse">Night falls softly. Today is complete. Sleep in deep peace.</p>
-            <button class="primary-action tonight-flow-btn" id="lightTonightLampBtn" type="button" data-i18n="tonightLightLampBtn">Kindle Sleep Lamp (+3 karma)</button>
+            <button class="primary-action tonight-flow-btn" id="lightTonightLampBtn" type="button" data-i18n="tonightLightLampBtn">Kindle Sleep Lamp</button>
           </div>
         </div>
       </div>
@@ -1311,6 +1299,11 @@
     <script src="ritual-engine.js"></script>
     <script src="storybook-rituals.js"></script>
     <script src="wishes.js"></script>
+    <script src="../appearance.js"></script>
+    <script src="device.js"></script>
+    <script src="keepsakes.js"></script>
+    <script src="profile.js"></script>
+    <script src="stories.js"></script>
     <script src="water-map.js"></script>
     <script src="app.js"></script>
     <script src="peace-garden.js"></script>
@@ -1318,5 +1311,6 @@
     <script src="community.js"></script>
     <script src="lake-music.js"></script>
     <script src="experience.js"></script>
+    <script type="module" src="frame/frame.mjs"></script>
   </body>
 </html>

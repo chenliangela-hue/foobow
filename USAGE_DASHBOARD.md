@@ -1,5 +1,9 @@
 # Foobow AI Team Usage Dashboard
 
+## PRD v3 · East Lake
+
+Claude Code returned an expired-login error on the health check. Keep it off the critical path until a new check passes. Gemini remains deferred by the owner. Codex handles local integration and verification. Historical load figures are stale.
+
 Last updated: 2026-10-12 17:08 America/Toronto
 
 ## Desktop reset · 2026-12-19

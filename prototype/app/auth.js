@@ -120,6 +120,7 @@
   }
 
   const FoobowAuth = {
+    get connected() { return Boolean(clerkInstance); },
     async init() {
       await initClerk();
       notifyListeners();

@@ -1,23 +1,18 @@
-import { expect, test } from "@playwright/test";
-import { pathToFileURL, fileURLToPath } from "node:url";
-import path from "node:path";
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+import { expect, test } from "./app-fixture.mjs";
 
 // TDD: these specs were written before the community feed existed. They
 // describe the ODD objects — Community Post, Post Reply, Post Reaction,
 // Post Tag — through the behaviour a user can observe.
 
-const appUrl = pathToFileURL(`${path.resolve(__dirname, "../../prototype/app/index.html")}`).toString();
-
-test.beforeEach(async ({ page }) => {
-  await page.goto(appUrl);
+test.beforeEach(async ({ page, appBase }) => {
+  await page.goto(`${appBase}/app/`);
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await page.locator(".app-shell").waitFor();
   await page.locator(".bottom-nav .nav-item[data-target='community']").click();
   await expect(page.locator("#screen-community")).toHaveClass(/active/);
+  await expect(page.locator("#kindnessWall")).not.toHaveAttribute("open");
+  await page.locator("#kindnessWall > summary").click();
 });
 
 async function composePost(page, { kind, body, tag }) {
@@ -25,6 +20,7 @@ async function composePost(page, { kind, body, tag }) {
   if (tag) await page.locator(`#postTagRow .post-tag[data-tag="${tag}"]`).click();
   await page.locator("#postBody").fill(body);
   await page.locator("#postSubmit").click();
+  await expect(page.locator("#kindnessWall")).toHaveAttribute("open", "");
 }
 
 test("sharing a good deed publishes an app-generated card with an optional note", async ({ page }) => {
@@ -101,6 +97,7 @@ test("posts and replies persist across reload", async ({ page }) => {
 
   await page.reload();
   await page.locator(".bottom-nav .nav-item[data-target='community']").click();
+  await page.locator("#kindnessWall > summary").click();
   await expect(page.locator(".feed-post")).toHaveCount(1);
   await expect(page.locator(".feed-post").first()).toContainText("A quiet good deed to remember.");
   await expect(page.locator(".post-reply-count")).toHaveText("1");

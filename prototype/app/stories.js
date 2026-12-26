@@ -1,0 +1,85 @@
+// Short original editorial vignettes. No author profile, engagement metrics,
+// user posts, or network calls enter this reading space.
+const stories = (() => {
+  const el = id => document.getElementById(id);
+  const words = [
+    ["Community","Short original stories from the Foobow editors","Back to Stories","Next story","Kindness wall · preview"],
+    ["同行","福报编辑部 · 原创小故事","返回善意故事","下一篇","善意墙 · 预览"],
+    ["Communauté","Petits récits originaux de la rédaction de Foobow","Retour\u00a0: Histoires","Histoire suivante","Mur de bonté · aperçu"],
+    ["Comunidad","Relatos originales de la redacción de Foobow","Volver a Historias","Siguiente historia","Muro de bondad · vista previa"],
+    ["ชุมชน","เรื่องสั้นจากทีมบรรณาธิการ Foobow","กลับไป เรื่องราว","เรื่องถัดไป","กำแพงน้ำใจ · ตัวอย่าง"],
+    ["交流","福報編集部のオリジナル短編","戻る：物語","次の物語","やさしさの壁 · プレビュー"]
+  ];
+  const editions = [
+    ["bench","dawn",
+      ["The dry half of the bench","Rain had just passed over the lake. An old man dried half a bench with his newspaper, then moved along and dried the other half. When a stranger sat down, neither of them had to say a word."],
+      ["长椅的另一半","东湖刚落过一阵雨。老人拿旧报纸擦干半张长椅，坐了一会儿，又往旁边挪了挪，把另一半也擦干了。后来有人坐下，两个人都没说话，一起看了很久的湖。"],
+      ["L’autre moitié du banc","Après la pluie, un homme a séché la moitié du banc avec son journal. Puis il a essuyé l’autre moitié. Un inconnu s’est assis. Ils ont regardé le lac en silence."],
+      ["La otra mitad del banco","Tras la lluvia, un hombre secó medio banco con su periódico. Luego secó la otra mitad. Alguien se sentó y juntos miraron el lago en silencio."],
+      ["อีกครึ่งหนึ่งของม้านั่ง","หลังฝนตก ชายชราใช้หนังสือพิมพ์เช็ดม้านั่งครึ่งหนึ่ง แล้วขยับไปเช็ดอีกครึ่ง คนแปลกหน้านั่งลง ทั้งสองมองทะเลสาบเงียบ ๆ"],
+      ["ベンチのもう半分","雨上がりの湖畔。おじいさんは新聞紙でベンチの半分を拭き、腰を下ろした。少ししてもう半分も拭いた。誰かが隣に座り、二人は静かに湖を眺めた。"]],
+    ["bowls","village",
+      ["Two bowls for the walk home","Each evening the noodle seller put a second bowl of water beside the first. The little dog drank from one. The sparrows waited on the sill until the other was theirs."],
+      ["屋檐下的两碗水","傍晚，面馆老板在门边摆了两碗清水。小狗埋头喝着第一碗。窗沿上的麻雀等了一会儿，跳下来，围住了另一碗。"],
+      ["Deux bols d’eau","Le soir, le marchand de nouilles posait deux bols d’eau devant sa porte. Le chien buvait dans le premier. Les moineaux attendaient leur tour autour du second."],
+      ["Dos cuencos de agua","Cada tarde el vendedor de fideos dejaba dos cuencos de agua en la puerta. El perro bebía de uno. Los gorriones del alféizar bajaban a beber del otro."],
+      ["น้ำสองชาม","ทุกเย็นคนขายบะหมี่จะวางน้ำสองชามไว้หน้าร้าน ลูกหมาดื่มจากชามแรก นกกระจอกรอที่ขอบหน้าต่างแล้วบินลงมาล้อมชามที่สอง"],
+      ["軒下の二つの器","夕方、麺屋の主人は店先に水を二皿置いた。子犬が一つ目から飲み始めた。窓辺のスズメたちは少し待ってから、もう一つの皿に集まった。"]],
+    ["stone","stream",
+      ["A stone in the stream","On the way to school, she rolled a flat stone into the gap between two stepping stones. On the way back, she saw a pair of much smaller wet footprints on it."],
+      ["溪上的一块石头","上学路上，她把一块平石推进溪里，正好填上两块踏脚石之间宽宽的空隙。傍晚回来，石头上多了一双比她小得多的湿脚印。"],
+      ["Une pierre dans le ruisseau","Sur le chemin de l’école, elle a glissé une pierre plate entre deux rochers du gué. À son retour, deux toutes petites empreintes mouillées y étaient posées."],
+      ["Una piedra en el arroyo","Camino a la escuela, puso una piedra plana en el hueco del vado. Al volver encontró allí las huellas mojadas de dos pies más pequeños que los suyos."],
+      ["หินในลำธาร","ระหว่างทางไปโรงเรียน เธอวางหินแบนในช่องกว้างระหว่างก้อนหินข้ามลำธาร ขากลับเธอเห็นรอยเท้าเปียกคู่เล็กกว่าของเธอบนหินก้อนนั้น"],
+      ["小川の石","登校の途中、飛び石のすき間に平たい石を一つ置いた。帰り道、その石の上には自分よりずっと小さな、濡れた足跡が二つ残っていた。"]]
+  ];
+  let last = null;
+  const text = (id, i) => editions.find(row => row[0] === id)[2+i];
+  const address = id => "?view=community&page=stories" + (id ? "&item=" + id : "");
+
+  // `open` is the story in the address, or null. visit.js owns the address.
+  function render(locale, open = null, active = false) {
+    const i = I18N.locales.indexOf(locale);
+    const [title,source,back,next,wall] = words[i];
+    el("storiesTitle").textContent = title;
+    el("storySource").textContent = source;
+    el("storyGreeting").textContent = keepsakes.text("card");
+    el("kindnessWall").querySelector("summary").textContent = wall;
+    const shelf = el("storyShelf");
+    if (!shelf.children.length) shelf.append(...editions.map(([id,art]) => {
+      const item = document.createElement("li"), link = document.createElement("a"), picture = document.createElement("span");
+      const image = new Image();
+      image.alt = "";
+      image.loading = "lazy";
+      image.src = "../assets/lake/" + art + ".webp";
+      picture.className = "tales-picture";
+      picture.append(image);
+      link.href = address(id);
+      link.dataset.story = id;
+      link.dataset.frameGo = "";
+      link.append(picture,document.createElement("h3"));
+      item.append(link);
+      return item;
+    }));
+    for (const link of shelf.querySelectorAll("[data-story]")) link.lastElementChild.textContent = text(link.dataset.story,i)[0];
+    el("talesShelf").hidden = Boolean(open);
+    el("storyPage").hidden = !open;
+    if (open) {
+      const at = editions.findIndex(row => row[0] === open), after = editions[(at+1) % editions.length][0];
+      const image = el("storyPage").querySelector("img"), src = "../assets/lake/" + editions[at][1] + ".webp";
+      if (image.getAttribute("src") !== src) image.src = src;
+      [el("storyTitle").textContent,el("storyBody").textContent] = text(open,i);
+      el("storyBack").querySelector("span").textContent = back;
+      el("storyNext").href = address(after);
+      el("storyNext").querySelector("small").textContent = next;
+      el("storyNext").querySelector("span").textContent = text(after,i)[0];
+    }
+    // Opening or leaving a story moves the reader; a new language does not.
+    if (active && open !== last) {
+      if (open) { window.scrollTo({top:0,behavior:"instant"}); el("storyTitle").focus({preventScroll:true}); }
+      else shelf.querySelector('[data-story="' + last + '"]')?.focus();
+    }
+    last = active ? open : null;
+  }
+  return {render, headline:(locale,id) => text(id,I18N.locales.indexOf(locale))[0]};
+})();

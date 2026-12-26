@@ -1,18 +1,11 @@
-import { expect, test } from "@playwright/test";
+import { expect, savedPoints, test } from "./app-fixture.mjs";
 
 // Skipped cases exercise the retired web game lineup.
-import { pathToFileURL, fileURLToPath } from "node:url";
-import path from "node:path";
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-const appUrl = pathToFileURL(`${path.resolve(__dirname, "../../prototype/app/index.html")}`).toString();
 
 const openStoredRitual = (page, ritual) => page.locator(`#quietMomentsHub [data-play-ritual="${ritual}"]`).evaluate(button => button.click());
 
-test.beforeEach(async ({ page }) => {
-  await page.goto(appUrl);
+test.beforeEach(async ({ page, appBase }) => {
+  await page.goto(`${appBase}/app/`);
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await page.locator(".app-shell").waitFor();
@@ -30,9 +23,9 @@ test("pray for someone: pick a category, receive a mock blessing, keep it", asyn
   await expect(page.locator("#blessingReplyText")).toContainText("For Mom", { timeout: 5000 });
   await expect(page.locator("#blessingReplySource")).toContainText(/symbolic comfort/);
 
-  const karmaBefore = Number(await page.locator("#karmaValue").textContent());
+  const karmaBefore = await savedPoints(page);
   await page.getByRole("button", { name: "Keep this blessing" }).click();
-  await expect(page.locator("#karmaValue")).toHaveText(String(karmaBefore + 1));
+  await expect.poll(() => savedPoints(page)).toBe(karmaBefore + 1);
 });
 
 test("wish lamp: lighting adds a lamp and records the wish", async ({ page }) => {
@@ -74,7 +67,9 @@ test("profile records progress and a running activity history", async ({ page })
   await expect(page.locator("#progressNext")).not.toBeEmpty();
   await expect(page.locator(".milestone")).toHaveCount(5);
   await expect(page.locator(".milestone.reached")).toHaveText("10");
-  await expect(page.locator(".milestone.reached")).toBeVisible();
+  // Milestones are still recorded, but the owner retired them from the profile.
+  await expect(page.locator(".milestone.reached")).toHaveCount(1);
+  await expect(page.locator(".milestone.reached")).toBeHidden();
 
   // The lamp shows up in the activity history.
   await expect(page.locator(".activity-item")).toHaveCount(1);
@@ -112,14 +107,14 @@ test("virtual incense: kindle incense, triggers burning state and awards karma",
   await page.locator("#incenseIntentions .choice-pill", { hasText: "Clarity" }).click();
   await expect(page.locator("#incenseIntentions .choice-pill", { hasText: "Clarity" })).toHaveClass(/active/);
 
-  const karmaBefore = Number(await page.locator("#karmaValue").textContent());
+  const karmaBefore = await savedPoints(page);
   await page.locator("#kindleIncenseBtn").click();
 
   // Increases lit count and adds burning class
   await expect(page.locator("#incenseCount")).toHaveText("1");
   await expect(page.locator("#incenseStage")).toHaveClass(/burning/);
   await expect(page.locator("#incenseStatusLine")).toBeVisible();
-  await expect(page.locator("#karmaValue")).toHaveText(String(karmaBefore + 1));
+  await expect.poll(() => savedPoints(page)).toBe(karmaBefore + 1);
 });
 
 test.skip("zen wooden fish: tapping triggers mallet strike animation and counter", async ({ page }) => {
@@ -188,9 +183,9 @@ test("tonight's gentle sleep ritual opens guided modal, releases burden, and lig
   });
 
   await expect(page.locator("#lightTonightLampBtn")).toBeVisible();
-  const karmaBefore = Number(await page.locator("#karmaValue").textContent());
+  const karmaBefore = await savedPoints(page);
   await page.locator("#lightTonightLampBtn").click();
-  await expect(page.locator("#karmaValue")).toHaveText(String(karmaBefore + 3));
+  await expect.poll(() => savedPoints(page)).toBe(karmaBefore + 3);
 
   // Close modal
   await page.locator("#closeTonightModalBtn").click();
@@ -297,6 +292,4 @@ test.skip("Muyu keyboard activation counts once per key", async ({ page }) => {
   await page.keyboard.press("Space");
   await expect(page.locator("#muyuCount")).toHaveText("2");
 });
-
-
 

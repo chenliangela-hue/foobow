@@ -225,7 +225,7 @@ test("dependency advisory watchlist tracks accepted moderate transitive risks", 
   assert.deepEqual(missing, []);
 });
 
-test("landing page carries brand, tagline, six locales, gates, and the ethics disclaimer", async () => {
+test("landing page carries brand, tagline, six locales, shared menus, and the ethics disclaimer", async () => {
   const html = await readText("prototype/index.html");
   const i18n = await readText("prototype/landing.i18n.js");
 
@@ -233,9 +233,10 @@ test("landing page carries brand, tagline, six locales, gates, and the ethics di
     "Foobow",
     "福",
     "coupletTagline",
-    "id=\"langSelect\"",
-    "href=\"/app/\"",
-    "gateGrid",
+    "id=\"languageSelect\"",
+    "href=\"/app/?view=map\"",
+    "id=\"topNav\"",
+    "id=\"contents\"",
     "phrase-rotator",
     "ethics"
   ]);
@@ -291,7 +292,7 @@ test("prototype exposes the required app screens and controls", async () => {
     "screen-community",
     "screen-profile",
     "languageSelect",
-    "themeToggle",
+    "profileTheme",
     "calm-ritual-title",
     "soundscapeRow",
     "focusProgress",
@@ -301,6 +302,12 @@ test("prototype exposes the required app screens and controls", async () => {
     "data.js",
     "deedCategoryRow",
     "mapLayerRow",
+    "paintedMap",
+    "placeList",
+    "spotKind",
+    "spotVirtual",
+    "mapModeInkBtn",
+    "map.css",
     "impactDialog",
     "Compassionate Fish Release",
     "Help elder cross street",

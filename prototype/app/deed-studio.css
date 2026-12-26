@@ -94,12 +94,12 @@
 
 #deedRitualPreview {
   --ink: #fffef5;
-  --muted: #ccdcd2;
+  --muted: #d9cdb8;
   --accent: #ffd49a;
-  --bg: #14382f;
-  --paper-tint: #30594c;
-  --card: #1a4139;
-  --line: #558173;
+  --bg: #2a2019;
+  --paper-tint: #4a3b2e;
+  --card: #2a2019;
+  --line: #dfcfae;
   display: grid;
   grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
   grid-template-rows: 1fr 1fr;
@@ -113,7 +113,7 @@
   isolation: isolate;
   position: relative;
 }
-.dark #deedRitualPreview { --card: #10332e; --bg: #0d2b27; }
+.dark #deedRitualPreview { --card: #1c2326; --bg: #14191b; --line: #4a4335; }
 #deedRitualPreview::before {
   content: "";
   position: absolute;

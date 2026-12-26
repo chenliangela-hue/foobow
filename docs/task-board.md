@@ -1,5 +1,29 @@
 # Foobow Task Board
 
+## East Lake · Game 1 · [#145](https://github.com/chenliangela-hue/foobow/issues/145) and [#152](https://github.com/chenliangela-hue/foobow/issues/152)
+
+- In review — Approved koi game connected to lake entry, legacy links and album revisit; custom camera and rules retained; browser checks passed on 22 December 2026.
+- In review — Menus, sub-menus, phone bar and contents page from the approved site structure (#150); unit and browser checks passed on 22 December 2026. The front page still has its older look, and five visual baselines need new pictures before release.
+
+## PRD v3 · Application structure
+
+[Delivery order and acceptance criteria](prd-v3-delivery.md) · [Plan #151](https://github.com/chenliangela-hue/foobow/issues/151)
+
+- Implemented on draft #148 — #150 shared navigation, map and list, writing, editorial stories and local album. #152 procedural fins, wake, camera and optional underwater music treatment. Review on the hosted build before closing.
+- In progress — #154 collection preview, change, recovery and rollback. Three original Web Audio scores share the opt-in player. Separate painted night scenes, listening review and clearance remain open.
+- In progress — #153 original rig study. A local Blender 5.3.1 export reimported with 8 joints, 12,304 triangles and four clips. Hardware, materials and comparison under the app camera remain open. Keep #155 additional habitats behind the first verified encounter.
+- Blocked — #135 mainland access, #149 native audit. Keep #134 open until release evidence is complete.
+
+## PRD v3 · East Lake
+
+Follow the [approved visit and architecture](east-lake-v3.md) and [Web Delivery project](https://github.com/users/chenliangela-hue/projects/2).
+
+- Complete — #142 verified the private archive and all 61 media files.
+- In review — #143 regional map and architecture, #144 home appearance, #145 single Kohaku encounter and #146 browser memories and portrait cards.
+- Blocked — #135 needs authorization, a restricted Baidu browser key and evidence from mainland China.
+- Todo — #147 art, audio and device acceptance. Keep #134 open through hosted and live review.
+- [Draft #148](https://github.com/chenliangela-hue/foobow/pull/148) at e60c7dd passed eight focused Chrome tests. Hosted review covered the Chinese home, map, release, underwater pause and return across desktop, phone and tablet widths. Earlier local runs passed 48 node and 60 Chrome cases. Reviewed the winter home screenshots and fixed their calendar date. The native audit flagged plist through simple-plist. A forced Expo downgrade needs separate review.
+
 ## Desktop reset
 
 [Product requirements](product-spec.md) · [Foobow Web Delivery](https://github.com/users/chenliangela-hue/projects/2) owns live status.
