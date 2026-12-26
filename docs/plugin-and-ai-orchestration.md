@@ -1,5 +1,7 @@
 # Plugin And AI Orchestration
 
+> Since 22 December 2026, roles, task order and usage limits follow [team-workflow.md](team-workflow.md). Where this page disagrees, that page wins.
+
 ## Installed Plugin Inventory
 
 Foobow should use the currently available OpenAI plugin set this way:
