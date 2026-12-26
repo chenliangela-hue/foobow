@@ -4,26 +4,25 @@ This repo is managed by a three-agent coding team: Codex, Claude Code, and Gemin
 
 ## Orchestration Rule
 
-Codex is the default orchestrator, reviewer, and integration owner. Codex must not consume the whole work budget when other approved coding agents are available. Before assigning or starting meaningful work, check `USAGE_DASHBOARD.md`, `docs/task-board.md`, and the current git state.
+Claude Code plans, writes the checks, assigns and validates. Codex builds tasks that a check can decide. The owner approves looks, menu placement and releases. Follow [docs/team-workflow.md](docs/team-workflow.md), which holds the task queue. If Claude Code is unavailable, Codex may coordinate by the same rules.
 
 ## Usage Rotation
 
-- Do not assign new heavy implementation, research, or documentation work to an agent at or above 80% load.
-- When Codex is at or above 80%, Codex should focus on orchestration, task decomposition, diff review, test verification, and final acceptance.
-- Assign architecture, product review, and documentation planning to Claude Code when it is below 60% and its CLI returns a short health-check prompt.
+- Check usage before every task. At or above 70% of a window, assign only small tasks. At or above 90%, assign nothing new.
+- Start a new session for each task, at high effort. Do not use the maximum setting.
 - Assign implementation alternatives, high-volume refactors, fixture expansion, and exploratory QA ideas to Gemini when it is below 70% and its CLI returns a short health-check prompt.
 - If Claude Code or Gemini times out, hits a quota/429, or cannot run because of sandbox/auth issues, record that in `USAGE_DASHBOARD.md` and do not put blocking-path work on that agent until a health check succeeds.
 - Never send secrets, `.env.local` values, API keys, tokens, private customer data, or payment data to external AI tools.
 
 ## Coordination Loop
 
-1. Audit current state: `USAGE_DASHBOARD.md`, `docs/task-board.md`, `git status --short`, and latest test/CI state when available.
-2. Pick the next unblocked task from `docs/task-board.md`.
+1. Read `git status --short` and the queue in `docs/team-workflow.md`. Do not read `docs/task-board.md` or `USAGE_DASHBOARD.md` in full: they are long records. Search them only for the issue in hand.
+2. Pick the next unblocked task from the queue.
 3. Split the task into agent-sized assignments with clear acceptance criteria.
 4. Route the assignment away from agents above the usage threshold.
 5. Validate all external-agent output locally before integration.
 6. Run the smallest relevant test gate first, then the broader gate when the change affects shared product behavior.
-7. Update the dashboard and task board only when they change materially.
+7. Record a finished task in one line: the queue row, and its GitHub issue.
 
 ## Current Blockers
 
@@ -40,7 +39,7 @@ The next production sprint depends on provider inputs or local environment chang
 The owner approved `samples/koi-release` on 22 December 2026 as the quality standard for every Foobow game. These rules apply to any agent that designs, builds or reviews a game.
 
 1. Before writing code, play the sample and read `samples/koi-release/HANDOFF.md`. Start each game with the prompt in `samples/PROMPT.md`.
-2. Build one game per pull request and keep it in draft. Show the owner pictures of every step and a playable preview. Do not start the next game or release this one until the owner approves it.
+2. Build one game per pull request and keep it in draft. Show the owner finished-quality pictures and a playable preview, never plain-shape drafts. Do not start the next game or release this one until the owner approves it.
 3. Reuse the sample's quality levels, shader loading, culling, light and water. Copy them into the game; leave the sample itself unchanged.
 4. The visitor's gesture must cause a visible effect in the scene, and every state waits for the visitor. No scores, timers, streaks, reward popups or claims of merit.
 5. Interface colours are ink, cream and a thread of gold. Red is only for the koi and the seal. No green buttons or menus.

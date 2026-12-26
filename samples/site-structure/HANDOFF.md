@@ -28,7 +28,7 @@ One draft pull request per step. Show the owner pictures after each.
 1. **The frame.** Bring in `site.mjs`, `route.mjs`, `words.mjs` and the header, sub-menu, phone bar and 目录. `prototype/destinations.js` should read its five names from the list. The existing screens stay inside the new frame.
 2. **Map.** Keep the app's real map and its place records. Use the painted map while it loads and when it cannot.
 3. **Wishes**, then **Community**, then **Profile**.
-4. **Remove old screens** only after the owner has decided where their features go (see "Not placed yet").
+4. **Remove old screens** only after their features work in their new place (see "Where the other features go").
 
 | Page here | What the app has now |
 | --- | --- |
@@ -43,17 +43,38 @@ One draft pull request per step. Show the owner pictures after each.
 | Profile → 声音与显示 | The preferences panel and `appearance.js` |
 | Profile → 隐私设置 | The privacy panel |
 
-## Not placed yet: do not delete
+## Where the other features go
 
-The app has features this structure gives no place. Keep them reachable at their present addresses, list them for the owner, and wait for a decision on each.
+Decided by the owner on 22 December 2026. Move each one; do not rebuild it. Its present address keeps working and opens the new place.
 
-- The other 17 good deeds in `app/data.js`. Only `release-fish` and `plant-tree` have a place.
-- The village view of the map, the Kindness Garden, the walk through the senses and the evening lanterns
-- Chants, soundscapes and the sleep wind-down
-- The karma journal, activity history, saved wishes, badges and merit progress
-- Account and sync, and support for a verified cause
-- The community wall
-- The pages under `/sanctuary` and `/play`
+| Feature | New place |
+| --- | --- |
+| The other 17 good deeds | The map, by place (next table) |
+| Kindness Garden, the walk through the senses, the evening lanterns | 心愿 → 片刻安静 |
+| Chants, soundscapes, sleep wind-down | 我的 → 声音与显示 |
+| Karma journal, activity history, saved wishes | 我的 → 我的足迹 |
+| Account and sync | 我的 → 我的账号 |
+| Badges and merit points | Retired (see below) |
+
+| Place on the map | Good deeds |
+| --- | --- |
+| 东湖 East Lake | `release-fish`, `coastline-cleanup`, `litter-five`, `winter-birds` |
+| 磨山 Mo Hill | `plant-tree` |
+| 归元寺 Guiyuan Temple | `anonymous-blessing` |
+| 昙华林 Tanhualin, a new place: an old street in Wuchang | Elders: `elder-crosswalk`, `call-elder`, `teach-phone`, `care-home-flowers`. Community: `food-drive`, `soup-kitchen`, `carry-groceries`. Learning: `read-aloud`, `share-skill`, `donate-book`. Animals: `shelter-day`, `walk-neighbour-dog`. Environment: `unplug-devices` |
+
+Tanhualin needs a fourth map filter, 街巷 Streets, because these deeds happen among people, not in nature. Inside the place, group the deeds by the category names the app already has in six languages. Check the coordinates on a map before using them.
+
+### Retiring badges and merit points
+
+- Remove from sight: the badges, the merit progress panel, the floating "功德 +7" and "+3" messages, the chant reward message, and the words "Your merit", in the app and on the landing page.
+- An action is answered by its own effect in the scene, never by a number.
+- The wording changes in all six languages. Text about merit that explains tradition, such as the line that merit cannot be bought, may stay.
+- Keep everything already saved. Do not delete or rewrite stored fields, API fields or database columns. Removing those is a separate decision.
+
+### Still waiting for the owner: do not delete
+
+Keep these at their present addresses: the village view of the map and its places outside Wuhan, support for a verified cause, the community wall, and the pages under `/sanctuary` and `/play`.
 
 ## Storage: match the app exactly
 
