@@ -258,7 +258,7 @@ test('no storage or motion required, independent portrait, cancellation clears i
     await page.goBack();
     await expect(page.locator('#wishCard')).toBeVisible();
     // The app's editable card under a story still clears cancelled private text.
-    await page.goto(base+'/app/?view=community&page=stories&item=bowls&lang=en');
+    await page.goto(base+'/app/?view=community&page=stories&lang=en');
     await page.locator('#storyGreeting').click();
     await page.locator('#cardCaption').fill('A little peace');
     await page.keyboard.press('Escape');

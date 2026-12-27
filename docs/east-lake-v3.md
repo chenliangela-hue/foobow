@@ -192,7 +192,7 @@ Built on 27 December 2026. In the rain room lies a card on the dark table. The v
 - The picture is 1080 by 1350 points and made in the browser. The paper, the gold flecks, the brushed edge and the seal are drawn, not loaded. Short Chinese and Japanese lines stand upright, in columns that end where the voice rests. Longer lines and other languages are set in lines of nearly equal length.
 - At most 80 characters, and no address or telephone number. The line is never stored, sent or put in an address, and it is gone when the visitor leaves the page.
 - On a narrow screen the card stays at the top while the words and views pass below it.
-- `#wishCard` on the other wishes now leads here. The small pop-up card (`postcard.mjs`) stays for the album and under stories.
+- `#wishCard` on the other wishes now leads here. The small pop-up card (`postcard.mjs`) stays for the album and the story shelf.
 - Prior art looked at: [dohliam/ecards](https://github.com/dohliam/ecards), [vertical-text-canvas](https://www.pkgstats.com/pkg:@mogamoga1024/vertical-text-canvas) and [an older sketch for upright canvas text](https://gist.github.com/1721182). The first shares a card through a link made from it, which Foobow must not do with a visitor's words. The second is a new dependency and keeps half-width letters lying flat. The sketch says itself that it does not handle closing signs. No code was copied and no dependency added.
 - The upright Chinese uses the handwriting face of the device (Kaiti) where there is one, and a serif face elsewhere, because a visitor may write any character.
 
