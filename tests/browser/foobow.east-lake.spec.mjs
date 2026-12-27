@@ -251,12 +251,19 @@ test('no storage or motion required, independent portrait, cancellation clears i
     await page.keyboard.press('Escape');
     await page.locator('#map').click();
     await page.locator('#topNav [data-target=wishes]').click();
-    // The app's editable card still clears cancelled private text.
+    // The button on a wish leads to the card page; the way back is one step.
     await page.locator('#wishCard').click();
+    await expect(page).toHaveURL(/view=wishes&page=card/);
+    await expect(page.locator('#cardPageTitle')).toBeFocused();
+    await page.goBack();
+    await expect(page.locator('#wishCard')).toBeVisible();
+    // The app's editable card under a story still clears cancelled private text.
+    await page.goto(base+'/app/?view=community&page=stories&item=bowls&lang=en');
+    await page.locator('#storyGreeting').click();
     await page.locator('#cardCaption').fill('A little peace');
     await page.keyboard.press('Escape');
-    await expect(page.locator('#wishCard')).toBeFocused();
-    await page.locator('#wishCard').click();
+    await expect(page.locator('#storyGreeting')).toBeFocused();
+    await page.locator('#storyGreeting').click();
     await expect(page.locator('#cardCaption')).toHaveValue('');
     const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#saveCard').click()]);
     const bytes=await readFile(await download.path());
@@ -1062,5 +1069,53 @@ test('listening to the water: every way in, three sounds by hand, by button and 
     await page.keyboard.press('Escape');
     await page.locator('#visits [data-forget]').click();
     expect(await stored()).toEqual([]);
+  });
+});
+
+test('the heart card: a line, a view, the seal and a picture to keep, and nothing left behind', async ({page}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await withStaticServer(async base => {
+    const secret = 'Thank you for the soup, dear neighbour.';
+    await page.goto(base+'/app/?view=wishes&lang=en');
+    await expect(page.locator('#cardRoom')).toBeHidden();
+    await page.goto(base+'/app/?view=wishes&page=card&lang=en');
+    await expect(page.getByRole('heading', { name: 'A card for someone' })).toBeVisible();
+    await expect(page.locator('#privateWish')).toBeHidden();
+    const press = page.getByRole('button', { name: 'Press the seal' }), line = page.locator('#cardLine');
+    await expect(press).toBeEnabled();
+    await line.fill('write to me@home.org');
+    await expect(press).toBeDisabled();
+    await expect(page.locator('#cardRoom output')).toContainText('remove contact details');
+    await line.fill(secret);
+    await expect(press).toBeEnabled();
+    // The views are one group: a click, then the arrow keys.
+    await page.locator('#cardRoom label:has(input[value=blossom])').click();
+    await expect(page.locator('#cardRoom input[value=blossom]')).toBeChecked();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('#cardRoom input[value=lantern]')).toBeChecked();
+    await expect(page.locator('#cardRoom canvas')).toHaveAttribute('aria-label', /Sky lantern\. Thank you for the soup/);
+    await expect(press).toBeEnabled();
+    await line.press('Enter');
+    const save = page.getByRole('button', { name: 'Save the picture' });
+    await expect(save).toBeFocused();
+    await expect(page.locator('.card-table')).toBeInViewport();
+    // Red seal, dark picture, pale paper: the card is really painted.
+    const [seal, night, paper] = await page.locator('#cardRoom canvas').evaluate(c => { const g = c.getContext('2d'); const k = c.width/1080; return [[916,1190],[520,680],[520,1290]].map(([x,y]) => { const d = g.getImageData(Math.round(x*k),Math.round(y*k),Math.round(58*k),Math.round(26*k)).data; return [0,1,2].map(i => d.filter((_,j) => j%4 === i).reduce((a,b) => a+b)/(d.length/4)); }); });
+    expect(seal[0]).toBeGreaterThan(seal[1] * 1.6);
+    expect(night[2]).toBeLessThan(140);
+    expect(paper[0]).toBeGreaterThan(215);
+    const [file] = await Promise.all([page.waitForEvent('download'), save.click()]);
+    expect(file.suggestedFilename()).toBe('Foobow.png');
+    await page.getByRole('button', { name: 'Change it' }).click();
+    await expect(line).toBeFocused();
+    await expect(line).toHaveValue(secret);
+    const kept = await page.evaluate(() => JSON.stringify({...localStorage}) + JSON.stringify({...sessionStorage}) + location.href + JSON.stringify(history.state));
+    expect(kept).not.toContain('soup');
+    // Another wish, then back: the line is gone.
+    await page.evaluate(() => document.querySelector('a[href*="page=bless"], a[href*="view=wishes"]').click());
+    await expect(page.locator('#cardRoom')).toBeHidden();
+    await page.goBack();
+    await expect(line).toBeVisible();
+    await expect(line).toHaveValue('');
   });
 });

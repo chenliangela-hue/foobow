@@ -92,7 +92,7 @@ const keepsakes = (() => {
       byId(message).textContent = text("failed");
     });
   }
-  byId("wishCard").onclick = e => card(false,e.currentTarget);
+  byId("wishCard").onclick = () => visitor.record({view:"wishes",page:"card"});
   byId("storyGreeting").onclick = e => card(false,e.currentTarget);
   byId("makeCard").onclick = e => card(true,e.currentTarget);
   function offer() {

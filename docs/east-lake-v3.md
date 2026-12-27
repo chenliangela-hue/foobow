@@ -184,6 +184,18 @@ Built on 27 December 2026. Before sunrise a short jetty stands in thick blue mis
 - The shore is always labelled as imagined. Letters are subsets of Noto Serif SC and JP (SIL Open Font License 1.1).
 - Measured at 1440 x 900: 53 to 61 frames a second on a GTX 1650 Ti, 30 to 38 on integrated graphics (Intel UHD) at the lowest level, so it misses the 20 ms budget there. Phones are not measured yet.
 
+## The heart card: a page under Wishes
+
+Built on 27 December 2026. In the rain room lies a card on the dark table. The visitor writes one line for a friend, chooses one of thirteen views from the visits, and presses the red seal. The seal comes down, the lamp warms the room, a thread of gold runs round the edge, and the card can be saved as a picture or shared.
+
+- Code: `prototype/app/card/`, fetched when the page is opened. `paint.mjs` holds the rules and draws the card, `page.mjs` the page, `scenes.mjs` the views, `words.mjs` six languages with five lines each to borrow. `strip.webp` holds the thirteen small pictures.
+- The picture is 1080 by 1350 points and made in the browser. The paper, the gold flecks, the brushed edge and the seal are drawn, not loaded. Short Chinese and Japanese lines stand upright, in columns that end where the voice rests. Longer lines and other languages are set in lines of nearly equal length.
+- At most 80 characters, and no address or telephone number. The line is never stored, sent or put in an address, and it is gone when the visitor leaves the page.
+- On a narrow screen the card stays at the top while the words and views pass below it.
+- `#wishCard` on the other wishes now leads here. The small pop-up card (`postcard.mjs`) stays for the album and under stories.
+- Prior art looked at: [dohliam/ecards](https://github.com/dohliam/ecards), [vertical-text-canvas](https://www.pkgstats.com/pkg:@mogamoga1024/vertical-text-canvas) and [an older sketch for upright canvas text](https://gist.github.com/1721182). The first shares a card through a link made from it, which Foobow must not do with a visitor's words. The second is a new dependency and keeps half-width letters lying flat. The sketch says itself that it does not handle closing signs. No code was copied and no dependency added.
+- The upright Chinese uses the handwriting face of the device (Kaiti) where there is one, and a serif face elsewhere, because a visitor may write any character.
+
 ## Asset and provider decisions
 
 Keep scene identity independent of presentation. Version a collection together with its seasonal day and night artwork, thumbnails, audio arrangements, habitat-compatible species, reduced-motion variant and fallback. Require origin, credit, rights, derivative/export permission, locale coverage, sizes and a named review before public use. Changing a collection must preserve the place, progress, sound choice and saved records. An older record always has a text equivalent. Roll back by restoring the previous reviewed collection and code together. Do not rewrite the local album.

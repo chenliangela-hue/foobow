@@ -222,7 +222,7 @@ function createWishes() {
   const lots = [3,8,9];
   let turn = Math.floor(Math.random()*lots.length);
   let selected = 0, message = null, language;
-  const room = root.querySelector(".wish-room");
+  const room = root.querySelector(".wish-room"), cardRoom = root.querySelector("#cardRoom");
   const read = root.querySelector("#reflect");
   const put = root.querySelector("#clearWish");
   const slip = root.querySelector(".wish-slip p");
@@ -241,7 +241,28 @@ function createWishes() {
     reply.textContent = slip.textContent = "";
   }
 
+  // The card has a page of its own. Its code is fetched when somebody opens it.
+  let card;
+  function drawCard() {
+    card ||= import("./card/page.mjs").then(({createCard}) => createCard(cardRoom,visitor.nameOf));
+    // Somebody who came by the button on another wish starts at the title.
+    const lost = document.activeElement === root.querySelector("#wishCard");
+    card.then(page => {
+      if (selected !== "card") return;
+      page.render(language);
+      page.open(lost);
+    }).catch(() => {
+      // Without its code the page would be empty. The first wish needs nothing more.
+      card = null;
+      if (selected === "card") visitor.record({view:"wishes",page:"bless"},true);
+    });
+  }
+
   function draw() {
+    const making = selected === "card";
+    room.hidden = making;
+    cardRoom.hidden = !making;
+    if (making) return drawCard();
     const strings = copy[language], lamp = selected === 0, lit = message !== null, visit = visits[selected];
     room.dataset.scene = visit ? "visit" : lamp ? "lamp" : "slip";
     room.classList.toggle("lit",lit);
@@ -266,6 +287,7 @@ function createWishes() {
   function clear() {
     field.value = "";
     message = null;
+    card?.then(page => page.clear());
     if (language) draw();
   }
   function select(index) {

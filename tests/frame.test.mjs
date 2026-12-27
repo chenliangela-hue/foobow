@@ -13,7 +13,7 @@ const modules = async () => ({
 test('approved list keeps order, topics, waiting slots and the last account page', async () => {
   const { site: s } = await modules();
   assert.deepEqual(s.SITE.map(d => d.id), ['today', 'map', 'wishes', 'community', 'profile']);
-  assert.deepEqual(s.shown(s.destination('wishes').pages).map(p => p.topic), [0, 1, 2, 3, 5, 4, 6, 7, undefined, undefined, undefined, undefined, undefined, undefined]);
+  assert.deepEqual(s.shown(s.destination('wishes').pages).map(p => p.topic), [0, 1, undefined, 2, 3, 5, 4, 6, 7, undefined, undefined, undefined, undefined, undefined, undefined]);
   assert.deepEqual(s.destination('profile').pages.at(-1), { id: 'account', group: 'account', kind: 'account', status: 'ready' });
   assert.ok([...s.everyPage()].some(({ page }) => page.status === 'waiting'));
   for (const { page } of s.everyPage()) assert.equal('brief' in page, false);
@@ -57,7 +57,7 @@ test('ready pages, map filters and layout round trip without private URL data', 
   }
   const query = new URL(r.address({ view: 'today', page: 'privacy', setting: 'water', wish: 'private' }), 'https://example.test/app/').searchParams;
   assert.deepEqual([...query.keys()], []);
-  assert.equal(r.parse('?view=wishes&page=card&plan').page, 'bless');
+  assert.equal(r.parse('?view=wishes&page=send&plan').page, 'bless');
   assert.equal(r.parse('?view=profile&page=unknown').page, 'album');
   assert.equal(r.parse('?view=map&place=unknown').page, null);
 });
