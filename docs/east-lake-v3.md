@@ -139,7 +139,7 @@ The owner decided where every good deed lives (`samples/site-structure/HANDOFF.m
 
 - One list: the entries with `kind: 'deed'` in `prototype/app/frame/site.mjs`. The place card, the list of places and the contents page read it. To give a place another deed, add one line there and its names in `words.mjs`; a test keeps those names equal to the title on the deed's own page.
 - `/app/?view=deeds&place=lake&deed=winter-birds` opens the deed with its place above it and a way back to the same line on the card. An address with a place where the deed does not live is read without the place. `/app/?view=deeds&deed=winter-birds` opens the full page of deeds, as it always did.
-- Nothing is saved. A deed that has grown into a visit names it with `game` on its line: the card, the list, the contents page and the address with the place then open the visit, and the deed's own page shows the way there. So far that is only `coastline-cleanup`.
+- Nothing is saved. A deed that has grown into a visit names it with `game` on its line: the card, the list, the contents page and the address with the place then open the visit, and the deed's own page shows the way there. So far these are `coastline-cleanup` and `litter-five`.
 - Opened as a file, the site list does not load, so the card shows no deeds. They stay in the list of all good deeds.
 
 ## The clear water: the first deed of East Lake with a visit of its own
@@ -155,6 +155,20 @@ The look was approved on 26 December 2026. In an imagined bay, before sunrise, t
 - Kept only when asked: `{ place: "lake", activity: "clear-water", version: 1, date }` in `foobow.visits.v1`. What was lifted out, and how much, is never written down, and the album refuses a row that says so. One row a day.
 - All sound is made in the browser. No recording is used. Letters are subsets of Noto Serif SC and JP (SIL Open Font License 1.1).
 - Measured at 1440 x 900: 52 to 58 frames a second on a GTX 1650 Ti. On integrated graphics (Intel UHD) 13 to 16 at the lowest level, so it misses the 20 ms budget there. Phones are not measured yet; tuning for slow devices comes later by the owner's decision.
+
+## The path in bloom: the second deed of East Lake with a visit of its own
+
+The look was approved on 26 December 2026. After rain, five lost things lie on a wet stone path between bare cherry trees. A hand or a button picks them up one by one, in any order. Where each one lay, blossom and sunlight spread and one petal comes down. When all are gone, or when the visitor leaves the rest to others, the whole avenue flowers. A slow walk under the trees leads to the lake, where the five petals become one flower.
+
+- Code: `prototype/play/blossom/`, built like the clear water. It borrows `forge`, `quality`, `copy` and `card` from `koi-release` and adds no dependency. `src/visit.mjs` holds the rules, `src/place.mjs` the path, the trees and the things, `src/act.mjs` and `src/camera.mjs` the movement, `src/engine/` the picture, `src/sound.mjs` the sounds.
+- The trees grow in the browser by space colonization (after Runions, Lane and Prusinkiewicz, 2007). Prior art looked at: [Petals 2020](https://discourse.threejs.org/t/petals-2020-for-ny-contest/11623.md) for petals shaped in the shader, and [Leaf Me Alone](https://discourse.threejs.org/t/leaf-me-alone-a-leaf-blower-game-with-7-200-simulated-leaves-three-js-230-kb-mobile/95503.md) for thousands of leaves on phones. No code was copied.
+- East Lake has a real cherry garden, and sources do not agree on how it began. The visit therefore makes no claim about it and is always labelled as an imagined path. No building, photograph, map data or brand of the real place is shown.
+- One thing is enough, and nothing is counted on screen. There is no score, no time limit and no promise of merit.
+- Ways in: the deed's line on the card of East Lake, in the list and on the contents page, the album, and the old address `/app/?view=deeds&place=lake&deed=litter-five`. `blossomAddress()` in `app/app.js` builds every address.
+- The older page of the deed stays at `/app/?view=deeds&deed=litter-five`, with a link to the visit under its name. It never had a drawn scene. Opened as a file, only that page is there.
+- Kept only when asked: `{ place: "lake", activity: "path-in-bloom", version: 1, date }` in `foobow.visits.v1`. What was picked up, and how much, is never written down, and the album refuses a row that says so. One row a day.
+- All sound is made in the browser. No recording is used. Letters are subsets of Noto Serif SC and JP (SIL Open Font License 1.1).
+- Measured at 1440 x 900: 54 to 61 frames a second on a GTX 1650 Ti. On integrated graphics (Intel UHD) 18 to 26 at the lowest level, so it misses the 20 ms budget there. Phones are not measured yet; tuning for slow devices comes later by the owner's decision.
 
 ## Asset and provider decisions
 
