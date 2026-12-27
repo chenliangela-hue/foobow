@@ -389,3 +389,9 @@
 @media (prefers-reduced-motion: reduce) {
   #deedList .deed-item:hover { transform: none; }
 }
+
+/* A deed with a visit of its own: the way there, under its name, with the same arrow as the map. */
+#deedVisit { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; margin-top: .9rem; padding: 0 22px; border: 1px solid var(--gold); border-radius: 24px; color: var(--ink); font: 500 1.06rem/1.35 "Frame Roman", "Frame Thai", "Frame Han", "Songti SC", serif; text-decoration: none; }
+#deedVisit:lang(ja) { font-family: "Frame Roman", "Frame Kana", "Hiragino Mincho ProN", serif; } #deedVisit[hidden] { display: none; } #deedVisit:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+#deedVisit::after { content: ""; flex: none; width: 17px; height: 11px; background: var(--gold); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 11' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 5.500h15m-4.500-4.500 4.500 4.500-4.500 4.500'/%3E%3C/svg%3E") center/contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 11' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 5.500h15m-4.500-4.500 4.500 4.500-4.500 4.500'/%3E%3C/svg%3E") center/contain no-repeat; transition: translate .35s; } #deedVisit:hover::after { translate: 4px 0; }
+@media (max-width: 800px) { #deedVisit { margin-top: .5rem; min-height: 44px; } } @media (max-width: 800px) and (max-height: 760px) { #deedVisit { grid-column: 1 / -1; margin-top: 0; justify-self: start; } }

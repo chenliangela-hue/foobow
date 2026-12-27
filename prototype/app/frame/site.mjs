@@ -5,6 +5,7 @@
 export const GAMES = {
   koi: { folder: '../koi-release/', place: 'lake' },
   lotus: { folder: '../morning-lotus/', place: 'lake' },
+  shore: { folder: '../shore/', place: 'lake' },
   tree: { folder: '../planting/', place: 'hill' },
   cushion: { folder: '../cushion/', place: 'temple' },
   lamps: { folder: '../street/', place: 'street' },
@@ -17,7 +18,8 @@ export const GAMES = {
 };
 
 // A good deed that lives at a place. Its page is the deed's own; its id is the deed's id.
-const deed = id => ({ id, kind: 'deed', status: 'ready' });
+// A deed that has grown into a visit names the game, and its line opens that visit.
+const deed = (id, more = {}) => ({ id, kind: 'deed', status: 'ready', ...more });
 const waiting = (id, more = {}) => ({ id, kind: 'slot', status: 'waiting', ...more });
 
 export const SITE = [
@@ -28,7 +30,7 @@ export const SITE = [
       { id: 'koi', kind: 'game', game: 'koi', status: 'ready' },
       { id: 'lotus', kind: 'game', game: 'lotus', status: 'ready' },
       waiting('listen', { art: 'underwater' }),
-      deed('coastline-cleanup'),
+      deed('coastline-cleanup', { game: 'shore' }),
       deed('litter-five'),
       deed('winter-birds')
     ] },

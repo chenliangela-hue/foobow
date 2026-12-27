@@ -826,8 +826,8 @@ test('the deeds of the lake and the temple: open from the card, the list and the
       await page.goto(base+start);
       if (start === '/') await page.locator('#languageSelect').selectOption('en');
       await page.locator('#contentsOpen').click();
-      await page.locator('#contentsList').getByRole('link', { name: 'Clean a coastline' }).click();
-      await expect(scene('coastline-cleanup')).toBeVisible();
+      await page.locator('#contentsList').getByRole('link', { name: 'Feed the winter birds' }).click();
+      await expect(scene('winter-birds')).toBeVisible();
       await expect(page.locator('#deedPlace')).toHaveText('East Lake');
     }
     // The other two places have no line of deeds on their card; old addresses still open the full page.
@@ -839,5 +839,87 @@ test('the deeds of the lake and the temple: open from the card, the list and the
       await expect(page.locator('#deedPlace')).toHaveText('');
     }
     expect(await page.evaluate(() => localStorage.getItem('foobow.visits.v1'))).toBeNull();
+  });
+});
+
+test('clear water: every way in, five things lifted by hand and keyboard, keep it, find it again from the album, and the old deed still there', async ({page}) => {
+  await stillPictures(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await withStaticServer(async base => {
+    const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('foobow.visits.v1') || '[]'));
+    const press = async (id, next) => { await page.waitForTimeout(800); await page.locator(id).click(); await phase(page, next); };
+    const line = () => page.locator('[data-deed-here="coastline-cleanup"]:visible'), visit = /\/play\/shore\/\?lang=en&from=/;
+    // From the card of the lake, and back to the same line.
+    await page.goto(base+'/app/?view=map&place=lake&lang=en');
+    await line().click();
+    await expect(page).toHaveURL(visit);
+    await phase(page, 'arrive');
+    await page.locator('#back').click();
+    await expect(page).toHaveURL(/view=map&place=lake/);
+    // From the list, with the keyboard, back to the list.
+    await page.goto(base+'/app/?view=map&layout=list&lang=en');
+    await line().press('Enter');
+    await expect(page).toHaveURL(visit);
+    await page.locator('#back').click();
+    await expect(page).toHaveURL(/layout=list/);
+    await expect(page.locator('#placeList')).toBeVisible();
+    // From the contents page, also the one on the landing page.
+    for (const start of ['/app/?view=wishes&lang=en', '/']) {
+      await page.goto(base+start);
+      if (start === '/') await page.locator('#languageSelect').selectOption('en');
+      await page.locator('#contentsOpen').click();
+      await page.locator('#contentsList').getByRole('link', { name: 'Clean a coastline' }).click();
+      await expect(page).toHaveURL(visit);
+    }
+    // The old address with the lake leads to the visit and leaves no step behind for Back.
+    await page.goto(base+'/app/?view=wishes&lang=en');
+    await page.goto(base+'/app/?view=deeds&place=lake&deed=coastline-cleanup&lang=en');
+    await expect(page).toHaveURL(visit);
+    await phase(page, 'arrive');
+    await page.goBack();
+    await expect(page).toHaveURL(/view=wishes/);
+    // The old address alone still opens the page of the deed, with the way to the water on it.
+    await page.goto(base+'/app/?view=deeds&deed=coastline-cleanup&lang=en');
+    await expect(page.locator('[data-deed-scene="coastline-cleanup"]')).toBeVisible();
+    await expect(page.locator('#deedVisit')).toHaveText('Walk to the water · Clear water');
+    await page.locator('#nextDeed').click();
+    await expect(page.locator('#deedVisit')).toBeHidden();
+    await page.locator('#previousDeed').click();
+    await page.locator('#deedVisit').click();
+    await expect(page).toHaveURL(visit);
+    // The visit: a hand on the water, then the button, then the keyboard.
+    await press('#primary', 'pick');
+    await expect(page.locator('#second')).toBeHidden();
+    await page.waitForTimeout(800);
+    await page.locator('#scene').click({ position: { x: 180, y: 420 } });
+    await expect(page.locator('#second')).toBeVisible();
+    for (let n = 0; n < 3; n++) { await page.waitForTimeout(100); await page.locator('#primary').click(); }
+    await phase(page, 'pick');
+    await page.locator('#primary').press('Enter');
+    await phase(page, 'rest');
+    await press('#primary', 'shore');
+    await expect(page.locator('#farewell')).toContainText('An imagined bay');
+    expect(await stored()).toEqual([]);
+    await page.locator('#keep').click();
+    await expect(page.locator('#keep')).toBeDisabled();
+    expect((await stored()).map(({date, ...row}) => row)).toEqual([{ place: 'lake', activity: 'clear-water', version: 1 }]);
+    await page.locator('#map').click();
+    await expect(page).toHaveURL(/view=deeds&deed=coastline-cleanup/);
+    await page.goto(base+'/app/?view=profile&lang=en');
+    await expect(page.locator('#visits h3')).toHaveText('East Lake · Clear water');
+    await page.locator('#visits [data-revisit]').click();
+    // One thing is enough.
+    await press('#primary', 'pick');
+    await page.waitForTimeout(800);
+    await page.locator('#primary').click();
+    await press('#second', 'rest');
+    await page.locator('#back').click();
+    await expect(page).toHaveURL(/view=profile/);
+    expect(await stored()).toHaveLength(1);
+    await page.locator('#visits .keep-text').first().click();
+    await expect(page.locator('#saveCard')).toBeEnabled();
+    await page.keyboard.press('Escape');
+    await page.locator('#visits [data-forget]').click();
+    expect(await stored()).toEqual([]);
   });
 });

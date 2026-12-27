@@ -15,6 +15,7 @@ const NAMES = {
   wheel: ['转经轮', 'Prayer wheel', 'Moulin à prières', 'Rueda de oración', 'กงล้อมนตรา', 'マニ車'],
   lantern: ['天灯', 'Sky lantern', 'Lanterne céleste', 'Farol volador', 'โคมลอย', '天灯'],
   lotus: ['观荷', 'Watch the lotus', 'Regarder le lotus', 'Mirar el loto', 'ชมดอกบัว', '蓮を眺める'],
+  shore: ['拾一湖清', 'Clear water', 'L’eau claire', 'Agua clara', 'น้ำใส', '澄みわたる湖'],
   'coastline-cleanup': ['清净海岸山川', 'Clean a coastline', 'Nettoyer le rivage', 'Limpiar la costa', 'เก็บขยะชายฝั่ง', '海岸の清掃'],
   'litter-five': ['随手拾捡五件弃物', 'Pick up five pieces of litter', 'Ramasser cinq déchets', 'Recoger cinco residuos', 'เก็บขยะห้าชิ้น', 'ごみを五つ拾う'],
   'winter-birds': ['寒冬雪中施食', 'Feed the winter birds', 'Nourrir les oiseaux en hiver', 'Alimentar aves en invierno', 'ให้อาหารนกในฤดูหนาว', '冬の小鳥に餌をあげる'],
@@ -52,6 +53,7 @@ const GROUPS = {
 export const WORDS = {
   asMap: ['地图', 'Map', 'Carte', 'Mapa', 'แผนที่', '地図'],
   asList: ['地点列表', 'Places', 'Lieux', 'Lugares', 'สถานที่', '場所一覧'],
+  toWater: ['走到水边', 'Walk to the water', 'Aller au bord de l’eau', 'Ir hasta el agua', 'เดินไปริมน้ำ', '水辺へ'],
   virtual: ['虚拟体验', 'A virtual visit', 'Visite virtuelle', 'Visita virtual', 'การเยือนเสมือนจริง', 'バーチャル体験'],
   drawn: ['手绘示意图，非实际比例', 'Drawn by hand, not to scale', 'Dessin à la main, sans échelle', 'Dibujo a mano, sin escala', 'ภาพวาดด้วยมือ ไม่ตรงมาตราส่วน', '手描きの図。縮尺は実際と異なります'],
   river: ['长江', 'Yangtze', 'Yangtsé', 'Yangtsé', 'แม่น้ำแยงซี', '長江'],

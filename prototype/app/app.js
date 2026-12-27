@@ -600,6 +600,10 @@ function renderSelectedDeed() {
     setText("ritualTitle", title + " · " + keepsakes.text("fish"));
     setText("ritualDesc", keepsakes.text("virtual"));
   }
+  const own = visitor.visitOf(deed.id), way = document.getElementById("deedVisit");
+  way.hidden = !own;
+  way.textContent = own?.label || "";
+  if (own) way.href = own.address;
   setText("deedCategory", categoryLabel(deed.categoryKey));
   if (deedOrigin?.id !== deed.id) deedOrigin = null;
   setText("deedPlace", deedOrigin?.name || "");
@@ -1082,7 +1086,9 @@ function showPlaceDeeds(box, place) {
   for (const deed of deeds) {
     const item = document.createElement("li"), link = document.createElement("a"), name = document.createElement("span");
     link.href = deed.address;
-    link.dataset.frameGo = "";
+    // A deed with a visit of its own leaves this page, and comes back to the map as it is now.
+    if (deed.visit) link.addEventListener("click",() => { link.href = visitor.deedsAt(place.id).find(({id}) => id === deed.id).address; });
+    else link.dataset.frameGo = "";
     link.dataset.deedHere = deed.id;
     name.textContent = deed.name;
     link.append(deedMotif(deed.id),name);
@@ -2490,6 +2496,11 @@ function lanternAddress(from = "/app/?view=wishes&page=lantern") {
 function streetAddress(from = "/app/?view=map&place=street") {
   const address = koiReleaseAddress("lake", from);
   return address ? address.replace("/play/koi-release/", "/play/street/") : null;
+}
+
+function shoreAddress(from = "/app/?view=map&place=lake") {
+  const address = koiReleaseAddress("lake", from);
+  return address ? address.replace("/play/koi-release/", "/play/shore/") : null;
 }
 
 // The map as the visitor left it: the same place, layout and filter.
