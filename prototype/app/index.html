@@ -103,7 +103,7 @@
       </div>
     </div>
     <div class="village-map">
-      <div class="day-view" aria-hidden="true"><div class="day-paint"><img src="../assets/lake/village.webp" fetchpriority="high" alt=""><i class="day-light"></i></div><i class="day-petals"><b></b><b></b><b></b><b></b><b></b><b></b></i></div>
+      <div class="day-view" aria-hidden="true"><div class="day-paint"><picture><source media="(max-width: 600px)" srcset="../assets/lake/village-small.webp"><img src="../assets/lake/village.webp" fetchpriority="high" loading="lazy" alt=""></picture><i class="day-light"></i></div><i class="day-petals"><b></b><b></b><b></b><b></b><b></b><b></b></i></div>
       <div class="day-paint day-pins">
         <button type="button" data-place="release-fish"><span data-i18n="lake">Lotus pond</span></button>
         <button type="button" data-place="elder-crosswalk"><span data-i18n="crossing">Village</span></button>
@@ -681,7 +681,7 @@
 
   <!-- 3 · the village view, as today -->
   <div class="chart" id="worldMapSurface" hidden>
-    <img src="../assets/lake/village.webp" alt="">
+    <img src="../assets/lake/village.webp" alt="" loading="lazy">
     <button class="atlas-pin" data-spot-id="east-lake" aria-label="East Lake good deed spot"><span data-i18n="pin0"></span></button>
     <button class="atlas-pin" data-spot-id="toronto-crosswalk" aria-label="Toronto crosswalk good deed spot"><span data-i18n="pin1"></span></button>
     <button class="atlas-pin" data-spot-id="amazon-grove" aria-label="Amazon restoration good deed spot"><span data-i18n="pin2"></span></button>
@@ -718,7 +718,7 @@
       <h3 id="worldJourneysTitle" data-i18n="mapJourneyTitle"></h3>
       <p class="small" id="journeySafetyNote" data-i18n="mapJourneySafety"></p>
       <div id="worldJourneyGrid"><!-- <button type="button" class="far" data-journey-id="lake-biwa"><span><b>Lake Biwa, Shiga</b><small>Japan</small></span><span>fact</span></button> --></div>
-      <button type="button" class="far village-row" id="mapModeGlobalBtn"><img src="../assets/lake/village.webp" alt="" loading="lazy"><span><b>Village</b></span></button>
+      <button type="button" class="far village-row" id="mapModeGlobalBtn"><img src="../assets/lake/village-small.webp" alt="" loading="lazy"><span><b>Village</b></span></button>
       <div class="ends"><button type="button" class="text" id="openCatalog" data-i18n="navDeeds"></button><div class="journey-sources" id="journeySources"></div></div>
     </section>
   </div>
@@ -873,7 +873,7 @@
 <div class="tales">
   <div id="talesShelf">
     <header class="tales-band">
-      <div class="tales-land" aria-hidden="true"><img src="../assets/lake/village.webp" alt="" decoding="async"></div>
+      <div class="tales-land" aria-hidden="true"><img src="../assets/lake/village.webp" alt="" loading="lazy" decoding="async"></div>
       <h2 id="storiesTitle" tabindex="-1"></h2>
     </header>
     <div class="tales-line"><p id="storySource"></p><button type="button" id="storyGreeting" class="tales-text"></button></div>

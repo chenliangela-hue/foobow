@@ -141,6 +141,11 @@ const visitor = (() => {
       if (!document.documentElement) return;
       document.documentElement.dataset.menu = ["wishes","blessings","profile"].includes(view) ? "side" :
         ["map","water","rituals","deeds"].includes(view) ? "map" : "none";
+      // The village painting belongs to Home: asked for at once there, and left alone
+      // on the way to another page (today.css) until restore() has chosen the screen.
+      if (view && view !== "today") document.documentElement.dataset.passing = "";
+      else document.head?.append(Object.assign(document.createElement("link"), {rel:"preload", as:"image", fetchPriority:"high",
+        href:"../assets/lake/" + (matchMedia("(max-width: 600px)").matches ? "village-small" : "village") + ".webp"}));
       return;
     }
     ready = false;
@@ -200,6 +205,7 @@ const visitor = (() => {
       navigateTo(current.view);
       if (current.view === "wishes") showWish();
     }
+    delete document.documentElement?.dataset.passing;
     // Render with the restored locale, then publish one move to the frame.
     if (model) { renderAll(); ready = true; }
   }

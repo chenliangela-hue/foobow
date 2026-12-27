@@ -151,6 +151,39 @@ test("a backdrop is requested only where it is shown, once, and in a light file"
   expect(heavy).toBeLessThan(250_000);
 });
 
+test("the village painting is fetched by the page that shows it, in a size that fits", async ({ page, appBase }) => {
+  const asked = [];
+  page.on("request", request => {
+    const filename = new URL(request.url()).pathname.split("/").at(-1);
+    if (/^village/.test(filename)) asked.push(filename);
+  });
+  // A slow connection: the browser draws the page before the app has chosen a screen.
+  await page.route("**/app/data.js", async route => {
+    await new Promise(resolve => setTimeout(resolve, 700));
+    await route.continue();
+  });
+  for (const address of ["?view=map", "?view=wishes", "?view=profile&page=album", "?view=deeds&deed=help-elder"]) {
+    await page.goto(`${appBase}/app/${address}`);
+    await expect(page.locator("#screen-today")).not.toHaveClass(/active/);
+    await page.waitForLoadState("networkidle");
+    expect(asked, address).toEqual([]);
+  }
+
+  // Walking home from there, and arriving there directly.
+  const fits = page.viewportSize().width <= 600 ? "village-small.webp" : "village.webp";
+  const painting = page.locator(".day-view img");
+  const drawn = () => painting.evaluate(image => image.complete && image.naturalWidth > 0 && image.currentSrc.split("/").at(-1));
+  await page.locator("#topNav [data-target=today]").evaluate(button => button.click());
+  await expect.poll(drawn).toBe(fits);
+  expect(asked).toEqual([fits]);
+  asked.length = 0;
+  await page.goto(`${appBase}/app/`);
+  await expect.poll(drawn).toBe(fits);
+  await expect(painting).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  expect(new Set(asked)).toEqual(new Set([fits]));
+});
+
 test("a corrupt CDN backdrop falls back to the bundled page image", async ({ page, appBase }) => {
   await page.evaluate(() => localStorage.setItem("foobow_cdn_url", "https://cdn.example.test/foobow/"));
   await page.route("https://cdn.example.test/foobow/backgrounds/tab-map-light.webp", route =>
