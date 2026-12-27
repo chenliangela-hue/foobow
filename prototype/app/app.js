@@ -2502,6 +2502,10 @@ function shoreAddress(from = "/app/?view=map&place=lake") {
   const address = koiReleaseAddress("lake", from);
   return address ? address.replace("/play/koi-release/", "/play/shore/") : null;
 }
+function blossomAddress(from = "/app/?view=map&place=lake") {
+  const address = koiReleaseAddress("lake", from);
+  return address ? address.replace("/play/koi-release/", "/play/blossom/") : null;
+}
 
 // The map as the visitor left it: the same place, layout and filter.
 function mapReturn(place) {

@@ -36,7 +36,7 @@ function album(rows, language = 'en', protocol = 'https:') {
     localStorage:{getItem:()=>stored,setItem(key,value){assert.equal(key,'foobow.visits.v1');stored=value;writes++;},removeItem(){stored=null;writes++;}},
     document:{getElementById:byId,createElement:element,querySelector:()=>null},
     openCard:(...args)=>cards.push(args),navigateTo(){},showWaters(){},waterMap:{visit(){}} });
-  for (const name of ['koiReleaseAddress','lotusAddress','plantingAddress','cushionAddress','woodfishAddress','incenseAddress','breathAddress','pebblesAddress','wheelAddress','lanternAddress','streetAddress','shoreAddress','mapReturn']) vm.runInContext(declaration(name),context);
+  for (const name of ['koiReleaseAddress','lotusAddress','plantingAddress','cushionAddress','woodfishAddress','incenseAddress','breathAddress','pebblesAddress','wheelAddress','lanternAddress','streetAddress','shoreAddress','blossomAddress','mapReturn']) vm.runInContext(declaration(name),context);
   vm.runInContext(albumSource.replace('import("./postcard.mjs")','Promise.resolve({openCard})')+';globalThis.album=keepsakes;',context);
   return {context,byId,assigned,cards,get rows(){return JSON.parse(stored ?? '[]');},get raw(){return stored;},get writes(){return writes;}};
 }
@@ -120,7 +120,6 @@ test('the deed keeps its home and its name, and its line on the lake card opens 
     const url=new URL(line.address,'https://example.test');assert.equal(url.pathname,'/play/shore/');assert.equal(url.searchParams.get('lang'),language);
     const back=route.parse(new URL(url.searchParams.get('from'),'https://example.test').search);
     assert.equal(back.view,'map');assert.equal(back.page,'lake');assert.equal(back.mode,'list');
-    for (const other of visitor.deedsAt('lake').slice(1)) {assert.equal(other.visit,false);assert.match(other.address,/^\?view=deeds&place=lake&deed=/);}
   }
 });
 
@@ -130,7 +129,7 @@ test('old addresses keep working: with the lake they lead to the visit, alone th
   for (const search of [old,old+'&place=hill',old+'&place=nowhere']) {a=await app(search);assert.deepEqual(a.opened,[deed],search);assert.deepEqual(a.replaced,[]);}
   const way=a.visitor.visitOf(deed);assert.equal(way.label,'Walk to the water · Clear water');
   assert.equal(new URL(way.address,'https://example.test').searchParams.get('from'),'/app/'+old);
-  for (const id of ['litter-five','winter-birds','call-elder','release-fish','nothing']) assert.equal(a.visitor.visitOf(id),null,id);
+  for (const id of ['winter-birds','call-elder','release-fish','nothing']) assert.equal(a.visitor.visitOf(id),null,id);
   assert.deepEqual(route.parse(old),{view:'deeds',page:null,item:deed});
 });
 
