@@ -115,40 +115,53 @@ test("theme, language, and local persistence work", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("lang", "zh-Hans");
 });
 
-test("only the selected page and appearance request a backdrop", async ({ page }) => {
-  const requested = new Set();
+test("a backdrop is requested only where it is shown, once, and in a light file", async ({ page }) => {
+  const requested = [];
+  let heavy = 0;
   page.on("request", request => {
     const filename = new URL(request.url()).pathname.split("/").at(-1);
-    if (/^tab-.*-(?:light|dark)\.png$/.test(filename)) requested.add(filename);
+    if (/^tab-/.test(filename)) requested.push(filename);
+  });
+  page.on("response", async response => {
+    if (/\/tab-/.test(response.url())) heavy = Math.max(heavy, (await response.body()).length);
   });
   await page.evaluate(() => localStorage.setItem("foobow.prototype.state.v1", JSON.stringify({ theme: "dark" })));
   await page.reload();
-  expect([...requested]).toEqual(["tab-today-dark.png"]);
-  const today = page.locator(".dark-group .cinematic-backdrop-layer.active[data-tab=today] img");
-  await expect(today).toHaveJSProperty("complete", true);
+  // These four pages lie on plain paper.
+  for (const screen of ["today", "wishes", "community", "profile"]) {
+    await page.locator(`#topNav [data-target=${screen}]`).evaluate(button => button.click());
+    await expect(page.locator(`#screen-${screen}`)).toHaveClass(/active/);
+  }
+  await page.waitForLoadState("networkidle");
+  expect(requested).toEqual([]);
 
   await page.locator(".bottom-nav").getByRole("button", { name: "Map" }).click();
   const darkMap = page.locator(".dark-group .cinematic-backdrop-layer.active[data-tab=map] img");
   await expect(darkMap).toHaveJSProperty("complete", true);
-  await expect(page.locator(".dark-group [data-tab=today] img")).toBeAttached();
-  expect([...requested]).toEqual(["tab-today-dark.png", "tab-map-dark.png"]);
+  expect(requested).toEqual(["tab-map-dark.webp"]);
 
   await chooseTheme(page, "light");
   const lightMap = page.locator(".light-group .cinematic-backdrop-layer.active[data-tab=map] img");
   await expect(lightMap).toHaveJSProperty("complete", true);
-  expect([...requested]).toEqual(["tab-today-dark.png", "tab-map-dark.png", "tab-map-light.png"]);
+  // Away and back again: it is still there.
+  await page.locator("#topNav [data-target=today]").evaluate(button => button.click());
+  await page.locator("#topNav [data-target=map]").evaluate(button => button.click());
+  await expect(lightMap).toBeVisible();
+  expect(requested).toEqual(["tab-map-dark.webp", "tab-map-light.webp"]);
+  expect(heavy).toBeLessThan(250_000);
 });
 
 test("a corrupt CDN backdrop falls back to the bundled page image", async ({ page, appBase }) => {
   await page.evaluate(() => localStorage.setItem("foobow_cdn_url", "https://cdn.example.test/foobow/"));
-  await page.route("https://cdn.example.test/foobow/backgrounds/tab-today-light.png", route =>
-    route.fulfill({ contentType: "image/png", body: "not a decodable image" }));
-  const cdnRequest = page.waitForRequest("https://cdn.example.test/foobow/backgrounds/tab-today-light.png");
+  await page.route("https://cdn.example.test/foobow/backgrounds/tab-map-light.webp", route =>
+    route.fulfill({ contentType: "image/webp", body: "not a decodable image" }));
   await page.reload();
+  const cdnRequest = page.waitForRequest("https://cdn.example.test/foobow/backgrounds/tab-map-light.webp");
+  await page.locator(".bottom-nav").getByRole("button", { name: "Map" }).click();
   await cdnRequest;
-  const today = page.locator(".light-group .cinematic-backdrop-layer.active[data-tab=today] img");
-  await expect(today).toHaveAttribute("src", `${appBase}/assets/foobow/backgrounds/tab-today-light.png`);
-  await expect(today).toHaveJSProperty("complete", true);
+  const map = page.locator(".light-group .cinematic-backdrop-layer.active[data-tab=map] img");
+  await expect(map).toHaveAttribute("src", `${appBase}/assets/foobow/backgrounds/tab-map-light.webp`);
+  await expect(map).toHaveJSProperty("complete", true);
 });
 
 test("a delayed backdrop does not replace the later selected scene", async ({ page }) => {
@@ -156,19 +169,18 @@ test("a delayed backdrop does not replace the later selected scene", async ({ pa
   await page.route("https://cdn.example.test/**", route => route.abort());
   let finishMapRequest;
   const releaseMap = new Promise(resolve => { finishMapRequest = resolve; });
-  const mapUrl = "https://cdn.example.test/foobow/backgrounds/tab-map-light.png";
+  const mapUrl = "https://cdn.example.test/foobow/backgrounds/tab-map-light.webp";
   await page.route(mapUrl, async route => {
     await releaseMap;
     await route.abort();
   });
   await page.reload();
-  await expect(page.locator(".light-group .cinematic-backdrop-layer.active[data-tab=today] img")).toBeAttached();
 
   try {
     const mapRequest = page.waitForRequest(mapUrl);
     await page.locator(".bottom-nav").getByRole("button", { name: "Map" }).click();
     await mapRequest;
-    await expect(page.locator(".light-group .cinematic-backdrop-layer.active")).toHaveAttribute("data-tab", "today");
+    await expect(page.locator(".light-group .cinematic-backdrop-layer.active")).toHaveCount(0);
     await page.locator("#placeListMode").click();
     await page.locator("#openCatalog").click();
     await expect(page.locator(".light-group .cinematic-backdrop-layer.active")).toHaveAttribute("data-tab", "deeds");

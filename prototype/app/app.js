@@ -3707,6 +3707,11 @@ function setupBackdrop() {
     const tab = document.querySelector(".screen.active")?.id.slice("screen-".length);
     const layer = layers.find(candidate => candidate.dataset.tab === tab);
     if (!layer || layer === requestedLayer) return;
+    // Pages on plain paper switch the backdrop off in their own styles. Nothing is fetched for them.
+    if (!layer.getClientRects().length) {
+      requestedLayer = null;
+      return;
+    }
 
     if (requestedLayer?.parentElement !== layer.parentElement) {
       // On appearance changes, let the old group fade out. Show the theme's
