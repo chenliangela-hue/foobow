@@ -1,7 +1,8 @@
 // The lane, measured in metres. s counts the way from the first door into the lane (s = -z), and the lane bends to the left.
 const S = t => (t = Math.max(0, Math.min(1, t))) * t * (3 - 2 * t);
 export const HALF = 2.3;
-export const middle = s => -5.6 * S((s - 2) / 42);
+export const BEND = { by: -5.6, from: 2, over: 42 };
+export const middle = s => BEND.by * S((s - BEND.from) / BEND.over);
 const slope = s => (middle(s + .05) - middle(s - .05)) / .1;
 // a point beside the lane: side 1 is right, -1 left; out is measured from the middle
 export const beside = (s, side, out = HALF) => { const d = slope(s), l = Math.hypot(1, d); return [middle(s) + side * out / l, -s + side * out * d / l]; };

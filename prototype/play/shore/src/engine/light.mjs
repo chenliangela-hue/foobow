@@ -19,7 +19,11 @@ float sq(float x){ return x*x; } float lum(vec3 c){ return dot(c,vec3(.2126,.715
 #define swirl() fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))
 vec3 folded(vec3 c){ c=max(c,0.); return c/(1.+max(c.r,max(c.g,c.b))); } vec3 unfold(vec3 c){ return c/max(1.-max(c.r,max(c.g,c.b)),.02); }
 // has the morning reached this place yet?
-float dayAt(vec3 w){ if(uFlip>.5) return uAhead; return smoothstep(uRise,uRise-7.,w.y+1.6*noise3(w*.21+3.)); }`;
+float dayAt(vec3 w){
+#ifdef EASY
+  if(uLite>.5) return vDay;
+#endif
+  if(uFlip>.5) return uAhead; return smoothstep(uRise,uRise-7.,w.y+1.6*noise3(w*.21+3.)); }`;
 export const HEAVEN = /* glsl */`
 float ridge(float a,float f,float s){ return fbm(vec2(a*f+s,s*3.7)); }
 vec3 heaven(vec3 d,float day,float fine){ float e=max(asin(clamp(d.y,-1.,1.)),0.); float s=max(dot(d,SUN),0.); vec2 h=normalize(d.xz+1e-5); float to=max(dot(h,normalize(SUN.xz)),0.);
@@ -36,18 +40,24 @@ vec3 beyond(vec3 d,float day,float fine){ vec3 c=heaven(d,day,fine); float e=asi
 // mist: thick on the water, thin above. What it adds without a sun; the sun's part is worked out ray by ray later
 float airTo(vec3 w,float day){ float d=length(w-uCam); float up=max(w.y,0.),ey=max(abs(uCam.y),0.),lo=min(up,ey),hi=max(max(up,ey),lo+.4); float m=(exp(-lo/3.2)-exp(-hi/3.2))*3.2/(hi-lo); return 1.-exp(-d*mix(.0135+.0200*m,.0030+.0075*m,day)); }
 vec3 airOf(vec3 w,float day){ vec3 r=normalize(w-uCam); return heaven(normalize(vec3(r.x,.05+.5*max(r.y,0.),r.z)),day,0.)*mix(.90,.62,day); }
-vec3 mistOn(vec3 c,vec3 w){ float y=dayAt(w); return mix(c,airOf(w,y),airTo(w,y)); }`;
+vec3 mistOn(vec3 c,vec3 w){
+#ifdef EASY
+  if(uLite>.5) return mix(c,vAir.rgb,vAir.a);
+#endif
+  float y=dayAt(w); return mix(c,airOf(w,y),airTo(w,y)); }`;
 export const LIGHT = /* glsl */`
 float sunAt(vec3 w,float bias,float wide){ vec4 q=uSunView*vec4(w,1.); vec3 p=q.xyz*.5+.5; if(any(lessThan(p,vec3(.002)))||any(greaterThan(p,vec3(.998)))) return 1.; float s=0.,t=swirl()*6.283; int n=uLite>.5?4:12; for(int i=0;i<n;i++){ float a=float(i)*2.39996+t,r=sqrt((float(i)+.5)/float(n))*wide; s+=step(p.z-bias,textureLod(uCast,p.xy+vec2(cos(a),sin(a))*r,0.).r); } return s/float(n); }
 vec3 around(vec3 n,float day){ float to=dot(n,normalize(vec3(SUN.x,.25,SUN.z)))*.5+.5; vec3 a=mix(vec3(.105,.115,.140),vec3(.43,.49,.60),n.y*.5+.5); vec3 b=mix(vec3(.070,.036,.036),vec3(.140,.115,.125),n.y*.5+.5)+vec3(.95,.38,.14)*pow(to,4.)*.55; return mix(a,b,day); }
 struct Skin{ vec3 c; float rough; float ao; float gloss; vec3 thin; };
 float ggx(float nh,float r){ float a=r*r,a2=a*a,d=nh*nh*(a2-1.)+1.; return a2/(PI*d*d); }
 vec3 lit(vec3 w,vec3 n,vec3 v,Skin s,float bias){ float day=dayAt(w); float sun=sunAt(w+n*.03,bias,.00055)*day; vec3 c=mix(vec3(lum(s.c)),s.c,mix(.80,1.,day)); float nl=dot(n,SUN); vec3 col=c*(around(n,day)*s.ao+SUNC*sun*max(nl,0.)*.42); col+=s.thin*(around(-n,day)*.6*s.ao+SUNC*sun*(.30*max(-nl,0.)+.55*pow(max(dot(-v,SUN),0.),6.)+.10));
-  float f=.04+max(.90-s.rough,.0)*pow(1.-max(dot(n,v),0.),5.); vec3 r=reflect(-v,n); r.y=abs(r.y); col+=s.gloss*f*heaven(r,day,0.)*s.ao; vec3 h=normalize(SUN+v); col+=s.gloss*SUNC*sun*ggx(max(dot(n,h),0.),s.rough)*max(nl,0.)*f*.8; return col; }`;
+  float f=.04+max(.90-s.rough,.0)*pow(1.-max(dot(n,v),0.),5.); if(uLite<.5||s.gloss>.25){ vec3 r=reflect(-v,n); r.y=abs(r.y); col+=s.gloss*f*heaven(r,day,0.)*s.ao; } vec3 h=normalize(SUN+v); col+=s.gloss*SUNC*sun*ggx(max(dot(n,h),0.),s.rough)*max(nl,0.)*f*.8; return col; }`;
+// For weak devices: how far the morning has come, and the mist, are worked out at the corners of a triangle and not at every dot.
+const EASY = 'varying float vDay; varying vec4 vAir;\n', AIR = HEAVEN, CORNER = 'if(uLite>.5){ vDay=dayAt(w); vAir=vec4(airOf(w,vDay),airTo(w,vDay)); } else { vDay=0.; vAir=vec4(0.); }';
 // A solid thing. Its caster is what the sun sees of it, drawn once.
-export function thing(geometry, { vert, frag, own = {}, cast = true, mask = '', cover = false, ...extra }) {
-  const uniforms = { ...U, ...own }, vs = end => `${COMMON}varying float vClip;\n${vert}\nvoid main(){ vec3 w=place(); vClip=w.y; ${end} }`;
-  const mesh = new T.Mesh(geometry, new T.ShaderMaterial({ vertexShader: vs('gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);'), fragmentShader: `${COMMON}${HEAVEN}${LIGHT}varying float vClip;\n${frag.replace('void main()', 'void seen()')}\nvoid main(){ if(uFlip>.5&&vClip<.0) discard; seen(); if(!(dot(gl_FragColor.rgb,vec3(1.))<1e5)) gl_FragColor.rgb=vec3(0.); gl_FragColor.rgb=folded(gl_FragColor.rgb); }`, uniforms, side: T.DoubleSide, alphaToCoverage: cover, ...extra })); mesh.frustumCulled = false;
+export function thing(geometry, { vert, frag, own = {}, cast = true, mask = '', cover = false, easy = true, ...extra }) {
+  const uniforms = { ...U, ...own }, vs = (end, more = '') => `${COMMON}${more && EASY}${more && AIR}varying float vClip;\n${vert}\nvoid main(){ vec3 w=place(); vClip=w.y; ${end} ${more} }`;
+  const mesh = new T.Mesh(geometry, new T.ShaderMaterial({ vertexShader: vs('gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);', easy ? CORNER : ''), fragmentShader: `${easy ? '#define EASY\n' + EASY : ''}${COMMON}${HEAVEN}${LIGHT}varying float vClip;\n${frag.replace('void main()', 'void seen()')}\nvoid main(){ if(uFlip>.5&&vClip<.0) discard; seen(); if(!(dot(gl_FragColor.rgb,vec3(1.))<1e5)) gl_FragColor.rgb=vec3(0.); gl_FragColor.rgb=folded(gl_FragColor.rgb); }`, uniforms, side: T.DoubleSide, alphaToCoverage: cover, ...extra })); mesh.frustumCulled = false;
   if (cast) { mesh.caster = new T.Mesh(geometry, new T.ShaderMaterial({ vertexShader: vs('gl_Position=uSunView*vec4(w,1.);'), fragmentShader: `${COMMON}${mask || 'void main(){ gl_FragColor=vec4(1.); }'}`, uniforms, side: T.DoubleSide })); mesh.caster.frustumCulled = false; } return mesh;
 }
 export const attribute = (g, name, size, data) => { const b = new T.InstancedBufferAttribute(data instanceof Float32Array ? data : new Float32Array(data), size); g.setAttribute(name, b); return b; };
@@ -56,6 +66,6 @@ export function solid({ p, n, u, a, i }) { const g = new T.BufferGeometry(); g.s
 export const random = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 export function createSky() {
   const uTan = { value: new T.Vector2(1, 1) };
-  const m = thing(new T.PlaneGeometry(2, 2), { cast: false, own: { uTan }, depthWrite: false, depthTest: false, vert: 'varying vec3 vD; vec3 place(){ return vec3(0.); }', frag: 'varying vec3 vD; void main(){ vec3 d=normalize(vD); float day=uFlip>.5?uAhead:uDaySky; if(uFlip>.5) d.y=abs(d.y); vec3 c=beyond(d,day,1.); gl_FragColor=vec4(c,1.); }' });
+  const m = thing(new T.PlaneGeometry(2, 2), { cast: false, easy: false, own: { uTan }, depthWrite: false, depthTest: false, vert: 'varying vec3 vD; vec3 place(){ return vec3(0.); }', frag: 'varying vec3 vD; void main(){ vec3 d=normalize(vD); float day=uFlip>.5?uAhead:uDaySky; if(uFlip>.5) d.y=abs(d.y); vec3 c=beyond(d,day,1.); gl_FragColor=vec4(c,1.); }' });
   m.material.vertexShader = `${COMMON}varying float vClip; varying vec3 vD; uniform vec2 uTan; void main(){ vClip=1.; vec3 e=vec3(position.xy*uTan,-1.); vD=transpose(mat3(viewMatrix))*e; gl_Position=vec4(position.xy,.99999,1.); }`; m.renderOrder = -1; return m;
 }

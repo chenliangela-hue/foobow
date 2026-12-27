@@ -1,6 +1,6 @@
 // What weak devices may leave out, and the promise that strong ones leave out nothing.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
-import { createTurns, easier, sized, thinner } from '../prototype/play/ease.mjs';
+import { createTurns, depthFirst, easier, sized, thinner } from '../prototype/play/ease.mjs';
 const drawn = ask => [0, 1].map(ask);
 
 test('at the finer levels everything is drawn in every picture', () => { const t = createTurns(); for (let i = 0; i < 6; i++) assert.deepEqual(drawn(t.next(false, .016, [0, 0])), [true, true]); });
@@ -24,4 +24,10 @@ test('a crowd from a simpler shape keeps its places and its number', () => {
   const mesh = thinner({ geometry: fine, twin: { geometry: fine } }, () => ({ index, attributes: { position: plainShape } })); mesh.ease(true); const g = mesh.geometry;
   assert.notEqual(g, fine); assert.equal(mesh.twin.geometry, g); assert.equal(g.index, index); assert.equal(g.attributes.position, plainShape); assert.equal(g.attributes.aSeat, seat); assert.equal(g.instanceCount, 7);
   g.instanceCount = 3; assert.equal(fine.instanceCount, 3); fine.instanceCount = 5; assert.equal(g.instanceCount, 5); mesh.ease(false); assert.equal(mesh.geometry, fine);
+});
+test('laying the depth down first copies the shape and the places of a thing, never its colours', () => {
+  class Mesh { constructor(geometry, material) { Object.assign(this, { geometry, material }); } } class Material { constructor(o) { Object.assign(this, o); } }
+  const uniforms = {}, m = new Mesh({ a: 1 }, new Material({ vertexShader: 'V', fragmentShader: 'F', uniforms, side: 2 })), d = depthFirst(m);
+  assert.equal(d.material.vertexShader, 'V'); assert.notEqual(d.material.fragmentShader, 'F'); assert.equal(d.material.uniforms, uniforms); assert.equal(d.material.side, 2); assert.equal(d.material.colorWrite, false);
+  assert.ok(d.renderOrder < 0, 'it comes before everything else'); assert.equal(d.frustumCulled, false); assert.equal(d.visible, false, 'the finer levels never draw it'); assert.ok(d.material.polygonOffsetFactor > 0 && d.material.polygonOffset, 'it lies a little behind the thing itself'); const g = {}; m.geometry = g; assert.equal(d.geometry, g);
 });

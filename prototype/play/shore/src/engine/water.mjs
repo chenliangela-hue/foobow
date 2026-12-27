@@ -8,7 +8,7 @@ vec2 breezeAt(vec2 p,float d){ float t=uTime; vec2 e=vec2(.05,0.); vec2 a=p*vec2
 vec2 poolAt(vec2 p){ float c=0.,e=0.; float n=fbm(p*1.7)*.62+.30*noise(p*7.); for(int i=0;i<${POOLS};i++){ vec4 q=uPool[i]; if(q.z<=0.) continue; float r=length(p-q.xy),w=.10+.09*q.z,k=smoothstep(q.z,q.z-w,r+(n-.42)*min(q.z*.42,.95)); c=max(c,k); e=max(e,k*(1.-k)*4.); } return vec2(c,e*(1.-c)*1.6); }`;
 export function createWater() {
   const g = new T.PlaneGeometry(1, 1, 1, 1);
-  const m = thing(g, { cast: false, own: PLUME, vert: 'varying vec3 vW; vec3 place(){ vW=vec3(position.x*420.,0.,mix(6.,-330.,position.y+.5)); return vW; }', frag: `${SURFACE} varying vec3 vW;
+  const m = thing(g, { cast: false, easy: false, own: PLUME, vert: 'varying vec3 vW; vec3 place(){ vW=vec3(position.x*420.,0.,mix(6.,-330.,position.y+.5)); return vW; }', frag: `${SURFACE} varying vec3 vW;
     void main(){ if(uFlip>.5) discard; vec3 to=uCam-vW; float d=length(to); vec3 v=to/d; vec2 p=vW.xz,uv=gl_FragCoord.xy/uRes; vec2 pool=poolAt(p); float clear=pool.x,day=dayAt(vW);
       vec2 rings=ringsAt(p),br=breezeAt(p,d)*smoothstep(60.,8.,d); vec2 s=rings+br*mix(.8,1.,clear); vec3 n=normalize(vec3(-s.x,1.,-s.y)); float nv=max(dot(n,v),.001);
       // clear water: a mirror over dark tea
