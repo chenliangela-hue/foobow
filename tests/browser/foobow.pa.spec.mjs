@@ -184,6 +184,31 @@ test("the village painting is fetched by the page that shows it, in a size that 
   expect(new Set(asked)).toEqual(new Set([fits]));
 });
 
+test("a page fetches only the paintings it shows, and only the letters it needs", async ({ page, appBase }) => {
+  const paintings = new Set(), letters = new Set();
+  page.on("request", request => {
+    const { pathname } = new URL(request.url());
+    if (/^\/assets\/lake\/[^/]+\.webp$/.test(pathname)) paintings.add(pathname);
+    if (pathname.endsWith(".woff2")) letters.add(pathname.split("/").at(-1));
+  });
+  const shown = () => page.evaluate(() => [...document.querySelectorAll("*")].filter(node => node.getClientRects().length).flatMap(node =>
+    [node.currentSrc, ...["", "::before", "::after"].map(part => getComputedStyle(node, part || null).backgroundImage.match(/url\("([^"]+)"\)/)?.[1])]
+      .filter(Boolean).map(address => new URL(address, location.href).pathname)));
+  for (const address of ["", "?view=map", "?view=wishes", "?view=wishes&page=card", "?view=wishes&page=muyu", "?view=community", "?view=profile&page=album", "?view=profile&page=settings"]) {
+    paintings.clear();
+    letters.clear();
+    await page.goto(`${appBase}/app/${address}`);
+    await page.waitForLoadState("networkidle");
+    const visible = await shown();
+    expect([...paintings].filter(path => !visible.includes(path)), address || "home").toEqual([]);
+    // 福报 in the heading and the names in the language menu have a small file of their own.
+    expect([...letters], address || "home").toContain("name-han.woff2");
+    expect([...letters].filter(name => /^(han|day-han|kana|day-kana)\./.test(name)), address || "home").toEqual([]);
+  }
+  await page.goto(`${appBase}/app/?view=map&lang=zh-Hans`);
+  await expect.poll(() => letters.has("han.woff2")).toBe(true);
+});
+
 test("a corrupt CDN backdrop falls back to the bundled page image", async ({ page, appBase }) => {
   await page.evaluate(() => localStorage.setItem("foobow_cdn_url", "https://cdn.example.test/foobow/"));
   await page.route("https://cdn.example.test/foobow/backgrounds/tab-map-light.webp", route =>
