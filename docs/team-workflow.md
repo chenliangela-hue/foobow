@@ -54,14 +54,13 @@ So: a new session for every task, high effort, never maximum. Start nothing new 
 
 ## Queue
 
-Live since 25 December 2026 ([#158](https://github.com/chenliangela-hue/foobow/pull/158)): the site frame, the new front page, map, wishes, stories and profile pages, and ten visits: koi, morning lotus, maple, temple cushion, wooden fish, incense, breathing, stream pebbles, prayer wheel and sky lantern. Badges and merit points are gone from sight. The owner tested the release on a phone. How each visit is built is in [east-lake-v3.md](east-lake-v3.md).
+Live since 25 December 2026 ([#158](https://github.com/chenliangela-hue/foobow/pull/158)): the site frame, the new front page, map, wishes, stories and profile pages, and ten visits: koi, morning lotus, maple, temple cushion, wooden fish, incense, breathing, stream pebbles, prayer wheel and sky lantern. Badges and merit points are gone from sight. The owner tested the release on a phone. Live since 26 December 2026: Tanhualin, four deeds at their places on the map, the clear water and the path in bloom. How each visit is built is in [east-lake-v3.md](east-lake-v3.md).
 
 Each row starts only when the owner asks for it.
 
 | # | Task | Builds | Checks that decide it | Issue |
 | --- | --- | --- | --- | --- |
-| 1 | Move the other good deeds to their places on the map, with Tanhualin as a new place (tables in `samples/site-structure/HANDOFF.md`) | Claude makes the place's first finished picture, Codex connects the deeds | Every deed opens from the map and from its old address. Saved data unchanged | #150, #155 |
-| 2 | The entries still marked `waiting` in `prototype/app/frame/site.mjs`, one at a time | Same split as a visit | The owner approves the look first. The sample's walk, run on the app | #150 |
+| 1 | The entries still marked `waiting` in `prototype/app/frame/site.mjs`, one at a time | Same split as a visit | The owner approves the look first. The sample's walk, run on the app | #150 |
 
 A new visit follows the same steps as the ten that are live: Claude makes the finished look, the owner approves the pictures, then it is connected with its rules, six languages, album row and tests.
 

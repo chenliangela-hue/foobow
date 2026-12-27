@@ -47,7 +47,7 @@ function fixture() {
     ResizeObserver:class {constructor(fn){resized.push(fn);}observe(){}},localStorage:{getItem(){return null;},setItem(){}},window:{},
     state,I18N:{locales},normalizeLocale:v=>v,visitor:{say:key=>words.say(key,state.language)},
     keepsakes:{text:()=> 'Meet a koi'},dictionary:()=>({chooseWater:'Choose water',waterHelp:'Help',waterOffline:'Offline',waterLand:'Choose water',waterLake:'Lake',waterRiver:'River',waterSea:'Sea'}),
-    openMapActivity:button=>opened.push([context.map.selection.place.id,button]),lotusAddress:()=>'/play/morning-lotus/'
+    openMapActivity:button=>opened.push([context.map.selection.place.id,button]),lotusAddress:()=>'/play/morning-lotus/',listenAddress:()=>'/play/listen/'
   });
   context.recordChange=()=>{changes++;};
   vm.runInContext(source+';globalThis.map=createWaterMap(recordChange);',context);

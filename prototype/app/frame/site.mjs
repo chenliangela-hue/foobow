@@ -5,6 +5,7 @@
 export const GAMES = {
   koi: { folder: '../koi-release/', place: 'lake' },
   lotus: { folder: '../morning-lotus/', place: 'lake' },
+  listen: { folder: '../listen/', place: 'lake' },
   shore: { folder: '../shore/', place: 'lake' },
   blossom: { folder: '../blossom/', place: 'lake' },
   tree: { folder: '../planting/', place: 'hill' },
@@ -30,7 +31,7 @@ export const SITE = [
     { id: 'lake', kind: 'place', status: 'ready', setting: 'water', at: [822, 392], art: 'arrival', pages: [
       { id: 'koi', kind: 'game', game: 'koi', status: 'ready' },
       { id: 'lotus', kind: 'game', game: 'lotus', status: 'ready' },
-      waiting('listen', { art: 'underwater' }),
+      { id: 'listen', kind: 'game', game: 'listen', status: 'ready' },
       deed('coastline-cleanup', { game: 'shore' }),
       deed('litter-five', { game: 'blossom' }),
       deed('winter-birds')

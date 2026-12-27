@@ -79,7 +79,7 @@ function createWaterMap(onChange) {
     action.className = "press";
     action.type = "button";
     about.append(name,kind,intro,action);
-    let more = null;
+    let more = null, listen = null;
     if (place.id === "lake") {
       more = document.createElement("button");
       more.type = "button";
@@ -89,7 +89,15 @@ function createWaterMap(onChange) {
         select(place,true);
         openLotus();
       });
-      about.append(more);
+      listen = document.createElement("button");
+      listen.type = "button";
+      listen.className = "text";
+      listen.hidden = more.hidden;
+      listen.addEventListener("click", () => {
+        select(place,true);
+        openListening();
+      });
+      about.append(more,listen);
     }
     const deeds = document.createElement("div");
     deeds.className = "here";
@@ -105,7 +113,7 @@ function createWaterMap(onChange) {
     });
     document.getElementById("geoMarkers").append(marker);
     document.querySelector(".place-list").append(item);
-    return {place,marker,markerName,paint,paintName,item,name,kind,intro,action,more,deeds};
+    return {place,marker,markerName,paint,paintName,item,name,kind,intro,action,more,listen,deeds};
   });
   let fitPaint = () => {};
   import("./ink-map.mjs").then(({mapArt}) => {
@@ -186,7 +194,7 @@ function createWaterMap(onChange) {
     const words = dictionary();
     const cn = mainland();
     const lang = locale();
-    for (const {place,marker,markerName,paint,paintName,item,name,kind,intro,action,more,deeds} of markers) {
+    for (const {place,marker,markerName,paint,paintName,item,name,kind,intro,action,more,listen,deeds} of markers) {
       item.hidden = !matchesSetting(place);
       marker.hidden = !matchesSetting(place);
       paint.hidden = !matchesSetting(place);
@@ -197,6 +205,8 @@ function createWaterMap(onChange) {
       if (more) {
         more.textContent = keepsakes.text("lotus");
         more.hidden = !lotusAddress();
+        listen.textContent = keepsakes.text("listen");
+        listen.hidden = more.hidden;
       }
       showPlaceDeeds(deeds,place);
       marker.title = item.title = place.action[lang];

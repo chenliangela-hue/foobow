@@ -170,6 +170,20 @@ The look was approved on 26 December 2026. After rain, five lost things lie on a
 - All sound is made in the browser. No recording is used. Letters are subsets of Noto Serif SC and JP (SIL Open Font License 1.1).
 - Measured at 1440 x 900: 54 to 61 frames a second on a GTX 1650 Ti. On integrated graphics (Intel UHD) 33 to 37 at the lowest level (19 to 27 before tuning), so it still misses the 20 ms budget there. Phones are not measured yet.
 
+## Listening to the water
+
+Built on 27 December 2026. Before sunrise a short jetty stands in thick blue mist. There is little to see and much to hear. The visitor turns their head toward a sound: to the left an old boat with a paper lamp and a dripping oar, ahead a bronze bell in the wind, to the right a stand of reeds. A look that rests on a sound opens the mist there, and what makes the sound becomes visible. Each sound brings some light. Then the sun rises over the reeds, all three sound together, and the visitor may sit down by the water.
+
+- Code: `prototype/play/listen/`, built like the clear water. It borrows `forge`, `quality`, `copy` and `card` from `koi-release` and adds no dependency. `src/visit.mjs` holds the rules, `src/place.mjs` the jetty, the reeds and the directions of the sounds, `src/act.mjs` and `src/camera.mjs` the movement, `src/engine/` the picture, `src/sound.mjs` the sounds.
+- Turning works by drawing the picture sideways, by touching a hidden sound, with the arrow keys, and with the button that turns the head by itself. Nothing opens before the visitor has turned. One sound is enough, in any order.
+- It is silent until asked. The first screen offers two ways in, with sound or quietly. The words say where each sound is and what it is like, so the visit also works without hearing it.
+- Each of the three voices has a direction. It moves across the two ears as the head turns, is duller from behind, and comes closer when somebody listens to it. All sound is made in the browser. No recording is used.
+- Prior art looked at: [volumetric clouds for games](https://discourse.threejs.org/t/volumetric-clouds-game-ready/86598), [three-volumetric-pass](https://www.npmjs.com/package/three-volumetric-pass-fork), [procedural ocean waves](https://www.aes.org/e-lib/browse.cfm?elib=21678) and [a survey of 3D audio](https://gala.gre.ac.uk/id/eprint/35842/7/35842_McARTHUR_A_survey_of_3D_audio.pdf). None joins mist, reeds and sounds with a direction. No code was copied.
+- Ways in: the button beside the lotus on the card of East Lake and in the list, the contents page, and the album. `listenAddress()` in `app/app.js` builds every address. Opened as a file, nothing points at it.
+- Kept only when asked: `{ place: "lake", activity: "listen-to-water", version: 1, date }` in `foobow.visits.v1`. Which sounds were heard, and for how long, is never written down, and the album refuses a row that says so. One row a day.
+- The shore is always labelled as imagined. Letters are subsets of Noto Serif SC and JP (SIL Open Font License 1.1).
+- Measured at 1440 x 900: 53 to 61 frames a second on a GTX 1650 Ti, 30 to 38 on integrated graphics (Intel UHD) at the lowest level, so it misses the 20 ms budget there. Phones are not measured yet.
+
 ## Asset and provider decisions
 
 Keep scene identity independent of presentation. Version a collection together with its seasonal day and night artwork, thumbnails, audio arrangements, habitat-compatible species, reduced-motion variant and fallback. Require origin, credit, rights, derivative/export permission, locale coverage, sizes and a named review before public use. Changing a collection must preserve the place, progress, sound choice and saved records. An older record always has a text equivalent. Roll back by restoring the previous reviewed collection and code together. Do not rewrite the local album.

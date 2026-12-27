@@ -15,6 +15,7 @@ const NAMES = {
   wheel: ['转经轮', 'Prayer wheel', 'Moulin à prières', 'Rueda de oración', 'กงล้อมนตรา', 'マニ車'],
   lantern: ['天灯', 'Sky lantern', 'Lanterne céleste', 'Farol volador', 'โคมลอย', '天灯'],
   lotus: ['观荷', 'Watch the lotus', 'Regarder le lotus', 'Mirar el loto', 'ชมดอกบัว', '蓮を眺める'],
+  listen: ['听水', 'Listen to the water', 'Écouter l’eau', 'Escuchar el agua', 'ฟังเสียงน้ำ', '水音を聴く'],
   shore: ['拾一湖清', 'Clear water', 'L’eau claire', 'Agua clara', 'น้ำใส', '澄みわたる湖'],
   blossom: ['一径花开', 'The path in bloom', 'Le chemin en fleurs', 'El camino en flor', 'ทางดอกไม้บาน', '花ひらく小径'],
   'coastline-cleanup': ['清净海岸山川', 'Clean a coastline', 'Nettoyer le rivage', 'Limpiar la costa', 'เก็บขยะชายฝั่ง', '海岸の清掃'],

@@ -37,7 +37,7 @@ function album(rows, language = 'en', protocol = 'https:') {
     localStorage:{getItem:()=>stored,setItem(_k,value){stored=value;writes++;},removeItem(){stored=null;writes++;}},
     openCard:(...args)=>cards.push(args), navigateTo(){},showWaters(){},waterMap:{visit(){}} });
   vm.runInContext(declaration('koiReleaseAddress'),context);
-  for (const name of ['lotusAddress','plantingAddress','cushionAddress','woodfishAddress','incenseAddress','breathAddress','pebblesAddress','wheelAddress','lanternAddress','streetAddress','shoreAddress','blossomAddress','mapReturn']) vm.runInContext(declaration(name),context);
+  for (const name of ['lotusAddress','plantingAddress','cushionAddress','woodfishAddress','incenseAddress','breathAddress','pebblesAddress','wheelAddress','lanternAddress','streetAddress','shoreAddress','blossomAddress','listenAddress','mapReturn']) vm.runInContext(declaration(name),context);
   // Stub only the lazy postcard module; execute the album's real handlers and captions.
   vm.runInContext(albumSource.replace('import("./postcard.mjs")','Promise.resolve({openCard})')+';globalThis.album=keepsakes;',context);
   return {context,byId,assigned,cards,get rows(){return JSON.parse(stored);},get raw(){return stored;},get writes(){return writes;}};
@@ -136,7 +136,7 @@ test('file previews hide lotus contents and album revisit buttons',()=>{
 
 test('only ready games with existing folders appear in the site list',async()=>{
   const games=[...site.everyPage()].filter(({page})=>page.kind==='game');
-  assert.deepEqual(games.map(({page})=>page.game),['koi','lotus','tree','cushion','lamps','muyu','incense','breath','pebbles','wheel','lantern']);
+  assert.deepEqual(games.map(({page})=>page.game),['koi','lotus','listen','tree','cushion','lamps','muyu','incense','breath','pebbles','wheel','lantern']);
   for (const {page} of games) {
     assert.equal(page.status,'ready');
     const game=site.GAMES[page.game]; assert.ok(game);
@@ -215,7 +215,7 @@ test('contents refresh the lotus return address when the current page or map lay
   const globals={document:{documentElement:{dataset:{},style:{setProperty(){}}},getElementById:el,
       querySelector:node,addEventListener:(type,fn)=>listeners.set(type,fn)},
     window:{addEventListener(){}},matchMedia:()=>({matches:false}),ResizeObserver:class{observe(){}},
-    visitor:{start(){}},koiReleaseAddress:f.context.koiReleaseAddress,lotusAddress:f.context.lotusAddress,plantingAddress:f.context.plantingAddress,cushionAddress:f.context.cushionAddress,woodfishAddress:f.context.woodfishAddress,incenseAddress:f.context.incenseAddress,breathAddress:f.context.breathAddress,pebblesAddress:f.context.pebblesAddress,wheelAddress:f.context.wheelAddress,lanternAddress:f.context.lanternAddress,streetAddress:f.context.streetAddress,shoreAddress:f.context.shoreAddress,blossomAddress:f.context.blossomAddress};
+    visitor:{start(){}},koiReleaseAddress:f.context.koiReleaseAddress,lotusAddress:f.context.lotusAddress,listenAddress:f.context.listenAddress,plantingAddress:f.context.plantingAddress,cushionAddress:f.context.cushionAddress,woodfishAddress:f.context.woodfishAddress,incenseAddress:f.context.incenseAddress,breathAddress:f.context.breathAddress,pebblesAddress:f.context.pebblesAddress,wheelAddress:f.context.wheelAddress,lanternAddress:f.context.lanternAddress,streetAddress:f.context.streetAddress,shoreAddress:f.context.shoreAddress,blossomAddress:f.context.blossomAddress};
   const previous=Object.keys(globals).map(key=>Object.getOwnPropertyDescriptor(globalThis,key));
   try {
     Object.assign(globalThis,globals);mount();
@@ -243,7 +243,7 @@ test('the supplied visit Back handler returns to its entry without saving anythi
   }
 });
 
-test('the place list keeps koi first and adds one quiet lotus button, hidden for file previews',async()=>{
+test('the place list keeps koi first and adds two quiet buttons, lotus and listening, hidden for file previews',async()=>{
   const source=await read('app/water-map.js');
   for (const protocol of ['https:','file:']) {
     const ids=new Map(),list=element(),handlers=new Map();
@@ -259,20 +259,23 @@ test('the place list keeps koi first and adds one quiet lotus button, hidden for
     Object.assign(context,{document:{getElementById:el,createElement:node,querySelector:()=>list,querySelectorAll:()=>[]},
       I18N:{locales:words.LOCALES},dictionary:()=>({chooseWater:'Choose',waterHelp:'Help'}),
       visitor:{say:key=>words.say(key,context.state.language)},ResizeObserver:class{observe(){}},window:{},
-      openLotus:()=>{context.opened=context.map.selection.place.id;}});
+      openLotus:()=>{context.opened=context.map.selection.place.id;},
+      openListening:()=>{context.heard=context.map.selection.place.id;}});
     vm.runInContext(source+';globalThis.map=createWaterMap(()=>{});',context);
     context.map.visit('places');
-    assert.deepEqual(list.children.map(row=>row.children[1].children.filter(n=>n.tagName==='button').length),[2,1,1,1]);
-    const lake=list.children[0].children[1],own=lake.children.filter(n=>n.tagName==='button'),more=own[1];
+    assert.deepEqual(list.children.map(row=>row.children[1].children.filter(n=>n.tagName==='button').length),[3,1,1,1]);
+    const lake=list.children[0].children[1],own=lake.children.filter(n=>n.tagName==='button'),[,more,listen]=own;
     assert.equal(own[0].className,'press');assert.equal(more.type,'button');assert.equal(more.className,'text');
     assert.equal(more.hidden,protocol==='file:');
     for (const language of words.LOCALES) {
       context.state.language=language;context.map.label();
       assert.equal(more.textContent,words.name('lotus',language));
+      assert.equal(listen.textContent,words.name('listen',language));assert.equal(listen.hidden,more.hidden);
     }
     if (protocol!=='file:') {
       context.map.choosePlace(context.map.findPlace('hill'));
       handlers.get(more)();assert.equal(context.opened,'lake');
+      context.map.choosePlace(context.map.findPlace('hill'));handlers.get(listen)();assert.equal(context.heard,'lake');
     }
   }
 });
