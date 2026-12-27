@@ -11,7 +11,7 @@ export const U = {
   uCast: { value: null }, uSunView: { value: new T.Matrix4() }, uGrain: { value: grainTexture() }, uMirror: { value: null }, uMirrorAir: { value: null },
   uRing: { value: Array.from({ length: RINGS }, () => new T.Vector4(0, 0, 99, 0)) }
 };
-const f = n => n.toFixed(4), open = SOUNDS.map((s, i) => `o=max(o,uOpen.${'xyz'[i]}*smoothstep(${f(s.wide + .16)},${f(s.wide - .20)},abs(az-(${f(s.at)}))+n));`).join(' ');
+const f = n => n.toFixed(4), open = SOUNDS.map((s, i) => `o=max(o,uOpen.${'xyz'[i]}*smoothstep(${f(s.wide + .16)},${f(s.wide - .20)},away(az-(${f(s.at)}),${['-1.', '0.', '1.'][i]})+n));`).join(' ');
 export const COMMON = /* glsl */`precision highp float; precision highp sampler2D; precision highp sampler3D;
 uniform float uTime,uLite,uFlip,uWind,uDrift,uDay,uSun,uAll; uniform vec2 uRes,uLook; uniform vec3 uCam,uOpen; uniform vec4 uLamp; uniform mat4 uSunView; uniform sampler2D uCast,uMirror,uMirrorAir; uniform vec4 uRing[${RINGS}];
 ${GRAIN}
@@ -36,10 +36,12 @@ float tower(vec2 q){ q.x=abs(q.x); if(q.x>4.||q.y<-3.||q.y>9.) return 0.; float 
 vec3 beyond(vec3 d,float fine){ vec3 c=heaven(d,fine); float e=asin(clamp(d.y,-1.,1.)),a=atan(d.x,-d.z); vec3 low=heaven(normalize(vec3(d.x,.035,d.z)),0.); vec3 ink=mix(vec3(.030,.052,.105),mix(vec3(.125,.090,.170),vec3(.23,.12,.15),smoothstep(.5,1.,uDay)),smoothstep(0.,.5,uDay));
   for(int i=0;i<3;i++){ float k=float(i),t=.105-.032*k+.080*(ridge(a,4.2+2.6*k,3.+7.*k)-.5)+(i==0?.046*exp(-sq((a+.30)*4.)):0.)+(i==1?.020*exp(-sq((a-.10)*7.)):0.); if(i==2) t=.016+.012*noise(vec2(a*90.,2.))+.008*noise(vec2(a*260.,7.)); float in_=smoothstep(.0016,-.0016,e-t); if(i==1) in_=max(in_,tower(vec2(a-.115,e-.082)/.0088)); vec3 h=mix(ink,low,(i==0?.60:i==1?.34:.14)+(i==2?.35:.42)*smoothstep(t,0.,e)); c=mix(c,h,in_); } return c; }
 // how far the mist has opened in this direction, 0..1
+// (beyond the first and the last sound it stays open: there is nothing more to find there)
+float away(float a,float s){ return abs(a)*(a*s>0.?.35:1.); }
 float openTo(vec3 r){ float az=atan(r.x,-r.z),n=(noise3(vec3(az*3.2,r.y*4.+uTime*.05,uDrift*.10))-.5)*.34+(noise3(vec3(az*9.,r.y*9.-uTime*.04,uDrift*.16+4.))-.5)*.10,o=0.; ${open}
   o=max(o,max(min(uOpen.x,uOpen.y)*smoothstep(.70,.38,abs(az+.49)+n),min(uOpen.y,uOpen.z)*smoothstep(.70,.38,abs(az-.46)+n))); o=max(o,uLook.y*smoothstep(.62,.0,abs(az-uLook.x)+n)); return max(o,uAll); }
 // what lies between the eye and a place: x how much of it is hidden, by a mist that is thickest on the water
-float airTo(vec3 w,float o){ float d=length(w-uCam),up=max(w.y,0.),ey=max(abs(uCam.y),0.),lo=min(up,ey),hi=max(max(up,ey),lo+.4); float m=(exp(-lo/4.2)-exp(-hi/4.2))*4.2/(hi-lo); return 1.-exp(-d*m*mix(.200,mix(.0165,.0070,uDay),o)); }
+float airTo(vec3 w,float o){ float d=length(w-uCam),up=max(w.y,0.),ey=max(abs(uCam.y),0.),lo=min(up,ey),hi=max(max(up,ey),lo+.4); float m=(exp(-lo/4.2)-exp(-hi/4.2))*4.2/(hi-lo); return 1.-exp(-d*m*.200*pow(mix(.0165,.0070,uDay)/.200,o)); }
 vec3 airOf(vec3 w,float o){ vec3 v=w-uCam; float d=length(v); vec3 r=v/d; vec3 c=heaven(normalize(vec3(r.x,.06+.55*max(r.y,0.),r.z)),0.)*mix(mix(1.30,.92,smoothstep(0.,.5,uDay)),.54,smoothstep(.5,1.,uDay)); c=mix(c,vec3(lum(c))*vec3(.92,1.,1.12),.22*(1.-o));
   // the little lamp, seen as a glow in the mist around it
   vec3 l=uLamp.xyz-uCam; float b=dot(l,r),h=sqrt(max(dot(l,l)-b*b,.004)); float g=(atan((min(d,60.)-b)/h)+atan(b/h))/h; return c+LAMPC*uLamp.w*g*mix(.0225,.0065,o); }
