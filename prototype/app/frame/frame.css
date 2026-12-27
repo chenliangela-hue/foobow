@@ -34,6 +34,8 @@
 /* And with the path in bloom. */
 @font-face { font-family:"Frame Han"; src:url(fonts/petal-han.woff2) format("woff2"); font-display:swap; unicode-range:U+5F84; }
 @font-face { font-family:"Frame Kana"; src:url(fonts/petal-kana.woff2) format("woff2"); font-display:swap; unicode-range:U+5F84,U+82B1; }
+/* The name 福报, the two languages in the menu and the two almanac signs: shown in every language, so they come without the large files. */
+@font-face { font-family:"Frame Han"; src:url(fonts/name-han.woff2) format("woff2"); font-display:swap; unicode-range:U+4E2D,U+5B9C,U+5FCC,U+62A5,U+65E5,U+6587,U+672C,U+798F,U+8A9E; }
 @font-face { font-family:"Frame Thai"; src:url(fonts/thai.woff2) format("woff2"); font-display:swap; unicode-range:U+0E00-0E7F; }
 @font-face { font-family:"Frame Roman"; src:url(fonts/roman.woff2) format("woff2"); font-display:swap; }
 :root { --frame-font:"Frame Roman","Frame Thai","Frame Han","Songti SC",STSong,serif; --frame-top:78px; --frame-strip:58px; --frame-dock:0px; }

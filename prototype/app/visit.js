@@ -141,11 +141,13 @@ const visitor = (() => {
       if (!document.documentElement) return;
       document.documentElement.dataset.menu = ["wishes","blessings","profile"].includes(view) ? "side" :
         ["map","water","rituals","deeds"].includes(view) ? "map" : "none";
-      // The village painting belongs to Home: asked for at once there, and left alone
-      // on the way to another page (today.css) until restore() has chosen the screen.
-      if (view && view !== "today") document.documentElement.dataset.passing = "";
-      else document.head?.append(Object.assign(document.createElement("link"), {rel:"preload", as:"image", fetchPriority:"high",
-        href:"../assets/lake/" + (matchMedia("(max-width: 600px)").matches ? "village-small" : "village") + ".webp"}));
+      // Every painting is fetched by the screen that shows it. The large one of Home and of
+      // Wishes is asked for at once; on the way to another page Home's is left alone
+      // (today.css) until restore() has chosen the screen.
+      const home = !view || view === "today";
+      if (!home) document.documentElement.dataset.passing = "";
+      if (home || view === "wishes") document.head?.append(Object.assign(document.createElement("link"), {rel:"preload", as:"image", fetchPriority:"high",
+        href:"../assets/lake/" + (!home ? "rain-room" : matchMedia("(max-width: 600px)").matches ? "village-small" : "village") + ".webp"}));
       return;
     }
     ready = false;
