@@ -27,6 +27,7 @@ export function submenu(r, locale) {
 export function contentsMarkup(locale, gameAddress, baseAddress = '') {
   const localLink = (r,text) => link(r,text,false,baseAddress);
   const li = (r,p) => {
+    if (p.kind === 'deed') return `<li>${localLink({view:'deeds',page:r.page,item:p.id},name(p.id,locale))}</li>`;
     if (p.kind !== 'game') return `<li>${localLink(r,name(p.id,locale))}</li>`;
     const href = gameAddress(p.game);
     return href ? `<li><a href="${esc(href)}">${name(p.id,locale)}</a></li>` : '';

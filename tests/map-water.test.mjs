@@ -39,7 +39,7 @@ function fixture() {
   el('region').value='world';el('region').options=[new Element(),new Element()];
   const water=['lake','river','sea'].map(kind=>{const n=new Element();n.dataset.water=kind;return n;});
   const state={language:'en'};
-  const context=vm.createContext({
+  const context=vm.createContext({showPlaceDeeds(){},
     document:{getElementById:el,createElement:()=>new Element(),
       querySelector:s=>s==='.atlas-map'?atlas:s==='.spot-detail'?el('card'):s==='.place-list'?list:el(s),
       querySelectorAll:s=>s==="[data-water]"?water:[]},

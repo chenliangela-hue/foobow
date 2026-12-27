@@ -91,6 +91,10 @@ function createWaterMap(onChange) {
       });
       about.append(more);
     }
+    const deeds = document.createElement("div");
+    deeds.className = "here";
+    deeds.hidden = true;
+    about.append(deeds);
     item.append(pic,about);
     marker.dataset.marker = place.id;
     marker.addEventListener("click", () => select(place,false));
@@ -101,7 +105,7 @@ function createWaterMap(onChange) {
     });
     document.getElementById("geoMarkers").append(marker);
     document.querySelector(".place-list").append(item);
-    return {place,marker,markerName,paint,paintName,item,name,kind,intro,action,more};
+    return {place,marker,markerName,paint,paintName,item,name,kind,intro,action,more,deeds};
   });
   let fitPaint = () => {};
   import("./ink-map.mjs").then(({mapArt}) => {
@@ -182,7 +186,7 @@ function createWaterMap(onChange) {
     const words = dictionary();
     const cn = mainland();
     const lang = locale();
-    for (const {place,marker,markerName,paint,paintName,item,name,kind,intro,action,more} of markers) {
+    for (const {place,marker,markerName,paint,paintName,item,name,kind,intro,action,more,deeds} of markers) {
       item.hidden = !matchesSetting(place);
       marker.hidden = !matchesSetting(place);
       paint.hidden = !matchesSetting(place);
@@ -194,6 +198,7 @@ function createWaterMap(onChange) {
         more.textContent = keepsakes.text("lotus");
         more.hidden = !lotusAddress();
       }
+      showPlaceDeeds(deeds,place);
       marker.title = item.title = place.action[lang];
       for (const b of [action,marker,paint]) b.setAttribute("aria-pressed",String(valid && choice?.place === place));
     }

@@ -39,6 +39,14 @@ const visitor = (() => {
     document.title = (model.words.name(id,locale) || model.words.name("map",locale)) + " · Foobow";
   }
 
+  // The good deeds that live at a place, in the order of the site list.
+  function deedsAt(place) {
+    if (!model) return [];
+    const locale = normalizeLocale(state.language);
+    return model.site.shown(model.site.child(model.site.destination("map"),place)?.pages || []).filter(page => page.kind === "deed")
+      .map(({id}) => ({id, name:model.words.name(id,locale), address:model.route.address({view:"deeds",page:place,item:id})}));
+  }
+
   function render() {
     const locale = normalizeLocale(state.language);
     for (const {screen,label} of destinations) {
@@ -117,6 +125,7 @@ const visitor = (() => {
     el("postcard")?.close();
     const params = new URLSearchParams(location.search);
     const view = params.get("view");
+    const left = current?.view === "deeds" ? current.item : null;
     if (model) {
       current = model.route.parse(params);
       // Legacy deed bookmarks keep the full deed scene, including deeds whose
@@ -140,7 +149,14 @@ const visitor = (() => {
       el("spotActionBtn").click();
     } else if (view === "deeds") {
       const deed = data.deeds.find(item => item.id === params.get("deed"));
-      if (deed) openMatchingDeed(deed.id);
+      // Reached by way of its place, a deed keeps that place one step away.
+      const home = deed && place && deedsAt(place.id).some(item => item.id === deed.id);
+      if (home) {
+        showWaters(true);
+        waterMap.choosePlace(place);
+      }
+      if (deed) openMatchingDeed(deed.id, home ? {id:deed.id, water:{place},
+        get name(){ return place.name[I18N.locales.indexOf(normalizeLocale(state.language))]; }} : null);
       else navigateTo("deeds");
     } else if (["map","water","rituals"].includes(view)) {
       navigateTo("map");
@@ -154,7 +170,7 @@ const visitor = (() => {
         const lang = params.has("lang") ? normalizeLocale(state.language) : undefined;
         history.replaceState(history.state,"",model.route.address({...current,lang}));
       }
-      if (returning) el("spotActionBtn").focus({preventScroll:true});
+      if (returning) focusPlace(left);
     } else {
       navigateTo(current.view);
       if (current.view === "wishes") showWish();
@@ -184,5 +200,5 @@ const visitor = (() => {
   }
   restore(true);
 
-  return {start,render,record,title,restore, say:key=>model?.words.say(key,normalizeLocale(state.language)) || "", get current(){ return current; }};
+  return {start,render,record,title,restore,deedsAt, say:key=>model?.words.say(key,normalizeLocale(state.language)) || "", get current(){ return current; }};
 })();

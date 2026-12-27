@@ -28,6 +28,9 @@
 /* And with the old lane. */
 @font-face { font-family:"Frame Han"; src:url(fonts/lane-han.woff2) format("woff2"); font-display:swap; unicode-range:U+51E0,U+534E,U+5DF7,U+6247,U+6619,U+82B1,U+8857; }
 @font-face { font-family:"Frame Kana"; src:url(fonts/lane-kana.woff2) format("woff2"); font-display:swap; unicode-range:U+4E26,U+53E3,U+53E4,U+5411,U+6238,U+66C7,U+7F8E,U+83EF,U+8857; }
+/* And with the deeds of the lake and the temple. */
+@font-face { font-family:"Frame Han"; src:url(fonts/deed-han.woff2) format("woff2"); font-display:swap; unicode-range:U+4E3E,U+4E94,U+51AC,U+51C0,U+533F,U+5411,U+5BD2,U+5CB8,U+5F03,U+62FE,U+6361,U+65BD,U+98DF; }
+@font-face { font-family:"Frame Kana"; src:url(fonts/deed-kana.woff2) format("woff2"); font-display:swap; unicode-range:U+3054,U+4E94,U+51AC,U+5CB8,U+62FE,U+6383,U+990C,U+9CE5; }
 @font-face { font-family:"Frame Thai"; src:url(fonts/thai.woff2) format("woff2"); font-display:swap; unicode-range:U+0E00-0E7F; }
 @font-face { font-family:"Frame Roman"; src:url(fonts/roman.woff2) format("woff2"); font-display:swap; }
 :root { --frame-font:"Frame Roman","Frame Thai","Frame Han","Songti SC",STSong,serif; --frame-top:78px; --frame-strip:58px; --frame-dock:0px; }

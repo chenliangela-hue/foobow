@@ -1044,6 +1044,7 @@ function renderMapChoice() {
   const more = document.getElementById("spotMoreBtn");
   more.hidden = !waterMode || !waterMap.valid || water?.place?.id !== "lake" || !lotusAddress();
   more.textContent = keepsakes.text("lotus");
+  showPlaceDeeds(document.getElementById("spotDeeds"), waterMode && waterMap.valid ? water?.place : null);
   const title = copy["spot_name_" + key] || spot.name;
   const selectedName = waterMap.label();
   setText("spotName", waterMode ? selectedName : title);
@@ -1064,6 +1065,38 @@ function renderMapChoice() {
     const place = copy["spot_name_" + pin.dataset.spotId.replaceAll("-", "_")] || data.spots[pin.dataset.spotId].name;
     pin.setAttribute("aria-label", place + " · " + pin.textContent);
   });
+}
+
+// The good deeds that live at a place, as ordinary links with their own ink marks.
+function showPlaceDeeds(box, place) {
+  const deeds = place ? visitor.deedsAt(place.id) : [];
+  const shown = deeds.length ? place.id + " " + normalizeLocale(state.language) : "";
+  if ((box.dataset.shown || "") === shown) return; // Keep the link a visitor is on.
+  box.dataset.shown = shown;
+  box.hidden = !shown;
+  box.replaceChildren();
+  if (!shown) return;
+  const heading = document.createElement("h4");
+  heading.textContent = dictionary().deedsTitle;
+  const list = document.createElement("ul");
+  for (const deed of deeds) {
+    const item = document.createElement("li"), link = document.createElement("a"), name = document.createElement("span");
+    link.href = deed.address;
+    link.dataset.frameGo = "";
+    link.dataset.deedHere = deed.id;
+    name.textContent = deed.name;
+    link.append(deedMotif(deed.id),name);
+    item.append(link);
+    list.append(item);
+  }
+  box.append(heading,list);
+}
+
+// Back at a place: on the deed that was left, or else on the button of the place.
+function focusPlace(id) {
+  const link = [...document.querySelectorAll("[data-deed-here]")].find(item => item.dataset.deedHere === id && item.getClientRects().length);
+  (link || document.getElementById("spotActionBtn")).focus({preventScroll:true});
+  return link;
 }
 
 function renderSpot(spotId) {
@@ -1107,9 +1140,11 @@ for (const [id,mode] of [["mapModeInkBtn","painted"],["placeListMode","list"],["
   };
 }
 document.getElementById("returnMap").onclick = () => {
+  const left = deedSession?.id;
   navigateTo("map");
-  document.getElementById("spotActionBtn").focus();
+  const link = focusPlace(left);
   document.querySelector(".atlas-map").scrollIntoView({block:"start"});
+  link?.scrollIntoView({block:"nearest"});
 };
 document.getElementById("openCatalog").onclick = () => {
   deedOrigin = null;

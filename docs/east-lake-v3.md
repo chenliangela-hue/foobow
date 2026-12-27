@@ -133,6 +133,15 @@ The look was approved on 25 December 2026. The first place under a new map filte
 - All sound is made in the browser. No recording is used.
 - Measured at 1440 x 900: 61 frames a second on a GTX 1650 Ti, 45 to 49 with the whole lane lit. On integrated graphics (Intel UHD) 14 to 24 at the lowest level, so it misses the 20 ms budget there. Phones are not measured yet; tuning for slow devices comes later by the owner's decision.
 
+## The good deeds of a place
+
+The owner decided where every good deed lives (`samples/site-structure/HANDOFF.md`). East Lake holds `coastline-cleanup`, `litter-five` and `winter-birds`; Guiyuan Temple holds `anonymous-blessing`. The koi and the maple are visits of their own, and the other 13 deeds wait behind the doors of Tanhualin.
+
+- One list: the entries with `kind: 'deed'` in `prototype/app/frame/site.mjs`. The place card, the list of places and the contents page read it. To give a place another deed, add one line there and its names in `words.mjs`; a test keeps those names equal to the title on the deed's own page.
+- `/app/?view=deeds&place=lake&deed=winter-birds` opens the deed with its place above it and a way back to the same line on the card. An address with a place where the deed does not live is read without the place. `/app/?view=deeds&deed=winter-birds` opens the full page of deeds, as it always did.
+- Nothing is saved, and the pages of the deeds themselves did not change.
+- Opened as a file, the site list does not load, so the card shows no deeds. They stay in the list of all good deeds.
+
 ## Asset and provider decisions
 
 Keep scene identity independent of presentation. Version a collection together with its seasonal day and night artwork, thumbnails, audio arrangements, habitat-compatible species, reduced-motion variant and fallback. Require origin, credit, rights, derivative/export permission, locale coverage, sizes and a named review before public use. Changing a collection must preserve the place, progress, sound choice and saved records. An older record always has a text equivalent. Roll back by restoring the previous reviewed collection and code together. Do not rewrite the local album.

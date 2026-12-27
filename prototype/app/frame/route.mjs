@@ -9,7 +9,7 @@ export function parse(search = '') {
   const original = q.get('view');
   let view = original || 'today'; view = OLD[view] || view;
   if (original === 'deeds' && !OLD_DEEDS[q.get('deed')]) {
-    return { view: 'deeds', page: null, item: q.get('deed') };
+    return { view: 'deeds', page: child(child(destination('map'), q.get('place')), q.get('deed')) ? q.get('place') : null, item: q.get('deed') };
   }
   const dest = destination(view) || SITE[0], r = { view: dest.id, page: null, item: null };
   if (dest.id === 'map') {

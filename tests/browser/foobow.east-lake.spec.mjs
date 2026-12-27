@@ -782,3 +782,62 @@ test('the old street: open it from the map, light two doors, open a deed and com
     expect(await stored()).toEqual([]);
   });
 });
+
+test('the deeds of the lake and the temple: open from the card, the list and the contents, and come back to the same line', async ({page}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await withStaticServer(async base => {
+    const here = id => page.locator(`[data-deed-here="${id}"]:visible`), scene = id => page.locator(`[data-deed-scene="${id}"]`);
+    await page.goto(base+'/app/?view=map&place=lake&lang=en');
+    await expect(page.locator('#spotDeeds a')).toHaveText(['Clean a coastline', 'Pick up five pieces of litter', 'Feed the winter birds']);
+    // By mouse or touch, and back with the button.
+    await here('winter-birds').click();
+    await expect(page).toHaveURL(/view=deeds&place=lake&deed=winter-birds&lang=en/);
+    await expect(scene('winter-birds')).toBeVisible();
+    await expect(page.locator('#deedPlace')).toHaveText('East Lake');
+    await expect(page.locator('#deedList')).toBeHidden();
+    // The name of the place follows the language.
+    await page.locator('#languageSelect').selectOption('ja');
+    await expect(page.locator('#deedPlace')).toHaveText('東湖');
+    await page.locator('#languageSelect').selectOption('en');
+    await page.locator('#returnMap').click();
+    await expect(page).toHaveURL(/view=map&place=lake/);
+    await expect(here('winter-birds')).toBeFocused();
+    await expect(here('winter-birds')).toBeInViewport();
+    // By keyboard, and back with the browser, which keeps the filter.
+    await page.goto(base+'/app/?view=map&setting=temple&lang=en');
+    await expect(page.locator('#spotDeeds a')).toHaveText(['Anonymous blessing']);
+    await here('anonymous-blessing').press('Enter');
+    await expect(page).toHaveURL(/view=deeds&place=temple&deed=anonymous-blessing/);
+    await expect(page.locator('#deedPlace')).toHaveText('Guiyuan Temple');
+    await page.reload();
+    await expect(page.locator('#deedPlace')).toHaveText('Guiyuan Temple');
+    await page.goBack();
+    await expect(page).toHaveURL(/view=map&setting=temple/);
+    await expect(page.locator('#spotName')).toHaveText('Guiyuan Temple');
+    // From the list, back to the list.
+    await page.goto(base+'/app/?view=map&layout=list&lang=en');
+    await here('litter-five').click();
+    await expect(page.locator('#ritualTitle')).toHaveText('Pick up five pieces of litter');
+    await page.goBack();
+    await expect(here('litter-five')).toBeFocused();
+    await expect(page.locator('#placeList')).toBeVisible();
+    // From the contents page, also the one on the landing page.
+    for (const start of ['/app/?view=wishes&lang=en', '/']) {
+      await page.goto(base+start);
+      if (start === '/') await page.locator('#languageSelect').selectOption('en');
+      await page.locator('#contentsOpen').click();
+      await page.locator('#contentsList').getByRole('link', { name: 'Clean a coastline' }).click();
+      await expect(scene('coastline-cleanup')).toBeVisible();
+      await expect(page.locator('#deedPlace')).toHaveText('East Lake');
+    }
+    // The other two places have no line of deeds on their card; old addresses still open the full page.
+    for (const place of ['hill', 'street']) { await page.goto(base+'/app/?lang=en&view=map&place='+place); await expect(page.locator('#spotName')).not.toBeEmpty(); await expect(page.locator('#spotDeeds')).toBeHidden(); }
+    for (const id of ['coastline-cleanup', 'litter-five', 'winter-birds', 'anonymous-blessing']) {
+      await page.goto(base+'/app/?lang=en&view=deeds&deed='+id);
+      await expect(page.locator('#deedList [data-deed-id='+id+']')).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.locator('#deedList')).toBeVisible();
+      await expect(page.locator('#deedPlace')).toHaveText('');
+    }
+    expect(await page.evaluate(() => localStorage.getItem('foobow.visits.v1'))).toBeNull();
+  });
+});

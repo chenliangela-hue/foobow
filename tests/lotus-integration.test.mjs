@@ -31,7 +31,7 @@ function album(rows, language = 'en', protocol = 'https:') {
   let stored = JSON.stringify(rows), writes = 0;
   const nodes = new Map(), assigned = [], cards = [];
   const byId = id => { if (!nodes.has(id)) nodes.set(id,element()); return nodes.get(id); };
-  const context = vm.createContext({ URLSearchParams, Intl, state:{language}, normalizeLocale:v=>v,
+  const context = vm.createContext({ showPlaceDeeds(){}, URLSearchParams, Intl, state:{language}, normalizeLocale:v=>v,
     location:{protocol,assign:address=>assigned.push(address)},
     document:{getElementById:byId,createElement:element,querySelector:()=>null},
     localStorage:{getItem:()=>stored,setItem(_k,value){stored=value;writes++;},removeItem(){stored=null;writes++;}},
@@ -263,8 +263,8 @@ test('the place list keeps koi first and adds one quiet lotus button, hidden for
     vm.runInContext(source+';globalThis.map=createWaterMap(()=>{});',context);
     context.map.visit('places');
     assert.deepEqual(list.children.map(row=>row.children[1].children.filter(n=>n.tagName==='button').length),[2,1,1,1]);
-    const lake=list.children[0].children[1],more=lake.children.at(-1);
-    assert.equal(lake.children.at(-2).className,'press');assert.equal(more.type,'button');assert.equal(more.className,'text');
+    const lake=list.children[0].children[1],own=lake.children.filter(n=>n.tagName==='button'),more=own[1];
+    assert.equal(own[0].className,'press');assert.equal(more.type,'button');assert.equal(more.className,'text');
     assert.equal(more.hidden,protocol==='file:');
     for (const language of words.LOCALES) {
       context.state.language=language;context.map.label();

@@ -16,6 +16,8 @@ export const GAMES = {
   lantern: { folder: '../lantern/', place: 'quiet' }
 };
 
+// A good deed that lives at a place. Its page is the deed's own; its id is the deed's id.
+const deed = id => ({ id, kind: 'deed', status: 'ready' });
 const waiting = (id, more = {}) => ({ id, kind: 'slot', status: 'waiting', ...more });
 
 export const SITE = [
@@ -25,13 +27,17 @@ export const SITE = [
     { id: 'lake', kind: 'place', status: 'ready', setting: 'water', at: [822, 392], art: 'arrival', pages: [
       { id: 'koi', kind: 'game', game: 'koi', status: 'ready' },
       { id: 'lotus', kind: 'game', game: 'lotus', status: 'ready' },
-      waiting('listen', { art: 'underwater' })
+      waiting('listen', { art: 'underwater' }),
+      deed('coastline-cleanup'),
+      deed('litter-five'),
+      deed('winter-birds')
     ] },
     { id: 'hill', kind: 'place', status: 'ready', setting: 'hill', at: [908, 556], art: 'stream', pages: [
       { id: 'tree', kind: 'game', game: 'tree', status: 'ready' }
     ] },
     { id: 'temple', kind: 'place', status: 'ready', setting: 'temple', at: [462, 476], art: 'dawn', pages: [
-      { id: 'cushion', kind: 'game', game: 'cushion', status: 'ready' }
+      { id: 'cushion', kind: 'game', game: 'cushion', status: 'ready' },
+      deed('anonymous-blessing')
     ] },
     { id: 'street', kind: 'place', status: 'ready', setting: 'street', at: [652, 406], art: 'village', pages: [
       { id: 'lamps', kind: 'game', game: 'lamps', status: 'ready' }

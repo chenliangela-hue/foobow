@@ -54,7 +54,10 @@ export async function withStaticServer(callback) {
   try {
     return await callback(`http://127.0.0.1:${port}`);
   } finally {
-    await new Promise((resolve) => server.close(resolve));
+    // The test is over: do not wait for a connection the browser still holds open.
+    const closed = new Promise((resolve) => server.close(resolve));
+    server.closeAllConnections();
+    await closed;
   }
 }
 

@@ -73,6 +73,14 @@ body.dark #waterTiles img { filter: invert(.9) hue-rotate(180deg) saturate(.55) 
 .atlas-map .press { background: var(--press); color: var(--press-ink); } .about .press { width: 100%; } .press::after { content: ""; flex: none; width: 17px; height: 11px; background: var(--press-line); -webkit-mask: var(--arrow) center/contain no-repeat; mask: var(--arrow) center/contain no-repeat; } .press:disabled { opacity: .5; cursor: default; }
 .atlas-map { --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 11' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 5.500h15m-4.500-4.500 4.500 4.500-4.500 4.500'/%3E%3C/svg%3E"); }
 
+/* the good deeds of a place */
+.here { margin-top: 20px; } .here[hidden] { display: none; } .here h4 { margin: 0 0 8px; font: inherit; font-size: .9375rem; color: var(--soft); } .here ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--hair); } .atlas-map .here li { display: block; border-bottom: 1px solid var(--hair); }
+.here a { display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 5px 4px 5px 0; color: inherit; text-decoration: none; line-height: 1.35; scroll-margin: 96px; } .here span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.here .deed-motif { flex: none; width: 28px; height: 28px; fill: none; stroke: var(--gold); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.here a::after { content: ""; flex: none; width: 17px; height: 11px; background: var(--gold); -webkit-mask: var(--arrow) center/contain no-repeat; mask: var(--arrow) center/contain no-repeat; transition: translate .35s; } .here a:hover::after { translate: 4px 0; }
+/* On a short window the picture gives way, so that the whole card stays in sight. */
+@media (min-width: 941px) { .spot-detail { display: flex; flex-direction: column; } .spot-detail .pic { flex: 0 1 196px; min-height: 76px; } .spot-detail .about { flex: none; } }
+
 /* the list */
 .atlas-map[data-mode=list] { background: var(--bg); overflow: visible; min-height: 0; } [data-mode=list] .spot-detail { display: none; } [data-mode=list] .map-modes { position: static; display: flex; width: fit-content; margin: 22px var(--edge) 0 auto; }
 .places { padding: 14px var(--edge) 72px; max-width: 1168px; margin: 0 auto; } .place-list { display: grid; gap: 40px; } .place-list li { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(24px, 4vw, 60px); align-items: center; }
