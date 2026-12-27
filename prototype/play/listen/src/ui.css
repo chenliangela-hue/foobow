@@ -1,0 +1,36 @@
+/* The koi visit's interface, with the few letters it lacks. Words are cream on the blue of the hour before sunrise. */
+@font-face { font-family: "Mist Han"; src: url(../assets/fonts/han.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Mist Kana"; src: url(../assets/fonts/kana.woff2) format("woff2"); font-display: swap; }
+:root { --serif: "Lake Roman", "Lake Thai", "Lake Han", "Mist Han", "Songti SC", "Noto Serif SC", STSong, serif; }
+:lang(ja) { --serif: "Lake Roman", "Lake Kana", "Mist Kana", "Hiragino Mincho ProN", "Yu Mincho", serif; }
+html, body { background: #6f86ab; }
+#still { object-position: 50% 60%; }
+#line { text-wrap: balance; text-shadow: 0 0 5px rgba(20, 28, 42, .75), 0 1px 18px rgba(20, 28, 42, .9); transition-property: opacity, transform; } :is(:lang(zh), :lang(ja)) :is(#farewell h2, #line) { word-break: keep-all; }
+[data-phase] #veil { background: linear-gradient(0deg, rgba(18, 27, 42, .70), rgba(18, 27, 42, .36) 15%, transparent 33%), linear-gradient(180deg, rgba(20, 30, 46, .40), transparent 15%); }
+[data-phase=arrive] #veil, [data-phase=approach] #veil { background: linear-gradient(90deg, rgba(24, 34, 50, .62), rgba(24, 34, 50, .30) 30%, transparent 55%), radial-gradient(60% 30% at 50% 108%, rgba(18, 27, 42, .62), transparent 75%), linear-gradient(180deg, rgba(20, 30, 46, .32), transparent 18%); }
+.light[data-phase] #veil { background: linear-gradient(0deg, rgba(48, 20, 8, .70), rgba(48, 20, 8, .36) 15%, transparent 32%), linear-gradient(180deg, rgba(60, 28, 12, .46), transparent 15%); }
+.light #line { text-shadow: 0 0 5px rgba(48, 20, 8, .8), 0 1px 18px rgba(48, 20, 8, .95); }
+.light .bar, .light .where { text-shadow: 0 0 5px rgba(60, 26, 8, .75), 0 1px 14px rgba(60, 26, 8, .8); }
+.light[data-phase=shore] #veil { background: linear-gradient(90deg, rgba(58, 24, 12, .84), rgba(58, 24, 12, .60) 22%, rgba(58, 24, 12, .24) 34%, transparent 45%), linear-gradient(180deg, rgba(60, 28, 12, .42), transparent 16%); }
+#farewell { text-shadow: 0 0 6px rgba(48, 20, 8, .8), 0 1px 18px rgba(48, 20, 8, .9); } #farewell h2 { text-wrap: balance; } #farewell p + p { max-width: 24em; text-wrap: pretty; }
+[data-phase=arrive] .bar, [data-phase=approach] .bar { color: var(--cream); text-shadow: 0 1px 14px rgba(16, 24, 38, .6); }
+#welcome { color: #fff6e6; text-shadow: 0 2px 26px rgba(16, 24, 40, .6); } #welcome p { color: #f6ead2; text-shadow: 0 1px 14px rgba(16, 24, 40, .8); }
+#guide, .where { pointer-events: none; } #guide button { pointer-events: auto; } #guide .acts .plain { text-shadow: 0 0 5px rgba(20, 28, 42, .7), 0 1px 14px rgba(20, 28, 42, .9); }
+#scene { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } :is([data-phase=listen], [data-phase=rest]) #scene { cursor: grab; } :root #scene.has { cursor: grabbing; }
+@media (min-width: 641px) and (min-height: 561px) { :is(:lang(zh), :lang(ja)) #farewell h2 { font-size: 46px; } }
+@media (max-width: 1100px) { .where { bottom: auto; top: calc(var(--edge) + 58px); } }
+@media (max-width: 640px) {
+  :is(:lang(zh), :lang(ja)) #welcome { top: 92px; transform: none; }
+  [data-phase=arrive] #veil, [data-phase=approach] #veil { background: radial-gradient(90% 26% at 50% 106%, rgba(18, 27, 42, .72), transparent 75%), linear-gradient(180deg, rgba(24, 34, 50, .58), rgba(24, 34, 50, .30) 38%, transparent 58%); }
+  #farewell h2 { font-size: 27px; line-height: 1.25; } #farewell .meta, #farewell .meta + p { font-size: 14px; line-height: 1.45; margin-top: 6px; } #farewell .stack { flex-flow: row wrap; align-items: center; gap: 0 22px; margin-top: 12px; } #farewell .stack .pill { flex: 0 0 auto; min-height: 48px; margin: 0 100% 4px 0; } #farewell .stack .plain { font-size: 15px; }
+  .light[data-phase=shore] #veil { background: linear-gradient(0deg, rgba(52, 22, 10, .92), rgba(52, 22, 10, .78) 26%, rgba(52, 22, 10, .46) 34%, transparent 44%), linear-gradient(180deg, rgba(60, 28, 12, .46), transparent 14%); }
+}
+@media (max-width: 380px) { .quiet { font-size: 15px; gap: 8px; white-space: nowrap; padding-right: 0; letter-spacing: .02em; } .tools { gap: 0; } .lang select { padding: 10px 2px; font-size: 13px; letter-spacing: 0; } .icon { width: 40px; } :is(:lang(zh), :lang(ja)) #welcome { top: 78px; } :is(:lang(zh), :lang(ja)) #welcome h1 { font-size: 34px; letter-spacing: .10em; } :is(:lang(zh), :lang(ja)) #welcome p { font-size: 13px; letter-spacing: .10em; } .pill { padding: 0 22px; font-size: 17px; letter-spacing: .06em; } }
+/* a phone lying on its side, or a low window */
+@media (max-height: 560px) {
+  :is(:lang(zh), :lang(ja)) #welcome h1 { font-size: clamp(26px, 8.4vh, 44px); letter-spacing: .12em; } #welcome { top: 54%; } :lang(ja) #welcome h1 { font-size: clamp(22px, 7vh, 38px); letter-spacing: .08em; }
+  #farewell { top: 70px; bottom: auto; transform: none; max-width: 60vw; } #farewell h2 { font-size: 28px; } #farewell .meta, #farewell p { font-size: 14px; line-height: 1.4; margin-top: 2px; } #farewell .meta + p { margin-top: 2px; }
+  #farewell .stack { flex-flow: row wrap; align-items: center; gap: 0 20px; margin: 8px 0 0; } #farewell .stack .pill { flex: 0 0 auto; min-height: 46px; margin: 0 100% 0 0; } @keyframes arrive { from { opacity: 0; transform: translateY(14px); } }
+}
+@media (min-width: 641px) and (max-width: 1100px) and (min-height: 561px) { :is(:lang(zh), :lang(ja)) #welcome { top: 53%; } :is(:lang(zh), :lang(ja)) #welcome p { font-size: 15px; letter-spacing: .18em; } }
+@media (min-width: 641px) and (max-width: 1100px) and (min-height: 561px) { #notice { top: 150px; } }

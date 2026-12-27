@@ -1,0 +1,44 @@
+// The reeds late in the year: a cane, leaves that give way to the wind, and a plume of silver hair that turns to gold when the sun stands behind it.
+import * as T from '../../../koi-release/vendor/three.js';
+import { thing, instanced, attribute, random } from './light.mjs'; import { reeds } from '../place.mjs'; import { thinner } from '../../../ease.mjs';
+// One wind for everything that stands: gusts that walk through the stand from the left, and a small trembling of each cane.
+export const BEND = /* glsl */`
+float gust(vec2 p){ float a=dot(p,vec2(.95,.30)); return uWind*(.35+.75*smoothstep(.25,.80,noise(vec2(a*.22-uDrift*.55,dot(p,vec2(-.30,.95))*.16+3.)))+.22*sin(uTime*2.1+a*1.7)*uWind); }
+// the cane at t (0 the water, 1 its tip): seat (x, z, height, seed)
+vec3 cane(vec4 q,float t){ float g=gust(q.xy),dir=q.w*6.283; vec2 d=vec2(sin(dir),cos(dir))*(.035+.075*fract(q.w*7.3))+vec2(.95,.30)*(.030+.30*g); float k=t*t*(1.6-.6*t); return vec3(q.x+d.x*q.z*k,q.z*(t-.55*k*dot(d,d))-.06*(1.-t),q.y+d.y*q.z*k)+vec3(sin(uTime*3.1+q.w*40.+t*3.),0.,cos(uTime*2.7+q.w*60.))*.012*t*t*(.3+uWind); }
+vec3 along(vec4 q,float t){ return normalize(cane(q,t+.03)-cane(q,t-.03)); }`;
+const TOP = .77;                                                            // here the plume begins
+function canes(list, sides, rows) {
+  const g = instanced(new T.CylinderGeometry(1, 1, 1, sides, rows, true), list.length); attribute(g, 'aQ', 4, list.flat());
+  return thing(g, { vert: `${BEND} attribute vec4 aQ; varying vec3 vW,vN; varying vec2 vT; vec3 place(){ float t=position.y+.5; vec3 c=cane(aQ,t),d=along(aQ,t),x=normalize(cross(d,vec3(0.,0.,1.))),z=cross(x,d); float r=max(.0052*(1.15-.80*t)*(1.+.25*fract(aQ.w*31.)),.00050*length(uCam-c)); vN=x*position.x+z*position.z; vT=vec2(t,aQ.w); vW=c+vN*r; return vW; }`,
+    frag: `varying vec3 vW,vN; varying vec2 vT; void main(){ vec3 v=normalize(uCam-vW),n=normalize(vN); float node=fract(vT.x*13.+vT.y*5.); vec3 c=mix(vec3(.225,.165,.075),vec3(.44,.345,.17),.35+.65*fract(vT.y*17.)); c*=mix(.62,1.,smoothstep(.0,.06,node))*(1.+.35*smoothstep(.95,1.,node)); c=mix(c,vec3(.20,.10,.06),smoothstep(.35,.0,vT.x)*.55); float ao=.18+.82*smoothstep(.02,.60,vT.x),up=smoothstep(.72,.86,vT.x); c=mix(c,vec3(.62,.52,.44),up); gl_FragColor=vec4(mistOn(lit(vW,n,v,Skin(c,.45,ao,.35,c*.35),.0012)+c*heaven(normalize(vec3(-v.x,abs(v.y)*.5+.10,-v.z)),0.)*.5*up*(1.-.5*uSun),vW),1.); }` });
+}
+function leaves(list, each, bend) {
+  const R = random(911), a = [], b = []; for (const q of list) for (let i = 0; i < each; i++) { a.push(...q); b.push(.16 + .62 * (i + R() * .8) / each, (i % 2) * 3.14 + q[3] * 9 + (R() - .5) * 1.5, .34 + .26 * R(), R()); }
+  const g = instanced(new T.PlaneGeometry(1, 1, 2, bend), a.length / 4); attribute(g, 'aQ', 4, a); attribute(g, 'aB', 4, b);
+  // a leaf leaves the cane steeply, arches over, and streams out with the wind
+  return thing(g, { vert: `${BEND} attribute vec4 aQ,aB; varying vec3 vW,vN; varying vec4 vT; vec3 way(float t,vec3 o,vec3 d,float L,float g){ float droop=(.42+.40*aB.w)*(1.-.55*g); return o+d*L*t+vec3(.95,-.10,.30)*L*g*.85*t*t+vec3(0.,-1.,0.)*L*droop*t*t*(.45+.75*t); }
+    vec3 place(){ float t=position.y+.5,side=position.x*2.; vec3 o=cane(aQ,aB.x); float g=min(gust(aQ.xy)*1.25,1.); vec3 flat_=vec3(sin(aB.y),0.,cos(aB.y)); flat_=normalize(flat_+vec3(.95,0.,.30)*g*1.2); vec3 d=normalize(flat_*.62+vec3(0.,.95,0.)); float L=aB.z*(.72+.16*aQ.z)*(1.12-.45*abs(aB.x-.42)); vec3 p=way(t,o,d,L,g),q=normalize(way(t+.04,o,d,L,g)-way(t-.04,o,d,L,g)); vec3 s=normalize(cross(q,vec3(flat_.z*.35,1.,-flat_.x*.35))); vec3 up=cross(s,q); float w=.0125*(.8+.5*aB.w)*pow(max(1.-t,0.),.62)*(.40+.60*smoothstep(0.,.18,t)); w=max(w,.00050*length(uCam-p)*(1.-t)); p+=s*side*w+up*abs(side)*w*.45; p+=up*.010*sin(uTime*5.+aB.w*30.+t*5.)*t*g; vN=normalize(up-s*side*.40); vT=vec4(t,side,aB.w,aB.x); vW=p; return p; }`,
+    frag: `varying vec3 vW,vN; varying vec4 vT; void main(){ vec3 v=normalize(uCam-vW),n=normalize(vN); float back=step(dot(n,v),0.); if(back>.5) n=-n; vec3 c=mix(vec3(.20,.165,.070),vec3(.50,.375,.175),smoothstep(.15,.95,vT.z*.75+.45*vT.x)); c*=.82+.30*noise(vec2(vT.y*9.+vT.z*30.,vT.x*5.)); c=mix(c,vec3(.17,.10,.055),smoothstep(.78,1.,vT.x)*.55); c*=mix(1.,.72,smoothstep(.10,.0,abs(vT.y))); float ao=.16+.84*smoothstep(.05,.62,vT.w); gl_FragColor=vec4(mistOn(lit(vW,n,v,Skin(c,.42,ao,.42,c*vec3(1.05,.95,.62)),.0012),vW),1.); }` });
+}
+// A plume: some hundred hairs on short, soft branches, all blown to one side. hairs: how many; wide: how thick each is drawn.
+function plumes(list, hairs, wide, bend) {
+  const R = random(1717), a = [], b = []; for (const q of list) for (let i = 0; i < hairs; i++) { a.push(...q); b.push((i + R()) / hairs, R() * 6.283, .55 + .75 * R(), R()); }
+  const g = instanced(new T.PlaneGeometry(1, 1, 1, bend), a.length / 4); attribute(g, 'aQ', 4, a); attribute(g, 'aB', 4, b);
+  return thing(g, { cast: false, vert: `${BEND} attribute vec4 aQ,aB; varying vec3 vW,vN; varying vec4 vT; vec3 place(){ float t=position.y+.5,u=aB.x; float at=mix(${TOP.toFixed(2)},1.,u); vec3 o=cane(aQ,at),d=along(aQ,min(at,.97)); float g=min(gust(aQ.xy)*1.2,1.1),fat=.70+.55*fract(aQ.w*11.); vec3 x=normalize(cross(d,vec3(0.,0.,1.))),z=cross(x,d); vec3 out_=x*cos(aB.y)+z*sin(aB.y); float L=(.110+.185*sin(3.14*pow(u,.60)))*aB.z*fat; vec3 lee=normalize(vec3(.95,-.18,.30)+.25*vec3(sin(aQ.w*20.),0.,cos(aQ.w*20.))); vec3 q=normalize(d*.95+out_*.50); vec3 p=o+q*L*t+lee*L*t*t*(.45+.95*g)+vec3(0.,-1.,0.)*L*t*t*.38; p+=out_*.010*sin(uTime*4.+aB.w*40.+t*3.)*t*(.3+g);
+      vec3 to=normalize(uCam-p),s=normalize(cross(q+lee*t*g,to)); float far=length(uCam-p); float w=max(${wide.toFixed(5)}*(1.25-t),.00042*far); p+=s*position.x*w; vN=normalize(out_+d*.4+vec3(0.,.3,0.)); vT=vec4(t,aB.w,u,fract(aQ.w*23.)); vW=p; return p; }`,
+    frag: `varying vec3 vW,vN; varying vec4 vT; void main(){ vec3 v=normalize(uCam-vW),n=normalize(vN); if(dot(n,v)<0.) n=normalize(n-v*dot(n,v)*1.4); vec3 c=mix(vec3(.66,.56,.49),mix(vec3(.78,.72,.66),vec3(.95,.90,.83),vT.y),smoothstep(.02,.60,vT.x)); c=mix(c,vec3(.56,.40,.36),.35*vT.w*(1.-vT.x)); float ao=mix(.80,1.,smoothstep(0.,.5,vT.x)); gl_FragColor=vec4(mistOn(lit(vW,n,v,Skin(c,.75,ao,.12,c*vec3(1.55,1.32,1.05)*(.35+.65*vT.x)),.0016)+c*heaven(normalize(vec3(-v.x,abs(v.y)*.5+.10,-v.z)),0.)*mix(.72,.36,uSun)*(.62+.38*vT.x),vW),1.); }` });
+}
+export function createReeds() {
+  const { near, mid } = reeds(), some = (list, k) => list.filter((_, i) => i % k === 0);
+  const out = [canes(near, 7, 14), leaves(near, 9, 12), plumes(near, 230, .00150, 4), canes(mid, 3, 5), leaves(mid, 6, 5), plumes(mid, 44, .0044, 2)];
+  thinner(out[1], () => new T.PlaneGeometry(1, 1, 1, 6)); thinner(out[2], () => new T.PlaneGeometry(1, 1, 1, 2)); thinner(out[4], () => new T.PlaneGeometry(1, 1, 1, 3)); thinner(out[5], () => new T.PlaneGeometry(1, 1, 1, 1)); void some; return out;
+}
+// Down that the wind takes from the plumes: a seed under a little star of hairs.
+export function createDown() {
+  const R = random(404), n = 260, a = [], b = []; for (let i = 0; i < n; i++) { a.push(R(), R(), R(), .012 + .016 * R()); b.push(R(), R(), R(), R()); }
+  const p = [], u = [], ix = [], H = 9; for (let h = 0; h < H; h++) { const o = p.length / 3, r = h / H * 6.283 + .3 * Math.sin(h * 5), l = .75 + .25 * Math.sin(h * 3.1), up = .35 + .4 * Math.abs(Math.sin(h * 2.3)), d = [Math.cos(r) * l, up, Math.sin(r) * l]; for (const s of [-1, 1]) { p.push(0, 0, 0, ...d); u.push(s, 0, s, 1); } ix.push(o, o + 1, o + 3, o, o + 3, o + 2); }
+  const g = instanced(new T.BufferGeometry(), n); g.setAttribute('position', new T.BufferAttribute(new Float32Array(p), 3)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array(u), 2)); g.setIndex(ix); attribute(g, 'aA', 4, a); attribute(g, 'aB', 4, b); const uMany = { value: 0 };
+  const m = thing(g, { cast: false, transparent: true, depthWrite: false, own: { uMany }, vert: `uniform float uMany; attribute vec4 aA,aB; varying vec3 vW; varying float vT; vec3 place(){ float go=uDrift*(.55+.35*aB.x); vec3 box=vec3(16.,3.4,11.); vec3 o=vec3(aA.x*box.x+go,aA.y*box.y+.45*sin(uTime*.31+aB.y*20.),aA.z*box.z+go*.25); o=mod(o,box); o+=vec3(-8.,.15,-9.75); o.y+=.25*sin(uTime*.8+aB.z*20.); if(aB.w>uMany) o.y=-9.; float r=uTime*.5*(aB.x-.5)+aB.y*6.283,c=cos(r),s=sin(r); vec3 q=position*aA.w; q=vec3(q.x*c+q.z*s,q.y,-q.x*s+q.z*c); q.xy=mat2(cos(.5*s),sin(.5*s),-sin(.5*s),cos(.5*s))*q.xy; vec3 w=o+q,to=normalize(uCam-w); w+=normalize(cross(q+1e-4,to))*uv.x*max(.00035,.00038*length(uCam-w))*(1.-.5*uv.y); vT=uv.y; vW=w; return w; }`,
+    frag: `varying vec3 vW; varying float vT; void main(){ vec3 v=normalize(uCam-vW); vec3 c=around(vec3(0.,1.,0.))*1.5+SUNC*uSun*sunAt(vW,.001,.0006)*(.10+.9*pow(max(dot(-v,SUN),0.),8.)); gl_FragColor=vec4(mistOn(c,vW),.80*smoothstep(.25,.7,length(vW-uCam))*smoothstep(11.,8.,length(vW-uCam))); }` }); m.many = uMany; m.renderOrder = 610; return m;
+}

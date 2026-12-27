@@ -1007,3 +1007,60 @@ test('the path in bloom: every way in, five things picked up by hand and keyboar
     expect(await stored()).toEqual([]);
   });
 });
+
+test('listening to the water: every way in, three sounds by hand, by button and by keyboard, the album and the ways back', async ({page}) => {
+  await stillPictures(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await withStaticServer(async base => {
+    const visit = /\/play\/listen\/\?lang=en/, stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('foobow.visits.v1') || '[]'));
+    const press = async (id, next) => { await page.waitForTimeout(800); await page.locator(id).click(); if (next) await phase(page, next); };
+    // From the card on the map, and back to it.
+    await page.goto(base+'/app/?view=map&place=lake&lang=en');
+    await expect(page.locator('#spotListenBtn')).toHaveText('Listen to the water');
+    await page.locator('#spotListenBtn').click();
+    await expect(page).toHaveURL(visit);
+    await expect(page.locator('#primary')).toContainText('Enter with sound');
+    await page.locator('#back').click();
+    await expect(page).toHaveURL(/view=map&place=lake/);
+    // Another place does not offer it.
+    await page.goto(base+'/app/?view=map&place=hill&lang=en');
+    await expect(page.locator('#spotListenBtn')).toBeHidden();
+    // From the list of places, which it finds again.
+    await page.goto(base+'/app/?view=map&place=lake&layout=list&lang=en');
+    await page.locator('.place-list').getByRole('button', { name: 'Listen to the water' }).click();
+    await expect(page).toHaveURL(visit);
+    // Quietly in, then the button, then the keyboard. One sound is enough, but all three can be heard.
+    await press('#second', 'listen');
+    await expect(page.locator('#second')).toBeHidden();
+    await press('#primary');
+    await expect(page.locator('#second')).toHaveText('Enough. Wait for the light');
+    await press('#primary');
+    await page.waitForTimeout(800);
+    await page.locator('#primary').press('Enter');
+    await expect(page.locator('#primary')).toContainText('Wait for the light');
+    await expect(page.locator('#second')).toBeHidden();
+    await press('#primary', 'rest');
+    await press('#primary', 'shore');
+    await expect(page.locator('#farewell')).toContainText('An imagined shore');
+    expect(await stored()).toEqual([]);
+    await page.locator('#keep').click();
+    await expect(page.locator('#keep')).toBeDisabled();
+    expect((await stored()).map(({date, ...row}) => row)).toEqual([{ place: 'lake', activity: 'listen-to-water', version: 1 }]);
+    await page.locator('#map').click();
+    await expect(page).toHaveURL(/view=map&place=lake&layout=list/);
+    await page.goto(base+'/app/?view=profile&lang=en');
+    await expect(page.locator('#visits h3')).toHaveText('East Lake · Listen to the water');
+    await page.locator('#visits [data-revisit]').click();
+    await press('#second', 'listen');
+    await press('#primary');
+    await press('#second', 'rest');
+    await page.locator('#back').click();
+    await expect(page).toHaveURL(/view=profile/);
+    expect(await stored()).toHaveLength(1);
+    await page.locator('#visits .keep-text').first().click();
+    await expect(page.locator('#saveCard')).toBeEnabled();
+    await page.keyboard.press('Escape');
+    await page.locator('#visits [data-forget]').click();
+    expect(await stored()).toEqual([]);
+  });
+});

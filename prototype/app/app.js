@@ -1048,6 +1048,9 @@ function renderMapChoice() {
   const more = document.getElementById("spotMoreBtn");
   more.hidden = !waterMode || !waterMap.valid || water?.place?.id !== "lake" || !lotusAddress();
   more.textContent = keepsakes.text("lotus");
+  const listen = document.getElementById("spotListenBtn");
+  listen.hidden = more.hidden;
+  listen.textContent = keepsakes.text("listen");
   showPlaceDeeds(document.getElementById("spotDeeds"), waterMode && waterMap.valid ? water?.place : null);
   const title = copy["spot_name_" + key] || spot.name;
   const selectedName = waterMap.label();
@@ -2507,6 +2510,11 @@ function blossomAddress(from = "/app/?view=map&place=lake") {
   return address ? address.replace("/play/koi-release/", "/play/blossom/") : null;
 }
 
+function listenAddress(from = "/app/?view=map&place=lake") {
+  const address = koiReleaseAddress("lake", from);
+  return address ? address.replace("/play/koi-release/", "/play/listen/") : null;
+}
+
 // The map as the visitor left it: the same place, layout and filter.
 function mapReturn(place) {
   const query = new URLSearchParams({ view: waterMap.mode === "village" ? "rituals" : "map", place });
@@ -2514,6 +2522,12 @@ function mapReturn(place) {
   if (visitor.current?.setting === setting) query.set("setting", setting);
   if (["list", "real"].includes(waterMap.mode)) query.set("layout", waterMap.mode);
   return "/app/?" + query;
+}
+
+function openListening() {
+  if (!waterMode || !waterMap.valid || waterMap.selection.place?.id !== "lake") return;
+  const address = listenAddress(mapReturn("lake"));
+  if (address) location.assign(address);
 }
 
 function openLotus() {
@@ -2543,6 +2557,7 @@ function openMapActivity(opener = document.getElementById("spotActionBtn")) {
 }
 document.getElementById("spotActionBtn").addEventListener("click",event=>openMapActivity(event.currentTarget));
 document.getElementById("spotMoreBtn").addEventListener("click",openLotus);
+document.getElementById("spotListenBtn").addEventListener("click",openListening);
 document.getElementById("beginKindness").addEventListener("click", () => {
   if (selectedPlace === "release-fish") {
     navigateTo("map");
