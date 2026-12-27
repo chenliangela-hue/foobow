@@ -32,6 +32,7 @@ const NAMES = {
   temple: ['归元寺', 'Guiyuan Temple', 'Temple Guiyuan', 'Templo Guiyuan', 'วัดกุยหยวน', '帰元寺'],
   koi: ['与锦鲤相遇', 'Meet a koi', 'Rencontrer une carpe koï', 'Conocer a un koi', 'พบปลาคาร์ป', '錦鯉に会う'],
   bless: ['祈福', 'A blessing', 'Une bénédiction', 'Una bendición', 'ขอพร', '祈り'],
+  card: ['心意卡', 'Make a card', 'Créer une carte', 'Crear una tarjeta', 'ทำการ์ด', 'カードを作る'],
   kindness: ['求一份善意', 'Ask for kindness', 'Demander du soutien', 'Pedir apoyo', 'ขอน้ำใจ', '助けを求める'],
   almanac: ['今日黄历', 'Lunar calendar', 'Calendrier lunaire', 'Calendario lunar', 'ปฏิทินจันทรคติ', '今日の旧暦'],
   lot: ['求灵签', 'Draw a lot', 'Tirer un billet', 'Sacar una suerte', 'เสี่ยงเซียมซี', 'おみくじ'],

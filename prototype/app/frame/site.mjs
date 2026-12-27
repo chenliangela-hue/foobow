@@ -51,7 +51,7 @@ export const SITE = [
   { id: 'wishes', menu: 'side', art: 'rain-room', pages: [
     { id: 'bless', group: 'heart', kind: 'practice', status: 'ready', topic: 0, scene: 'lamp' },
     { id: 'kindness', group: 'heart', kind: 'practice', status: 'ready', topic: 1, scene: 'slip' },
-    waiting('card', { group: 'heart', art: 'desk' }),
+    { id: 'card', group: 'heart', kind: 'card', status: 'ready' },
     { id: 'almanac', group: 'reflect', kind: 'practice', status: 'ready', topic: 2, scene: 'slip' },
     { id: 'lot', group: 'reflect', kind: 'practice', status: 'ready', topic: 3, scene: 'slip', draws: [3, 8, 9] },
     { id: 'dream', group: 'reflect', kind: 'practice', status: 'ready', topic: 5, scene: 'slip' },

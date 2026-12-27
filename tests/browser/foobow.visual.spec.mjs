@@ -214,6 +214,7 @@ test.skip("loving-kindness lantern journey visual baseline", async ({ page }) =>
 const approvedPages = [
   ["painted-map", "?view=map&place=lake"],
   ["wishes", "?view=wishes"],
+  ["heart-card", "?view=wishes&page=card"],
   ["wooden-fish", "?view=wishes&page=muyu"],
   ["incense", "?view=wishes&page=incense"],
   ["breath", "?view=wishes&page=breath"],
@@ -237,6 +238,7 @@ for (const [name, address] of approvedPages) {
       await page.reload();
     }
     await page.waitForFunction(() => document.documentElement.dataset.frameReady);
+    if (name === "heart-card") await expect(page.locator("[data-do=press]")).toBeEnabled();
     await page.evaluate(() => document.fonts.ready);
     await page.mouse.move(0, 0);
     await expect(page).toHaveScreenshot(`page-${name}.png`, { animations: "disabled", maxDiffPixelRatio: 0.02 });

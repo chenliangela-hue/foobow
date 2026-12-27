@@ -120,7 +120,7 @@ const visitor = (() => {
   // A page under Wishes is either a topic at the desk or the way into a visit.
   function showWish() {
     const page = model.site.child(model.site.destination("wishes"), current.page);
-    wishes.show(page.topic ?? page.game);
+    wishes.show(page.topic ?? page.game ?? page.id);
   }
 
   // The app has already moved: name the page without rebuilding it, which would
@@ -225,5 +225,5 @@ const visitor = (() => {
   }
   restore(true);
 
-  return {start,render,record,title,restore,deedsAt,visitOf, say:key=>model?.words.say(key,normalizeLocale(state.language)) || "", get current(){ return current; }};
+  return {start,render,record,title,restore,deedsAt,visitOf, nameOf:(id,locale)=>model?.words.name(id,locale) || "", say:key=>model?.words.say(key,normalizeLocale(state.language)) || "", get current(){ return current; }};
 })();
