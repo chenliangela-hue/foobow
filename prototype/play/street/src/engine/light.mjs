@@ -2,16 +2,16 @@
 import * as T from '../../../koi-release/vendor/three.js';
 import { GRAIN, grainTexture } from '../../../koi-release/src/engine/glsl.mjs';
 import { pass, target } from '../../../koi-release/src/engine/forge.mjs';
-import { DOORS } from '../place.mjs';
+import { DOORS } from '../place.mjs'; import { SPILL } from './spill.mjs';
 const V = (x, y, z) => new T.Vector3(x, y, z);
 export const GLOWS = 18, WIDE = 3.4;             // WIDE: how far a lamp shines to the side for every metre it hangs above
 export const U = {
   uTime: { value: 0 }, uLite: { value: 0 }, uFlip: { value: 0 }, uRes: { value: new T.Vector2(1, 1) }, uCam: { value: V(0, 0, 0) }, uAll: { value: 0 }, uWind: { value: .3 },
   uLamp: { value: Array.from({ length: DOORS }, () => new T.Vector4()) }, uGlow: { value: Array.from({ length: GLOWS }, () => new T.Vector4()) }, uGlowTo: { value: Array.from({ length: GLOWS }, () => new T.Vector4()) }, uGroup: { value: new Float32Array(8) },
-  uView: { value: new T.Matrix4() }, uAo: { value: null }, uCast: { value: null }, uMirror: { value: null }, uGrain: { value: grainTexture() }, uMoon: { value: V(-.035, .255, -.966).normalize() }, uPaper: { value: null }
+  uView: { value: new T.Matrix4() }, uAo: { value: null }, uSpill: { value: null }, uCast: { value: null }, uMirror: { value: null }, uGrain: { value: grainTexture() }, uMoon: { value: V(-.035, .255, -.966).normalize() }, uPaper: { value: null }
 };
 export const COMMON = /* glsl */`precision highp float; precision highp sampler2D; precision highp sampler3D;
-uniform float uTime,uLite,uFlip,uAll,uWind,uGroup[8]; uniform vec2 uRes; uniform vec3 uCam,uMoon; uniform vec4 uLamp[${DOORS}],uGlow[${GLOWS}],uGlowTo[${GLOWS}]; uniform mat4 uView; uniform sampler2D uAo,uCast,uMirror,uPaper;
+uniform float uTime,uLite,uFlip,uAll,uWind,uGroup[8]; uniform vec2 uRes; uniform vec3 uCam,uMoon; uniform vec4 uLamp[${DOORS}],uGlow[${GLOWS}],uGlowTo[${GLOWS}]; uniform mat4 uView; uniform sampler2D uSpill,uAo,uCast,uMirror,uPaper;
 ${GRAIN}
 #define pow(a,b) pow(max(a,1e-6),b)
 const float PI=3.14159265; const vec3 WARM=vec3(1.,.615,.285); const vec3 ROOM=vec3(1.,.52,.19);
@@ -26,7 +26,7 @@ vec3 heaven(vec3 d,float fine){ float e=max(d.y,0.),far=max(dot(normalize(vec3(d
     vec2 s=d.xz/(e+.35)*52.,g=floor(s),r=hash2(g+3.); float on=step(.90,r.x),l=length(fract(s)-.25-r.yx*.5); c+=on*smoothstep(.11,.0,l)*(.25+pow(fract(r.x*91.),6.)*1.6)*vec3(.75,.85,1.)*.5*(1.-veil)*smoothstep(.18,.45,e)*(.75+.25*sin(uTime*(1.+2.*r.y)+r.x*30.));
     float disc=smoothstep(cos(.0165),cos(.0150),m); vec3 q=normalize(cross(uMoon,vec3(0.,1.,0.))); vec2 f=vec2(dot(d,q),dot(d,cross(q,uMoon)))*60.; float sea=smoothstep(.40,.60,fbm(f*2.1+9.))*.36; c=mix(c,vec3(.86,.79,.64)*(1.-1.35*sea),disc*(1.-.45*veil)); }
   c+=vec3(.55,.60,.68)*(pow(max(m,0.),900.)*.50+pow(max(m,0.),90.)*.10+pow(max(m,0.),12.)*.022); return c; }`;
-export const LIGHT = /* glsl */`
+export const LIGHT = /* glsl */`${SPILL}
 float ggx(vec3 n,vec3 h,float rough){ float a2=sq(rough*rough+.0015),d=sq(max(dot(n,h),0.))*(a2-1.)+1.; return a2/(PI*d*d); }
 float castTap(vec2 t,int i,float dep){ vec2 a=clamp(t*.5+.5,.004,.996); a=(a+vec2(float(i%3),float(i/3)))/vec2(3.,2.); return step(dep,textureLod(uCast,a,0.).r); }
 // how much of lamp i reaches a place: the rim of the shade first, then whatever stands between
@@ -41,7 +41,8 @@ vec3 lit(vec3 w,vec3 n,vec3 v,Skin s){ float ao=s.ao; if(uFlip<.5) ao*=textureLo
     float sh=(nl>0.||s.thin.r>0.)?reach(w+(nl>0.?n:l)*.022,i,d2<9.?.006:.012,uFlip>.5||uLite>.5?1:(d2<9.?22:d2<60.?14:5)):0.; float e=P*far/(d2+.03); E+=WARM*e*max(nl,0.)*sh*mix(ao,1.,.5); thr+=WARM*e*max(-nl,0.)*sh; if(sh>0.&&nl>0.) shine+=WARM*e*nl*sh*min(ggx(n,normalize(l+v),max(s.rough,.14)),14.);
     // the bright ground below the lamp lights the wall back, and so does the wall behind it
     vec3 g=vec3(uLamp[i].x,.05,uLamp[i].z)-w; float g2=dot(g,g); E+=vec3(1.,.50,.18)*P*far*.105*(max(dot(n,g)*inversesqrt(g2),0.)*.8+.2)/(g2+1.6)*ao; }
-  for(int i=0;i<${GLOWS};i++){ float P=uGlow[i].w; if(P<.003) continue; vec3 l=uGlow[i].xyz-w; float d2=dot(l,l); if(d2>120.) continue; float k=inversesqrt(d2),out_=max(-(l.x*uGlowTo[i].x+l.z*uGlowTo[i].y)*k,0.),nl=dot(n,l)*k; float e=P*out_*smoothstep(120.,50.,d2)/(d2+.55); E+=ROOM*e*max(nl*.85+.15,0.)*mix(ao,1.,.3); thr+=ROOM*e*max(-nl,0.); }
+  if(uLite>.5){ vec4 k=spillAt(w); float one=length(k.xyz)/max(k.a,1e-5),to=dot(n,k.xyz); E+=ROOM*max(to*.85+k.a*mix(.294,.15,one),0.)*mix(ao,1.,.3); thr+=ROOM*max(-to+k.a*.25*(1.-one),0.); }
+  else for(int i=0;i<${GLOWS};i++){ float P=uGlow[i].w; if(P<.003) continue; vec3 l=uGlow[i].xyz-w; float d2=dot(l,l); if(d2>120.) continue; float k=inversesqrt(d2),out_=max(-(l.x*uGlowTo[i].x+l.z*uGlowTo[i].y)*k,0.),nl=dot(n,l)*k; float e=P*out_*smoothstep(120.,50.,d2)/(d2+.55); E+=ROOM*e*max(nl*.85+.15,0.)*mix(ao,1.,.3); thr+=ROOM*e*max(-nl,0.); }
   vec3 col=s.c*(1.-s.metal)*E+s.thin*(thr+around(-n,w)*.6*ao); vec3 fr=f0+(max(vec3(1.-s.rough),f0)-f0)*pow(1.-nv,5.); col+=shine*fr*.8*ao; vec3 r=reflect(-v,n); col+=about(r,w)*fr*ao*sq(1.-s.rough*.8); return col; }
 // evening haze after rain. It carries the blue of the sky and the warmth of the lane
 vec3 haze(vec3 c,vec3 w){ float d=length(w-uCam),k=1.-exp(-d*.0088*exp(-max(w.y,0.)*.10)); vec3 a=mix(vec3(.040,.062,.120),vec3(.20,.135,.125),pow(max(-normalize(w-uCam).z,0.),8.)*.60)+WARM*.018*uAll; return mix(c,a,k); }`;

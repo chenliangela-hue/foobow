@@ -131,7 +131,7 @@ The look was approved on 25 December 2026. The first place under a new map filte
 - Ways in: the map (`/app/?view=map&place=street`), its filter (`&setting=street`), the contents list and the album. `streetAddress()` in `app/app.js` builds every address. Opened as a file, the place leads to the list of deeds.
 - Kept only when asked: `{ place: "street", activity: "five-lamps", version: 1, date }` in `foobow.visits.v1`. Which doors were lit, how many, and which deed was chosen are never written down, and the album refuses a row that says so. One row a day.
 - All sound is made in the browser. No recording is used.
-- Measured at 1440 x 900: 61 frames a second on a GTX 1650 Ti, 45 to 49 with the whole lane lit. On integrated graphics (Intel UHD) 14 to 24 at the lowest level, so it misses the 20 ms budget there. Phones are not measured yet; tuning for slow devices comes later by the owner's decision.
+- Measured at 1440 x 900: 61 frames a second on a GTX 1650 Ti, 45 to 49 with the whole lane lit. On integrated graphics (Intel UHD) 32 to 48 at the lowest level (16 to 28 before tuning), so it still misses the 20 ms budget there. Phones are not measured yet.
 
 ## The good deeds of a place
 
@@ -154,7 +154,7 @@ The look was approved on 26 December 2026. In an imagined bay, before sunrise, t
 - The older drawn beach stays at `/app/?view=deeds&deed=coastline-cleanup`, with a link to the visit under its name. Opened as a file, only the drawn beach is there.
 - Kept only when asked: `{ place: "lake", activity: "clear-water", version: 1, date }` in `foobow.visits.v1`. What was lifted out, and how much, is never written down, and the album refuses a row that says so. One row a day.
 - All sound is made in the browser. No recording is used. Letters are subsets of Noto Serif SC and JP (SIL Open Font License 1.1).
-- Measured at 1440 x 900: 52 to 58 frames a second on a GTX 1650 Ti. On integrated graphics (Intel UHD) 13 to 16 at the lowest level, so it misses the 20 ms budget there. Phones are not measured yet; tuning for slow devices comes later by the owner's decision.
+- Measured at 1440 x 900: 52 to 58 frames a second on a GTX 1650 Ti. On integrated graphics (Intel UHD) 32 to 35 at the lowest level (16 to 20 before tuning), so it still misses the 20 ms budget there. Phones are not measured yet.
 
 ## The path in bloom: the second deed of East Lake with a visit of its own
 
@@ -168,7 +168,7 @@ The look was approved on 26 December 2026. After rain, five lost things lie on a
 - The older page of the deed stays at `/app/?view=deeds&deed=litter-five`, with a link to the visit under its name. It never had a drawn scene. Opened as a file, only that page is there.
 - Kept only when asked: `{ place: "lake", activity: "path-in-bloom", version: 1, date }` in `foobow.visits.v1`. What was picked up, and how much, is never written down, and the album refuses a row that says so. One row a day.
 - All sound is made in the browser. No recording is used. Letters are subsets of Noto Serif SC and JP (SIL Open Font License 1.1).
-- Measured at 1440 x 900: 54 to 61 frames a second on a GTX 1650 Ti. On integrated graphics (Intel UHD) 18 to 26 at the lowest level, so it misses the 20 ms budget there. Phones are not measured yet; tuning for slow devices comes later by the owner's decision.
+- Measured at 1440 x 900: 54 to 61 frames a second on a GTX 1650 Ti. On integrated graphics (Intel UHD) 33 to 37 at the lowest level (19 to 27 before tuning), so it still misses the 20 ms budget there. Phones are not measured yet.
 
 ## Asset and provider decisions
 
@@ -185,8 +185,9 @@ The private archive passed a separate restore of both objects, all 61 entries pl
 
 Levels 3 and 4 of `quality.mjs` are for weak devices (`q.lite`, `uLite`). Savings belong there and nowhere else, so the approved picture stays as it is.
 
-- `prototype/play/ease.mjs` holds the shared means: shadows and mirrors that take turns, simpler shapes for the same thing or the same crowd, and shapes without triangles that have no size.
-- Compare the finest level pixel by pixel with the approved version, and the lowest level by eye, side by side. At the finest level the six tuned visits differ by at most 4 of 255 steps, in single pixels.
+- `prototype/play/ease.mjs` holds the shared means: shadows and mirrors that take turns, simpler shapes for the same thing or the same crowd, shapes without triangles that have no size, and depth that is laid down first so that hidden walls are never worked out.
+- Tanhualin keeps the light of its windows in a small table (`street/src/engine/spill.mjs`), filled again only when a window changes. At the clear water and on the path in bloom the mist and the coming of the light are worked out at the corners of the triangles, and the sky is drawn last. All three smooth their edges with two samples instead of four.
+- Compare the finest level pixel by pixel with the approved version, and the lowest level by eye, side by side. At the finest level the six tuned visits differ by at most 4 of 255 steps, in single pixels. Tanhualin does not differ at all; at the clear water and on the path in bloom fewer than 40 dots of 1.3 million differ by more than 2 steps, the largest by 46.
 - Do not change anything in `prototype/play/koi-release`; a test keeps the approved sample byte for byte.
 
 ## Acceptance before release

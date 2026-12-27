@@ -40,3 +40,12 @@ export function sized(position, index, least = 1e-6) {
   }
   return keep;
 }
+
+// Only how near a thing stands, laid down before anything is painted: what it hides is then never worked out. Starts unseen;
+// the scene shows it on a weak device. It lies a hair behind the thing itself, so that the thing is painted over it.
+export function depthFirst(mesh) {
+  const { vertexShader, uniforms, side } = mesh.material;
+  const ahead = new mesh.constructor(mesh.geometry, new mesh.material.constructor({ vertexShader, uniforms, side, fragmentShader: 'void main(){ gl_FragColor=vec4(1.); }', colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 }));
+  Object.defineProperty(ahead, 'geometry', { get: () => mesh.geometry, set() {} });
+  return Object.assign(ahead, { frustumCulled: false, renderOrder: -5, visible: false });
+}
