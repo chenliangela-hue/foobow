@@ -1270,12 +1270,14 @@ test('the lake of lamps never invents company: alone, or when the number is not 
       await phase(page, 'shore');
       await expect(page.locator('#goneNote')).toContainText(farewell);
     }
-    // Closing the page puts the lamp out as well.
-    others = 3;
+    // Closing the page puts the lamp out as well. An intercepted message of a page that is just closing can get lost in the test tool,
+    // so the page itself notes here what it sends.
+    await page.addInitScript(() => { const send = window.fetch; window.fetch = (url, options) => { if (url === '/api/lake' && options?.body) sessionStorage.setItem('test.said', options.body); return send(url, options); }; });
+    others = 3; said.length = 0;
     await page.goto(base+'/play/together/?lang=en');
     for (const [id, next] of [['#second', 'hold'], ['#primary', 'lit'], ['#primary', 'together']]) { await page.waitForTimeout(800); await page.locator(id).click(); await phase(page, next); }
     await expect.poll(() => said.at(-1)?.lamp).toBeTruthy();
     await page.goto(base+'/app/?lang=en');
-    await expect.poll(() => said.at(-1)?.leave).toBe(true);
+    expect(JSON.parse(await page.evaluate(() => sessionStorage.getItem('test.said')))).toEqual({ lamp: said.find(news => news?.lamp).lamp, leave: true });
   });
 });
