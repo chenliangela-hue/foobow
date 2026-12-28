@@ -36,6 +36,9 @@
 @font-face { font-family:"Frame Kana"; src:url(fonts/petal-kana.woff2) format("woff2"); font-display:swap; unicode-range:U+5F84,U+82B1; }
 /* The name 福报, the two languages in the menu and the two almanac signs: shown in every language, so they come without the large files. */
 @font-face { font-family:"Frame Han"; src:url(fonts/name-han.woff2) format("woff2"); font-display:swap; unicode-range:U+4E2D,U+5B9C,U+5FCC,U+62A5,U+65E5,U+6587,U+672C,U+798F,U+8A9E; }
+/* And with the letter from the clouds. */
+@font-face { font-family:"Frame Han"; src:url(fonts/cloud-han.woff2) format("woff2"); font-display:swap; unicode-range:U+5C01,U+6210,U+6298,U+63A5,U+697C,U+8981,U+90A3,U+94FE,U+96C1,U+9700; }
+@font-face { font-family:"Frame Kana"; src:url(fonts/cloud-kana.woff2) format("woff2"); font-display:swap; unicode-range:U+30AF,U+6298,U+697C,U+756A,U+8981,U+96C1; }
 @font-face { font-family:"Frame Thai"; src:url(fonts/thai.woff2) format("woff2"); font-display:swap; unicode-range:U+0E00-0E7F; }
 @font-face { font-family:"Frame Roman"; src:url(fonts/roman.woff2) format("woff2"); font-display:swap; }
 :root { --frame-font:"Frame Roman","Frame Thai","Frame Han","Songti SC",STSong,serif; --frame-top:78px; --frame-strip:58px; --frame-dock:0px; }
@@ -83,11 +86,11 @@ body #topNav .nav-item { position:relative; display:block; padding:10px 12px; mi
 [data-menu=side] #sub ul { margin:6px 0 26px; }
 [data-menu=side] #sub a { position:relative; padding:8px 0 8px 20px; white-space:normal; line-height:1.3; overflow-wrap:anywhere; }
 [data-menu=side] #sub a[aria-current]::before { content:""; position:absolute; left:2px; top:50%; width:6px; height:6px; margin-top:-3px; border-radius:50%; background:var(--seal); }
-[data-menu=map] #sub { height:var(--frame-strip); padding:0 var(--edge); display:flex; align-items:center; overflow-x:auto; scrollbar-width:none; }
-[data-menu=map] #sub ul { display:flex; gap:6px; margin:0; }
-[data-menu=map] #sub a { position:relative; padding:0 14px; white-space:nowrap; }
-[data-menu=map] #sub li:first-child a { margin-left:-14px; }
-[data-menu=map] #sub a[aria-current]::after { content:""; position:absolute; left:14px; right:14px; bottom:4px; height:1.5px; background:var(--gold); }
+:is([data-menu=map],[data-menu=tabs]) #sub { height:var(--frame-strip); padding:0 var(--edge); display:flex; align-items:center; overflow-x:auto; scrollbar-width:none; }
+:is([data-menu=map],[data-menu=tabs]) #sub ul { display:flex; gap:6px; margin:0; }
+:is([data-menu=map],[data-menu=tabs]) #sub a { position:relative; padding:0 14px; white-space:nowrap; }
+:is([data-menu=map],[data-menu=tabs]) #sub li:first-child a { margin-left:-14px; }
+:is([data-menu=map],[data-menu=tabs]) #sub a[aria-current]::after { content:""; position:absolute; left:14px; right:14px; bottom:4px; height:1.5px; background:var(--gold); }
 #contents { position:fixed; inset:0; margin:0; width:100vw; height:100dvh; max-width:none; max-height:none; border:0; padding:0; background:var(--bg, var(--paper)); color:var(--ink); overflow-y:auto; }
 #contents::after { content:""; position:fixed; z-index:-1; inset:46% 0 0; background:url(../../assets/lake/arrival.webp) 50% 58%/cover; opacity:.5; mask:linear-gradient(transparent,#000 90%); pointer-events:none; }
 body.dark #contents::after, [data-light=dark] #contents::after { filter:brightness(.45) saturate(.7); }
@@ -134,10 +137,10 @@ body.dark #contents::after, [data-light=dark] #contents::after { filter:brightne
   [data-menu=side] #sub a { padding:0 11px; white-space:nowrap; }
   [data-menu=side] #sub a[aria-current]::before { left:11px; right:11px; top:auto; bottom:4px; width:auto; height:1.5px; border-radius:0; background:var(--gold); }
   [data-menu=side] #sub ul:first-of-type li:first-child a { margin-left:-11px; }
-  [data-menu=map] #sub ul { gap:0; }
-  [data-menu=map] #sub a { padding:0 11px; }
-  [data-menu=map] #sub a[aria-current]::after { left:11px; right:11px; }
-  [data-menu=map] #sub li:first-child a { margin-left:-11px; }
+  :is([data-menu=map],[data-menu=tabs]) #sub ul { gap:0; }
+  :is([data-menu=map],[data-menu=tabs]) #sub a { padding:0 11px; }
+  :is([data-menu=map],[data-menu=tabs]) #sub a[aria-current]::after { left:11px; right:11px; }
+  :is([data-menu=map],[data-menu=tabs]) #sub li:first-child a { margin-left:-11px; }
   #sub { mask:linear-gradient(90deg,#000 calc(100% - 44px),transparent); }
   #sub::after { content:""; flex:0 0 30px; }
   #contentsList { grid-template-columns:1fr; gap:0; padding:74px var(--edge) 48px; }

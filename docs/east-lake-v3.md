@@ -196,6 +196,20 @@ Built on 27 December 2026. In the rain room lies a card on the dark table. The v
 - Prior art looked at: [dohliam/ecards](https://github.com/dohliam/ecards), [vertical-text-canvas](https://www.pkgstats.com/pkg:@mogamoga1024/vertical-text-canvas) and [an older sketch for upright canvas text](https://gist.github.com/1721182). The first shares a card through a link made from it, which Foobow must not do with a visitor's words. The second is a new dependency and keeps half-width letters lying flat. The sketch says itself that it does not handle closing signs. No code was copied and no dependency added.
 - The upright Chinese uses the handwriting face of the device (Kaiti) where there is one, and a serif face elsewhere, because a visitor may write any character.
 
+## The letter from the clouds: a page under Community
+
+Built on 27 December 2026 for the menu entry `send`. A visitor stands in an imagined tower above the clouds at sunrise, chooses one of eight blessings, folds the sheet into a paper goose and lets it fly to the others. A link for one person is ready then. Whoever opens it sees the same tower under a full moon: the goose lands, opens, and shows the words. "Send a letter too" turns the night into morning, and it is their turn to write.
+
+- Code: `prototype/play/letter/`. `visit.mjs` holds the rules for both roles, `fold.mjs` the folding of the paper, `act.mjs` every movement, `copy.mjs` six languages and the eight letters. The way in is `#letterDoor` in the app (`stories.js`, `community.css`), sunrise by day and the moon in the dark theme.
+- By hand: sideways for another letter, down to fold, up to let go. By button and keyboard: the same steps, and the arrow keys choose.
+- The link is `/play/letter/?letter=<public id>` and nothing else. The language, the way back and anything else in the address stay behind. An unknown id is an invitation to write a letter. No name, no typed text, no account, no public post. Personal words belong in the sender's own message beside the link.
+- The page sends nothing and does not tell the sender whether the link was opened. The web host still sees that a page was opened, as it does for every page. So the page only says what the link holds and does not promise that nobody could know.
+- The album keeps `{place: "cloud-tower", activity: "send-a-blessing", version, date}`. Which letter it was is not written down.
+- A messenger shows the same title and picture (`assets/preview.jpg`) for every letter. The page draws nothing about the letter into it.
+- Without WebGL the page shows six still pictures. The paper in them is blank, because the words come in the visitor's language.
+- Speed at 1440 by 900: 60 frames a second on a GTX 1650 Ti, 95% of frames under 18 ms. On integrated graphics (Intel UHD) at the lowest level 47 or 48, 95% under 27 to 51 ms, which misses the 20 ms budget. Tuning for weak devices is still to do.
+- Prior art looked at: [OrigamiSimulator](https://github.com/amandaghassaei/OrigamiSimulator) (MIT, a full physics simulation and too heavy here), [Rabbit Ear](https://github.com/rabbit-ear/rabbit-ear) (MIT, would be a new dependency) and [dohliam/ecards](https://github.com/dohliam/ecards) (cards shared through a link). Only two ideas were kept: paper that folds along real creases, and a link instead of an account. No code was copied and no dependency added.
+
 ## Asset and provider decisions
 
 Keep scene identity independent of presentation. Version a collection together with its seasonal day and night artwork, thumbnails, audio arrangements, habitat-compatible species, reduced-motion variant and fallback. Require origin, credit, rights, derivative/export permission, locale coverage, sizes and a named review before public use. Changing a collection must preserve the place, progress, sound choice and saved records. An older record always has a text equivalent. Roll back by restoring the previous reviewed collection and code together. Do not rewrite the local album.

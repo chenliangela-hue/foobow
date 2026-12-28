@@ -92,8 +92,7 @@ test('every rendered menu uses real ready-page links in all six languages', asyn
   const frame = await import('../prototype/app/frame/frame.mjs');
   for (const locale of w.LOCALES) {
     assert.equal(frame.submenu({view:'today'},locale),'');
-    assert.equal(frame.submenu({view:'community',page:'stories'},locale),'');
-    for (const view of ['wishes','profile']) {
+    for (const view of ['wishes','community','profile']) {
       const d = s.destination(view), html = frame.submenu({view,page:s.shown(d.pages)[0].id},locale);
       assert.equal((html.match(/<a /g) || []).length,s.shown(d.pages).length);
       assert.equal((html.match(/aria-current="page"/g) || []).length,1);

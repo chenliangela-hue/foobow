@@ -60,7 +60,7 @@ Each row starts only when the owner asks for it.
 
 | # | Task | Builds | Checks that decide it | Issue |
 | --- | --- | --- | --- | --- |
-| 1 | The entries still marked `waiting` in `prototype/app/frame/site.mjs`, one at a time | Same split as a visit | The owner approves the look first. The sample's walk, run on the app | #150 |
+| 1 | The entries still marked `waiting` in `prototype/app/frame/site.mjs`, one at a time. The four that are left need accounts or shared content first | Same split as a visit | The owner approves the look first. The sample's walk, run on the app | #150 |
 
 A new visit follows the same steps as the ten that are live: Claude makes the finished look, the owner approves the pictures, then it is connected with its rules, six languages, album row and tests.
 

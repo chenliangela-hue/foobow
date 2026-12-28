@@ -1,0 +1,56 @@
+// Everything that moves by itself: the paper, the goose, the flock, the hour, the wind. Numbers in, numbers out.
+import { SILL } from './place.mjs';
+const { sin, cos, PI, max, min, exp, abs, hypot, atan2 } = Math;
+export const rise = (a, b, x) => { x = max(0, min(1, (x - a) / (b - a))); return x * x * x * (x * (x * 6 - 15) + 10); };
+const mix = (a, b, t) => a + (b - a) * t, bell = (c, w, x) => exp(-(((x - c) / w) ** 2)), KEYS = ['yaw', 'pitch', 'roll', 'over', 'size', 'half', 'tuck', 'open', 'beat', 'late', 'curl'];
+const between = (a, b, t) => ({ ...Object.fromEntries(KEYS.map(k => [k, mix(a[k], b[k], t)])), at: a.at.map((c, i) => mix(c, b.at[i], t)), written: 1, glow: 0 });
+// a smooth way through [time, x, y, z]
+const way = pts => t => { let i = 0; while (i < pts.length - 2 && t > pts[i + 1][0]) i++; const P = k => pts[max(0, min(pts.length - 1, k))], a = P(i), b = P(i + 1), h = b[0] - a[0], s = max(0, min(1, (t - a[0]) / h)), m = k => { const p = P(k - 1), n = P(k + 1); return k <= 0 || k >= pts.length - 1 ? [0, 0, 0] : [1, 2, 3].map(j => (n[j] - p[j]) / (n[0] - p[0])); }, A = m(i), B = m(i + 1), s2 = s * s, s3 = s2 * s; return [0, 1, 2].map(j => a[j + 1] * (2 * s3 - 3 * s2 + 1) + A[j] * h * (s3 - 2 * s2 + s) + b[j + 1] * (3 * s2 - 2 * s3) + B[j] * h * (s3 - s2)); };
+const PAPER = { roll: 0, over: 0, half: 0, tuck: 0, open: 0, beat: 0, late: 0 }, BIRD = { over: 1, half: 1, tuck: 1, open: 1, curl: 0 };
+export const LYING = { ...PAPER, at: [.02, SILL.y + .004, -1.27], size: .30, yaw: .06, pitch: 0, curl: .5 };
+// where the letter hangs while somebody reads it; a narrow window looks more to the right, towards the sun
+export const held = (slim, night) => ({ ...PAPER, at: night ? [mix(-.06, .03, slim), mix(1.42, 1.37, slim), -1.26] : [mix(.02, .10, slim), mix(1.40, 1.38, slim), -1.28], size: mix(.30, .275, slim), yaw: night ? .10 - .10 * slim : .05 - .15 * slim, pitch: 1.12, curl: .35 });
+export const poised = slim => ({ ...BIRD, at: [mix(.02, .08, slim), SILL.y + .31, -1.34], size: .27, yaw: -.80, pitch: .20, roll: -.36, beat: .24, late: .30 });
+export const PERCHED = { ...BIRD, at: [.02, SILL.y + .040, -1.27], size: .30, yaw: 1.95, pitch: 0, roll: 0, open: .62, beat: .10, late: .10 };
+const OUT = way([[0, .02, SILL.y + .31, -1.34], [1.5, -.05, 1.30, -3.0], [4, -1.0, 1.15, -12], [7, -1.30, 1.62, -29], [9.5, 1.5, 3.0, -50], [13, 16, 7.4, -92], [16, 33, 11, -140]]);
+const HOME = way([[0, 9.0, 13.5, -62], [4, 2.2, 7.4, -34], [7, -2.6, 3.4, -15], [9.4, -.9, 1.75, -4.6], [11, .10, 1.10, -1.72], [12, ...PERCHED.at]]);
+// a letter that flies: it looks where it goes, leans into its turns, and beats its wings when it climbs
+function flying(path, t, extra = 0) { const e = .06, a = path(max(0, t - e)), b = path(t + e), c = path(t), dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], flat = hypot(dx, dz) || 1e-6; return { at: c, yaw: -atan2(dx, -dz) + extra, pitch: atan2(dy, max(flat, .02)) * .7 + .08, fast: hypot(dx, dy, dz) / (2 * e) }; }
+const near = (a, b) => { while (a - b > PI) a -= 2 * PI; while (b - a > PI) a += 2 * PI; return a; };
+export const wedge = (c, turn, n, t = 0, size = 1, gap = 1.5) => Array.from({ length: n }, (_, i) => { const k = Math.ceil(i / 2), s = i % 2 ? 1 : -1, b = -k * gap, l = s * k * gap * .78; return { at: [c[0] + cos(turn) * b + sin(turn) * l, c[1] + .22 * sin(t * .6 + i * 1.9) + .06 * k, c[2] - sin(turn) * b + cos(turn) * l], turn, beat: t * 5.2 - k * .8 + (s > 0 ? .3 : 0), bank: .05 * sin(t + i), pitch: .04, glide: .1 + .25 * rise(.4, .9, sin(t * .5 - k * .4)), size }; });
+const FLOCK = way([[0, -9, -14, -40], [4.6, -4.5, -10, -42], [7.2, 4.2, 5.6, -47], [10, 9.0, 8.0, -58], [13, 12, 8.6, -71], [16, 14.8, 8.5, -84], [22, 21.4, 9.6, -104], [60, 66, 20, -240]]);
+export const createAct = (v, aspect = 1.6) => advance({ clock: 0, pull: 0, side: 0, wind: .3, drift: 0, night: v.mode === 'read' ? 1 : 0, ink: 1, letterShown: v.letter, slim: 0, stir: 0, events: [], since: 0, was: v.phase }, v, 0, aspect);
+export function advance(act, v, dt, aspect = act.aspect ?? 1.6) {
+  act.aspect = aspect; act.events = []; act.clock += dt; const t = act.clock, still = v.reduced, ease = k => still ? 1 : 1 - exp(-dt * k), slim = act.slim = max(0, min(1, (1.25 - aspect) / .75)), u = v.t, p = v.phase;
+  if (p !== act.was) { act.events.push({ kind: p }); act.was = p; act.from = act.letter ? { ...act.letter, at: [...act.letter.at] } : null; act.pull = 0; }
+  const dawn = p === 'daybreak' ? rise(.5, 6.5, u) : v.mode === 'read' ? 0 : 1; act.night = 1 - dawn;
+  act.wind = still ? .3 : .28 + .10 * sin(t * .37) + .07 * sin(t * .83 + 1) + .6 * (p === 'flight' ? bell(1.4, 1.3, u) : p === 'landing' ? bell(9.8, 1.4, u) : 0); if (!still) act.drift += dt * (.55 + .8 * act.wind);
+  // the ink: old words fade, new ones are written
+  if (v.letter !== act.letterShown) { act.ink = still ? 0 : max(0, act.ink - dt / .38); if (act.ink <= 0) { act.letterShown = v.letter; act.fresh = true; act.events.push({ kind: 'write' }); } } else act.ink = still ? 1 : min(1, act.ink + dt / 1.7);
+  if (p === 'arrive' && v.mode === 'send') act.ink = 0;
+  const read = held(slim, v.mode === 'read' && p !== 'choose'), day = held(slim, false), bird = poised(slim), sway = l => { const bob = still ? 0 : rise(0, 3.5, u); l.at = [l.at[0] + .004 * bob * sin(t * .7), l.at[1] + .007 * bob * sin(t * .9 + 1), l.at[2]]; l.yaw += .035 * bob * sin(t * .53) * (1 - .5 * l.over); l.pitch += .02 * bob * sin(t * .71 + 2); return l; };
+  const flap = (rate, k) => { act.flap = (act.flap ?? 0) + (still ? 0 : dt * rate); return [.10 + k * sin(act.flap), .10 + k * 1.05 * sin(act.flap - .9)]; };
+  let l; switch (p) {
+    case 'arrive': l = v.mode === 'read' ? null : { ...between(LYING, LYING, 0) }; break;
+    case 'approach': l = between(LYING, day, rise(1.2, 5.2, u)); l.curl += .5 * bell(2.6, 1.0, u); break;
+    case 'choose': { act.pullNow = mix(act.pullNow ?? 0, act.pull, ease(9)); act.sideNow = mix(act.sideNow ?? 0, act.side, ease(9)); l = sway({ ...day, at: [...day.at], written: 1, glow: 0 }); const k = max(0, act.pullNow); l.half = .42 * k; l.curl *= 1 - k; l.at[0] += act.sideNow * .10; l.yaw -= act.sideNow * .35; break; }
+    case 'opening': { const a = act.from ?? bird, q = u / 4; l = between(a, day, rise(.12, .95, q)); l.open = a.open * (1 - rise(0, .30, q)); l.beat = a.beat * (1 - rise(0, .25, q)); l.late = a.late * (1 - rise(0, .25, q)); l.tuck = 1 - rise(.22, .66, q); l.over = 1 - rise(.24, .70, q); l.half = 1 - rise(.60, .98, q); l.curl = day.curl * rise(.7, 1, q); break; }
+    case 'folding': { const a = act.from ?? day, q = u / 7, turn = rise(.26, .74, q); l = between(a, bird, turn); l.half = mix(a.half, 1, rise(0, .36, q)); l.curl = a.curl * (1 - rise(0, .25, q)); l.tuck = rise(.32, .74, q); l.open = rise(.74, .99, q); l.over = rise(.30, .74, q); const [b, h] = flap(5, .10 * rise(.86, 1, q)); l.beat = mix(0, bird.beat, l.open) + (b - .10); l.late = mix(0, bird.late, l.open) + (h - .10); break; }
+    case 'ready': { act.pullNow = mix(act.pullNow ?? 0, act.pull, ease(9)); l = sway({ ...bird, at: [...bird.at], written: 1, glow: 0 }); const [b, h] = flap(3.4 + 5 * act.pullNow, .12 + .12 * act.pullNow); l.beat += b - .10; l.late += h - .10; l.at[1] += .10 * act.pullNow; l.at[2] -= .10 * act.pullNow; break; }
+    case 'flight': case 'shore': { const s = p === 'shore' ? 16 + min(still ? 3 : u, 40) : u, join = rise(9.0, 13.5, s), lead = x => { const c = FLOCK(x), n = FLOCK(x + .5), d = hypot(n[0] - c[0], n[1] - c[1], n[2] - c[2]) || 1; return c.map((q, i) => q + (n[i] - q) / d * 4.2); }, f = flying(x => { const a = OUT(min(x, 16)), b = lead(x); return a.map((q, i) => mix(q, b[i], join)); }, s), k = rise(0, 2.2, s), a = act.from && p === 'flight' ? act.from : bird; const [b, h] = flap(mix(4.6, 6.2, bell(1, 1.6, s) + bell(10, 2, s)), .30); l = { ...BIRD, size: mix(.27, .80, rise(1, 6, s)) + 1.5 * join, at: f.at, yaw: mix(a.yaw, f.yaw - .55 * bell(7, 3.4, s), k), pitch: mix(a.pitch, f.pitch + .10, k), roll: mix(a.roll, -.10 - .24 * bell(7, 3.2, s), k), beat: mix(a.beat, b + .06, k), late: mix(a.late, h + .06, k), written: 1, glow: 0 }; break; }
+    case 'landing': { const f = flying(HOME, u), k = rise(9.6, 12, u), [b, h] = flap(mix(5, 9, bell(10.6, .9, u)), .30 * (1 - k)); l = { ...BIRD, size: mix(.80, .27, rise(1, 9.6, u)), at: f.at, yaw: 0, pitch: mix(f.pitch + .34 * bell(10.4, 1.1, u), 0, k), roll: .26 * sin(u * .8) * (1 - k), open: mix(1, PERCHED.open, k), beat: b * (1 - k) + PERCHED.beat * k, late: h * (1 - k) + PERCHED.late * k, written: 1, glow: 0 }; act.head = near(f.yaw, act.head ?? f.yaw); if (u < .1) act.head = f.yaw; l.yaw = mix(act.head, near(PERCHED.yaw, act.head), k); act.perch = near(PERCHED.yaw, act.head); break; }
+    case 'landed': { act.pullNow = mix(act.pullNow ?? 0, act.pull, ease(9)); l = { ...PERCHED, at: [...PERCHED.at], yaw: act.perch ?? PERCHED.yaw, written: 1, glow: 0 }; const s = still ? 0 : rise(0, 2, u) * sin(t * 1.1); l.open += .05 * s + .3 * act.pullNow; l.beat += .03 * s + .2 * act.pullNow; l.at[1] += .06 * act.pullNow; break; }
+    case 'unfolding': { const a = act.from ?? PERCHED, q = u / 7, k = rise(0, .62, q), y = { ...read, yaw: near(read.yaw, a.yaw) }; l = between(a, y, k); l.at[1] += .10 * bell(.28, .16, q); l.open = a.open * (1 - rise(0, .26, q)) ; l.tuck = 1 - rise(.24, .66, q); l.over = 1 - rise(.24, .68, q); l.half = 1 - rise(.60, .98, q); l.curl = read.curl * rise(.7, 1, q); l.beat = a.beat * (1 - rise(0, .2, q)); l.late = a.late * (1 - rise(0, .2, q)); act.lie = y.yaw; break; }
+    case 'read': l = sway({ ...read, at: [...read.at], yaw: act.lie ?? read.yaw, written: 1, glow: .05 * exp(-u * .7) }); break;
+    case 'daybreak': { const a = act.from ?? read; l = between(a, { ...day, yaw: near(day.yaw, a.yaw) }, rise(.5, 6, u)); act.lie = null; act.dayYaw = near(day.yaw, a.yaw); break; }
+  }
+  if (p === 'choose' && !still && l.tuck === 0 && act.dayYaw !== undefined) l.yaw += act.dayYaw - day.yaw; if (p === 'folding' && u === 0) act.dayYaw = undefined;
+  if (l) { l.written = act.ink; if (p === 'daybreak') l.written = 1; }
+  act.letter = l ?? { ...PERCHED, at: [...HOME(0)], written: 1, glow: 0 }; act.letter.hidden = !l; if (act.letter.hidden) act.letter.at = [...act.letter.at];
+  // wings that are heard
+  if (l && l.over > .9 && !still) { const s = sin(act.flap ?? 0); if (act.down > 0 && s <= 0 && ['flight', 'landing'].includes(p) && u < 14) act.events.push({ kind: 'wing', near: 1 / (1 + (p === 'flight' ? u * .25 : max(0, 11 - u) * .4)) }); act.down = s; }
+  // the flock: it rises out of the clouds and goes on with the letter; at night it passes before the moon
+  if (p === 'flight' || p === 'shore') { const s = p === 'shore' ? 16 + min(still ? 3 : u, 40) : u, c = FLOCK(s), f = flying(FLOCK, max(s, .1)); act.geese = s > 2.5 ? wedge(c, max(.36, PI / 2 + f.yaw) , 9, t, 1.6, 2.2) : null; }
+  else if (act.night > .3) { const s = still ? 0 : ((t + 14) % 70) - 14 - (t < 56 ? 6 : 6); act.geese = wedge([7 - s * 1.15, 17 + .02 * s, -62 - s * .7], PI - .55, 11, t, 1.5, 2.3); } else act.geese = null;
+  act.wake = p === 'flight' && u < 14 ? [act.letter.at[0], act.letter.at[1] - 1.4, act.letter.at[2], .45 * rise(1.5, 4, u)] : [0, -90, 0, 0]; act.lamp = 1; return act;
+}
