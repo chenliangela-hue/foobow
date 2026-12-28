@@ -1,5 +1,6 @@
 // A lotus of waxed paper with a small flame in it. One shape, two grades: petals one can count the fibres of, and the same from fewer triangles.
 import * as T from '../../../koi-release/vendor/three.js';
+import { thinner } from '../../../ease.mjs';
 import { thing, instanced, attribute, U, COMMON } from './light.mjs';
 export const RINGS = [{ n: 8, turn: 0 }, { n: 8, turn: .5 }, { n: 6, turn: .2 }], MOST = 640, NEAR = 90;
 // position: across -1..1, along 0..1, which ring · aK: angle of this petal, a number of its own
@@ -10,7 +11,7 @@ varying vec3 vP,vQ,vN; varying vec4 vU; varying vec4 vI;
 vec3 petal(float u,float v,float ring,float ang,float s,float open){ float L=ring<.5?.196:ring<1.5?.176:.134,W=ring<.5?.074:ring<1.5?.069:.052,r0=ring<.5?.062:ring<1.5?.054:.040,h0=ring<.5?.020:ring<1.5?.030:.038; float e0=ring<.5?.02:ring<1.5?.50:.84,e1=ring<.5?.98:ring<1.5?1.38:1.50; e0=mix(1.30,e0,open)+s*.05; e1=mix(2.05,e1,open)+s*.10; float De=e1-e0,e=e0+De*v; vec2 c=vec2(sin(e)-sin(e0),cos(e0)-cos(e))/De*L*(1.+.06*s); c.x+=.016*v*v*v*open; float w=W*2.16*pow(v+.10,.52)*pow(1.-v,.86)*(1.+.30*smoothstep(.55,.0,v)*step(ring,.5)); float cup=(.42-.10*v)*u*u*w-.012*smoothstep(.22,.0,abs(u))*(1.-v)*step(ring,1.5); vec3 q=vec3(r0+c.x-sin(e)*cup,h0+c.y+cos(e)*cup,u*w); q.z+=.006*sin(v*9.+s*20.)*v; float k=cos(ang),m=sin(ang); return vec3(q.x*k-q.z*m,q.y,q.x*m+q.z*k); }
 vec3 lean(vec3 p,vec2 s){ return vec3(p.x-p.y*s.x,p.y+p.x*s.x+p.z*s.y,p.z-p.y*s.y); }
 vec3 spin(vec3 p,float a){ float c=cos(a),k=sin(a); return vec3(p.x*c+p.z*k,p.y,-p.x*k+p.z*c); }
-vec3 place(){ float u=position.x,v=position.y,j=position.z,s=aK.y; vec3 p=petal(u,v,j,aK.x,s,aHow.w),A=petal(u+.04,v,j,aK.x,s,aHow.w)-petal(u-.04,v,j,aK.x,s,aHow.w),B=petal(u,min(v+.04,.97),j,aK.x,s,aHow.w)-petal(u,min(v,.97)-.04,j,aK.x,s,aHow.w); vec3 n=normalize(cross(A,B)); vP=p; vQ=n; vN=lean(spin(n,aHow.x),aLean.xy); vU=vec4(u,v,j,s); vI=vec4(aHow.y,aHow.z,aHow.w,aLean.z); return lean(spin(p,aHow.x),aLean.xy)*aAt.w+aAt.xyz; }`;
+vec3 place(){ float u=position.x,v=position.y,j=position.z,s=aK.y; vec3 p=petal(u,v,j,aK.x,s,aHow.w),A,B; if(uLite>.5){ float a=u>0.?.05:-.05,b=v>.5?.05:-.05; A=(p-petal(u-a,v,j,aK.x,s,aHow.w))*sign(a); B=(p-petal(u,v-b,j,aK.x,s,aHow.w))*sign(b); } else { A=petal(u+.04,v,j,aK.x,s,aHow.w)-petal(u-.04,v,j,aK.x,s,aHow.w); B=petal(u,min(v+.04,.97),j,aK.x,s,aHow.w)-petal(u,min(v,.97)-.04,j,aK.x,s,aHow.w); } vec3 n=normalize(cross(A,B)); vP=p; vQ=n; vN=lean(spin(n,aHow.x),aLean.xy); vU=vec4(u,v,j,s); vI=vec4(aHow.y,aHow.z,aHow.w,aLean.z); return lean(spin(p,aHow.x),aLean.xy)*aAt.w+aAt.xyz; }`;
 const PAPER = /* glsl */`varying vec3 vP,vQ,vN; varying vec4 vU; varying vec4 vI;
 // does a petal of ring j stand between the flame and this place? Then its shadow, with its pointed tip, lies on the paper
 float behind(float a,float e,float n,float turn,float top,float wide){ float st=6.2831853/n,d=a-turn*st; d=abs(d-st*floor(d/st+.5)); float h=clamp(e/top,0.,1.); return smoothstep(.035,-.035,d-wide*pow(1.-h*h,.62))*step(e,top*1.02); }
@@ -25,7 +26,7 @@ void main(){ vec3 q=normalize(vQ),n=normalize(vN),v=normalize(uCam-vW); if(uFlip
   float thick=1.+.95*(fib-.5)+.55*rim+.45*mid+.55*vein+.35*(wax-.5)+.45*(1.-nv); vec3 pass_=exp(log(tint)*thick*1.7),col=through?light*pass_*2.5:light*mix(tint,vec3(1.),.10)*(.80+.25*fib-.2*vein)*1.55;
   col+=light*tip*pow(1.-nv,3.)*.9; // the thin edge glows when one looks along it
   // light from the lamps next to it, from the sky, and the dark paper itself before it is lit
-  vec3 skin=mix(vec3(1.,.78,.68),tint,.5)*1.15*(.80+.3*fib)*(1.-.25*rim); vec3 g=field(vW.xz,2.5)*(.5+.5*max(0.,1.-vP.y*4.)); col+=skin*(uAmb*(1.9+.9*n.y)+uAfter*.10*max(dot(n,vec3(.2,.2,-.96)),0.)+g*.16*(1.-.55*heat)+hand(vW,n,.35)*(heat<.02?1.:.10)); float sheen=pow(1.-nv,4.)*.5+.03; col+=heaven(reflect(-v,n),5.)*sheen*.8;
+  vec3 skin=mix(vec3(1.,.78,.68),tint,.5)*1.15*(.80+.3*fib)*(1.-.25*rim); vec3 g=field(vW.xz,2.5)*(.5+.5*max(0.,1.-vP.y*4.)); col+=skin*(uAmb*(1.9+.9*n.y)+uAfter*.10*max(dot(n,vec3(.2,.2,-.96)),0.)+g*.16*(1.-.55*heat)+hand(vW,n,.35)*(heat<.02?1.:.10)); float sheen=pow(1.-nv,4.)*.5+.03; if(uLite<.5) col+=heaven(reflect(-v,n),5.)*sheen*.8; else col+=uMid*sheen*.8;
   gl_FragColor=vec4(airy(col,vW,.75),1.); }`;
 export function createLamps() {
   const fine = instanced(petals(10, 14), NEAR), plain = instanced(petals(2, 5), MOST), data = [fine, plain].map((g, i) => { const n = i ? MOST : NEAR; return ['aAt', 'aHow', 'aLean'].map(k => { const b = attribute(g, k, 4, new Float32Array(n * 4)); b.setUsage(35048); return b; }); });
@@ -41,5 +42,7 @@ export function createLamps() {
   // list: every lamp there is now, the nearest first
   function put(list) { const n = Math.min(list.length, MOST), k = Math.min(n, NEAR); let split = 0; while (split < k && list[split].d < 8.5) split++; const write = (b, i, l) => { b[0].array.set([l.x, l.y, l.z, l.size], i * 4); b[1].array.set([l.turn, l.heat, l.kind, l.open], i * 4); b[2].array.set([l.lx, l.lz, l.seed, 0], i * 4); };
     for (let i = 0; i < split; i++) write(data[0], i, list[i]); for (let i = 0; i < n; i++) write(data[1], i, list[i]); fine.instanceCount = cups.instanceCount = split; plain.instanceCount = n; flame.geometry.instanceCount = spots.geometry.instanceCount = n; far.skip = split; data.flat().forEach(b => { b.needsUpdate = true; }); }
-  return { near, far, cup, flame, spots, put };
+  // on a weak device: petals of fewer triangles. A lamp by the hand is still round, one far out is a few points of light anyway
+  thinner(near, () => petals(4, 7)); thinner(far, () => petals(2, 3)); const ease = lite => { near.ease(lite); far.ease(lite); };
+  return { ease, near, far, cup, flame, spots, put };
 }

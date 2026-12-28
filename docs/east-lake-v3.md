@@ -223,7 +223,7 @@ Built on 28 December 2026 for the menu entry `together`. A visitor lights a pape
 - Few people float well apart, so that two lamps are not taken for one and its reflection. The more come, the closer they gather into the flower (`apart` in `place.mjs`).
 - The album keeps `{place: "lake-of-lamps", activity: "practise-together", version, date}`. How many were there, or for how long, is not written down.
 - Without WebGL the page shows seven still pictures, all taken on an empty lake.
-- Speed at 1440 by 900 with a full lake: 60 frames a second on a GTX 1650 Ti, 95% of frames under 18 to 20 ms. On integrated graphics (Intel UHD) at the lowest level 35 to 43, 95% under 30 to 48 ms. **That misses the budget of 20 ms** and is to be tuned after the look is approved.
+- Speed at 1440 by 900 with a full lake of 500 lamps: 60 frames a second on a GTX 1650 Ti, 95% of frames under 18 to 19 ms. On integrated graphics (Intel UHD) at the lowest level, after tuning, 56 to 61: 95% under 18 to 20 ms. With a dozen lamps 60 everywhere. Before tuning it was 35 to 42 and 95% under 28 to 50 ms. Weak levels draw petals from fewer triangles and leave out the faintest stars; the finest level is unchanged to the pixel.
 - Counter on a local Postgres 18: 1,200 calls from 20 clients without a failure, 7.5 ms on average.
 
 ## Asset and provider decisions

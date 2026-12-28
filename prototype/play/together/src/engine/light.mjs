@@ -27,8 +27,8 @@ vec3 paperTip(float k){ return ramp(k,vec3(.99,.50,.21),vec3(.985,.46,.27),vec3(
 vec3 hand(vec3 w,vec3 n,float wrap){ vec3 l=uHand.xyz-w; float d2=dot(l,l); return FIRE*uHand.w*max((dot(n,l)*inversesqrt(d2)+wrap)/(1.+wrap),0.)*.115/(d2+.012); }`;
 const HEAVEN = /* glsl */`
 vec3 veil(vec3 d,float e,float west){ vec3 c=mix(uBelt*(.50+.50*west*west),uMid,smoothstep(.0,.34,e)); c=mix(c,uZen,smoothstep(.2,1.1,e)); return c+uAfter*(pow(west,5.)*exp(-e*7.)+.32*pow(west,1.6)*exp(-e*3.2)); }
-vec3 heaven(vec3 d,float fine){ float e=max(asin(clamp(d.y,-1.,1.)),0.); vec3 h=normalize(vec3(d.x,0.,d.z)+1e-5); float west=max(dot(h,normalize(vec3(.20,0.,-1.))),0.); vec3 c=veil(d,e,west);
-  vec2 p=d.xz/(max(d.y,0.)+.13); p=mat2(.96,.28,-.28,.96)*p; float t=uTime*.0014,n=fbm(p*vec2(.40,1.7)+vec2(t,3.)),m=fbm(p*vec2(1.5,6.)+vec2(t*2.,9.)+n*2.),w=smoothstep(.50,.92,n+.28*(m-.5))*smoothstep(.02,.12,e)*smoothstep(1.3,.4,e)*mix(.42,.95,uDawn);
+vec3 heaven(vec3 d,float fine){ float e=max(asin(clamp(d.y,-1.,1.)),0.); vec3 h=normalize(vec3(d.x,0.,d.z)+1e-5); float west=max(dot(h,normalize(vec3(.20,0.,-1.))),0.),w=0.; vec3 c=veil(d,e,west);
+  if(e>.02&&e<1.3&&(uLite<.5||fine<2.5)){ vec2 p=d.xz/(max(d.y,0.)+.13); p=mat2(.96,.28,-.28,.96)*p; float t=uTime*.0014,n=fbm(p*vec2(.40,1.7)+vec2(t,3.)),m=fbm(p*vec2(1.5,6.)+vec2(t*2.,9.)+n*2.); w=smoothstep(.50,.92,n+.28*(m-.5))*smoothstep(.02,.12,e)*smoothstep(1.3,.4,e)*mix(.42,.95,uDawn); }
   if(uStars>0.) c+=textureLod(uHeaven,vec2(atan(d.x,-d.z)/6.2831853+.5,e/PI*2.),fine).rgb*uStars*smoothstep(.0,.20,e)*(1.-w*.9)*1.25;
   return mix(c,mix(uMid*.9,uAfter*.8+uBelt*.7,(.25+.75*pow(west,3.))*exp(-e*2.2)),w*.62); }`;
 export const SKY = HEAVEN + /* glsl */`
@@ -57,12 +57,13 @@ export function createHeaven(renderer) {
       vec3 c=mix(vec3(.46,.58,1.),vec3(1.,.72,.60),clamp(heart*exp(-sq(b/(w*.95)))*1.1+.06,0.,1.))*band; c*=exp(-dust*vec3(.90,1.15,1.40)); c+=vec3(1.,.26,.42)*smoothstep(.62,.80,fbm3(d*9.+71.))*exp(-sq(b/(w*.9)))*.16*(.4+heart);
       gl_FragColor=vec4(c*.12,1.); }`, { ...U });
   let seed = 7; const rnd = () => { seed = Math.imul(seed ^ (seed >>> 15), 0x2c1b3c6d) + 0x9e3779b9 | 0; return ((seed ^ (seed >>> 13)) >>> 0) / 4294967296; };
-  const N = 16000, at = new Float32Array(N * 3), light = new Float32Array(N * 4); for (let i = 0; i < N;) { const e = Math.asin(rnd()), a = (rnd() - .5) * 2 * Math.PI, d = dir(a, e), b = Math.abs(d[0] * POLE[0] + d[1] * POLE[1] + d[2] * POLE[2]); if (rnd() > .42 + .58 * Math.exp(-((b / .3) ** 2))) continue; at.set(d, i * 3); const m = Math.min(1, .0125 * Math.pow(Math.max(rnd(), 1e-5), -.60)), k = rnd(), c = k < .16 ? [1, .74, .50] : k < .42 ? [1, .92, .80] : k < .8 ? [.86, .92, 1] : [.64, .78, 1]; light.set([...c, m], i * 4); i++; }
+  const N = 16000, at = new Float32Array(N * 3), light = new Float32Array(N * 4), all = []; for (let i = 0; i < N;) { const e = Math.asin(rnd()), a = (rnd() - .5) * 2 * Math.PI, d = dir(a, e), b = Math.abs(d[0] * POLE[0] + d[1] * POLE[1] + d[2] * POLE[2]); if (rnd() > .42 + .58 * Math.exp(-((b / .3) ** 2))) continue; const m = Math.min(1, .0125 * Math.pow(Math.max(rnd(), 1e-5), -.60)), k = rnd(), c = k < .16 ? [1, .74, .50] : k < .42 ? [1, .92, .80] : k < .8 ? [.86, .92, 1] : [.64, .78, 1]; all.push([d, [...c, m]]); i++; }
+  all.sort((a, b) => b[1][3] - a[1][3]).forEach(([d, l], i) => { at.set(d, i * 3); light.set(l, i * 4); }); // the brightest first: a weak device leaves out the faintest
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(at, 3)); g.setAttribute('aLight', new T.BufferAttribute(light, 4));
   once(() => { paint.run(renderer, heaven); U.uHeaven.value = heaven.texture; });
   // near the edge of the land stars are single points of light. They also stand in the water, and there they tremble
   const stars = new T.Points(g, new T.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor, vertexShader: `${COMMON} attribute vec4 aLight; varying vec4 vL; void main(){ vec3 d=position; float e=asin(d.y),m=aLight.a; float tw=1.+.35*sin(uTime*(2.+fract(m*917.)*4.)+m*4000.)*(1.-smoothstep(.2,1.,e)); vL=vec4(aLight.rgb,pow(m,.72)*smoothstep(.03,.26,e)*uStars*tw*(uFlip>.5?.62:1.5)); float s=max((uFlip>.5?.62:1.)*uRes.y/900.,.7); gl_Position=projectionMatrix*viewMatrix*vec4(uCam+d*2000.,1.); gl_PointSize=(1.25+3.6*m)*s*2.4; if(vL.a<.004) gl_Position=vec4(2.,2.,2.,1.); }`, fragmentShader: `precision highp float; varying vec4 vL; void main(){ vec2 q=(gl_PointCoord-.5)*2.; float r=dot(q,q); gl_FragColor=vec4(vL.rgb*vL.a*(exp(-r*9.)+.06*exp(-r*2.6))*smoothstep(1.,.7,r),0.); }` })); stars.frustumCulled = false;
-  return stars;
+  stars.first = part => g.setDrawRange(0, Math.round(N * part)); return stars;
 }
 export const attribute = (g, name, size, data) => { const b = new T.InstancedBufferAttribute(data instanceof Float32Array ? data : new Float32Array(data), size); g.setAttribute(name, b); return b; };
 export function instanced(base, count) { const g = new T.InstancedBufferGeometry(); g.index = base.index; for (const k of Object.keys(base.attributes)) g.setAttribute(k, base.attributes[k]); g.instanceCount = count; return g; }
