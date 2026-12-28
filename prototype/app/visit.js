@@ -13,7 +13,7 @@ const visitor = (() => {
     if (!model || !current) return;
     const view = current.view === "deeds" ? "map" : current.view;
     const dest = model.site.destination(view);
-    const menu = view === "community" ? "none" : dest?.menu || "none";
+    const menu = dest?.menu || "none";
     document.documentElement.dataset.menu = menu;
     document.documentElement.dataset.view = view;
     for (const panel of document.querySelectorAll("#screen-profile [data-profile-page]")) {
@@ -79,7 +79,8 @@ const visitor = (() => {
     el("homeExplore").textContent = t("explore");
     el("mapModeGlobalBtn").querySelector("b").textContent = t("village");
     profile.render();
-    stories.render(locale,current?.view === "community" ? current.item : null,current?.view === "community");
+    stories.render(locale,current?.view === "community" ? current.item : null,current?.view === "community",
+      current?.view === "community" && current.page === "send" && {address:letterAddress()});
     announce();
   }
 
@@ -140,7 +141,7 @@ const visitor = (() => {
       const view = new URLSearchParams(location.search).get("view");
       if (!document.documentElement) return;
       document.documentElement.dataset.menu = ["wishes","blessings","profile"].includes(view) ? "side" :
-        ["map","water","rituals","deeds"].includes(view) ? "map" : "none";
+        ["map","water","rituals","deeds"].includes(view) ? "map" : view === "community" ? "tabs" : "none";
       // Every painting is fetched by the screen that shows it. The large one of Home and of
       // Wishes is asked for at once; on the way to another page Home's is left alone
       // (today.css) until restore() has chosen the screen.

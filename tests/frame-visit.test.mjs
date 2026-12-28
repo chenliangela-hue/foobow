@@ -230,14 +230,14 @@ test('all five village pins select their existing spot and open its existing act
 test('Community keeps its public story through language and appearance changes',()=>{
   for (const id of ['bench','bowls','stone']) {
     const f=visitAt('?view=community&page=stories&item='+id+'&lang=en');
-    assert.deepEqual(f.storyRenders.at(-1),['en',id,true]);
+    assert.deepEqual(f.storyRenders.at(-1),['en',id,true,false]);
     assert.equal(f.context.document.title,'en: '+id+' · Foobow');
     f.context.state.language='fr';
     f.context.subject.record('community',true);
     f.context.subject.render();
     assert.equal(f.url.searchParams.get('item'),id);
     assert.equal(f.url.searchParams.get('lang'),'fr');
-    assert.deepEqual(f.storyRenders.at(-1),['fr',id,true]);
+    assert.deepEqual(f.storyRenders.at(-1),['fr',id,true,false]);
     assert.equal(f.context.document.title,'fr: '+id+' · Foobow');
     const before=f.url.href;
     f.context.subject.render();
@@ -245,19 +245,19 @@ test('Community keeps its public story through language and appearance changes',
     f.context.subject.record('today');
     f.context.subject.render();
     assert.equal(f.url.searchParams.has('item'),false);
-    assert.deepEqual(f.storyRenders.at(-1),['fr',null,false]);
+    assert.deepEqual(f.storyRenders.at(-1),['fr',null,false,false]);
   }
 });
 
 test('unknown story addresses render the shelf and Back restores a story without writes',()=>{
   const f=visitAt('?view=community&page=stories&item=unknown');
-  assert.deepEqual(f.storyRenders.at(-1),['en',null,true]);
+  assert.deepEqual(f.storyRenders.at(-1),['en',null,true,false]);
   assert.equal(f.context.document.title,'Stories · Foobow');
   f.context.subject.record({view:'community',page:'stories',item:'bowls'});
-  assert.deepEqual(f.storyRenders.at(-1),['en','bowls',true]);
+  assert.deepEqual(f.storyRenders.at(-1),['en','bowls',true,false]);
   const before=f.writes.length;
   f.setURL('?view=community&page=stories');
   f.listeners.get('popstate')({type:'popstate'});
-  assert.deepEqual(f.storyRenders.at(-1),['en',null,true]);
+  assert.deepEqual(f.storyRenders.at(-1),['en',null,true,false]);
   assert.equal(f.writes.length,before);
 });

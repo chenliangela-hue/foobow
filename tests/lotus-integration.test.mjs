@@ -37,7 +37,7 @@ function album(rows, language = 'en', protocol = 'https:') {
     localStorage:{getItem:()=>stored,setItem(_k,value){stored=value;writes++;},removeItem(){stored=null;writes++;}},
     openCard:(...args)=>cards.push(args), navigateTo(){},showWaters(){},waterMap:{visit(){}} });
   vm.runInContext(declaration('koiReleaseAddress'),context);
-  for (const name of ['lotusAddress','plantingAddress','cushionAddress','woodfishAddress','incenseAddress','breathAddress','pebblesAddress','wheelAddress','lanternAddress','streetAddress','shoreAddress','blossomAddress','listenAddress','mapReturn']) vm.runInContext(declaration(name),context);
+  for (const name of ['lotusAddress','plantingAddress','cushionAddress','woodfishAddress','incenseAddress','breathAddress','pebblesAddress','wheelAddress','lanternAddress','streetAddress','shoreAddress','blossomAddress','listenAddress','letterAddress','mapReturn']) vm.runInContext(declaration(name),context);
   // Stub only the lazy postcard module; execute the album's real handlers and captions.
   vm.runInContext(albumSource.replace('import("./postcard.mjs")','Promise.resolve({openCard})')+';globalThis.album=keepsakes;',context);
   return {context,byId,assigned,cards,get rows(){return JSON.parse(stored);},get raw(){return stored;},get writes(){return writes;}};
@@ -136,11 +136,11 @@ test('file previews hide lotus contents and album revisit buttons',()=>{
 
 test('only ready games with existing folders appear in the site list',async()=>{
   const games=[...site.everyPage()].filter(({page})=>page.kind==='game');
-  assert.deepEqual(games.map(({page})=>page.game),['koi','lotus','listen','tree','cushion','lamps','muyu','incense','breath','pebbles','wheel','lantern']);
+  assert.deepEqual(games.map(({page})=>page.game),['koi','lotus','listen','tree','cushion','lamps','muyu','incense','breath','pebbles','wheel','lantern','letter']);
   for (const {page} of games) {
     assert.equal(page.status,'ready');
     const game=site.GAMES[page.game]; assert.ok(game);
-    assert.equal(game.place,{tree:'hill',cushion:'temple',lamps:'street',muyu:'quiet',incense:'quiet',breath:'quiet',pebbles:'quiet',wheel:'quiet',lantern:'quiet'}[page.game]||'lake');
+    assert.equal(game.place,{tree:'hill',cushion:'temple',lamps:'street',muyu:'quiet',incense:'quiet',breath:'quiet',pebbles:'quiet',wheel:'quiet',lantern:'quiet',letter:'cloud-tower'}[page.game]||'lake');
     const folder=new URL(game.folder,new URL('../prototype/play/koi-release/',import.meta.url));
     assert.equal((await stat(folder)).isDirectory(),true);
     assert.equal((await stat(new URL('index.html',folder))).isFile(),true);
@@ -215,7 +215,7 @@ test('contents refresh the lotus return address when the current page or map lay
   const globals={document:{documentElement:{dataset:{},style:{setProperty(){}}},getElementById:el,
       querySelector:node,addEventListener:(type,fn)=>listeners.set(type,fn)},
     window:{addEventListener(){}},matchMedia:()=>({matches:false}),ResizeObserver:class{observe(){}},
-    visitor:{start(){}},koiReleaseAddress:f.context.koiReleaseAddress,lotusAddress:f.context.lotusAddress,listenAddress:f.context.listenAddress,plantingAddress:f.context.plantingAddress,cushionAddress:f.context.cushionAddress,woodfishAddress:f.context.woodfishAddress,incenseAddress:f.context.incenseAddress,breathAddress:f.context.breathAddress,pebblesAddress:f.context.pebblesAddress,wheelAddress:f.context.wheelAddress,lanternAddress:f.context.lanternAddress,streetAddress:f.context.streetAddress,shoreAddress:f.context.shoreAddress,blossomAddress:f.context.blossomAddress};
+    visitor:{start(){}},koiReleaseAddress:f.context.koiReleaseAddress,lotusAddress:f.context.lotusAddress,listenAddress:f.context.listenAddress,letterAddress:f.context.letterAddress,plantingAddress:f.context.plantingAddress,cushionAddress:f.context.cushionAddress,woodfishAddress:f.context.woodfishAddress,incenseAddress:f.context.incenseAddress,breathAddress:f.context.breathAddress,pebblesAddress:f.context.pebblesAddress,wheelAddress:f.context.wheelAddress,lanternAddress:f.context.lanternAddress,streetAddress:f.context.streetAddress,shoreAddress:f.context.shoreAddress,blossomAddress:f.context.blossomAddress};
   const previous=Object.keys(globals).map(key=>Object.getOwnPropertyDescriptor(globalThis,key));
   try {
     Object.assign(globalThis,globals);mount();

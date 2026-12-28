@@ -33,7 +33,7 @@ body .app-shell .screen .tales-text:hover { color: var(--ink); text-decoration-c
 .tales #storyShelf h3 { margin-top: 16px; font-size: 1.4375rem; line-height: 1.35; text-wrap: balance; }
 
 /* one story */
-#storyPage { position: relative; display: grid; grid-template-columns: 1.1fr 1fr; min-height: calc(100dvh - var(--frame-top)); padding-top: 62px; }
+#storyPage { position: relative; display: grid; grid-template-columns: 1.1fr 1fr; min-height: calc(100dvh - var(--frame-top) - var(--frame-strip)); padding-top: 62px; }
 #storyBack { position: absolute; z-index: 1; left: var(--edge); top: 9px; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--muted); }
 #storyBack:hover { color: var(--ink); }
 .tale-picture { position: relative; mask: linear-gradient(90deg, #000 72%, transparent); }
@@ -48,9 +48,24 @@ body .app-shell .screen .tales-text:hover { color: var(--ink); text-decoration-c
 #storyNext:hover svg { transform: translateX(4px); }
 body.dark :is(.tales-land, .tales-picture, .tale-picture) img { filter: saturate(.86) brightness(.82); }
 
+/* the way into the letter from the clouds: its own picture, sunrise by day and the moon by night */
+body:has(#screen-community.active #letterDoor:not([hidden])) .app-shell { padding-bottom: var(--frame-dock); }
+#letterDoor { position: relative; isolation: isolate; display: grid; align-items: start; min-height: calc(100dvh - var(--frame-top) - var(--frame-strip) - var(--frame-dock)); overflow: hidden; color: #fdf4e3; }
+#letterDoor > img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
+body:not(.dark) #letterDoor > .by-night, body.dark #letterDoor > .by-day { display: none; }
+#letterDoor::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, rgba(43, 22, 26, .78), rgba(43, 22, 26, .56) 34%, transparent 66%); }
+body.dark #letterDoor::before { background: linear-gradient(90deg, rgba(10, 14, 28, .74), rgba(10, 14, 28, .46) 34%, transparent 66%); }
+.letter-words { max-width: 34rem; padding: clamp(28px, 10vh, 120px) var(--edge) 40px; text-shadow: 0 1px 14px rgba(30, 12, 12, .5); }
+.tales #letterTitle { margin-bottom: 20px; font-size: clamp(2.25rem, 3.6vw, 3.25rem); line-height: 1.16; letter-spacing: .04em; text-wrap: balance; }
+.tales #letterIntro { font-size: 1.1875rem; line-height: 1.75; text-wrap: pretty; }
+.tales #letterWay { display: inline-flex; align-items: center; gap: 14px; min-height: 52px; margin: 30px 0 22px; padding: 8px 28px; border: 1px solid #c89a52; border-radius: 999px; background: #2a2019; color: #fdf4e3; letter-spacing: .05em; text-shadow: none; transition: box-shadow .4s, background .4s; }
+.tales #letterWay:hover { background: #3b2c20; box-shadow: 0 6px 26px rgba(20, 8, 4, .4), inset 0 0 0 1px #c89a52; }
+#letterWay svg { color: #dcb36c; }
+#letterNote { display: block; font-size: .9375rem; line-height: 1.6; }
+
 /* the kindness wall, folded */
 #kindnessWall { margin: 0 var(--edge); border-top: 1px solid var(--line); }
-#screen-community:has(#storyPage:not([hidden])) #kindnessWall { display: none; }
+#screen-community:has(:is(#storyPage, #letterDoor):not([hidden])) #kindnessWall { display: none; }
 #kindnessWall > summary { display: flex; align-items: center; gap: 12px; min-height: 64px; color: var(--muted); cursor: pointer; list-style: none; }
 #kindnessWall > summary::-webkit-details-marker { display: none; }
 #kindnessWall > summary::before { content: ""; width: 8px; height: 8px; margin: 0 4px 0 2px; border: solid var(--gold); border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); transition: transform .3s; }
@@ -68,6 +83,13 @@ body.dark :is(.tales-land, .tales-picture, .tale-picture) img { filter: saturate
   .tale-picture { height: 40vh; mask: linear-gradient(#000 70%, transparent); }
   .tale { padding: 14px var(--edge) 40px; }
   .tales #storyBody { font-size: 1.1875rem; }
+  #letterDoor { align-items: end; }
+  #letterDoor > img { object-position: 71% 50%; }
+  #letterDoor::before, body.dark #letterDoor::before { background: linear-gradient(transparent 34%, rgba(43, 22, 26, .6) 57%, rgba(43, 22, 26, .88) 80%); }
+  body.dark #letterDoor::before { background: linear-gradient(transparent 34%, rgba(10, 14, 28, .56) 57%, rgba(10, 14, 28, .86) 80%); }
+  .letter-words { padding: 38vh var(--edge) 34px; }
+  .tales #letterIntro { font-size: 1.0625rem; line-height: 1.65; }
+  .tales #letterWay { margin: 20px 0 16px; }
 }
 @media (min-width: 620px) and (max-width: 940px) { .tales #storyShelf { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .tales *, #kindnessWall > summary::before { transition: none !important; } }

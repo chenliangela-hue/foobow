@@ -1119,3 +1119,72 @@ test('the heart card: a line, a view, the seal and a picture to keep, and nothin
     await expect(line).toHaveValue('');
   });
 });
+
+test('the letter from the clouds: the way in from Community, a letter sent, the same letter opened by a friend, and the ways back', async ({page}) => {
+  await stillPictures(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await withStaticServer(async base => {
+    const press = async (id, next) => { await page.waitForTimeout(800); await page.locator(id).click(); if (next) await phase(page, next); };
+    const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('foobow.visits.v1') || '[]'));
+    // The stories stay first; the letter is one step to the side.
+    await page.goto(base+'/app/?view=community&lang=en');
+    await expect(page.locator('#talesShelf')).toBeVisible();
+    await page.locator('#sub').getByRole('link', { name: 'Send a blessing' }).click();
+    await expect(page).toHaveURL(/view=community&page=send/);
+    await expect(page).toHaveTitle('Send a blessing · Foobow');
+    await expect(page.locator('#talesShelf')).toBeHidden();
+    await expect(page.locator('#kindnessWall')).toBeHidden();
+    await page.goBack();
+    await expect(page.locator('#talesShelf')).toBeVisible();
+    await page.goForward();
+    await page.locator('#letterWay').click();
+    await expect(page).toHaveURL(/\/play\/letter\/\?lang=en/);
+    // Chosen by button and by keyboard, folded, let go.
+    await press('#second', 'choose');
+    await page.waitForTimeout(800);
+    await page.locator('#next').click();
+    await expect(page.locator('#words')).toHaveText('May you sleep in peace tonight');
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('#words')).toHaveText('May a lamp stay lit in your heart');
+    await press('#primary', 'ready');
+    await press('#primary', 'shore');
+    await expect(page.locator('#quote')).toHaveText('May a lamp stay lit in your heart');
+    const link = await page.locator('#link').inputValue();
+    expect(link).toBe(base+'/play/letter/?letter=lamp');
+    expect(await stored()).toEqual([]);
+    await page.locator('#keep').click();
+    await expect(page.locator('#keep')).toBeDisabled();
+    expect((await stored()).map(({date, ...row}) => row)).toEqual([{ place: 'cloud-tower', activity: 'send-a-blessing', version: 1 }]);
+    await page.locator('#back').click();
+    await expect(page).toHaveURL(/view=community&page=send/);
+    // The friend: a window of their own with nothing but the link, in another language. Then their own turn to write.
+    const friend = await page.context().newPage(), sent = [];
+    await stillPictures(friend);
+    await friend.route(/^https?:\/\/(?!127\.0\.0\.1:)/, route => route.abort());
+    await friend.emulateMedia({ reducedMotion: 'reduce' });
+    friend.on('request', request => sent.push(request));
+    await friend.goto(link);
+    const answer = async (id, next) => { await friend.waitForTimeout(800); await friend.locator(id).click(); await phase(friend, next); };
+    await friend.locator('#lang').selectOption('fr');
+    await expect(friend.locator('#title')).toHaveText('Une lettre des nuages');
+    await answer('#second', 'landed');
+    await answer('#primary', 'read');
+    await expect(friend.locator('#words')).toHaveText('Qu’une lampe reste allumée en ton cœur');
+    // Opening it reports nothing: files are fetched from this site, and nothing is handed over.
+    expect(sent.filter(request => request.method() !== 'GET' || request.postData() || !request.url().startsWith(base+'/')).map(request => request.url())).toEqual([]);
+    expect(sent.filter(request => request.url().includes('lamp')).map(request => request.url())).toEqual([link]);
+    await answer('#primary', 'choose');
+    await friend.locator('#back').click();
+    await expect(friend).toHaveURL(/\/app\/\?view=community&lang=fr/);
+    await friend.close();
+    // The album knows it, leads back to it and lets it go.
+    await page.goto(base+'/app/?view=profile&lang=en');
+    await expect(page.locator('#visits h3')).toHaveText('The cloud tower · A letter from the clouds');
+    await page.locator('#visits [data-revisit]').click();
+    await expect(page).toHaveURL(/\/play\/letter\/\?lang=en&from=/);
+    await expect(page.locator('#primary')).toContainText('Write a letter');
+    await page.locator('#back').click();
+    await page.locator('#visits [data-forget]').click();
+    expect(await stored()).toEqual([]);
+  });
+});

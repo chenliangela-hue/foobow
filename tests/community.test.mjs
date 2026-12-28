@@ -88,7 +88,7 @@ test('unknown public ids show the shelf and never enter the story renderer',()=>
   for(const item of ['bench','bowls','stone']) assert.equal(parse(address({...r,item,lang:'fr'})).item,item);
 });
 
-test('folded wall retains every old id exactly once and disappears under a story',async()=>{
+test('folded wall retains every old id exactly once and disappears under a story and the way to the letter',async()=>{
   const html=await read('index.html'), wall=html.match(/<details id="kindnessWall"[^]*?<\/details>/)?.[0];
   assert.ok(wall);assert.doesNotMatch(wall,/<details[^>]*\bopen\b/);
   for(const id of wallIds){
@@ -97,7 +97,7 @@ test('folded wall retains every old id exactly once and disappears under a story
   }
   assert.match(html,/<section class="screen" id="screen-community" aria-labelledby="storiesTitle">/);
   assert.doesNotMatch(html,/id="(?:storyReader|closeStory)"/);
-  assert.match(await read('community.css'),/#screen-community:has\(#storyPage:not\(\[hidden\]\)\) #kindnessWall\s*\{\s*display: none/);
+  assert.match(await read('community.css'),/#screen-community:has\(:is\(#storyPage, #letterDoor\):not\(\[hidden\]\)\) #kindnessWall\s*\{\s*display: none/);
 });
 
 test('story selectors have one stylesheet, before Profile and the final map stylesheet, with both fonts present',async()=>{
