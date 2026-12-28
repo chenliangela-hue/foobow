@@ -7,6 +7,7 @@ export const GAMES = {
   lotus: { folder: '../morning-lotus/', place: 'lake' },
   listen: { folder: '../listen/', place: 'lake' },
   letter: { folder: '../letter/', place: 'cloud-tower' },
+  together: { folder: '../together/', place: 'lake-of-lamps' },
   shore: { folder: '../shore/', place: 'lake' },
   blossom: { folder: '../blossom/', place: 'lake' },
   tree: { folder: '../planting/', place: 'hill' },
@@ -70,7 +71,7 @@ export const SITE = [
   { id: 'community', menu: 'tabs', art: 'village', pages: [
     { id: 'stories', kind: 'stories', status: 'ready', items: ['bench', 'bowls', 'stone'] },
     { id: 'send', kind: 'game', game: 'letter', status: 'ready' },
-    waiting('together', { art: 'village' }),
+    { id: 'together', kind: 'game', game: 'together', status: 'ready' },
     waiting('standings', { art: 'river' })
   ] },
 

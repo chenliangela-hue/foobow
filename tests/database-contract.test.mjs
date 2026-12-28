@@ -161,3 +161,20 @@ test("focus session migration and Prisma draft support Calm Ritual persistence",
 
   assert.deepEqual(missing, []);
 });
+
+test("the lake of lamps keeps no trace of a visitor and is checked in CI", async () => {
+  const sql = await readText("database/migrations/0004_lake_of_lamps.sql");
+  const table = sql.match(/create table lake_lamps \(([^;]+)\);/)[1];
+  assert.deepEqual(table.match(/^ {2}\w+/gm).map((name) => name.trim()), ["lamp", "burns_until"]);
+  assert.doesNotMatch(table, /references/);
+  assert.deepEqual(hasAll(sql, [
+    "enable row level security",
+    "security definer",
+    "set search_path = pg_catalog, public, pg_temp",
+    "revoke all on function lake_of_lamps(uuid, boolean) from public",
+    "for update skip locked"
+  ]), []);
+  assert.doesNotMatch(sql, /grant [^;]* on (table )?(public\.)?lake_lamps/i);
+  assert.match(await readText(".github/workflows/ci.yml"), /0004_lake_of_lamps\.sql.*tests\/lake_of_lamps\.sql/);
+  assert.match(await readText("apps/api/scripts/supabase-provision.ts"), /0004_lake_of_lamps\.sql/);
+});

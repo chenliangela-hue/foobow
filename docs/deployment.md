@@ -42,5 +42,17 @@ npx vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN" --scope team_AqCSn
 ## API and database
 
 - The backend targets container or serverless hosting (`apps/api`), runnable via `npm --prefix apps/api run start:nest` or `npm --prefix apps/api run start:native`.
-- Supabase production project `uukmupcmesqsfrymidtf` has been provisioned with applied migrations (`0001_initial.sql`, `0002_focus_sessions.sql`, `0003_media_and_commerce.sql`), reference seeds, and storage buckets (`public-assets`, `user-uploads`, `ai-generated`).
+- Supabase production project `uukmupcmesqsfrymidtf` has been provisioned with applied migrations (`0001_initial.sql`, `0002_focus_sessions.sql`, `0003_media_and_commerce.sql`), reference seeds, and storage buckets (`public-assets`, `user-uploads`, `ai-generated`). On 28 December 2026 its address no longer existed, so it must be restored or replaced before anything can use it.
 - When running in cloud-connected mode, configure `DATABASE_URL` with the Supabase pooler connection string. When running locally without cloud secrets, the API gracefully falls back to deterministic in-memory fixtures or local Docker Postgres (`localhost:55432`).
+
+## The count behind "A lake of lamps"
+
+The page works without this: it then shows only the visitor's own lamp and says that the far side of the lake cannot be seen. To count real people:
+
+1. In the Supabase project, open the SQL editor, paste `database/migrations/0004_lake_of_lamps.sql` and run it once. It does not depend on the other migrations.
+2. In Vercel, open the project, then Settings, then Environment Variables. Add `SUPABASE_URL` (`https://<project>.supabase.co`) and `SUPABASE_PUBLISHABLE_KEY` (the publishable key from Supabase, never the secret or service key). Choose Production and Preview.
+3. Redeploy. `/api/lake` then answers `{"others":0}` instead of status 503.
+
+Only the function on the web host uses the key. Do not put it into a page: the tables from migrations 0001 to 0003 have no row level security, so a key in the browser could open them. To switch the count off, remove the two settings and redeploy.
+
+A free Supabase project pauses after a time without use. The page then falls back to the single lamp by itself.

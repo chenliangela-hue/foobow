@@ -39,6 +39,9 @@
 /* And with the letter from the clouds. */
 @font-face { font-family:"Frame Han"; src:url(fonts/cloud-han.woff2) format("woff2"); font-display:swap; unicode-range:U+5C01,U+6210,U+6298,U+63A5,U+697C,U+8981,U+90A3,U+94FE,U+96C1,U+9700; }
 @font-face { font-family:"Frame Kana"; src:url(fonts/cloud-kana.woff2) format("woff2"); font-display:swap; unicode-range:U+30AF,U+6298,U+697C,U+756A,U+8981,U+96C1; }
+/* And with the lake of lamps. */
+@font-face { font-family:"Frame Han"; src:url(fonts/lamp-han.woff2) format("woff2"); font-display:swap; unicode-range:U+662F,U+6735,U+673A,U+6982,U+706B,U+77E5,U+7EA6,U+83B2,U+8EAB,U+949F,U+9636; }
+@font-face { font-family:"Frame Kana"; src:url(fonts/lamp-kana.woff2) format("woff2"); font-display:swap; unicode-range:U+30C0,U+706B,U+904E; }
 @font-face { font-family:"Frame Thai"; src:url(fonts/thai.woff2) format("woff2"); font-display:swap; unicode-range:U+0E00-0E7F; }
 @font-face { font-family:"Frame Roman"; src:url(fonts/roman.woff2) format("woff2"); font-display:swap; }
 :root { --frame-font:"Frame Roman","Frame Thai","Frame Han","Songti SC",STSong,serif; --frame-top:78px; --frame-strip:58px; --frame-dock:0px; }

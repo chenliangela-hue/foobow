@@ -80,7 +80,8 @@ const visitor = (() => {
     el("mapModeGlobalBtn").querySelector("b").textContent = t("village");
     profile.render();
     stories.render(locale,current?.view === "community" ? current.item : null,current?.view === "community",
-      current?.view === "community" && current.page === "send" && {address:letterAddress()});
+      current?.view !== "community" ? false : current.page === "send" ? {to:"send",address:letterAddress()} :
+        current.page === "together" && {to:"together",address:togetherAddress()});
     announce();
   }
 

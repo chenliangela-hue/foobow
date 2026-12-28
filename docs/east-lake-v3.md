@@ -211,6 +211,21 @@ Built on 27 December 2026 for the menu entry `send`. A visitor stands in an imag
 - The clouds are drawn small and laid over the scene. The smoothing in between respects the outline of things, but only where they can be seen: under thick cloud the outline of a hidden peak must not count, or it cuts a straight line into the cloud (`calm` and `whole` in `scene.mjs`).
 - Prior art looked at: [OrigamiSimulator](https://github.com/amandaghassaei/OrigamiSimulator) (MIT, a full physics simulation and too heavy here), [Rabbit Ear](https://github.com/rabbit-ear/rabbit-ear) (MIT, would be a new dependency) and [dohliam/ecards](https://github.com/dohliam/ecards) (cards shared through a link). Only two ideas were kept: paper that folds along real creases, and a link instead of an account. No code was copied and no dependency added.
 
+## A lake of lamps: a page under Community
+
+Built on 28 December 2026 for the menu entry `together`. A visitor lights a paper lotus and sets it on an imagined lake at night. Everyone who is quiet at that moment is one more lamp, and all the lamps breathe together. Together they form one large lotus. A touch on the water greets everyone with a ring of light.
+
+- Code: `prototype/play/together/`. `visit.mjs` holds the rules, `presence.mjs` who is counted, `place.mjs` the places on the water, `act.mjs` every movement, `copy.mjs` six languages. The way in is `#letterDoor` in the app, shared with the letter from the clouds (`data-to` says which).
+- **Nobody is invented.** Every lamp beside the visitor's own is a real, open visit, and there are never more lamps than people. When the number is not known, the page says so and shows one lamp. There is no example mode.
+- The count: `presence.mjs` speaks to `/api/lake` (`prototype/api/lake.mjs`), and that function asks the database (`lake_of_lamps`, migration 0004). A lamp is a random number for one visit. It is renewed every 30 seconds, put out on leaving, and goes out by itself after 75 seconds.
+- The number of others is rounded down in the database: 0, 1, 2, 4, 7, 12, 20, 35, 60, 100, 170, 300, 500. The page says it in words, never in figures. Before the lamp is on the water the page only looks and sends no number.
+- No name, no place, no language, no text and no account. The random number is not stored in the browser. The web host sees the network address, as it does for every page; the function holds it in memory for two minutes at most, to stop floods, and does not pass it on.
+- Few people float well apart, so that two lamps are not taken for one and its reflection. The more come, the closer they gather into the flower (`apart` in `place.mjs`).
+- The album keeps `{place: "lake-of-lamps", activity: "practise-together", version, date}`. How many were there, or for how long, is not written down.
+- Without WebGL the page shows seven still pictures, all taken on an empty lake.
+- Speed at 1440 by 900 with a full lake: 60 frames a second on a GTX 1650 Ti, 95% of frames under 18 to 20 ms. On integrated graphics (Intel UHD) at the lowest level 35 to 43, 95% under 30 to 48 ms. **That misses the budget of 20 ms** and is to be tuned after the look is approved.
+- Counter on a local Postgres 18: 1,200 calls from 20 clients without a failure, 7.5 ms on average.
+
 ## Asset and provider decisions
 
 Keep scene identity independent of presentation. Version a collection together with its seasonal day and night artwork, thumbnails, audio arrangements, habitat-compatible species, reduced-motion variant and fallback. Require origin, credit, rights, derivative/export permission, locale coverage, sizes and a named review before public use. Changing a collection must preserve the place, progress, sound choice and saved records. An older record always has a text equivalent. Roll back by restoring the previous reviewed collection and code together. Do not rewrite the local album.

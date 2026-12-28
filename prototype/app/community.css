@@ -48,11 +48,14 @@ body .app-shell .screen .tales-text:hover { color: var(--ink); text-decoration-c
 #storyNext:hover svg { transform: translateX(4px); }
 body.dark :is(.tales-land, .tales-picture, .tale-picture) img { filter: saturate(.86) brightness(.82); }
 
-/* the way into the letter from the clouds: its own picture, sunrise by day and the moon by night */
+/* the way into the letter from the clouds and into the lake of lamps: their own pictures, one by day and one in the dark theme */
 body:has(#screen-community.active #letterDoor:not([hidden])) .app-shell { padding-bottom: var(--frame-dock); }
 #letterDoor { position: relative; isolation: isolate; display: grid; align-items: start; min-height: calc(100dvh - var(--frame-top) - var(--frame-strip) - var(--frame-dock)); overflow: hidden; color: #fdf4e3; }
 #letterDoor > img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
-body:not(.dark) #letterDoor > .by-night, body.dark #letterDoor > .by-day { display: none; }
+body:not(.dark) #letterDoor > .by-night, body.dark #letterDoor > .by-day, #letterDoor[data-to=together] > .to-send, #letterDoor:not([data-to=together]) > .to-together { display: none; }
+/* the lake lies in its own dusk */
+#letterDoor[data-to=together]::before { background: linear-gradient(90deg, rgba(62, 34, 62, .82), rgba(62, 34, 62, .62) 36%, transparent 68%); }
+body.dark #letterDoor[data-to=together]::before { background: linear-gradient(90deg, rgba(10, 10, 34, .74), rgba(10, 10, 34, .48) 36%, transparent 68%); }
 #letterDoor::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, rgba(43, 22, 26, .78), rgba(43, 22, 26, .56) 34%, transparent 66%); }
 body.dark #letterDoor::before { background: linear-gradient(90deg, rgba(10, 14, 28, .74), rgba(10, 14, 28, .46) 34%, transparent 66%); }
 .letter-words { max-width: 34rem; padding: clamp(28px, 10vh, 120px) var(--edge) 40px; text-shadow: 0 1px 14px rgba(30, 12, 12, .5); }
@@ -87,7 +90,11 @@ body.dark #letterDoor::before { background: linear-gradient(90deg, rgba(10, 14, 
   #letterDoor > img { object-position: 71% 50%; }
   #letterDoor::before, body.dark #letterDoor::before { background: linear-gradient(transparent 34%, rgba(43, 22, 26, .6) 57%, rgba(43, 22, 26, .88) 80%); }
   body.dark #letterDoor::before { background: linear-gradient(transparent 34%, rgba(10, 14, 28, .56) 57%, rgba(10, 14, 28, .86) 80%); }
+  #letterDoor[data-to=together] > img { object-position: 42% 50%; }
+  #letterDoor[data-to=together]::before { background: linear-gradient(transparent 30%, rgba(62, 34, 62, .66) 52%, rgba(62, 34, 62, .92) 78%); }
+  body.dark #letterDoor[data-to=together]::before { background: linear-gradient(transparent 30%, rgba(10, 10, 34, .62) 52%, rgba(10, 10, 34, .90) 78%); }
   .letter-words { padding: 38vh var(--edge) 34px; }
+  #letterDoor[data-to=together] .letter-words { padding-top: min(32vh, 100vh - 460px); }
   .tales #letterIntro { font-size: 1.0625rem; line-height: 1.65; }
   .tales #letterWay { margin: 20px 0 16px; }
 }
