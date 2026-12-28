@@ -207,7 +207,8 @@ Built on 27 December 2026 for the menu entry `send`. A visitor stands in an imag
 - The album keeps `{place: "cloud-tower", activity: "send-a-blessing", version, date}`. Which letter it was is not written down.
 - A messenger shows the same title and picture (`assets/preview.jpg`) for every letter. The page draws nothing about the letter into it.
 - Without WebGL the page shows six still pictures. The paper in them is blank, because the words come in the visitor's language.
-- Speed at 1440 by 900: 60 frames a second on a GTX 1650 Ti, 95% of frames under 18 ms. On integrated graphics (Intel UHD) at the lowest level 47 or 48, 95% under 27 to 51 ms, which misses the 20 ms budget. Tuning for weak devices is still to do.
+- Speed at 1440 by 900: 60 frames a second on a GTX 1650 Ti, 95% of frames under 18 ms. On integrated graphics (Intel UHD) at the lowest level, after tuning, 60 as well: 95% under 18 to 19 ms, once 21 ms while the letter is read. Before tuning it was 45 to 49 and 95% under 31 to 48 ms.
+- The clouds are drawn small and laid over the scene. The smoothing in between respects the outline of things, but only where they can be seen: under thick cloud the outline of a hidden peak must not count, or it cuts a straight line into the cloud (`calm` and `whole` in `scene.mjs`).
 - Prior art looked at: [OrigamiSimulator](https://github.com/amandaghassaei/OrigamiSimulator) (MIT, a full physics simulation and too heavy here), [Rabbit Ear](https://github.com/rabbit-ear/rabbit-ear) (MIT, would be a new dependency) and [dohliam/ecards](https://github.com/dohliam/ecards) (cards shared through a link). Only two ideas were kept: paper that folds along real creases, and a link instead of an account. No code was copied and no dependency added.
 
 ## Asset and provider decisions
@@ -226,7 +227,7 @@ The private archive passed a separate restore of both objects, all 61 entries pl
 Levels 3 and 4 of `quality.mjs` are for weak devices (`q.lite`, `uLite`). Savings belong there and nowhere else, so the approved picture stays as it is.
 
 - `prototype/play/ease.mjs` holds the shared means: shadows and mirrors that take turns, simpler shapes for the same thing or the same crowd, shapes without triangles that have no size, and depth that is laid down first so that hidden walls are never worked out.
-- Tanhualin keeps the light of its windows in a small table (`street/src/engine/spill.mjs`), filled again only when a window changes. At the clear water and on the path in bloom the mist and the coming of the light are worked out at the corners of the triangles, and the sky is drawn last. All three smooth their edges with two samples instead of four.
+- Tanhualin keeps the light of its windows in a small table (`street/src/engine/spill.mjs`), filled again only when a window changes. At the clear water and on the path in bloom the mist and the coming of the light are worked out at the corners of the triangles, and the sky is drawn last. All three smooth their edges with two samples instead of four. The letter from the clouds shows every second line of its peaks, simpler pines and geese, and rock without its finest grain.
 - Compare the finest level pixel by pixel with the approved version, and the lowest level by eye, side by side. At the finest level the six tuned visits differ by at most 4 of 255 steps, in single pixels. Tanhualin does not differ at all; at the clear water and on the path in bloom fewer than 40 dots of 1.3 million differ by more than 2 steps, the largest by 46.
 - Do not change anything in `prototype/play/koi-release`; a test keeps the approved sample byte for byte.
 

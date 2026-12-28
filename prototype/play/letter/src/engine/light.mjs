@@ -22,8 +22,8 @@ vec3 dawnSky(vec3 d,float fine){ float e=asin(clamp(d.y,-1.,1.)),up=max(e,0.),s=
   vec3 low=mix(vec3(.60,.40,.46),vec3(1.62,.74,.27),pow(to,6.)),mid=mix(vec3(.30,.33,.58),vec3(.92,.55,.44),pow(to,4.)),high=vec3(.085,.165,.37);
   vec3 r=mix(low,mid,smoothstep(0.,.17,up)); r=mix(r,high,smoothstep(.05,.62,up)*(1.-.35*pow(to,5.))); r*=.80;
   r+=vec3(2.6,1.02,.28)*(.52*pow(s,60.)+.10*pow(s,8.));
-  if(fine>0.){ vec2 p=d.xz/(max(d.y,0.)+.16); float n=fbm(p*vec2(.42,1.7)+vec2(uTime*.002,5.)),m=fbm(p*vec2(1.5,6.4)+n*2.2+9.),k=fbm(p*vec2(5.,17.)+m*3.);
-    float w=smoothstep(.46,.86,n+.34*(m-.5)+.10*(k-.5))*smoothstep(.055,.24,e); r=mix(r,mix(vec3(.82,.50,.54),vec3(2.3,1.02,.46),pow(to,3.))*(.55+.75*pow(to,2.)),w*.66);
+  if(fine>0.){ if(e>.054){ vec2 p=d.xz/(max(d.y,0.)+.16); float n=fbm(p*vec2(.42,1.7)+vec2(uTime*.002,5.)),m=fbm(p*vec2(1.5,6.4)+n*2.2+9.),k=fbm(p*vec2(5.,17.)+m*3.);
+    float w=smoothstep(.46,.86,n+.34*(m-.5)+.10*(k-.5))*smoothstep(.055,.24,e); r=mix(r,mix(vec3(.82,.50,.54),vec3(2.3,1.02,.46),pow(to,3.))*(.55+.75*pow(to,2.)),w*.66); }
     r+=vec3(88.,52.,22.)*smoothstep(.99935,.99962,s)+vec3(6.,2.7,.8)*pow(s,1100.)+vec3(1.3,.55,.16)*pow(s,190.); }
   return r; }
 vec3 moonSky(vec3 d,float fine){ float e=asin(clamp(d.y,-1.,1.)),up=max(e,0.),s=max(dot(d,MOON),0.),to=max(dot(normalize(d.xz+1e-5),normalize(MOON.xz)),0.);
@@ -35,7 +35,8 @@ vec3 moonSky(vec3 d,float fine){ float e=asin(clamp(d.y,-1.,1.)),up=max(e,0.),s=
   return r; }
 vec3 heaven(vec3 d,float fine){ if(uNight<.001) return dawnSky(d,fine); if(uNight>.999) return moonSky(d,fine); return mix(dawnSky(d,fine),moonSky(d,fine),uNight); }
 // far ranges: paper cuts, each paler than the one before it
-vec3 beyond(vec3 d,float fine){ vec3 c=heaven(d,fine); float e=asin(clamp(d.y,-1.,1.)),a=atan(d.x,-d.z); vec3 low=heaven(normalize(vec3(d.x,.03,d.z)),0.); vec3 ink=mix(vec3(.17,.155,.29),vec3(.020,.032,.066),uNight);
+vec3 beyond(vec3 d,float fine){ float e=asin(clamp(d.y,-1.,1.)),a=atan(d.x,-d.z); vec3 low=heaven(normalize(vec3(d.x,.03,d.z)),0.); vec3 ink=mix(vec3(.17,.155,.29),vec3(.020,.032,.066),uNight); if(e<-.03) return mix(ink,low,.78); // below the ranges only the nearest one is seen
+  vec3 c=heaven(d,fine);
   for(int i=0;i<3;i++){ float k=float(i),q=5.+3.6*k,s=3.+7.*k,b=fbm(vec2(a*q+s,s)),j=1.-abs(2.*noise(vec2(a*q*2.3+s,s*2.))-1.); float t=.030-.010*k+(.070-.012*k)*(.62*b+.38*j*b*1.5-.34); float in_=smoothstep(.0012,-.0012,e-t); vec3 h=mix(ink,low,.70-.17*k+.42*smoothstep(t,-.03,e)); c=mix(c,h,in_); } return c; }
 // what lies between the eye and a place
 float airTo(vec3 w){ float d=length(w-uCam); float lo=min(w.y,uCam.y)-CLOUD,hi=max(max(w.y,uCam.y)-CLOUD,lo+.5); float m=(exp(-max(lo,-4.)/7.)-exp(-max(hi,-3.5)/7.))*7./(hi-lo); return 1.-exp(-d*(.00125+.0052*m)); }
@@ -48,7 +49,7 @@ vec3 around(vec3 n){ vec3 k=normalize(vec3(uKey.x,.22,uKey.z)); float to=dot(n,k
 struct Skin{ vec3 c; float rough; float ao; float gloss; vec3 thin; };
 float ggx(float nh,float r){ float a=r*r,a2=a*a,d=nh*nh*(a2-1.)+1.; return a2/(PI*d*d); }
 vec3 lit(vec3 w,vec3 n,vec3 v,Skin s,float bias){ float sun=sunAt(w+n*.004,bias),nl=dot(n,uKey); vec3 K=KEYC,col=s.c*(around(n)*s.ao+K*sun*max(nl,0.)*.40); col+=s.thin*(around(-n)*.55*s.ao+K*sun*(.30*max(-nl,0.)+.55*pow(max(dot(-v,uKey),0.),7.)*step(nl,.25)));
-  float f=.04+max(.92-s.rough,0.)*pow(1.-max(dot(n,v),0.),5.); { vec3 r=reflect(-v,n); r.y=abs(r.y); col+=s.gloss*f*heaven(r,0.)*s.ao; } vec3 h=normalize(uKey+v); col+=s.gloss*K*sun*ggx(max(dot(n,h),0.),s.rough)*max(nl,0.)*f*.8;
+  float f=.04+max(.92-s.rough,0.)*pow(1.-max(dot(n,v),0.),5.); if(uLite<.5||s.gloss>.3){ vec3 r=reflect(-v,n); r.y=abs(r.y); col+=s.gloss*f*heaven(r,0.)*s.ao; } vec3 h=normalize(uKey+v); col+=s.gloss*K*sun*ggx(max(dot(n,h),0.),s.rough)*max(nl,0.)*f*.8;
   vec3 l=uLamp.xyz-w; float d2=dot(l,l); if(d2<40.){ l/=sqrt(d2); float k=uLamp.w/(d2+.035)*mix(.22,1.,uNight); col+=LAMPC*k*(s.c*max(dot(n,l),0.)+s.thin*.30*max(-dot(n,l),0.))*s.ao*.115; vec3 h2=normalize(l+v); col+=LAMPC*k*s.gloss*ggx(max(dot(n,h2),0.),max(s.rough,.22))*max(dot(n,l),0.)*f*.05; } return col; }`;
 export function thing(geometry, { vert, frag, own = {}, cast = true, mask = '', cover = false, air = true, ...extra }) {
   const uniforms = { ...U, ...own }, vs = end => `${COMMON}\n${vert}\nvoid main(){ vec3 w=place(); ${end} }`;
