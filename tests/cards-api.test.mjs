@@ -67,6 +67,8 @@ test('the line comes in lengths of twelve, and the next one starts after a card'
   const b = browser(); for (let i = 0; i < 30; i++) base.hang({ by:'x' + i, name:i % 16, activity:SCENES[i % 16], sentence:i % 12, month:'2026-12' });
   const first = await (await b.look()).json(), second = await (await b.look('?after=' + first.cards.at(-1).id)).json(), third = await (await b.look('?after=' + second.cards.at(-1).id)).json();
   assert.deepEqual([first, second, third].map(p => [p.cards.length, p.more]), [[12, true], [12, true], [6, false]]); assert.equal(new Set([first, second, third].flatMap(p => p.cards.map(c => c.id))).size, 30);
+  const last = first.cards.at(-1).id; base.cards.splice(base.cards.findIndex(c => c.id === last), 1); const lost = await (await b.look('?after=' + last)).json(); assert.deepEqual([lost.cards, lost.more, lost.lost], [[], true, true], 'taken back meanwhile: the line does not pretend to end');
+  assert.equal((await (await b.look('?after=' + first.cards.at(-2).id)).json()).cards[0].id, second.cards[0].id);
   for (const after of ['', '1', "x'; drop table", '%00']) assert.equal((await b.look('?after=' + encodeURIComponent(after))).status, 400);
 }));
 

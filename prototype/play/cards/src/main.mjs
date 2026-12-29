@@ -26,7 +26,7 @@ async function open() {
   const r = await ask('cards'); if (r.open === false) return send('closed'); if (r.error) return send('away'); if (r.resting) return send('resting');
   person = r.person; contact = r.contact; line = add(createLine(), r.cards.filter(known), r.more); send('open'); faces.ready();
 }
-async function fill() { if (fetching || !hungry(line)) return; fetching = true; const r = await ask('cards?after=' + line.cards.at(-1).id); fetching = false; if (r.error || !r.cards) return; line = add(line, r.cards.filter(known), r.more); present(); wake(); }
+async function fill() { if (fetching || !hungry(line)) return; fetching = true; let r = {}; for (let i = 1; i < 5 && line.cards.at(-i); i++) { r = await ask('cards?after=' + line.cards.at(-i).id); if (!r.lost) break; } fetching = false; if (r.error || !r.cards || r.lost) return; line = add(line, r.cards.filter(known), r.more); present(); wake(); }
 
 // ---------------------------------------------------------------- the painted cards: only those that can be seen, one in each picture so that nothing stumbles
 const faces = (() => {

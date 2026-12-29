@@ -36,7 +36,7 @@ export async function GET(request) {
     if (ask.get('of') === 'mine') { const s = await signedIn(set, request); return mine(await call(set, 'cards_mine', {}, s.token)); }
     const after = ask.has('after') ? card(ask.get('after')) : null, s = await session(set, request), token = s && !s.gone ? s.token : undefined;
     const [wall, me] = await Promise.all([call(set, 'cards_wall', { p_after: after }, token), token && !after ? call(set, 'account_me', {}, token) : null]);
-    return answer(200, { open: true, contact: set.contact, resting: !wall.open, cards: wall.cards, more: wall.more, ...(!after && { person: me ? { name: me.name } : null }) }, s?.gone ? FORGET : undefined);
+    return answer(200, { open: true, contact: set.contact, resting: !wall.open, cards: wall.cards, more: wall.more, ...(wall.lost && { lost: true }), ...(!after && { person: me ? { name: me.name } : null }) }, s?.gone ? FORGET : undefined);
   });
 }
 export async function POST(request) {

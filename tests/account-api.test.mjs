@@ -61,6 +61,11 @@ test('nobody can fill a mailbox with codes', () => site(async ({ base, post }) =
   let last; for (let i = 0; i < 6; i++) last = await post({ do:'code', email:MAIL, lang:'en', agreed:true, age:true }); assert.equal(last.status, 429);
   assert.equal(base.asked.filter(a => a.path === '/auth/v1/otp').length, 5);
 }));
+test('patience does not help: a mailbox gets at most 12 codes in a day, and a code can be guessed 40 times in a day', () => site(async ({ base, post }) => {
+  const day = async (body, rounds) => { let last; for (let r = 0; r < rounds; r++) { base.quarter(); for (let i = 0; i < 25; i++) last = await post({ email:MAIL, lang:'en', agreed:true, age:true, ...body }, { 'x-real-ip':`192.0.2.${r}` }); } return last; };
+  assert.equal((await day({ do:'code' }, 5)).status, 429); assert.equal(base.asked.filter(a => a.path === '/auth/v1/otp').length, 12);
+  assert.equal((await day({ do:'enter', code:'111111' }, 5)).status, 429); assert.equal(base.asked.filter(a => a.path === '/auth/v1/verify').length, 40);
+}));
 test('one network address cannot write to many mailboxes', () => site(async ({ base, post }) => {
   for (let i = 0; i < 40; i++) await post({ do:'code', email:`someone${i}@example.test`, lang:'en', agreed:true, age:true }); assert.equal(base.asked.filter(a => a.path === '/auth/v1/otp').length, 15);
 }));

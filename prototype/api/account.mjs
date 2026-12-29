@@ -37,7 +37,7 @@ async function call(set, name, body, token) {
   const text = await r.text(); try { return text ? JSON.parse(text) : null; } catch { throw new Stop(503, 'away'); }
 }
 // Counted in the database, because this function may run in many places at once. The mark is made from the address and cannot be turned back into it.
-async function allowed(set, what, email, most) { if (await call(set, 'account_try', { p_mark: `${what}:${createHmac('sha256', set.key).update(email).digest('hex')}`, p_most: most }) !== true) throw new Stop(429, 'wait'); }
+async function allowed(set, what, email, most, day) { if (await call(set, 'account_try', { p_mark: `${what}:${createHmac('sha256', set.key).update(email).digest('hex')}`, p_most: most, p_day: day }) !== true) throw new Stop(429, 'wait'); }
 const claims = token => { try { const c = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString()); return typeof c.email === 'string' && Number.isFinite(c.exp) ? c : null; } catch { return null; } };
 // Who is asking? What the token says is only used to show the person their own address; whether it is true is decided by the database with every call.
 async function session(set, request) {
@@ -61,12 +61,12 @@ const mailbox = v => { const m = typeof v === 'string' ? v.trim().toLowerCase() 
 
 const DO = {
   async code(set, b, request, from) {
-    agreed(b); const email = mailbox(b.email); if (tooMany('code', from, 15)) throw new Stop(429, 'wait'); await allowed(set, 'code', email, 5);
+    agreed(b); const email = mailbox(b.email); if (tooMany('code', from, 15)) throw new Stop(429, 'wait'); await allowed(set, 'code', email, 5, 12);
     const r = await ask(set, '/auth/v1/otp', { email, create_user: true, data: { lang: tongue(b.lang) } }); if (r.status === 429) throw new Stop(429, 'wait'); if (r.status === 400 || r.status === 422) throw new Stop(400, 'email'); if (!r.ok) throw new Stop(503, 'away');
     return answer(200, { sent: true });
   },
   async enter(set, b, request, from) {
-    agreed(b); const email = mailbox(b.email), lang = tongue(b.lang); if (typeof b.code !== 'string' || !/^\d{6}$/.test(b.code)) throw new Stop(401, 'code'); if (tooMany('enter', from, 60)) throw new Stop(429, 'wait'); await allowed(set, 'enter', email, 20);
+    agreed(b); const email = mailbox(b.email), lang = tongue(b.lang); if (typeof b.code !== 'string' || !/^\d{6}$/.test(b.code)) throw new Stop(401, 'code'); if (tooMany('enter', from, 60)) throw new Stop(429, 'wait'); await allowed(set, 'enter', email, 20, 40);
     const r = await ask(set, '/auth/v1/verify', { type: 'email', email, token: b.code }); if (r.status === 429) throw new Stop(429, 'wait'); if (r.status >= 500) throw new Stop(503, 'away'); if (!r.ok) throw new Stop(401, 'code');
     const s = await r.json(), c = claims(s.access_token || ''); if (!c || !s.refresh_token) throw new Stop(503, 'away');
     if (c.user_metadata?.lang !== lang) await ask(set, '/auth/v1/user', { data: { lang } }, s.access_token, 'PUT').catch(() => {}); // the next code comes in this language

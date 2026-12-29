@@ -15,7 +15,7 @@ export const TEXT = {
       ['What we do not keep', ['No password, no real name, no location, and no words you write in wishes or letters.', 'No advertising, no tracking, and we never sell anything about you.']],
       ['One cookie', ['When you sign in, one cookie keeps you signed in, for up to 60 days. It is needed for that and does nothing else. This device also remembers which visits are already in your account.']],
       ['Who helps us', [`${HELPERS}: they store the data, send the email and run the website for us. For technical reasons they see your network address. We hold it in memory only, for about ten minutes, to stop misuse.`, 'Country where the data is stored: {country}']],
-      ['How long', ['As long as you have the account. When you delete it, your address, your name and your album are erased at once. Safety copies at our provider disappear about a week later.', 'An address that never entered its six numbers is erased after a day, when the next code is sent.']],
+      ['How long', ['As long as you have the account. When you delete it, your address, your name and your album are erased at once. Safety copies at our provider disappear about a week later.', 'An address that never entered its six numbers is erased after a day, when the next code is sent.', 'To stop guessing and floods we count how often numbers are sent or tried, under a mark made from the address, for one day at most.']],
       ['Your rights', ['On the Account page you can see everything, save a copy, change your name, and delete it all.', 'You can also write to us, and you can complain to the data protection authority where you live.']],
       ['Who is responsible', ['{responsible}', 'Write to us: {contact}']],
       ['Changes', ['If something important changes here, we ask you again.']]
@@ -31,7 +31,7 @@ export const TEXT = {
       ['我们不保存什么', ['不保存密码、真名和位置，也不保存你在心愿或书信里写下的文字。', '没有广告，没有跟踪，也绝不出售任何关于你的信息。']],
       ['一个 Cookie', ['登录后，有一个 Cookie 让你保持登录，最长 60 天。它只做这一件事。这台设备还会记住哪些足迹已经在账号里。']],
       ['谁在帮助我们', [`${HELPERS}：它们替我们存放数据、发送邮件和运行网站。出于技术原因，它们会看到你的网络地址。我们只在内存里保留约十分钟，用来防止滥用。`, '数据存放的国家：{country}']],
-      ['保存多久', ['只要你还有账号，就一直保存。删除账号时，邮箱、名字和足迹会立即清除。服务商的安全备份大约一周后消失。', '从未输入六位数字的邮箱，会在一天之后、下一次发送数字时清除。']],
+      ['保存多久', ['只要你还有账号，就一直保存。删除账号时，邮箱、名字和足迹会立即清除。服务商的安全备份大约一周后消失。', '从未输入六位数字的邮箱，会在一天之后、下一次发送数字时清除。', '为了防止猜测和滥发，我们会用由邮箱生成的记号计算发送和输入数字的次数，最多保留一天。']],
       ['你的权利', ['在账号页面，你可以查看全部内容、保存副本、更换名字，也可以全部删除。', '你也可以写信给我们，或向你所在地的数据保护机构投诉。']],
       ['谁负责', ['{responsible}', '写信给我们：{contact}']],
       ['变更', ['如果这里有重要变化，我们会再次征求你的同意。']]
@@ -47,7 +47,7 @@ export const TEXT = {
       ['Ce que nous ne gardons pas', ['Ni mot de passe, ni vrai nom, ni position, ni les mots écrits dans vos vœux ou vos lettres.', 'Pas de publicité, pas de suivi, et nous ne vendons jamais rien à votre sujet.']],
       ['Un cookie', ['Quand vous vous connectez, un cookie vous garde connecté, 60 jours au plus. Il sert uniquement à cela. Cet appareil retient aussi quelles visites sont déjà dans votre compte.']],
       ['Qui nous aide', [`${HELPERS} : ils conservent les données, envoient l’e-mail et font fonctionner le site pour nous. Pour des raisons techniques, ils voient votre adresse réseau. Nous la gardons seulement en mémoire, environ dix minutes, contre les abus.`, 'Pays où les données sont conservées : {country}']],
-      ['Combien de temps', ['Aussi longtemps que vous avez le compte. Quand vous le supprimez, votre adresse, votre nom et votre album sont effacés aussitôt. Les copies de sécurité de notre prestataire disparaissent environ une semaine plus tard.', 'Une adresse qui n’a jamais saisi ses six chiffres est effacée après un jour, lors de l’envoi du code suivant.']],
+      ['Combien de temps', ['Aussi longtemps que vous avez le compte. Quand vous le supprimez, votre adresse, votre nom et votre album sont effacés aussitôt. Les copies de sécurité de notre prestataire disparaissent environ une semaine plus tard.', 'Une adresse qui n’a jamais saisi ses six chiffres est effacée après un jour, lors de l’envoi du code suivant.', 'Pour empêcher les essais au hasard et les envois en masse, nous comptons les envois et les essais de chiffres sous une marque tirée de l’adresse, un jour au plus.']],
       ['Vos droits', ['Sur la page Compte, vous pouvez tout voir, enregistrer une copie, changer de nom et tout supprimer.', 'Vous pouvez aussi nous écrire, et vous adresser à l’autorité de protection des données de votre pays.']],
       ['Qui est responsable', ['{responsible}', 'Nous écrire : {contact}']],
       ['Changements', ['Si quelque chose d’important change ici, nous vous redemanderons votre accord.']]
@@ -63,7 +63,7 @@ export const TEXT = {
       ['Qué no guardamos', ['Ni contraseña, ni nombre real, ni ubicación, ni las palabras que escribes en deseos o cartas.', 'Sin publicidad, sin seguimiento, y nunca vendemos nada sobre ti.']],
       ['Una cookie', ['Al iniciar sesión, una cookie mantiene tu sesión abierta, 60 días como máximo. Solo sirve para eso. Este dispositivo recuerda además qué visitas están ya en tu cuenta.']],
       ['Quién nos ayuda', [`${HELPERS}: guardan los datos, envían el correo y mantienen el sitio por nosotros. Por razones técnicas ven tu dirección de red. Nosotros la conservamos solo en memoria, unos diez minutos, para evitar abusos.`, 'País donde se guardan los datos: {country}']],
-      ['Cuánto tiempo', ['Mientras tengas la cuenta. Al eliminarla, tu correo, tu nombre y tu álbum se borran al momento. Las copias de seguridad de nuestro proveedor desaparecen más o menos una semana después.', 'Un correo que nunca introdujo sus seis números se borra pasado un día, cuando se envía el siguiente código.']],
+      ['Cuánto tiempo', ['Mientras tengas la cuenta. Al eliminarla, tu correo, tu nombre y tu álbum se borran al momento. Las copias de seguridad de nuestro proveedor desaparecen más o menos una semana después.', 'Un correo que nunca introdujo sus seis números se borra pasado un día, cuando se envía el siguiente código.', 'Para evitar intentos al azar y envíos masivos, contamos cuántas veces se envían o se prueban números, con una marca creada a partir del correo, durante un día como máximo.']],
       ['Tus derechos', ['En la página Cuenta puedes verlo todo, guardar una copia, cambiar de nombre y eliminarlo todo.', 'También puedes escribirnos y reclamar ante la autoridad de protección de datos de tu país.']],
       ['Quién es responsable', ['{responsible}', 'Escríbenos: {contact}']],
       ['Cambios', ['Si aquí cambia algo importante, te lo preguntaremos de nuevo.']]
@@ -79,7 +79,7 @@ export const TEXT = {
       ['สิ่งที่เราไม่เก็บ', ['ไม่เก็บรหัสผ่าน ชื่อจริง ตำแหน่งที่อยู่ หรือข้อความที่คุณเขียนในคำอธิษฐานและจดหมาย', 'ไม่มีโฆษณา ไม่มีการติดตาม และเราไม่ขายข้อมูลใด ๆ เกี่ยวกับคุณ']],
       ['คุกกี้หนึ่งชิ้น', ['เมื่อเข้าสู่ระบบ คุกกี้หนึ่งชิ้นจะทำให้คุณอยู่ในระบบได้นานสุด 60 วัน ใช้เพื่อสิ่งนี้เท่านั้น อุปกรณ์นี้ยังจำไว้ด้วยว่าการเยือนใดอยู่ในบัญชีแล้ว']],
       ['ใครช่วยเรา', [`${HELPERS} เก็บข้อมูล ส่งอีเมล และดูแลเว็บไซต์ให้เรา ด้วยเหตุผลทางเทคนิค ผู้ให้บริการเหล่านี้เห็นที่อยู่เครือข่ายของคุณ เราเก็บไว้ในหน่วยความจำเท่านั้นราวสิบนาที เพื่อป้องกันการใช้ในทางที่ผิด`, 'ประเทศที่เก็บข้อมูล: {country}']],
-      ['เก็บนานเท่าใด', ['ตราบเท่าที่คุณยังมีบัญชี เมื่อลบบัญชี อีเมล ชื่อ และอัลบั้มจะถูกลบทันที สำเนาสำรองของผู้ให้บริการจะหายไปราวหนึ่งสัปดาห์ต่อมา', 'อีเมลที่ไม่เคยใส่ตัวเลขหกตัวจะถูกลบหลังหนึ่งวัน เมื่อมีการส่งรหัสครั้งถัดไป']],
+      ['เก็บนานเท่าใด', ['ตราบเท่าที่คุณยังมีบัญชี เมื่อลบบัญชี อีเมล ชื่อ และอัลบั้มจะถูกลบทันที สำเนาสำรองของผู้ให้บริการจะหายไปราวหนึ่งสัปดาห์ต่อมา', 'อีเมลที่ไม่เคยใส่ตัวเลขหกตัวจะถูกลบหลังหนึ่งวัน เมื่อมีการส่งรหัสครั้งถัดไป', 'เพื่อป้องกันการเดาและการส่งจำนวนมาก เรานับจำนวนครั้งที่ส่งหรือลองตัวเลข ด้วยเครื่องหมายที่สร้างจากอีเมล เก็บไว้ไม่เกินหนึ่งวัน']],
       ['สิทธิของคุณ', ['ในหน้าบัญชี คุณดูทุกอย่าง บันทึกสำเนา เปลี่ยนชื่อ และลบทั้งหมดได้', 'คุณยังเขียนถึงเรา หรือร้องเรียนต่อหน่วยงานคุ้มครองข้อมูลในที่ที่คุณอยู่ได้']],
       ['ผู้รับผิดชอบ', ['{responsible}', 'เขียนถึงเรา: {contact}']],
       ['การเปลี่ยนแปลง', ['หากมีเรื่องสำคัญเปลี่ยนไป เราจะขอความยินยอมจากคุณอีกครั้ง']]
@@ -95,7 +95,7 @@ export const TEXT = {
       ['保存しないもの', ['パスワード、本名、位置情報、そして願いや手紙に書いた言葉。', '広告も追跡もありません。あなたについての情報を売ることは決してありません。']],
       ['ひとつの Cookie', ['ログインすると、ひとつの Cookie が最長60日間ログインを保ちます。使い道はそれだけです。この端末は、どの記録がアカウントにあるかも覚えています。']],
       ['手伝ってくれる会社', [`${HELPERS}：データの保管、メールの送信、サイトの運営を任せています。技術上の理由で、あなたのネットワークアドレスが見えます。私たちは不正を防ぐため、メモリの中だけにおよそ十分間保持します。`, 'データを保管する国：{country}']],
-      ['保存する期間', ['アカウントがあるあいだです。削除すると、アドレス、名前、アルバムはすぐに消えます。提供会社の予備の写しは、およそ一週間後に消えます。', '六つの数字が一度も入力されなかったアドレスは、一日を過ぎて次の数字が送られるときに消えます。']],
+      ['保存する期間', ['アカウントがあるあいだです。削除すると、アドレス、名前、アルバムはすぐに消えます。提供会社の予備の写しは、およそ一週間後に消えます。', '六つの数字が一度も入力されなかったアドレスは、一日を過ぎて次の数字が送られるときに消えます。', '推測や大量送信を防ぐため、メールアドレスから作った印で、数字を送った回数と試した回数を数えます。保存は長くて一日です。']],
       ['あなたの権利', ['アカウントのページで、すべてを見る、コピーを保存する、名前を変える、すべてを削除することができます。', '私たちに書いて知らせることも、お住まいの地域のデータ保護機関に申し立てることもできます。']],
       ['責任者', ['{responsible}', 'お問い合わせ：{contact}']],
       ['変更', ['大切な変更があるときは、もう一度同意をお願いします。']]

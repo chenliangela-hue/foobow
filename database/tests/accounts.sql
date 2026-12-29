@@ -102,18 +102,22 @@ insert into auth.users (email, created_at) values ('typo@example.test', now() - 
 set local role anon;
 do $$
 begin
-  for i in 1..20 loop assert account_try('mark-a', 20), 'twenty tries'; end loop;
-  assert not account_try('mark-a', 20), 'and not one more';
-  assert account_try('mark-b', 20), 'another address is not held up';
+  for i in 1..20 loop assert account_try('mark-a', 20, 30), 'twenty tries'; end loop;
+  assert not account_try('mark-a', 20, 30), 'and not one more';
+  assert account_try('mark-b', 20, 30), 'another address is not held up';
 end;
 $$;
 reset role;
 do $$
 begin
   assert (select array_agg(email order by email) from auth.users) = array['ben@example.test', 'waiting@example.test'], 'unconfirmed addresses go after a day';
+  assert (select max(until) from account_tries) <= now() + interval '1 day', 'no mark stays for longer than a day';
+  update account_tries set until = now() - interval '1 second' where mark not like 'day:%';
+  for i in 1..10 loop assert account_try('mark-a', 20, 30), 'after a quarter of an hour it starts again'; end loop;
+  assert not account_try('mark-a', 20, 30), 'but thirty in a day are enough; what was refused before did not count';
   update account_tries set until = now() - interval '1 second';
-  assert account_try('mark-a', 20), 'after a quarter of an hour it starts again';
-  assert (select count(*) from account_tries) = 1, 'and nothing old is left lying about';
+  assert account_try('mark-a', 20, 30), 'the next day it starts again';
+  assert (select count(*) from account_tries) = 2, 'and nothing old is left lying about';
 end;
 $$;
 rollback;

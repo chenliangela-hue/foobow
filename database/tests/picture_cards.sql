@@ -160,6 +160,8 @@ begin
     exit when not (w ->> 'more')::boolean or pages > 9;
   end loop;
   assert pages = 3 and got = array(select id from card_posts order by place_in_line desc), 'thirty cards in three lengths';
+  delete from card_posts where id = got[12]; w := cards_wall(got[12]); assert (w ->> 'lost')::boolean and (w ->> 'more')::boolean, 'the last card was taken back: that is not the end of the line';
+  assert cards_wall(got[11]) -> 'cards' -> 0 ->> 'id' = got[13]::text, 'and the one before it leads on';
 end;
 $$;
 rollback;

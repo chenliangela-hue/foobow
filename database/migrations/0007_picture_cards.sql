@@ -53,10 +53,11 @@ language sql stable set search_path = pg_catalog, public, pg_temp as $$
     and not exists (select 1 from public.card_blocks b where (b.person = p_person and b.other = p_card.person) or (b.person = p_card.person and b.other = p_person));
 $$;
 
--- The newest cards, or the ones after a card already seen. Works without a sign-in.
+-- The newest cards, or the ones after a card already seen. Works without a sign-in. "lost": that card was taken back meanwhile; the page asks again with the one before it.
 create function cards_wall(p_after uuid default null) returns jsonb
 language sql stable security definer set search_path = pg_catalog, public, pg_temp as $$
-  select case when not s.open then jsonb_build_object('open', false, 'cards', '[]'::jsonb, 'more', false) else (
+  select case when not s.open then jsonb_build_object('open', false, 'cards', '[]'::jsonb, 'more', false)
+    when p_after is not null and not exists (select 1 from public.card_posts a where a.id = p_after) then jsonb_build_object('open', true, 'cards', '[]'::jsonb, 'more', true, 'lost', true) else (
     with line as (
       select c.*, row_number() over (order by c.place_in_line desc) as n from public.card_posts c
         where public.card_seen(c, auth.uid()) and (p_after is null or c.place_in_line < (select a.place_in_line from public.card_posts a where a.id = p_after))
