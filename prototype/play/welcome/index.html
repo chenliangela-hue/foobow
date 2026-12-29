@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-Hans" data-phase="waking">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171a3a">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>以灯为记 · Foobow 福报</title>
+<link rel="stylesheet" href="../koi-release/src/ui.css">
+<link rel="stylesheet" href="src/ui.css">
+</head>
+<body>
+<main id="visit" aria-labelledby="title">
+  <div id="scene">
+    <img id="still" src="assets/still-mail.webp" alt="" draggable="false">
+    <canvas id="lake" aria-hidden="true"></canvas>
+    <div id="veil"></div>
+  </div>
+
+  <header class="bar">
+    <button id="back" class="quiet" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"/></svg><span></span></button>
+    <div class="tools">
+      <label class="lang"><span class="sr" data-t="language"></span><select id="lang"></select></label>
+      <button id="sound" class="icon" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v11"/><ellipse cx="6.4" cy="18" rx="2.6" ry="2"/><ellipse cx="16.4" cy="15" rx="2.6" ry="2"/><path class="slash" d="M3 3l18 18"/></svg></button>
+    </div>
+  </header>
+
+  <section id="door">
+    <div class="head"><h1 id="title" data-t="title"></h1><span class="seal" aria-hidden="true">福<br>报</span></div>
+    <div class="side">
+      <p id="invite"></p>
+      <form id="mail" novalidate>
+        <label class="field"><span data-t="email"></span><input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="200" aria-describedby="mailSaid"></label>
+        <label class="tick"><input id="age" type="checkbox"><i aria-hidden="true"></i><span data-t="age"></span></label>
+        <label class="tick"><input id="agree" type="checkbox"><i aria-hidden="true"></i><span id="agreeText"></span></label>
+        <p id="mailSaid" class="said" role="alert"></p>
+        <button id="send" class="pill" type="submit"><span data-t="send"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+        <p class="small" data-t="optional"></p>
+      </form>
+    </div>
+  </section>
+
+  <div id="six">
+    <label class="sr" for="code" data-t="field"></label>
+    <input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" spellcheck="false" aria-describedby="line said">
+    <div id="digits" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b></div>
+  </div>
+
+  <section id="named" aria-live="polite">
+    <p id="name"></p><p id="mirror" aria-hidden="true"></p>
+  </section>
+
+  <section id="guide">
+    <p id="line" role="status" aria-live="polite"></p>
+    <p id="sent"></p>
+    <p id="said" class="said" role="alert"></p>
+    <div class="acts">
+      <button id="before" class="icon turn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4-8 8 8 8"/></svg></button>
+      <button id="primary" class="pill" type="button"></button>
+      <button id="next" class="icon turn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button>
+      <button id="second" class="plain" type="button"></button>
+      <button id="third" class="plain" type="button"></button>
+    </div>
+  </section>
+
+  <section id="farewell" hidden aria-labelledby="hello">
+    <h2 id="hello" tabindex="-1"></h2><span id="sealed" class="seal" aria-hidden="true"></span>
+    <p id="helloNote" data-t="kept"></p>
+    <div class="stack">
+      <button id="album" class="pill" type="button"><span data-t="album"></span></button>
+      <button id="rename" class="plain" type="button" data-t="rename"></button>
+    </div>
+  </section>
+
+  <p class="where" aria-hidden="true"><small data-t="virtual"></small></p>
+  <p id="notice" role="status" hidden></p>
+</main>
+<script type="module" src="src/main.mjs"></script>
+</body>
+</html>
