@@ -81,6 +81,7 @@ const visitor = (() => {
     profile.render();
     stories.render(locale,current?.view === "community" ? current.item : null,current?.view === "community",
       current?.view !== "community" ? false : current.page === "send" ? {to:"send",address:letterAddress()} :
+        current.page === "cards" ? {to:"cards",address:cardsAddress()} :
         current.page === "together" && {to:"together",address:togetherAddress()});
     announce();
   }

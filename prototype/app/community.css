@@ -2,7 +2,9 @@
    rules in reading.css leave when this arrives. Colours come from visit.css, the menus from frame/frame.css, the look from
    samples/site-structure. The wall keeps its own older styles. */
 @font-face { font-family: "Tale Han"; src: url(frame/fonts/tale-han.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Tale Han"; src: url(frame/fonts/line-han.woff2) format("woff2"); font-display: swap; unicode-range: U+4E3E,U+4E66,U+4E91,U+4E9B,U+4EAB,U+4ECD,U+4EEC,U+4F11,U+5019,U+5149,U+5170,U+5176,U+51E0,U+522B,U+5306,U+591F,U+592A,U+5B83,U+5BC6,U+5C31,U+5E45,U+5E7D,U+5F84,U+5FF5,U+606F,U+6162,U+6210,U+62FE,U+6302,U+6392,U+6536,U+6570,U+6625,U+662F,U+6668,U+666F,U+6682,U+66AE,U+67AB,U+67E5,U+682A,U+6839,U+6842,U+6885,U+6E29,U+706B,U+7167,U+71D5,U+7591,U+79CB,U+7A0D,U+7AF9,U+7B3A,U+7EA2,U+7EF3,U+8272,U+82B1,U+82E5,U+867D,U+8981,U+8BB8,U+8BBA,U+8BF7,U+8C22,U+91CD,U+949F,U+95EE,U+96EA,U+9700,U+9732,U+9752,U+98CE,U+9E64,U+9E6D; }
 @font-face { font-family: "Tale Kana"; src: url(frame/fonts/tale-kana.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Tale Kana"; src: url(frame/fonts/line-kana.woff2) format("woff2"); font-display: swap; unicode-range: U+304E,U+3052,U+3086,U+4F11,U+4FBF,U+50CF,U+5341,U+53D6,U+540A,U+5410,U+544A,U+54E1,U+554F,U+5F53,U+5F84,U+5F8C,U+5FC5,U+6570,U+6625,U+666F,U+66AE,U+671D,U+679A,U+6842,U+6885,U+6953,U+6E21,U+6F84,U+71D5,U+78BA,U+79CB,U+7AF9,U+7D05,U+7DB1,U+82B1,U+862D,U+8981,U+8A8D,U+8C37,U+9060,U+91CD,U+9418,U+96EA,U+96F2,U+9732,U+9752,U+9806,U+98A8,U+9DB4,U+9DFA; }
 main:has(#screen-community.active) { max-width: none; padding: 0; }
 body:has(#screen-community.active) :is(.cinematic-backdrop-container, .zen-mountain-backdrop, .zen-ambient-embers) { display: none; } /* plain paper, like the sample */
 #screen-community.active { display: block; padding: 0; }
@@ -52,10 +54,12 @@ body.dark :is(.tales-land, .tales-picture, .tale-picture) img { filter: saturate
 body:has(#screen-community.active #letterDoor:not([hidden])) .app-shell { padding-bottom: var(--frame-dock); }
 #letterDoor { position: relative; isolation: isolate; display: grid; align-items: start; min-height: calc(100dvh - var(--frame-top) - var(--frame-strip) - var(--frame-dock)); overflow: hidden; color: #fdf4e3; }
 #letterDoor > img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
-body:not(.dark) #letterDoor > .by-night, body.dark #letterDoor > .by-day, #letterDoor[data-to=together] > .to-send, #letterDoor:not([data-to=together]) > .to-together { display: none; }
+body:not(.dark) #letterDoor > .by-night, body.dark #letterDoor > .by-day, #letterDoor:not([data-to=send]) > .to-send, #letterDoor:not([data-to=together]) > .to-together, #letterDoor:not([data-to=cards]) > .to-cards { display: none; }
 /* the lake lies in its own dusk */
 #letterDoor[data-to=together]::before { background: linear-gradient(90deg, rgba(62, 34, 62, .82), rgba(62, 34, 62, .62) 36%, transparent 68%); }
 body.dark #letterDoor[data-to=together]::before { background: linear-gradient(90deg, rgba(10, 10, 34, .74), rgba(10, 10, 34, .48) 36%, transparent 68%); }
+#letterDoor[data-to=cards]::before, body.dark #letterDoor[data-to=cards]::before { background: linear-gradient(90deg, rgba(30, 20, 52, .86), rgba(30, 20, 52, .62) 34%, transparent 62%); }
+body.dark #letterDoor > .to-cards { filter: brightness(.86); }
 #letterDoor::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, rgba(43, 22, 26, .78), rgba(43, 22, 26, .56) 34%, transparent 66%); }
 body.dark #letterDoor::before { background: linear-gradient(90deg, rgba(10, 14, 28, .74), rgba(10, 14, 28, .46) 34%, transparent 66%); }
 .letter-words { max-width: 34rem; padding: clamp(28px, 10vh, 120px) var(--edge) 40px; text-shadow: 0 1px 14px rgba(30, 12, 12, .5); }
@@ -90,6 +94,8 @@ body.dark #letterDoor::before { background: linear-gradient(90deg, rgba(10, 14, 
   #letterDoor > img { object-position: 71% 50%; }
   #letterDoor::before, body.dark #letterDoor::before { background: linear-gradient(transparent 34%, rgba(43, 22, 26, .6) 57%, rgba(43, 22, 26, .88) 80%); }
   body.dark #letterDoor::before { background: linear-gradient(transparent 34%, rgba(10, 14, 28, .56) 57%, rgba(10, 14, 28, .86) 80%); }
+  #letterDoor[data-to=cards] { background: #1f1636; } #letterDoor[data-to=cards] > img { height: 64%; object-position: 58% 50%; } /* the card hangs above the words */
+  #letterDoor[data-to=cards]::before, body.dark #letterDoor[data-to=cards]::before { background: linear-gradient(transparent 30%, rgba(31, 22, 54, .78) 50%, #1f1636 64%); }
   #letterDoor[data-to=together] > img { object-position: 42% 50%; }
   #letterDoor[data-to=together]::before { background: linear-gradient(transparent 30%, rgba(62, 34, 62, .66) 52%, rgba(62, 34, 62, .92) 78%); }
   body.dark #letterDoor[data-to=together]::before { background: linear-gradient(transparent 30%, rgba(10, 10, 34, .62) 52%, rgba(10, 10, 34, .90) 78%); }

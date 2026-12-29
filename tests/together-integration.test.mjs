@@ -44,7 +44,7 @@ const imagined = [/想象/,/imagined/,/imaginaire/,/imaginario/,/จินตน
 test('it is the third page of Community; the page that needs accounts still waits',()=>{
   const community=site.destination('community');
   assert.deepEqual(site.shown(community.pages).map(p=>p.id),['stories','send','together']);
-  assert.deepEqual(community.pages.filter(p=>p.status==='waiting').map(p=>p.id),['standings']);
+  assert.deepEqual(community.pages.filter(p=>p.status==='waiting').map(p=>p.id),['cards','standings']);
   assert.equal(route.parse('?view=community').page,'stories','the old address still opens the stories');
   const r=route.parse(new URL(HOME,'https://example.test').search);
   assert.deepEqual([r.view,r.page,route.address(r)],['community','together','?view=community&page=together']);

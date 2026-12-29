@@ -5,7 +5,7 @@ import { LEVELS, fitPixels } from '../../../koi-release/src/quality.mjs';
 import { U, COMMON, hour, createHeaven } from './light.mjs'; import { createLamps } from './lamp.mjs'; import { createWater, RINGS } from './water.mjs'; import { createSky, createBridge, createMist } from './land.mjs'; import { createSteps, createLeaves, GONE } from './near.mjs';
 import { FLOWER, FIELD } from '../place.mjs';
 const max2 = n => Math.max(2, Math.round(n));
-export async function createScene(canvas, { onLost, pickLevel = () => 1, checks = false }) {
+export async function createScene(canvas, { onLost, pickLevel = () => 1, checks = false, guests = [] }) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' });
   if (!gl || !gl.getExtension('EXT_color_buffer_float') || !gl.getExtension('OES_texture_float_linear')) throw new Error('This device cannot draw the lake'); gl.getExtension('EXT_float_blend');
   const named = gl.getExtension('WEBGL_debug_renderer_info'), level = pickLevel(String(gl.getParameter(named ? named.UNMASKED_RENDERER_WEBGL : gl.RENDERER)));
@@ -13,7 +13,7 @@ export async function createScene(canvas, { onLost, pickLevel = () => 1, checks 
   let q = LEVELS[level], w = 0, h = 0, T0 = {};
   const scene = new T.Scene(), above = prepare(new T.Scene()), camera = new T.PerspectiveCamera(40, 1, .06, 5000), under = new T.PerspectiveCamera(40, 1, .06, 5000), turned = new T.Matrix4().makeScale(1, -1, 1); camera.rotation.order = 'YXZ'; under.matrixWorldAutoUpdate = false; under.matrixAutoUpdate = false;
   const sky = createSky(), stars = createHeaven(renderer), bridge = createBridge(), mist = createMist(), water = createWater(), lamps = createLamps(), steps = createSteps(), leaves = createLeaves();
-  [sky, stars, bridge, steps, ...leaves, lamps.near, lamps.cup, lamps.far, water, mist, lamps.flame].forEach((m, i) => { m.renderOrder = i; scene.add(m); }); above.add(lamps.spots); bridge.material.depthWrite = false; bridge.renderOrder = 1.5; stars.renderOrder = .5;
+  [sky, stars, bridge, steps, ...leaves, lamps.near, lamps.cup, lamps.far, water, mist, lamps.flame].forEach((m, i) => { m.renderOrder = i; scene.add(m); }); scene.add(...guests); above.add(lamps.spots); bridge.material.depthWrite = false; bridge.renderOrder = 1.5; stars.renderOrder = .5;
   // in the picture itself the nearest lamps are drawn finely; the rest, and everything in the mirror, from fewer triangles
   lamps.far.onBeforeRender = () => {}; const top = new T.OrthographicCamera(-FIELD, FIELD, FIELD, -FIELD, 1, 100); top.position.set(FLOWER[0], 50, FLOWER[1]); top.up.set(0, 0, -1); top.lookAt(FLOWER[0], 0, FLOWER[1]); top.updateMatrixWorld();
   const glowMap = target(512, 512, { generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter }), p = new T.Vector3(), inv = { value: new T.Matrix4() }, vp = new T.Matrix4();

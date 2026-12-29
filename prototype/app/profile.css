@@ -4,7 +4,9 @@
 @font-face { font-family: "Keep Han"; src: url(frame/fonts/keep-han.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Keep Kana"; src: url(frame/fonts/keep-kana.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Keep Han"; src: url(frame/fonts/account-han.woff2) format("woff2"); font-display: swap; unicode-range: U+4E9B,U+4ED6,U+5019,U+5170,U+5176,U+5220,U+573A,U+5BC6,U+5E38,U+5E7D,U+6253,U+6625,U+6842,U+6885,U+7167,U+71D5,U+771F,U+7801,U+7A0D,U+8FDE,U+9732,U+9E64,U+9E6D; }
+@font-face { font-family: "Keep Han"; src: url(frame/fonts/line-han.woff2) format("woff2"); font-display: swap; unicode-range: U+4E3E,U+4E66,U+4E91,U+4E9B,U+4EAB,U+4ECD,U+4EEC,U+4F11,U+5019,U+5149,U+5170,U+5176,U+51E0,U+522B,U+5306,U+591F,U+592A,U+5B83,U+5BC6,U+5C31,U+5E45,U+5E7D,U+5F84,U+5FF5,U+606F,U+6162,U+6210,U+62FE,U+6302,U+6392,U+6536,U+6570,U+6625,U+662F,U+6668,U+666F,U+6682,U+66AE,U+67AB,U+67E5,U+682A,U+6839,U+6842,U+6885,U+6E29,U+706B,U+7167,U+71D5,U+7591,U+79CB,U+7A0D,U+7AF9,U+7B3A,U+7EA2,U+7EF3,U+8272,U+82B1,U+82E5,U+867D,U+8981,U+8BB8,U+8BBA,U+8BF7,U+8C22,U+91CD,U+949F,U+95EE,U+96EA,U+9700,U+9732,U+9752,U+98CE,U+9E64,U+9E6D; }
 @font-face { font-family: "Keep Kana"; src: url(frame/fonts/account-kana.woff2) format("woff2"); font-display: swap; unicode-range: U+30D1,U+30EF,U+4E21,U+5225,U+554F,U+5FC5,U+63A5,U+6625,U+6842,U+6885,U+6953,U+71D5,U+7D9A,U+8005,U+862D,U+8C37,U+901A,U+9418,U+9732,U+9DB4,U+9DFA; }
+@font-face { font-family: "Keep Kana"; src: url(frame/fonts/line-kana.woff2) format("woff2"); font-display: swap; unicode-range: U+304E,U+3052,U+3086,U+4F11,U+4FBF,U+50CF,U+5341,U+53D6,U+540A,U+5410,U+544A,U+54E1,U+554F,U+5F53,U+5F84,U+5F8C,U+5FC5,U+6570,U+6625,U+666F,U+66AE,U+671D,U+679A,U+6842,U+6885,U+6953,U+6E21,U+6F84,U+71D5,U+78BA,U+79CB,U+7AF9,U+7D05,U+7DB1,U+82B1,U+862D,U+8981,U+8A8D,U+8C37,U+9060,U+91CD,U+9418,U+96EA,U+96F2,U+9732,U+9752,U+9806,U+98A8,U+9DB4,U+9DFA; }
 main:has(#screen-profile.active) { max-width: none; padding: 0; }
 body:has(#screen-profile.active) :is(.cinematic-backdrop-container, .zen-mountain-backdrop, .zen-ambient-embers) { display: none; } /* plain paper, like the sample */
 #screen-profile.active { display: block; padding: 0; }
@@ -76,6 +78,18 @@ body.dark .app-shell .screen .keep-text[data-sure] { color: #f0937c; }
 #keptHere { margin: 22px 0 28px; }
 #keptHere li { display: flex; justify-content: space-between; gap: 24px; padding: 15px 0; border-bottom: 1px solid var(--line); }
 #keptHere small { flex: none; font-size: 1em; color: var(--gold); }
+
+/* my cards */
+#myCardsList { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 26px 40px; margin: 28px 0 32px; }
+#myCardsList:empty { display: none; }
+#myCardsList li { display: grid; grid-template-columns: 148px 1fr; gap: 20px; align-items: center; }
+#myCardsList canvas { width: 148px; height: 185px; border-radius: 2px; box-shadow: 0 10px 26px rgba(74, 48, 18, .22); transform: rotate(-1.2deg); }
+#myCardsList li:nth-child(even) canvas { transform: rotate(1.1deg); }
+#myCardsList li.aside canvas { opacity: .5; }
+#myCardsList h3 { font-size: 1.25rem; line-height: 1.35; text-wrap: balance; }
+#myCardsList:lang(ja) li > div { word-break: auto-phrase; }
+#myCardsList li p { margin-top: 6px; color: var(--muted); line-height: 1.45; }
+#myCardsList li .keep-text { margin: 4px 0 0 -4px; }
 
 /* account */
 .keep-who { display: flex; align-items: center; gap: 20px; }

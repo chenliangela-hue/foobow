@@ -77,12 +77,12 @@ el("accountAgain").onclick = () => { phase = "waiting"; render(); look(); };
 el("accountLeave").onclick = () => act(async () => { if (phase === "in") await match().catch(() => {}); await leave(); },"left");
 el("accountDelete").onclick = () => { if (!sure) { sure = true; said = ""; render(); return; } act(async () => { const {gone} = await ask({do:"delete"}); if (!gone) { phase = "ended"; person = null; throw new Error("signed out"); } forget(); person = null; phase = "guest"; },"gone"); };
 for (const moved of ["pointerdown","focusin"]) document.addEventListener(moved,e => { if (sure && !busy && e.target !== el("accountDelete")) { sure = false; render(); } });
-el("accountCopy").onclick = () => {
-  const {mark,...mine} = person, url = URL.createObjectURL(new Blob([JSON.stringify({app:"foobow",savedAt:new Date().toISOString(),account:{...mine,name:nameOf(person.name,locale())}},null,2)],{type:"application/json"}));
+el("accountCopy").onclick = () => act(async () => {
+  const cards = await window.foobowCards.copy(), {mark,...mine} = person, url = URL.createObjectURL(new Blob([JSON.stringify({app:"foobow",savedAt:new Date().toISOString(),account:{...mine,name:nameOf(person.name,locale()),...(cards && {cards})}},null,2)],{type:"application/json"}));
   Object.assign(document.createElement("a"),{href:url,download:"foobow-account.json"}).click(); setTimeout(() => URL.revokeObjectURL(url),1000);
-};
+},"");
 // What the privacy page and the album need to know.
-window.foobowAccount = { get signedIn() { return Boolean(note()); }, leave:() => inTurn(() => leave(true)), render, changed() { if (person) inTurn(() => match().catch(() => {})).then(render); } };
+window.foobowAccount = { get settled() { return line; }, get signedIn() { return Boolean(note()); }, leave:() => inTurn(() => leave(true)), render, changed() { if (person) inTurn(() => match().catch(() => {})).then(render); } };
 
 try { localStorage.removeItem(SAMPLE); } catch { /* nothing was kept */ }
 // The server is asked only where it matters: on the Account page, and for people who have signed in on this device.

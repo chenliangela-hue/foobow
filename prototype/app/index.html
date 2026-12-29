@@ -880,7 +880,7 @@
     <ul id="storyShelf"></ul><!-- <li><a data-frame-go data-story="bench" href="?view=community&page=stories&item=bench"><span class="tales-picture"><img …></span><h3>…</h3></a></li> -->
   </div>
   <section id="letterDoor" aria-labelledby="letterTitle" hidden>
-    <img class="by-day to-send" src="../play/letter/assets/still-arrive.webp" alt="" loading="lazy" decoding="async"><img class="by-night to-send" src="../play/letter/assets/still-night.webp" alt="" loading="lazy" decoding="async"><img class="by-day to-together" src="../play/together/assets/still-shore.webp" alt="" loading="lazy" decoding="async"><img class="by-night to-together" src="../play/together/assets/still-sail.webp" alt="" loading="lazy" decoding="async">
+    <img class="by-day to-send" src="../play/letter/assets/still-arrive.webp" alt="" loading="lazy" decoding="async"><img class="by-night to-send" src="../play/letter/assets/still-night.webp" alt="" loading="lazy" decoding="async"><img class="by-day to-together" src="../play/together/assets/still-shore.webp" alt="" loading="lazy" decoding="async"><img class="by-night to-together" src="../play/together/assets/still-sail.webp" alt="" loading="lazy" decoding="async"><img class="to-cards" src="../play/cards/assets/door.webp" alt="" loading="lazy" decoding="async">
     <div class="letter-words">
       <h2 id="letterTitle" tabindex="-1"></h2>
       <p id="letterIntro"></p>
@@ -1011,6 +1011,14 @@
       <button type="button" id="deleteDataButton" class="keep-text"></button>
     </div>
     <p id="privacySaid" class="keep-said" role="status"></p>
+  </section>
+
+  <section id="myCards" class="keep-page" data-profile-page="posts" aria-labelledby="myCardsTitle" hidden>
+    <header class="keep-head"><h2 id="myCardsTitle" tabindex="-1"></h2></header>
+    <p id="myCardsNote" class="keep-lead"></p>
+    <ul id="myCardsList"></ul>
+    <div class="keep-acts"><a id="myCardsLine" class="keep-press"></a><a id="myCardsEnter" class="keep-press" hidden></a><button type="button" id="myCardsAll" class="keep-text" hidden></button></div>
+    <p id="myCardsSaid" class="keep-said" role="status"></p>
   </section>
 
   <section id="accountCard" class="keep-page" data-profile-page="account" aria-labelledby="profile-title">
@@ -1309,5 +1317,6 @@
     <script src="experience.js"></script>
     <script type="module" src="frame/frame.mjs"></script>
     <script type="module" src="account.mjs"></script>
+    <script type="module" src="my-cards.mjs"></script>
   </body>
 </html>

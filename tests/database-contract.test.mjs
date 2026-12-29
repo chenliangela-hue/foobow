@@ -186,3 +186,11 @@ test("accounts: tables are locked before anybody can sign in, and both are check
   for (const f of sql.matchAll(/create function (\w+)[^]*?\$\$/g)) { assert.match(f[0], /security definer set search_path = pg_catalog, public, pg_temp/, f[1]); assert.match(sql, new RegExp(`revoke all on function[^;]*\\b${f[1]}\\(`)); }
   assert.match(ci, /tests\/supabase_stub\.sql.*0005_lock_tables\.sql.*0006_accounts\.sql.*tests\/accounts\.sql/); assert.match(steps, /0005_lock_tables\.sql[^]*0006_accounts\.sql/); assert.doesNotMatch(steps, /supabase_stub/);
 });
+
+test("picture cards: locked tables, no way to write text, nobody is told whose card it is, and all of it is checked on a real database", async () => {
+  const sql = await readText("database/migrations/0007_picture_cards.sql"), ci = await readText(".github/workflows/ci.yml"), steps = await readText("apps/api/scripts/supabase-provision.ts");
+  for (const [, name] of sql.matchAll(/create table (\w+)/g)) { assert.match(sql, new RegExp(`alter table ${name} enable row level security`)); assert.match(sql, new RegExp(`revoke all on [^;]*\\b${name}\\b`)); }
+  for (const [, name] of sql.matchAll(/create function (\w+)/g)) assert.match(sql, new RegExp(`revoke all on function[^;]*\\b${name}\\(`), name);
+  assert.doesNotMatch(sql, /\b(title|body|note|message|image|photo|latitude|longitude)\b/); assert.match(sql, /month date not null check \(extract\(day from month\) = 1\)/); assert.match(sql, /unique \(person, activity, month\)/);
+  assert.match(ci, /0006_accounts\.sql.*0007_picture_cards\.sql.*tests\/picture_cards\.sql/); assert.match(steps, /0006_accounts\.sql[^]*0007_picture_cards\.sql/);
+});

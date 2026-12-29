@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-Hans" data-phase="waking">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2b2547">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>水上心笺 · Foobow 福报</title>
+<link rel="stylesheet" href="../koi-release/src/ui.css">
+<link rel="stylesheet" href="src/ui.css">
+</head>
+<body>
+<main id="visit" aria-labelledby="title">
+  <div id="scene">
+    <img id="still" src="assets/still-line.webp" alt="" draggable="false">
+    <canvas id="lake" aria-hidden="true"></canvas>
+    <div id="veil"></div>
+    <canvas id="paper" width="800" height="1000" aria-hidden="true" hidden></canvas>
+  </div>
+
+  <header class="bar">
+    <button id="back" class="quiet" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"/></svg><span></span></button>
+    <div class="tools">
+      <label class="lang"><span class="sr" data-t="language"></span><select id="lang"></select></label>
+      <button id="sound" class="icon" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v11"/><ellipse cx="6.4" cy="18" rx="2.6" ry="2"/><ellipse cx="16.4" cy="15" rx="2.6" ry="2"/><path class="slash" d="M3 3l18 18"/></svg></button>
+    </div>
+  </header>
+
+  <section id="door">
+    <div class="head"><h1 id="title" data-t="title"></h1><span class="seal" aria-hidden="true">福<br>报</span></div>
+    <div class="side">
+      <p id="invite" role="status"></p>
+      <div class="ways"><button id="make" class="plain" type="button"></button><a id="enter" class="plain" hidden></a><a id="mine" class="plain" data-t="mine" hidden></a><button id="again" class="pill" type="button" data-t="again" hidden></button></div>
+    </div>
+  </section>
+
+  <section id="craft" aria-labelledby="previewed" hidden>
+    <div class="row"><span data-t="scene"></span><button id="sceneBefore" class="icon turn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4-8 8 8 8"/></svg></button><b id="sceneName" aria-live="polite"></b><button id="sceneNext" class="icon turn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button></div>
+    <div class="row"><span data-t="sentence"></span><button id="sentenceBefore" class="icon turn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4-8 8 8 8"/></svg></button><b id="sentenceText" aria-live="polite"></b><button id="sentenceNext" class="icon turn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button></div>
+    <p id="previewed" data-t="preview"></p>
+    <div class="acts"><button id="hang" class="pill" type="button" data-t="hang"></button><button id="leave" class="plain" type="button" data-t="leave"></button></div>
+  </section>
+
+  <section id="guide">
+    <p id="card" class="sr" role="status" aria-live="polite"></p>
+    <p id="line" role="status" aria-live="polite"></p>
+    <div class="acts">
+      <button id="before" class="icon turn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4-8 8 8 8"/></svg></button>
+      <button id="primary" class="pill" type="button"></button><a id="signin" class="pill" hidden></a>
+      <button id="next" class="icon turn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button>
+      <button id="more" class="icon turn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
+    </div>
+  </section>
+
+  <dialog id="ask" aria-labelledby="asked">
+    <h2 id="asked" data-t="what"></h2>
+    <div id="whys"><button type="button" data-why="0" data-t="why0"></button><button type="button" data-why="1" data-t="why1"></button><button type="button" data-why="2" data-t="why2"></button><hr><button id="hide" type="button" data-t="hide"></button></div>
+    <p id="write" hidden></p>
+    <button id="cancel" class="plain" type="button" data-t="cancel"></button>
+  </dialog>
+
+  <p class="where" aria-hidden="true"><small data-t="virtual"></small></p>
+  <p id="notice" role="status" hidden></p>
+</main>
+<script type="module" src="src/main.mjs"></script>
+</body>
+</html>

@@ -34,6 +34,7 @@ const steps: { file: string; guardTable: string | null; guardRowsTable?: string 
   // Safe to run again, and it must run again: it locks whatever tables there are by then.
   { file: "database/migrations/0005_lock_tables.sql", guardTable: null },
   { file: "database/migrations/0006_accounts.sql", guardTable: "account_people" },
+  { file: "database/migrations/0007_picture_cards.sql", guardTable: "card_posts" },
   { file: "database/seeds/0001_reference_data.sql", guardTable: null, guardRowsTable: "deed_types" }
 ];
 

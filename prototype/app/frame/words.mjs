@@ -43,6 +43,8 @@ const NAMES = {
   stories: ['善意故事', 'Stories', 'Histoires', 'Historias', 'เรื่องราว', '物語'],
   send: ['送个祝福', 'Send a blessing', 'Envoyer un mot', 'Enviar unas palabras', 'ส่งคำอวยพร', '言葉を贈る'],
   together: ['一起静心', 'Quiet together', 'Au calme ensemble', 'En calma juntos', 'สงบใจด้วยกัน', '一緒に静かに'],
+  cards: ['水上心笺', 'Cards over the water', 'Cartes sur l’eau', 'Tarjetas sobre el agua', 'การ์ดเหนือผืนน้ำ', '水の上の便り'],
+  posts: ['我的心笺', 'My cards', 'Mes cartes', 'Mis tarjetas', 'การ์ดของฉัน', '私の便り'],
   album: ['我的足迹', 'My visits', 'Mes visites', 'Mis visitas', 'การเยือนของฉัน', '訪れた記録'],
   settings: ['声音与显示', 'Sound and display', 'Son et affichage', 'Sonido y pantalla', 'เสียงและการแสดงผล', '音と表示'],
   privacy: ['隐私设置', 'Privacy', 'Confidentialité', 'Privacidad', 'ความเป็นส่วนตัว', 'プライバシー'],
