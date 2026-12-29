@@ -23,7 +23,7 @@ create table account_visits (
   visit jsonb not null check (jsonb_typeof(visit) = 'object' and pg_column_size(visit) <= 260),
   primary key (person, activity, day)
 );
--- How often a code was asked for or tried for one email address. The address itself is not here, only a mark made from it, for a quarter of an hour.
+-- How often a code was asked for or tried for one email address. The address itself is not here, only a mark made from it, for a day at most.
 create table account_tries (
   mark text primary key check (length(mark) between 1 and 80),
   times integer not null,
@@ -34,8 +34,9 @@ alter table account_people enable row level security;
 alter table account_visits enable row level security;
 alter table account_tries enable row level security;
 
--- May this address go on? Counts the call. Works without a sign-in, because it is asked before one.
-create function account_try(p_mark text, p_most integer) returns boolean
+-- May this address go on? Counts the call: p_most in a quarter of an hour, p_day in a day, so that patience does not help either.
+-- Works without a sign-in, because it is asked before one.
+create function account_try(p_mark text, p_most integer, p_day integer) returns boolean
 language plpgsql security definer set search_path = pg_catalog, public, pg_temp as $$
 declare
   n integer;
@@ -47,7 +48,10 @@ begin
   );
   insert into public.account_tries as t (mark, times, until) values (p_mark, 1, now() + interval '15 minutes')
     on conflict (mark) do update set times = t.times + 1 returning times into n;
-  return n <= least(p_most, 50);
+  if n > least(p_most, 50) then return false; end if; -- what is refused here does not use up the day
+  insert into public.account_tries as t (mark, times, until) values ('day:' || p_mark, 1, now() + interval '1 day')
+    on conflict (mark) do update set times = t.times + 1 returning times into n;
+  return n <= least(p_day, 200);
 end;
 $$;
 
@@ -101,6 +105,6 @@ language sql security definer set search_path = pg_catalog, public, pg_temp as $
 $$;
 
 revoke all on account_people, account_visits, account_tries from public, anon, authenticated;
-revoke all on function account_try(text, integer), account_me(), account_open(text, text), account_name(integer), account_visits(jsonb, jsonb), account_delete() from public, anon, authenticated;
-grant execute on function account_try(text, integer) to anon;
+revoke all on function account_try(text, integer, integer), account_me(), account_open(text, text), account_name(integer), account_visits(jsonb, jsonb), account_delete() from public, anon, authenticated;
+grant execute on function account_try(text, integer, integer) to anon;
 grant execute on function account_me(), account_open(text, text), account_name(integer), account_visits(jsonb, jsonb), account_delete() to authenticated;

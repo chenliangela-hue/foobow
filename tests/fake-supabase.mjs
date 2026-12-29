@@ -9,14 +9,14 @@ export function fakeSupabase({ code = '271828', life = 3600 } = {}) {
   const who = headers => { const t = /^Bearer (.+)$/.exec(headers.authorization ?? '')?.[1]; if (!t) return null; const c = JSON.parse(Buffer.from(t.split('.')[1], 'base64url')); return c.exp > Date.now() / 1000 && users.has(c.email) ? c.email : null; };
   const shown = email => { const p = people.get(email); return p ? { ...p, visits:[...p.visits.values()].sort((a, b) => b.date.localeCompare(a.date)) } : null; }, key = v => v.activity + ' ' + v.date;
   const rpc = {
-    account_try: (_, b) => { const n = (tries.get(b.p_mark) ?? 0) + 1; tries.set(b.p_mark, n); return n <= b.p_most; },
+    account_try: (_, b) => { const more = (k, most) => { const n = (tries.get(k) ?? 0) + 1; tries.set(k, n); return n <= most; }; return more(b.p_mark, b.p_most) && more('day:' + b.p_mark, b.p_day); },
     account_me: e => shown(e),
     account_open: (e, b) => { const p = people.get(e); people.set(e, p ? { ...p, language:b.p_language, agreed:b.p_terms } : { mark:randomUUID(), name:null, language:b.p_language, agreed:b.p_terms, since:'2026-12-28', visits:new Map() }); return shown(e); },
     account_name: (e, b) => { if (!(b.p_name >= 0 && b.p_name <= 15)) return undefined; people.get(e).name = b.p_name; return shown(e); },
     account_visits: (e, b) => { const v = people.get(e).visits; b.p_drop.forEach(d => v.delete(key(d))); b.p_keep.forEach(k => { if (!v.has(key(k))) v.set(key(k), k); }); return shown(e); },
     account_delete: e => { users.delete(e); people.delete(e); return null; }
   };
-  const me = { users, sessions, people, tries, asked, life, code, set away(v) { away = v; }, shown,
+  const me = { users, sessions, people, tries, asked, life, code, set away(v) { away = v; }, quarter() { for (const k of tries.keys()) if (!k.startsWith('day:')) tries.delete(k); }, shown,
     async fetch(url, options = {}) {
       const u = new URL(url), body = options.body ? JSON.parse(options.body) : {}, headers = Object.fromEntries(new Headers(options.headers)), path = u.pathname; asked.push({ path:path + u.search, body, headers });
       if (away) throw new Error('away'); if (headers.apikey !== ENV.SUPABASE_PUBLISHABLE_KEY) return reply(401, {});
