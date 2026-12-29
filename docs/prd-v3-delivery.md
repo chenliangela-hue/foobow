@@ -36,9 +36,15 @@ Keep the existing static site and the native [History API](https://developer.moz
 
 ## Scene collections and rollback
 
-The appearance record accepts a collection ID alongside the existing theme, cadence and fixed season. The two bundled collections use the site's existing lake paintings (`lake-v1`) and stream and village paintings (`garden-v1`). Preview before applying on the landing page. The album uses the same selection. Missing or unknown IDs resolve to the lake collection. Failed images fall back once to the arrival scene. To withdraw a set, remove its registry entry and keep the default intact. The preference only points to local files and has no effect on the private album or on sound consent.
+The first collection is `year-v1`, "One shore, four seasons": the shore of the arrival painting in spring, summer, autumn and winter, each with a painting for the day and one for the night (`prototype/assets/lake/year/`). It is what a new visitor sees. With "Monthly" it follows the calendar, with "Weekly" the next season comes every Monday, and a fixed season stays. Whoever has already saved another collection keeps it.
 
-The night treatment still uses a color grade. Separate authored pairs, soundtrack editions, rights and export approval remain in #154 and #147. A local preview does not grant redistribution rights for the private reference set.
+Once the page is quiet, `prototype/assets/lake/shore.mjs` lets the painting move: waves and glints on the water, drifting mist, and petals, fireflies, leaves or snow. It is plain WebGL without a library, draws thirty pictures a second at most, lowers its sharpness on slow devices, and stops when it is out of sight. With reduced motion, with data saving, without graphics or after a lost graphics context the painting stands still. The next season comes through a passing mist.
+
+**Where the eight paintings come from.** They were made on 29 December 2026 from the site's own `arrival.webp` with the open model FLUX.2 [klein] 4B by Black Forest Labs (Apache 2.0, https://huggingface.co/black-forest-labs/FLUX.2-klein-4B). No other picture went in, and nothing from the private design pack.
+
+The appearance record accepts a collection ID alongside the existing theme, cadence and fixed season. The two older collections use the site's existing lake paintings (`lake-v1`) and stream and village paintings (`garden-v1`). Preview before applying on the landing page. The album uses the same selection. Missing or unknown IDs resolve to the four seasons. Failed images fall back once to the arrival scene. To withdraw a set, remove its registry entry and keep the default intact. The preference only points to local files and has no effect on the private album or on sound consent.
+
+The two older collections still use a color grade at night. Soundtrack editions, rights and export approval remain in #154 and #147. A local preview does not grant redistribution rights for the private reference set.
 
 ## Art and motion review
 
