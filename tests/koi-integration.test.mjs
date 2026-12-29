@@ -137,7 +137,7 @@ test('lake button and album revisit use the shared route; other buttons keep the
 test('the real game save handler is accepted by the real album reader and deduplicates the local day', async () => {
   const main = await read(gamePath + 'src/main.mjs');
   const save = main.match(/\$\('keep'\).addEventListener\('click', \(\) => {([^]*?)\n}\);/)[1];
-  const reader = album.match(/  function read\(\) {([^]*?)\n  }/)[0];
+  const reader = album.match(/  const known = [^]*?\n  function read\(\) {[^]*?\n  }/)[0];
   let stored = null;
   const context = vm.createContext({ keepsake: () => keepsake(new Date(2026, 11, 22, 23, 59)),
     SAVE: 'foobow.visits.v1', key: 'foobow.visits.v1', present() {},

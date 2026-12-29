@@ -54,7 +54,7 @@ test('saved copy includes visitor records and choices, never sign-in or unrelate
   const copy = JSON.parse(JSON.stringify(subject.copy()));
   assert.equal(copy.app,'foobow');
   assert.ok(Number.isFinite(Date.parse(copy.savedAt)));
-  assert.deepEqual(Object.keys(copy.kept).sort(),[...subject.keys].filter(key => key !== 'foobow_user_session').sort());
+  assert.deepEqual(Object.keys(copy.kept).sort(),[...subject.keys].filter(key => !['foobow.account.v1','foobow_user_session'].includes(key)).sort());
   assert.equal(copy.kept['foobow.region'],'cn');
   assert.deepEqual(copy.kept['foobow.visits.v1'],{key:'foobow.visits.v1'});
 });

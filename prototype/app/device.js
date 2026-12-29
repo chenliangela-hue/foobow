@@ -8,7 +8,7 @@ const onDevice = (() => {
     choices:["foobow.locale.v1","foobow.appearance.v1","foobow.region"],
     play:["foobow.prototype.state.v1","foobow.peaceGarden.v1","foobow.kindnessGarden","foobow.kindnessQuest.v1",
       "foobow.lovingKindnessLantern.v1","foobow.fiveSenses.v1","foobow.sanctuary.prototype.v1"],
-    account:["foobow_user_session"]
+    account:["foobow.account.v1","foobow_user_session"]
   };
   function read(key) {
     const raw = localStorage.getItem(key);

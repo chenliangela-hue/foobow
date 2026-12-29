@@ -18,7 +18,7 @@ const sound = createSound(), t = (k, more) => { let s = COPY[locale][k]; for (co
 async function ask(body) {
   try {
     const r = await fetch('/api/account', { method: body ? 'POST' : 'GET', ...(body && { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }), signal: AbortSignal.timeout(20_000) });
-    const out = await r.json(); if (r.ok) return out; return { error: ['email', 'agree', 'code', 'wait', 'signin'].includes(out.error) ? out.error : 'away' };
+    if (!body && r.status === 404) return { open: false }; const out = await r.json(); if (r.ok) return out; return { error: ['email', 'agree', 'code', 'wait', 'signin'].includes(out.error) ? out.error : 'away' };
   } catch { return { error: 'away' }; }
 }
 const SAY = { email: 'eEmail', agree: 'eAgree', code: 'eCode', wait: 'eWait', away: 'eAway', signin: 'eSignin' }, wrong = k => { trouble = k; note = null; };
@@ -71,8 +71,10 @@ $('code').addEventListener('input', () => { if (visit.phase !== 'code') { $('cod
 $('code').addEventListener('select', () => { const c = $('code'), l = c.value.length; if (c.selectionStart !== l || c.selectionEnd !== l) c.setSelectionRange(l, l); });
 async function enter() {
   const code = digits($('code').value); if (visit.phase !== 'code' || code.length !== 6 || busy) return; busy = true; send('ask'); const r = await ask({ do: 'enter', email: mailbox, code, ...pact() }); busy = false;
-  if (r.error) { wrong(r.error); type(''); send(r.error === 'code' ? 'wrong' : 'refused'); return; } know(r.person); send('right', { named: met });
+  if (r.error) { wrong(r.error); type(''); send(r.error === 'code' ? 'wrong' : 'refused'); return; } know(r.person); mark(r.person); send('right', { named: met });
 }
+// Tells the album on this device which account to match itself with (app/account.mjs). Never the address, never the session.
+const NOTE = 'foobow.account.v1'; function mark(person) { try { if (!localStorage.getItem(NOTE)) localStorage.setItem(NOTE, JSON.stringify({ mark: person.mark, seen: [] })); } catch { /* private mode: the album stays as it is */ } }
 function know(person) { met = Number.isInteger(person?.name); chosen = met ? person.name : Math.floor(Math.random() * COUNT); }
 $('second').addEventListener('click', async () => { if (busy || resting) return; busy = true; rest(); present(); const r = await ask({ do: 'code', email: mailbox, ...pact() }); busy = false; if (r.error) wrong(r.error); else { trouble = null; note = 'sentAgain'; } type(''); present(); $('code').focus(); });
 $('third').addEventListener('click', () => send('other'));
@@ -104,7 +106,7 @@ addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 calm.addEventListener('change', () => { visit = { ...visit, reduced: calm.matches }; if (visit.reduced) visit = step(visit, 'skip'); move(1e-6); present(); wake(); });
 function rest_still() { still = true; root.classList.remove('awake'); scene = null; visit = step({ ...visit, reduced: true }, 'skip'); present(); }
 move(1e-6); present();
-ask().then(r => { if (r.open === false) send('closed'); else if (r.error) { send('guest'); wrong('away'); present(); } else if (r.person) { know(r.person); send('known', { named: met }); } else send('guest'); });
+ask().then(r => { if (r.open === false) send('closed'); else if (r.error) { send('guest'); wrong('away'); present(); } else if (r.person) { know(r.person); mark(r.person); send('known', { named: met }); if (met && params.has('rename')) send('rename'); } else send('guest'); });
 try {
   if (params.has('still')) throw new Error('still pictures requested');
   const { createScene } = await import('../../together/src/engine/scene.mjs');

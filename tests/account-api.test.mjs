@@ -124,3 +124,9 @@ test('no secret key is asked for and nothing about a person is written to a log'
   const source = await readFile(new URL('../prototype/api/account.mjs', import.meta.url), 'utf8');
   assert.doesNotMatch(source, /console\.|SERVICE_ROLE|SECRET/); assert.match(source, /ACCOUNTS_OPEN/);
 });
+
+test('the Account page speaks six languages, keeps no session and hands nothing to an address', async () => {
+  const page = await readFile(new URL('../prototype/app/account.mjs', import.meta.url), 'utf8'), scene = await readFile(new URL('../prototype/play/welcome/src/main.mjs', import.meta.url), 'utf8');
+  const words = new Function('return ' + /export const words = (\{[^]*?\n\});/.exec(page)[1])(); for (const [k, l] of Object.entries(words)) { assert.equal(l.length, 6, k); assert.equal(new Set(l).size, 6, k); assert.ok(l.every(s => s.trim()), k); assert.doesNotMatch(l[2], / [?!:;]/, k); }
+  for (const source of [page, scene]) { assert.doesNotMatch(source, /document\.cookie|access_token|refresh_token|sessionStorage/); for (const line of source.split('\n').filter(l => /localStorage\.setItem/.test(l))) assert.doesNotMatch(line, /email|mailbox|code/i); for (const line of source.split('\n').filter(l => /[?&](lang|from)=/.test(l))) assert.doesNotMatch(line, /email|mailbox/i); }
+});
