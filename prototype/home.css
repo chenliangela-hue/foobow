@@ -93,9 +93,17 @@ main > .ethics { padding-top: 0; display: grid; grid-template-columns: minmax(0,
 [data-light=dark] { --veil: linear-gradient(98deg, rgba(16, 24, 38, .5) 16%, rgba(16, 24, 38, .3) 40%, transparent 62%); } [data-light=dark] .now small { color: #dcb572; } [data-light=dark] .land::before { z-index: 2; }
 [data-light=dark][data-collection=garden-v1] { --veil: linear-gradient(rgba(16, 24, 38, .8), transparent 26%), linear-gradient(98deg, rgba(16, 24, 38, .9) 14%, rgba(16, 24, 38, .7) 40%, transparent 70%); }
 
+/* One shore, four seasons: each has a painting for the day and one for the night, so no filter is needed. The living layer lies on top of the painting (assets/lake/shore.mjs). */
+[data-collection=year-v1] { --grade: none; --sky: #ebd0d1; } [data-collection=year-v1] .home .lake { object-position: 92% 62%; } [data-collection=year-v1][data-light=dark] .home .lake { filter: none; } [data-collection=year-v1][data-light=dark] .home .land::after { display: none; }
+[data-collection=year-v1][data-season=summer] { --sky: #ebe8db; } [data-collection=year-v1][data-season=autumn] { --sky: #f8cdb7; } [data-collection=year-v1][data-season=winter] { --sky: #dfd4e3; }
+[data-collection=year-v1][data-light=dark] { --sky: #312d53; } [data-collection=year-v1][data-light=dark][data-season=summer] { --sky: #1d1e38; } [data-collection=year-v1][data-light=dark][data-season=autumn] { --sky: #3b3053; } [data-collection=year-v1][data-light=dark][data-season=winter] { --sky: #393e73; }
+[data-collection=year-v1][data-light=dark] { --veil: linear-gradient(98deg, rgba(14, 22, 38, .62) 14%, rgba(14, 22, 38, .34) 40%, transparent 62%); }
+.home .live { opacity: 0; transition: opacity 1.6s; pointer-events: none; } .home .live.on { opacity: 1; }
+
 @media (max-width: 940px) {
   .home .lake { top: 25%; height: 75%; object-position: 80% 100%; -webkit-mask: linear-gradient(transparent, #000 26%); mask: linear-gradient(transparent, #000 26%); }
   .home .land { background: linear-gradient(#fbe6cd, #fbdcc0 40%); } [data-light=dark] .home .land { background: linear-gradient(#a9b6cc, #93a1ba 40%); } [data-collection=garden-v1] .home .lake { object-position: 50% 100%; -webkit-mask: linear-gradient(transparent 5%, #000 40%); mask: linear-gradient(transparent 5%, #000 40%); }
+  [data-collection=year-v1] .home .lake { object-position: 94% 100%; } [data-collection=year-v1] .home .land { background: linear-gradient(color-mix(in srgb, var(--sky) 72%, var(--paper)), var(--sky) 40%); }
   .home .land::before { inset: 58% 0 0; background: linear-gradient(transparent, rgba(30, 30, 22, .82)); }
   .home .welcome { align-self: start; padding: calc(var(--top) + 8vh) var(--edge) 0; } .home h1 + p { font-size: 1.0625rem; margin: 12px 0 26px; }
   .shore { inset: auto var(--edge) 16px; gap: 6px; } .gifts { order: -1; width: 100%; } .gifts button { font-size: 1rem; padding: 0 16px 0 12px; }
