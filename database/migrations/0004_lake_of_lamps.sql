@@ -60,6 +60,7 @@ begin
     end if;
   end loop;
   if exists (select 1 from pg_roles where rolname = 'anon') then
+    grant usage on schema public to anon; -- a new project may be created without it
     grant execute on function public.lake_of_lamps(uuid, boolean) to anon;
   end if;
 end;

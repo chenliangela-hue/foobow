@@ -44,7 +44,7 @@ body.dark .app-shell .screen .keep-text[data-sure] { color: #f0937c; }
 .keep-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; }
 .keep-head p { color: var(--muted); }
 .keep .album-cover { display: block; width: 100%; height: clamp(220px, 44vh, 440px); margin-top: 24px; border-radius: 14px; object-fit: cover; object-position: 60% 60%; }
-.keep .album-cover[data-light=dark] { filter: saturate(.86) brightness(.82); }
+.keep .album-cover[data-light=dark]:not([data-collection=year-v1]) { filter: saturate(.86) brightness(.82); }
 #visits > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 24px; padding: 16px 0; border-bottom: 1px solid var(--line); }
 #visits > div:first-child { padding-top: 18px; }
 #visits time { color: var(--muted); }

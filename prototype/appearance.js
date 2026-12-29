@@ -7,6 +7,8 @@ const lakeAppearance = (() => {
   // Only versioned IDs persist. The filenames are chosen from this build,
   // never from a URL or data read from a visitor's storage.
   const collections = new Map([
+    // One shore through the whole year. Every season has a painting for the day and one for the night.
+    ["year-v1", {year:{spring:["year/spring","year/spring-night"],summer:["year/summer","year/summer-night"],autumn:["year/autumn","year/autumn-night"],winter:["year/winter","year/winter-night"]}, name:{en:"One shore, four seasons","zh-Hans":"一岸四时",fr:"Une rive, quatre saisons",es:"Una orilla, cuatro estaciones",th:"ฝั่งเดียว สี่ฤดู",ja:"ひとつの岸、四つの季節"}}],
     ["lake-v1", {art:["arrival","dawn"], name:{en:"East Lake","zh-Hans":"东湖烟波",fr:"Lac de l’Est",es:"Lago del Este",th:"ทะเลสาบตะวันออก",ja:"東湖の波"}}],
     ["garden-v1", {art:["stream","village"], name:{en:"Garden paths","zh-Hans":"溪山花径",fr:"Sentiers du jardin",es:"Jardines",th:"ทางเดินในสวน",ja:"庭の小道"}}]
   ]);
@@ -28,7 +30,7 @@ const lakeAppearance = (() => {
       phrases:[[41,60,65,67,69,67],[45,64,69,72,69,64],[43,62,60,55,60,62],[41,60,57,53,57,60]]
     }]
   ]);
-  const choice = { cadence:"monthly", season:"spring", mode:"system", collection:"lake-v1", score:"lake-v1" };
+  const choice = { cadence:"monthly", season:"spring", mode:"system", collection:"year-v1", score:"lake-v1" };
   try {
     const saved = JSON.parse(localStorage.getItem(key));
     if (!saved) {
@@ -50,12 +52,14 @@ const lakeAppearance = (() => {
     const month = date.getMonth();
     const monday = Date.UTC(date.getFullYear(),month,date.getDate());
     const slot = weekly ? Math.floor(monday/604800000) : month;
-    const season = preference.cadence === "fixed" ? preference.season : seasons[Math.floor(((month+10)%12)/3)];
+    const collection = collections.has(preference.collection) ? preference.collection : "year-v1";
+    const {year,art} = collections.get(collection);
+    // The four seasons turn with the calendar, or one comes after the other every Monday.
+    const season = preference.cadence === "fixed" ? preference.season
+      : year && weekly ? seasons[slot%4] : seasons[Math.floor(((month+10)%12)/3)];
     const light = preference.mode === "system" ? (system.matches ? "dark" : "light") : preference.mode;
     const variant = preference.cadence === "fixed" ? seasons.indexOf(season) : slot;
-    const collection = collections.has(preference.collection) ? preference.collection : "lake-v1";
-    const plates = collections.get(collection).art;
-    return {season,light,collection,art:plates[variant % plates.length]};
+    return {season,light,collection,art:year ? year[season][light === "dark" ? 1 : 0] : art[variant % art.length]};
   }
   function options(select, locale) {
     const menus = [

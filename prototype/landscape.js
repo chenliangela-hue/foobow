@@ -19,9 +19,30 @@ const renderLandscape = (() => {
   function display() {
     const scene = resolve();
     paint(main, document.documentElement, scene);
+    follow(scene);
     button.querySelector("span").textContent = labels[6+seasons.indexOf(scene.season)];
     button.setAttribute("aria-label",labels[0]+" · "+button.textContent.trim());
   }
+  // Once the page is quiet the painting starts to move: water, mist, and one small thing of the season.
+  // Whoever asked for stillness or saves data keeps the painting as it is, and so does a device without graphics.
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  let shore, making, wanted, ready = false;
+  function follow(scene) {
+    wanted = scene;
+    if (!ready || still.matches || navigator.connection?.saveData || scene.collection !== "year-v1") { shore?.leave(); shore = undefined; return; }
+    import("./assets/lake/shore.mjs").then(async ({createShore}) => {
+      const src = main.src, picture = new Image();
+      picture.src = src;
+      await picture.decode();
+      const plate = await createImageBitmap(picture);
+      if (!shore || shore.gone) { making ??= createShore(main).finally(() => { making = undefined; }); shore = await making; }
+      if (wanted !== scene || main.src !== src) return;
+      if (still.matches) { shore?.leave(); shore = undefined; return; }
+      shore?.show(plate, {season:scene.season, night:scene.light === "dark"});
+    }).catch(() => { /* The painting alone is complete. */ });
+  }
+  if (location.protocol !== "file:") addEventListener("load", () => (window.requestIdleCallback ?? setTimeout)(() => { ready = true; follow(resolve()); }));
+  still.addEventListener("change", () => follow(resolve()));
   const soundtrack = byId("soundtrack");
   const draft = () => ({cadence:cadence.value,season:season.value,mode:mode.value,collection:collection.value,score:soundtrack.value});
   function refresh() {

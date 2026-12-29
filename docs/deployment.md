@@ -49,7 +49,7 @@ npx vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN" --scope team_AqCSn
 
 The page works without this: it then shows only the visitor's own lamp and says that the far side of the lake cannot be seen. To count real people:
 
-1. In the Supabase project, open the SQL editor, paste `database/migrations/0004_lake_of_lamps.sql` and run it once. It does not depend on the other migrations.
+1. Create a Supabase project with the Data API on. New tables need not be exposed automatically: the script grants the one function itself. Open the SQL editor, paste `database/migrations/0004_lake_of_lamps.sql` and run it once. It does not depend on the other migrations.
 2. In Vercel, open the project, then Settings, then Environment Variables. Add `SUPABASE_URL` (`https://<project>.supabase.co`) and `SUPABASE_PUBLISHABLE_KEY` (the publishable key from Supabase, never the secret or service key). Choose Production and Preview.
 3. Redeploy. `/api/lake` then answers `{"others":0}` instead of status 503.
 

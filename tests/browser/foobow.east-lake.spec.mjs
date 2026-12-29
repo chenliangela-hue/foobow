@@ -52,6 +52,27 @@ test('the landing landscape can be pinned without sound or an early 3D download'
   });
 });
 
+test('one shore, four seasons: each has its own day and night, and stillness is respected', async ({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const requests=[];page.on('request',r=>requests.push(r.url()));
+  await withStaticServer(async base=>{
+    await page.goto(base+'/?lang=en');
+    for (const season of ['spring','summer','autumn','winter']) for (const light of ['light','dark']) {
+      await page.locator('#landscapeButton').click();
+      await page.selectOption('#cadence','fixed');
+      await page.selectOption('#season',season);
+      await page.selectOption('#appearance',light);
+      const name=new RegExp('year/'+season+(light==='dark'?'-night':'')+'\\.webp$');
+      await expect(page.locator('#landscapePreview')).toHaveAttribute('src',name);
+      await page.locator('#applyLandscape').click();
+      await expect(page.locator('.hero .lake')).toHaveAttribute('src',name);
+      expect(await page.locator('.hero .lake').evaluate(async i=>{await i.decode();return i.naturalWidth;})).toBe(1680);
+    }
+    await expect(page.locator('.hero .live')).toHaveCount(0);
+    expect(requests.some(url=>url.includes('shore.mjs'))).toBe(false);
+  });
+});
+
 test('scene collections preview, cancel and recover independently from theme and visits', async ({page})=>{
   await withStaticServer(async base=>{
     await page.goto(base+'/?lang=en');
@@ -61,11 +82,11 @@ test('scene collections preview, cancel and recover independently from theme and
     });
     await page.reload();
     await page.locator('#landscapeButton').click();
-    await expect(page.locator('#collection')).toHaveValue('lake-v1',{timeout:1800});
+    await expect(page.locator('#collection')).toHaveValue('year-v1',{timeout:1800});
     await page.selectOption('#collection','garden-v1');
     await expect(page.locator('#landscapePreview')).toHaveAttribute('src',/stream\.webp$/);
     await page.locator('#cancelLandscape').click();
-    await expect(page.locator('.hero .lake')).toHaveAttribute('src',/arrival\.webp$/);
+    await expect(page.locator('.hero .lake')).toHaveAttribute('src',/year\/spring-night\.webp$/);
     await page.locator('#landscapeButton').click();
     await page.selectOption('#collection','garden-v1');
     await page.locator('#applyLandscape').click();
