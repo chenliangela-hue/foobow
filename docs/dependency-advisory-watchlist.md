@@ -23,6 +23,8 @@ The SDK 58 lockfile reports moderate findings in Expo fingerprint tooling throug
 
 ## Resolved Advisories
 
+On December 29, 2026 the mobile lock moves `node-forge` from 1.4.4 to 1.5.0 for [the certificate signature advisory](https://github.com/advisories/GHSA-4f24-j528-49r3) and related findings, and the existing override raises its floor. Only Expo build tooling uses it. The mobile audit retains 17 moderate findings.
+
 On December 13, 2026 the API and mobile locks resolve `cross-spawn` 7.1.2 for [the Windows command injection advisory](https://github.com/advisories/GHSA-w3gc-668g-rf8f) and related findings. The mobile lock resolves `viem` 2.58.11, which uses the existing `ws` 8.23.1 and removes the [affected nested copy](https://github.com/advisories/GHSA-37g9-w4hg-h9qr). No manifest or native distribution change. The web and API audits returned zero findings. The mobile audit retained 17 moderate findings.
 
 The November 27 mobile manifest raises the floors for `compression`, `node-forge`, `shell-quote`, and `source-map-js`. It also scopes patched Zod 4 to Expo CLI. The SDK 58 follow-up removes the remaining high findings by upgrading Expo Router.
