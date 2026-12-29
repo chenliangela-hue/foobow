@@ -46,6 +46,17 @@ The appearance record accepts a collection ID alongside the existing theme, cade
 
 The two older collections still use a color grade at night. Soundtrack editions, rights and export approval remain in #154 and #147. A local preview does not grant redistribution rights for the private reference set.
 
+## The turning year (Lunar calendar, #138)
+
+Wishes, "Lunar calendar", opens a round gate onto the four-seasons shore. The sun stands on its rim where it really is, and the moon beside it with its real shape. Dragging the sun, touching a term on the rim, the arrow keys or the two buttons walk through the twenty-four solar terms. Each term shows its days, one of its three old signs of nature, the lunar day, one small kindness and a way to a page of the site that suits it.
+
+- **Code:** `prototype/app/year/`. `sky.mjs` holds the arithmetic, `words.mjs` the words, `page.mjs` the gate. It is fetched when the page is opened. If it does not arrive, the slip of paper it replaces is shown.
+- **Sky:** the short formulas of Jean Meeus, "Astronomical Algorithms", chapters 25 and 47. Tests compare them with published equinoxes, solstices, eclipses and the Hong Kong Observatory's dates. The sun is right to about a quarter of an hour. Larger libraries (astronomy-engine and suncalc, both open source) do more than the page needs, so no dependency was added.
+- **Time zones:** a term begins at one moment for the whole world. Its date is shown by the visitor's own clock, so it can differ by a day from a calendar printed in China.
+- **Signs of nature:** "The Seventy-Two Phases" (月令七十二候集解, ascribed to Wu Cheng, 14th century), out of copyright. The translations are our own, and nobody who speaks French, Spanish, Thai or Japanese natively has checked them yet. The page says that they describe northern China.
+- **No fortune:** no lucky days, no advice from the stars. A test guards the words.
+- **Private:** no place is asked for. The line a visitor may write is cleared on leaving, and neither it nor the shown day is stored or put in the address.
+
 ## Art and motion review
 
 Keep the top of the fish below the far bank at every heading. The local renderer projects the body onto the near water, with a separate wave mesh above it. Check the wake behind the tail and clip edges at 390 and 1280 pixels. The timeline and water use the same clock, which stops offscreen and during a dive.

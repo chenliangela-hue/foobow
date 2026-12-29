@@ -1093,6 +1093,72 @@ test('listening to the water: every way in, three sounds by hand, by button and 
   });
 });
 
+test('the turning year: today first, then through the year by button, key, rim and sun, and nothing left behind', async ({page}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.clock.setFixedTime(new Date('2026-12-29T12:00:00Z'));
+  const asked = []; page.on('request', r => asked.push(r.url()));
+  await withStaticServer(async base => {
+    await page.goto(base+'/app/?view=wishes&lang=en');
+    await expect(page.locator('#yearRoom')).toBeHidden();
+    expect(asked.some(url => url.includes('year/page.mjs'))).toBe(false);
+    await page.goto(base+'/app/?view=wishes&page=almanac&lang=en');
+    const title = page.locator('#yearTitle span'), ring = page.getByRole('slider', { name: 'The year in twenty-four solar terms' });
+    await expect(title).toHaveText('Winter Solstice');
+    await expect(page.locator('.year-when')).toHaveText('Today · December 29');
+    await expect(page.locator('.year-moon')).toContainText('Last quarter moon · Lunar calendar: month 11, day 21');
+    await expect(page.locator('.year-shore')).toHaveAttribute('src', /year\/winter\.webp$/);
+    await expect(page.locator('#privateWish')).toBeHidden();
+    await page.getByRole('button', { name: 'Five days later' }).click();
+    await expect(page.locator('.year-sign .plain')).toHaveText('Springs begin to move under the ground.');
+    await expect(page.locator('#yearRoom output')).toContainText('Springs begin to move');
+    await ring.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(title).toHaveText('Minor Cold');
+    await expect(ring).toHaveAttribute('aria-valuetext', 'Minor Cold. Geese think of their home in the north.');
+    await expect(page.locator('.year-act a')).toHaveAttribute('href', /winter-birds/);
+    await page.keyboard.press('PageUp');
+    await expect(title).toHaveText('Major Cold');
+    // Touch the rim: the name of a term is the way to it, and the painting follows.
+    await page.locator('.term').nth(9).click();
+    await expect(title).toHaveText('Summer Solstice');
+    await expect(page.locator('.year-shore')).toHaveAttribute('src', /year\/summer\.webp$/);
+    // Take the sun and carry it a quarter of the year on.
+    const box = await page.locator('.year-gate').boundingBox(), sun = await page.locator('.sun .disc').boundingBox(), at = a => [box.x + box.width*(.5 + .443*Math.cos(a)), box.y + box.height*(.5 + .443*Math.sin(a))];
+    await page.mouse.move(sun.x + sun.width/2, sun.y + sun.height/2);
+    await page.mouse.down();
+    for (let a = -1.5; a <= .14; a += .1) await page.mouse.move(...at(a));
+    await page.mouse.up();
+    await expect(title).toHaveText('Autumn Equinox');
+    await expect(page.locator('.year-when')).toContainText('2027');
+    // Words are for this moment only.
+    await page.locator('.year-line input').fill('a secret line');
+    const kept = await page.evaluate(() => JSON.stringify({...localStorage}) + JSON.stringify({...sessionStorage}) + location.href + JSON.stringify(history.state));
+    expect(kept).not.toContain('secret'); expect(kept).not.toContain('2027');
+    await page.getByRole('button', { name: 'Back to today' }).click();
+    await expect(title).toHaveText('Winter Solstice');
+    await page.locator('#topNav [data-target=map]').click();
+    await page.goBack();
+    await expect(title).toHaveText('Winter Solstice');
+    await expect(page.locator('.year-line input')).toHaveValue('');
+    expect(await page.locator('.year-view .live').count()).toBe(0);
+    for (const [locale, name] of [['zh-Hans','冬至'],['fr','Solstice d’hiver'],['es','Solsticio de invierno'],['th','เหมายัน'],['ja','冬至']]) {
+      await page.goto(base+'/app/?view=wishes&page=almanac&lang='+locale);
+      await expect(title).toHaveText(name);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    }
+  });
+});
+
+test('should the turning year not arrive, the lunar calendar is still a slip of paper', async ({page}) => {
+  await page.route('**/year/page.mjs', route => route.abort());
+  await withStaticServer(async base => {
+    await page.goto(base+'/app/?view=wishes&page=almanac&lang=en');
+    await expect(page.locator('#yearRoom')).toBeHidden();
+    await page.locator('#reflect').click();
+    await expect(page.locator('#wishReply')).toContainText('Lunar calendar: month');
+  });
+});
+
 test('the heart card: a line, a view, the seal and a picture to keep, and nothing left behind', async ({page}) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await withStaticServer(async base => {
