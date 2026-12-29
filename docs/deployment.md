@@ -53,6 +53,29 @@ The page works without this: it then shows only the visitor's own lamp and says 
 2. In Vercel, open the project, then Settings, then Environment Variables. Add `SUPABASE_URL` (`https://<project>.supabase.co`) and `SUPABASE_PUBLISHABLE_KEY` (the publishable key from Supabase, never the secret or service key). Choose Production and Preview.
 3. Redeploy. `/api/lake` then answers `{"others":0}` instead of status 503.
 
-Only the function on the web host uses the key. Do not put it into a page: the tables from migrations 0001 to 0003 have no row level security, so a key in the browser could open them. To switch the count off, remove the two settings and redeploy.
+Only the function on the web host uses the key. Do not put it into a page. Run `0005_lock_tables.sql` as well: without it the tables from migrations 0001 to 0003 have no row level security, and anybody holding the key could open them. To switch the count off, remove the two settings and redeploy.
 
 A free Supabase project pauses after a time without use. The page then falls back to the single lamp by itself.
+
+## Accounts
+
+Accounts are closed until all four settings below are there. Closed means: `/api/account` answers `{"open":false}`, the Account page says that accounts are not open yet, and nothing reaches the database.
+
+**Before opening** (decided on 28 December 2026):
+
+- A lawyer has checked the text in `prototype/terms/words.mjs`, including mainland China. Fill in `RESPONSIBLE` and `COUNTRY` there. If the meaning changes, change the day in `words.mjs` and in `prototype/api/account.mjs`; a test compares them.
+- The Supabase project is on the paid plan, so that it does not fall asleep and has daily backups.
+- The owner has said yes.
+
+**Setting up:**
+
+1. Supabase, SQL editor: run `0004_lake_of_lamps.sql`, `0005_lock_tables.sql` and `0006_accounts.sql`, once each, in this order. If the project holds the older tables 0001 to 0003, run 0005 after them.
+2. Resend: add the domain, set the DNS records it shows, create a key that may only send. Turn off tracking of opens and clicks.
+3. Supabase, Authentication, Emails, SMTP: switch on custom SMTP with Resend's data and the sender, for example `lamps@` the domain. The built-in sender only writes to the project's own team, a few times an hour.
+4. Supabase, Authentication, Emails, Templates: paste `docs/email/sign-in-code.html` into **Magic link** and into **Confirm sign up**, with the subject line that stands in the file. Without this the email holds a link instead of six numbers.
+5. Supabase, Authentication, Providers, Email: code length 6, valid for 600 seconds. Leave the other providers off.
+6. Supabase, Authentication, Rate limits: raise the emails per hour to what is expected (Supabase starts with 30 after custom SMTP is on). The limits per network address count all visitors together, because Supabase only sees the web host; raise the ones for sign-in and for token refreshes as well.
+7. Vercel, Environment Variables: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `ACCOUNTS_CONTACT` (an address people can write to; it is shown to them) and, last, `ACCOUNTS_OPEN` with the value `yes`. Try it in Preview first. No secret or service key is needed anywhere.
+8. Redeploy, sign in with an address of your own, keep a visit, open the album on a second device, delete the account.
+
+**Closing again:** set `ACCOUNTS_OPEN` to `no` and redeploy. Nothing is lost; albums stay on people's devices. Somebody who asks for deletion meanwhile can be removed in Supabase, Authentication, Users: the rest goes with it.

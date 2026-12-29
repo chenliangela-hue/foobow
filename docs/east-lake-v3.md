@@ -226,6 +226,17 @@ Built on 28 December 2026 for the menu entry `together`. A visitor lights a pape
 - Speed at 1440 by 900 with a full lake of 500 lamps: 60 frames a second on a GTX 1650 Ti, 95% of frames under 18 to 19 ms. On integrated graphics (Intel UHD) at the lowest level, after tuning, 56 to 61: 95% under 18 to 20 ms. With a dozen lamps 60 everywhere. Before tuning it was 35 to 42 and 95% under 28 to 50 ms. Weak levels draw petals from fewer triangles and leave out the faintest stars; the finest level is unchanged to the pixel.
 - Counter on a local Postgres 18: 1,200 calls from 20 clients without a failure, 7.5 ms on average.
 
+## Signing in by lamplight
+
+`prototype/play/welcome/`, reached from the Account page. The lake of lamps is the engine; nothing in it was changed.
+
+- The visitor's own lamp opens while they write their address and carries the message over the lake. Six dark lamps drift in. Each number of the email lights one. When all six know them, the lamps gather in a ring, and the person takes a name from nature. Then it is morning.
+- One real text field lies over the lamps, so that a phone can offer the code, and pasting, deleting and screen readers work as everywhere. The idea is that of [input-otp](https://github.com/guilhermerodz/input-otp) (MIT); no code was copied.
+- The session lives in a cookie no script can read. The page never sees it. The idea of a session kept by the server is that of [supabase/ssr](https://github.com/supabase/ssr) (MIT); there a script can read it.
+- The album is in two places: `prototype/app/album-sync.mjs` holds the rules, `prototype/app/account.mjs` applies them. A browser remembers which visits both sides had the last time (`foobow.account.v1`). So a visit removed on one device goes everywhere, and nobody finds the album of the person who used the browser before.
+- The names are numbers in a list, `prototype/app/nature-names.mjs`, so they are read in every language and nobody writes one of their own. Add at the end, never change the order.
+- `?debug` holds a moment still for review. It cannot sign anybody in.
+
 ## Asset and provider decisions
 
 Keep scene identity independent of presentation. Version a collection together with its seasonal day and night artwork, thumbnails, audio arrangements, habitat-compatible species, reduced-motion variant and fallback. Require origin, credit, rights, derivative/export permission, locale coverage, sizes and a named review before public use. Changing a collection must preserve the place, progress, sound choice and saved records. An older record always has a text equivalent. Roll back by restoring the previous reviewed collection and code together. Do not rewrite the local album.

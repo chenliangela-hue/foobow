@@ -20,7 +20,8 @@ async function signIn(page, base, lang = "en") {
   await expect(page.locator("html")).toHaveAttribute("data-phase", "code"); await expect(page.locator("#code")).toBeFocused(); await page.keyboard.type(base.code);
 }
 const stored = page => page.evaluate(() => ({ visits:JSON.parse(localStorage.getItem("foobow.visits.v1") ?? "[]").map(v => v.activity), note:localStorage.getItem("foobow.account.v1"), all:JSON.stringify(localStorage) + JSON.stringify(sessionStorage) }));
-test.beforeEach(({ page }) => page.emulateMedia({ reducedMotion:"reduce" }));
+const faults = []; test.beforeEach(async ({ page }) => { faults.length = 0; page.on("pageerror", e => faults.push(e.message)); await page.emulateMedia({ reducedMotion:"reduce" }); });
+test.afterEach(() => expect(faults, "no error on any page").toEqual([]));
 
 test("while accounts are closed the page says so, offers no sign-in and asks for nothing", async ({ page, appBase }) => {
   const seen = await site(page, { open:false }); await page.goto(appBase + PAGE); await expect(page.locator("#accountLine")).toHaveText("Accounts are not open yet"); await expect(page.locator("#accountNote")).toContainText("Everything works without one");

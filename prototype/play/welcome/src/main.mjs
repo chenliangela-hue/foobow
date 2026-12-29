@@ -40,7 +40,7 @@ function present() {
   const first = name ? 'take' : isMoving(visit) && !(phase === 'sending' && !visit.sent) ? 'skip' : null; $('primary').hidden = !first; $('primary').textContent = first ? t(first) : ''; $('primary').className = first === 'skip' ? 'plain' : 'pill'; $('primary').disabled = busy;
   $('second').hidden = phase !== 'code'; $('second').textContent = t(resting ? 'soon' : 'again'); $('second').disabled = resting; $('third').hidden = phase !== 'code'; $('third').textContent = t('other');
   for (const id of ['name', 'mirror']) put(id, nameOf(chosen, locale)); $('farewell').hidden = phase !== 'home'; greet(); put('sealed', sealOf(chosen, locale));
-  if (still) { $('notice').hidden = false; $('notice').textContent = t('still'); const src = `assets/still-${{ code: 'code', asking: 'code', sending: 'code', opening: 'name', name: 'name', home: 'home' }[phase] ?? 'mail'}.webp`; if ($('still').getAttribute('src') !== src) $('still').src = src; }
+  if (still) { const sixes = innerWidth / innerHeight < .8 ? 'code-tall' : 'code'; $('notice').hidden = false; $('notice').textContent = t('still'); const src = `assets/still-${{ code: sixes, asking: sixes, sending: sixes, opening: 'name', name: 'name', home: 'home' }[phase] ?? 'mail'}.webp`; if ($('still').getAttribute('src') !== src) $('still').src = src; }
 }
 // The name stays in one piece when the greeting needs a second line.
 function greet() { const [a, b] = t(met ? 'back' : 'newcomer').split('{name}'), n = document.createElement('span'); n.textContent = nameOf(chosen, locale); $('hello').replaceChildren(a, n, b); }
@@ -98,7 +98,7 @@ $('scene').addEventListener('pointerdown', e => { if (visit.reduced || !scene ||
 let last = 0, frame = 0;
 function live(dt) { const was = visit.phase; visit = tick(visit, dt); move(dt); sound.follow({ events: act.events, breath: act.breath, dawn: act.dawn, many: .1 + .1 * act.lit, near: 1, warm: act.lit || act.own.heat > .3 ? 1 : .25 }); if (visit.phase !== was) { if (visit.phase === 'code') type(''); present(); lead(); } }
 function draw(dt) { act.tall = tall(); scene.render(eye.pose(visit, act, dt, visit.reduced), dt, act); if (['code', 'asking'].includes(visit.phase)) [...$('digits').children].forEach((b, i) => { const l = act.six[i], [x] = scene.onScreen(l.x, 0, l.z), [, y] = scene.onScreen(l.x, 0, l.z + .30 * l.size); b.style.transform = `translate(${((x + 1) / 2 * innerWidth).toFixed(1)}px, ${((1 - y) / 2 * innerHeight + 8).toFixed(1)}px)`; }); }
-function loop(now) { frame = 0; if (!scene || still || document.hidden) return; const ms = now - last, dt = last ? Math.min(ms / 1000, .1) : 0; last = now; if (params.has('hold')) return; governor = observe(governor, ms); if (scene.setLevel(governor.level)) fit(); if (visit.reduced) { move(1e-6); draw(0); } else { live(dt); draw(dt); wake(); } }
+function loop(now) { frame = 0; if (!scene || still || document.hidden) return; const ms = now - last, dt = last ? Math.min(ms / 1000, .1) : 0; last = now; if (params.has('hold')) return; governor = observe(governor, ms); if (scene.setLevel(governor.level)) { root.classList.toggle('weak', governor.level > 2); fit(); } if (visit.reduced) { move(1e-6); draw(0); } else { live(dt); draw(dt); wake(); } }
 const wake = () => { if (!frame && scene && !still) frame = requestAnimationFrame(loop); }, fit = () => { if (scene && !still) { scene.resize(innerWidth, innerHeight); if (visit.reduced) { act.tall = tall(); move(1e-6); draw(0); } } };
 addEventListener('resize', () => { fit(); wake(); }); document.addEventListener('visibilitychange', () => { last = 0; sound.hold(document.hidden); wake(); });
 // Coming back with the browser's own button shows the page as it was left; who is signed in is asked again.
@@ -111,7 +111,7 @@ try {
   if (params.has('still')) throw new Error('still pictures requested');
   const { createScene } = await import('../../together/src/engine/scene.mjs');
   scene = await createScene($('lake'), { pickLevel: chip => { governor = createGovernor(params.has('level') ? +params.get('level') : firstLevel(chip, devicePixelRatio)); return governor.level; }, checks: params.has('debug'), onLost: rest_still });
-  scene.resize(innerWidth, innerHeight); draw(1 / 60); await new Promise(r => setTimeout(r)); root.classList.add('awake'); present(); wake();
+  scene.resize(innerWidth, innerHeight); draw(1 / 60); await new Promise(r => setTimeout(r)); root.classList.add('awake'); root.classList.toggle('weak', governor.level > 2); present(); wake();
 } catch (error) { console.info('Foobow: still pictures.', error.message); rest_still(); }
 
 // Review tools: ?debug lets a reviewer or a test hold any moment still. They cannot sign anybody in: only the server can.

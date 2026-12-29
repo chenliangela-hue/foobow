@@ -8,7 +8,7 @@
 //
 // Closed until ACCOUNTS_OPEN is "yes" and ACCOUNTS_CONTACT holds an address people can write to (docs/deployment.md).
 // The session lives in a cookie that no script can read. No secret key is needed: the database lets each person reach their own rows only (migration 0006).
-// Nothing about a person is written to a log. A network address is held in memory for ten minutes at most, only to stop floods.
+// Nothing about a person is written to a log. A network address is held in memory only, to stop floods, and is dropped with the first request after ten minutes.
 // The idea of the session kept by the server is that of supabase/ssr (MIT); there the page can read it, here it cannot. No code was copied.
 import { createHmac } from 'node:crypto';
 export const TERMS = '2026-12-28';            // the day of the terms a person agrees to; the same day stands on the page prototype/terms
@@ -25,7 +25,7 @@ class Stop extends Error { constructor(status, error, set) { super(error); this.
 // ---------------------------------------------------------------- floods
 const SPAN = 600_000, seen = new Map();
 function tooMany(what, address, most, now = Date.now()) {
-  if (seen.size > 5000) for (const [k, v] of seen) if (now - v.since > SPAN) seen.delete(k); if (seen.size > 20_000) seen.clear();
+  for (const [k, v] of seen) if (now - v.since > SPAN) seen.delete(k); if (seen.size > 20_000) seen.clear();
   const k = what + address; let s = seen.get(k); if (!s || now - s.since > SPAN) seen.set(k, s = { since: now, n: 0 }); return ++s.n > most;
 }
 // ---------------------------------------------------------------- Supabase

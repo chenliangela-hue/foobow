@@ -31,6 +31,9 @@ const steps: { file: string; guardTable: string | null; guardRowsTable?: string 
   { file: "database/migrations/0002_focus_sessions.sql", guardTable: "focus_sessions" },
   { file: "database/migrations/0003_media_and_commerce.sql", guardTable: "media_assets" },
   { file: "database/migrations/0004_lake_of_lamps.sql", guardTable: "lake_lamps" },
+  // Safe to run again, and it must run again: it locks whatever tables there are by then.
+  { file: "database/migrations/0005_lock_tables.sql", guardTable: null },
+  { file: "database/migrations/0006_accounts.sql", guardTable: "account_people" },
   { file: "database/seeds/0001_reference_data.sql", guardTable: null, guardRowsTable: "deed_types" }
 ];
 

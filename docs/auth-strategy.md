@@ -1,5 +1,7 @@
 # Foobow Auth Strategy
 
+> **Decided on 28 December 2026 for the website:** Supabase Auth, six numbers by email, no passwords and no other providers, from age 16, closed until a lawyer has checked the terms. See "Accounts" in [deployment.md](deployment.md) and [east-lake-v3.md](east-lake-v3.md). The text below is the earlier plan and still describes the mobile app, which uses Clerk.
+
 ## Objective
 
 Foobow needs account security that feels lightweight for daily ritual users but strong enough for profile privacy, donation history, moderation, and future paid subscription features.

@@ -2324,7 +2324,7 @@ function applyTranslations() {
   if (typeof renderChantsPlaylist === "function") {
     renderChantsPlaylist();
   }
-  profile.account();
+  window.foobowAccount?.render();
   if (typeof updateMuyuGoal === "function") {
     updateMuyuGoal();
   }
@@ -2372,7 +2372,7 @@ function renderAll() {
   renderLamps();
   renderProgress();
   renderProfileActivity();
-  profile.account();
+  window.foobowAccount?.render();
   // The community feed lives in community.js, which loads after this module.
   if (typeof renderCommunityFeed === "function") renderCommunityFeed();
   renderFocusSession();

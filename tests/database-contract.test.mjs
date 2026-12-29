@@ -178,3 +178,11 @@ test("the lake of lamps keeps no trace of a visitor and is checked in CI", async
   assert.match(await readText(".github/workflows/ci.yml"), /0004_lake_of_lamps\.sql.*tests\/lake_of_lamps\.sql/);
   assert.match(await readText("apps/api/scripts/supabase-provision.ts"), /0004_lake_of_lamps\.sql/);
 });
+
+test("accounts: tables are locked before anybody can sign in, and both are checked on a real database", async () => {
+  const lock = await readText("database/migrations/0005_lock_tables.sql"), sql = await readText("database/migrations/0006_accounts.sql"), ci = await readText(".github/workflows/ci.yml"), steps = await readText("apps/api/scripts/supabase-provision.ts");
+  assert.match(lock, /enable row level security/); assert.match(lock, /alter default privileges/);
+  assert.deepEqual(hasAll(sql, ["references auth.users", "on delete cascade", "revoke all on account_people, account_visits, account_tries from public, anon, authenticated", "check (name between 0 and 15)"]), []);
+  for (const f of sql.matchAll(/create function (\w+)[^]*?\$\$/g)) { assert.match(f[0], /security definer set search_path = pg_catalog, public, pg_temp/, f[1]); assert.match(sql, new RegExp(`revoke all on function[^;]*\\b${f[1]}\\(`)); }
+  assert.match(ci, /tests\/supabase_stub\.sql.*0005_lock_tables\.sql.*0006_accounts\.sql.*tests\/accounts\.sql/); assert.match(steps, /0005_lock_tables\.sql[^]*0006_accounts\.sql/); assert.doesNotMatch(steps, /supabase_stub/);
+});
