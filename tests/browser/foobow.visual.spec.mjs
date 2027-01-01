@@ -215,6 +215,7 @@ const approvedPages = [
   ["painted-map", "?view=map&place=lake"],
   ["wishes", "?view=wishes"],
   ["heart-card", "?view=wishes&page=card"],
+  ["turning-year", "?view=wishes&page=almanac"],
   ["wooden-fish", "?view=wishes&page=muyu"],
   ["incense", "?view=wishes&page=incense"],
   ["breath", "?view=wishes&page=breath"],
@@ -240,6 +241,7 @@ for (const [name, address] of approvedPages) {
       await page.reload();
     }
     await page.waitForFunction(() => document.documentElement.dataset.frameReady);
+    if (name === "turning-year") await page.waitForFunction(() => document.querySelector(".year-shore")?.complete && document.querySelector(".year-shore").naturalWidth);
     if (name === "heart-card") await expect(page.locator("[data-do=press]")).toBeEnabled();
     await page.evaluate(() => document.fonts.ready);
     await page.mouse.move(0, 0);
