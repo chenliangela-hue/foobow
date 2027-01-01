@@ -105,10 +105,10 @@ export function mount({ ordinaryLinks = false, baseAddress = '' } = {}) {
     if (from !== lastAddress || locale !== lastLocale) {
       $('contentsList').innerHTML = contentsMarkup(locale,game => {
         if (game === 'koi') return ordinaryLinks ? $('homeKoi').getAttribute('href') : koiReleaseAddress('lake');
-        const folder = {lotus:'/morning-lotus/',tree:'/planting/',cushion:'/cushion/',muyu:'/woodfish/',incense:'/incense/',breath:'/breath/',pebbles:'/pebbles/',wheel:'/wheel/',lantern:'/lantern/',lamps:'/street/',shore:'/shore/',blossom:'/blossom/',listen:'/listen/',letter:'/letter/',together:'/together/',cards:'/cards/'}[game];
+        const folder = {lotus:'/morning-lotus/',tree:'/planting/',cushion:'/cushion/',muyu:'/woodfish/',incense:'/incense/',breath:'/breath/',pebbles:'/pebbles/',wheel:'/wheel/',lantern:'/lantern/',lamps:'/street/',shore:'/shore/',blossom:'/blossom/',birds:'/birds/',listen:'/listen/',letter:'/letter/',together:'/together/',cards:'/cards/'}[game];
         if (!folder) return null;
         if (ordinaryLinks) return location.protocol === 'file:' ? null : $('homeKoi').getAttribute('href').replace('/koi-release/', folder);
-        return {lotus:lotusAddress,tree:plantingAddress,cushion:cushionAddress,muyu:woodfishAddress,incense:incenseAddress,breath:breathAddress,pebbles:pebblesAddress,wheel:wheelAddress,lantern:lanternAddress,lamps:streetAddress,shore:shoreAddress,blossom:blossomAddress,listen:listenAddress,letter:letterAddress,together:togetherAddress,cards:cardsAddress}[game](from);
+        return {lotus:lotusAddress,tree:plantingAddress,cushion:cushionAddress,muyu:woodfishAddress,incense:incenseAddress,breath:breathAddress,pebbles:pebblesAddress,wheel:wheelAddress,lantern:lanternAddress,lamps:streetAddress,shore:shoreAddress,blossom:blossomAddress,birds:birdsAddress,listen:listenAddress,letter:letterAddress,together:togetherAddress,cards:cardsAddress}[game](from);
       },baseAddress);
       lastAddress = from; lastLocale = locale;
     }

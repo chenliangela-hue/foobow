@@ -11,6 +11,7 @@ export const GAMES = {
   cards: { folder: '../cards/', place: 'lake-of-lamps' },
   shore: { folder: '../shore/', place: 'lake' },
   blossom: { folder: '../blossom/', place: 'lake' },
+  birds: { folder: '../birds/', place: 'lake' },
   tree: { folder: '../planting/', place: 'hill' },
   cushion: { folder: '../cushion/', place: 'temple' },
   lamps: { folder: '../street/', place: 'street' },
@@ -37,7 +38,7 @@ export const SITE = [
       { id: 'listen', kind: 'game', game: 'listen', status: 'ready' },
       deed('coastline-cleanup', { game: 'shore' }),
       deed('litter-five', { game: 'blossom' }),
-      deed('winter-birds')
+      deed('winter-birds', { game: 'birds' })
     ] },
     { id: 'hill', kind: 'place', status: 'ready', setting: 'hill', at: [908, 556], art: 'stream', pages: [
       { id: 'tree', kind: 'game', game: 'tree', status: 'ready' }

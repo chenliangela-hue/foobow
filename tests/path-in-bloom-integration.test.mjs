@@ -37,7 +37,7 @@ function album(rows, language = 'en', protocol = 'https:') {
     localStorage:{getItem:()=>stored,setItem(key,value){assert.equal(key,'foobow.visits.v1');stored=value;writes++;},removeItem(){stored=null;writes++;}},
     document:{getElementById:byId,createElement:element,querySelector:()=>null},
     openCard:(...args)=>cards.push(args),navigateTo(){},showWaters(){},waterMap:{visit(){}} });
-  for (const name of ['koiReleaseAddress','lotusAddress','plantingAddress','cushionAddress','woodfishAddress','incenseAddress','breathAddress','pebblesAddress','wheelAddress','lanternAddress','streetAddress','shoreAddress','blossomAddress','listenAddress','letterAddress','togetherAddress','mapReturn']) vm.runInContext(declaration(name),context);
+  for (const name of ['koiReleaseAddress','lotusAddress','plantingAddress','cushionAddress','woodfishAddress','incenseAddress','breathAddress','pebblesAddress','wheelAddress','lanternAddress','streetAddress','shoreAddress','blossomAddress','birdsAddress','listenAddress','letterAddress','togetherAddress','mapReturn']) vm.runInContext(declaration(name),context);
   vm.runInContext(albumSource.replace('import("./postcard.mjs")','Promise.resolve({openCard})')+';globalThis.album=keepsakes;',context);
   return {context,byId,assigned,cards,get rows(){return JSON.parse(stored ?? '[]');},get raw(){return stored;},get writes(){return writes;}};
 }
@@ -121,9 +121,9 @@ test('the deed keeps its home and its name, and its line on the lake card opens 
     const url=new URL(line.address,'https://example.test');assert.equal(url.pathname,'/play/blossom/');assert.equal(url.searchParams.get('lang'),language);
     const back=route.parse(new URL(url.searchParams.get('from'),'https://example.test').search);
     assert.equal(back.view,'map');assert.equal(back.page,'lake');assert.equal(back.mode,'list');
-    // Each deed goes to its own visit, and a deed without one keeps its page.
-    assert.deepEqual(lines.map(({visit,address})=>visit&&new URL(address,'https://example.test').pathname),['/play/shore/','/play/blossom/',false]);
-    assert.match(lines[2].address,/^\?view=deeds&place=lake&deed=/);
+    // Each deed goes to its own visit, and a deed without one (at the temple) keeps its page.
+    assert.deepEqual(lines.map(({visit,address})=>visit&&new URL(address,'https://example.test').pathname),['/play/shore/','/play/blossom/','/play/birds/']);
+    const [other]=visitor.deedsAt('temple');assert.equal(other.visit,false);assert.match(other.address,/^\?view=deeds&place=temple&deed=/);
   }
 });
 
@@ -133,7 +133,7 @@ test('old addresses keep working: with the lake they lead to the visit, alone th
   for (const search of [old,old+'&place=hill',old+'&place=nowhere']) {a=await app(search);assert.deepEqual(a.opened,[deed],search);assert.deepEqual(a.replaced,[]);}
   const way=a.visitor.visitOf(deed);assert.equal(way.label,'Step onto the path · The path in bloom');
   assert.equal(new URL(way.address,'https://example.test').searchParams.get('from'),'/app/'+old);
-  for (const id of ['winter-birds','call-elder','release-fish','nothing']) assert.equal(a.visitor.visitOf(id),null,id);
+  for (const id of ['anonymous-blessing','call-elder','release-fish','nothing']) assert.equal(a.visitor.visitOf(id),null,id);
   assert.equal(a.visitor.visitOf('coastline-cleanup').label,'Walk to the water · Clear water');
   assert.deepEqual(route.parse(old),{view:'deeds',page:null,item:deed});
 });

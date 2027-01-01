@@ -32,6 +32,7 @@ function routing(language = 'en', protocol = 'https:') {
   vm.runInContext(declaration('streetAddress'), context);
   vm.runInContext(declaration('shoreAddress'), context);
   vm.runInContext(declaration('blossomAddress'), context);
+  vm.runInContext(declaration('birdsAddress'), context);
   vm.runInContext(declaration('listenAddress'), context);
   vm.runInContext(declaration('letterAddress'), context);
   vm.runInContext(declaration('togetherAddress'), context);
