@@ -37,7 +37,7 @@ function album(rows, language = 'en', protocol = 'https:') {
     localStorage:{getItem:()=>stored,setItem(_k,value){stored=value;writes++;},removeItem(){stored=null;writes++;}},
     openCard:(...args)=>cards.push(args), navigateTo(){},showWaters(){},waterMap:{visit(){}} });
   vm.runInContext(declaration('koiReleaseAddress'),context);
-  for (const name of ['lotusAddress','plantingAddress','cushionAddress','woodfishAddress','incenseAddress','breathAddress','pebblesAddress','wheelAddress','lanternAddress','streetAddress','shoreAddress','blossomAddress','listenAddress','letterAddress','togetherAddress','mapReturn']) vm.runInContext(declaration(name),context);
+  for (const name of ['lotusAddress','plantingAddress','cushionAddress','woodfishAddress','incenseAddress','breathAddress','pebblesAddress','wheelAddress','lanternAddress','streetAddress','shoreAddress','blossomAddress','birdsAddress','listenAddress','letterAddress','togetherAddress','mapReturn']) vm.runInContext(declaration(name),context);
   // Stub only the lazy postcard module; execute the album's real handlers and captions.
   vm.runInContext(albumSource.replace('import("./postcard.mjs")','Promise.resolve({openCard})')+';globalThis.album=keepsakes;',context);
   return {context,byId,assigned,cards,get rows(){return JSON.parse(stored);},get raw(){return stored;},get writes(){return writes;}};
@@ -215,7 +215,7 @@ test('contents refresh the lotus return address when the current page or map lay
   const globals={document:{documentElement:{dataset:{},style:{setProperty(){}}},getElementById:el,
       querySelector:node,addEventListener:(type,fn)=>listeners.set(type,fn)},
     window:{addEventListener(){}},matchMedia:()=>({matches:false}),ResizeObserver:class{observe(){}},
-    visitor:{start(){}},koiReleaseAddress:f.context.koiReleaseAddress,lotusAddress:f.context.lotusAddress,listenAddress:f.context.listenAddress,letterAddress:f.context.letterAddress,togetherAddress:f.context.togetherAddress,plantingAddress:f.context.plantingAddress,cushionAddress:f.context.cushionAddress,woodfishAddress:f.context.woodfishAddress,incenseAddress:f.context.incenseAddress,breathAddress:f.context.breathAddress,pebblesAddress:f.context.pebblesAddress,wheelAddress:f.context.wheelAddress,lanternAddress:f.context.lanternAddress,streetAddress:f.context.streetAddress,shoreAddress:f.context.shoreAddress,blossomAddress:f.context.blossomAddress};
+    visitor:{start(){}},koiReleaseAddress:f.context.koiReleaseAddress,lotusAddress:f.context.lotusAddress,listenAddress:f.context.listenAddress,birdsAddress:f.context.birdsAddress,letterAddress:f.context.letterAddress,togetherAddress:f.context.togetherAddress,plantingAddress:f.context.plantingAddress,cushionAddress:f.context.cushionAddress,woodfishAddress:f.context.woodfishAddress,incenseAddress:f.context.incenseAddress,breathAddress:f.context.breathAddress,pebblesAddress:f.context.pebblesAddress,wheelAddress:f.context.wheelAddress,lanternAddress:f.context.lanternAddress,streetAddress:f.context.streetAddress,shoreAddress:f.context.shoreAddress,blossomAddress:f.context.blossomAddress};
   const previous=Object.keys(globals).map(key=>Object.getOwnPropertyDescriptor(globalThis,key));
   try {
     Object.assign(globalThis,globals);mount();

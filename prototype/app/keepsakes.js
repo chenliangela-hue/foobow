@@ -31,6 +31,8 @@ const keepsakes = (() => {
     lane:["An imagined lane","想象中的巷子","Une ruelle imaginée","Un callejón imaginado","ตรอกในจินตนาการ","想像の路地"],
     clear:["Clear water","拾一湖清","L’eau claire","Agua clara","น้ำใส","澄みわたる湖"],
     cove:["An imagined bay","想象中的湖湾","Une baie imaginée","Una bahía imaginada","อ่าวในจินตนาการ","想像の入り江"],
+    birds:["Guests in the snow","雪中来客","Des invités dans la neige","Invitados en la nieve","แขกในหิมะ","雪の日の客"],
+    snow:["An imagined table","想象中的石桌","Une table imaginée","Una mesa imaginada","โต๊ะหินในจินตนาการ","想像の石の卓"],
     bloom:["The path in bloom","一径花开","Le chemin en fleurs","El camino en flor","ทางดอกไม้บาน","花ひらく小径"],
     path:["An imagined path","想象中的花径","Un chemin imaginé","Un camino imaginado","ทางเดินในจินตนาการ","想像の小径"],
     listen:["Listen to the water","听水","Écouter l’eau","Escuchar el agua","ฟังเสียงน้ำ","水音を聴く"],
@@ -59,7 +61,7 @@ const keepsakes = (() => {
     east:["East Lake","东湖","Lac de l’Est","Lago del Este","ทะเลสาบตะวันออก","東湖"]
   };
   // How each kind of visit is named: its place, what was done there, and that it is virtual.
-  const named = {"release-fish":["east","fish","virtual"],"morning-lotus":["east","lotus","place"],"plant-maple":["hill","maple","planting"],"sit-awhile":["temple","sit","hall"],"wooden-fish":["rain","muyu","room"],"incense":["night","incense","room"],"breath":["bay","breath","sea"],"pebbles":["creek","pebbles","stream"],"wheel":["pavilion","wheel","mountain"],"lantern":["landing","lantern","lake"],"five-lamps":["street","lamps","lane"],"clear-water":["east","clear","cove"],"path-in-bloom":["east","bloom","path"],"listen-to-water":["east","listen","mist"],"send-a-blessing":["tower","letter","clouds"],"practise-together":["steps","lamplake","nightlake"]};
+  const named = {"release-fish":["east","fish","virtual"],"morning-lotus":["east","lotus","place"],"plant-maple":["hill","maple","planting"],"sit-awhile":["temple","sit","hall"],"wooden-fish":["rain","muyu","room"],"incense":["night","incense","room"],"breath":["bay","breath","sea"],"pebbles":["creek","pebbles","stream"],"wheel":["pavilion","wheel","mountain"],"lantern":["landing","lantern","lake"],"five-lamps":["street","lamps","lane"],"clear-water":["east","clear","cove"],"path-in-bloom":["east","bloom","path"],"winter-birds":["east","birds","snow"],"listen-to-water":["east","listen","mist"],"send-a-blessing":["tower","letter","clouds"],"practise-together":["steps","lamplake","nightlake"]};
   const locale = () => normalizeLocale(state.language);
   const text = name => copy[name][["en","zh-Hans","fr","es","th","ja"].indexOf(locale())] || copy[name][0];
   const panel = byId("lakeKeepsake");
@@ -70,7 +72,7 @@ const keepsakes = (() => {
     // Never overwrite a newer or damaged schema with a partial read.
     if (!Array.isArray(rows) || !rows.every(row => row?.version === 1 &&
         ((row.place === "lake" && row.activity === "release-fish" && row.fish === "kohaku" && Object.keys(row).length === 5) ||
-         (row.place === "lake" && ["morning-lotus", "clear-water", "path-in-bloom", "listen-to-water"].includes(row.activity) && Object.keys(row).length === 4) ||
+         (row.place === "lake" && ["morning-lotus", "clear-water", "path-in-bloom", "winter-birds", "listen-to-water"].includes(row.activity) && Object.keys(row).length === 4) ||
          (row.place === "hill" && row.activity === "plant-maple" && Object.keys(row).length === 5 &&
           Array.isArray(row.spot) && row.spot.length === 2 && row.spot.every(n => Number.isFinite(n) && Math.abs(n) <= 1)) ||
          (row.place === "temple" && row.activity === "sit-awhile" && Object.keys(row).length === 5 &&
@@ -126,7 +128,7 @@ const keepsakes = (() => {
   }
   function addressOf(activity) {
     const from = "/app/?view=profile";
-    const to = {"morning-lotus":lotusAddress,"plant-maple":plantingAddress,"sit-awhile":cushionAddress,"wooden-fish":woodfishAddress,"incense":incenseAddress,"breath":breathAddress,"pebbles":pebblesAddress,"wheel":wheelAddress,"lantern":lanternAddress,"five-lamps":streetAddress,"clear-water":shoreAddress,"path-in-bloom":blossomAddress,"listen-to-water":listenAddress,"send-a-blessing":letterAddress,"practise-together":togetherAddress}[activity];
+    const to = {"morning-lotus":lotusAddress,"plant-maple":plantingAddress,"sit-awhile":cushionAddress,"wooden-fish":woodfishAddress,"incense":incenseAddress,"breath":breathAddress,"pebbles":pebblesAddress,"wheel":wheelAddress,"lantern":lanternAddress,"five-lamps":streetAddress,"clear-water":shoreAddress,"path-in-bloom":blossomAddress,"winter-birds":birdsAddress,"listen-to-water":listenAddress,"send-a-blessing":letterAddress,"practise-together":togetherAddress}[activity];
     return to ? to(from) : koiReleaseAddress("lake", from);
   }
   function revisit(activity = "release-fish") {
