@@ -1369,6 +1369,71 @@ test('should the dreams not arrive, a slip of paper is still there', async ({pag
   });
 });
 
+test('eight characters: the present first, another moment by choice, and nothing left behind', async ({page}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.clock.setFixedTime(new Date('2026-04-20T10:00:00'));
+  const asked = []; page.on('request', r => asked.push(r.url()));
+  await withStaticServer(async base => {
+    await page.goto(base+'/app/?view=wishes&lang=en');
+    await expect(page.locator('#pillarRoom')).toBeHidden();
+    expect(asked.some(url => url.includes('pillars/page.mjs'))).toBe(false);
+    await page.goto(base+'/app/?view=wishes&page=bazi&lang=en');
+    const title = page.locator('#pillarTitle'), names = page.locator('.pillar-eight b'), field = page.locator('#pillarRoom input');
+    await expect(title).toHaveText('Eight characters');
+    await expect(page.locator('#privateWish')).toBeHidden();
+    await expect(names).toHaveText(['丙午', '壬辰', '甲子', '己巳']);
+    await page.getByRole('button', { name: /^Day/ }).click();
+    await expect(title).toHaveText('The day');
+    await expect(page.locator('.pillar-told')).toContainText('a tall tree · wood');
+    await expect(page.locator('.pillar-told')).toContainText('rat');
+    await page.getByRole('button', { name: 'One on' }).press('Enter');
+    await expect(names.nth(2)).toHaveText('乙丑');
+    await expect(names.nth(0)).toHaveText('丙午');
+    await page.getByRole('button', { name: 'Back to this moment' }).click();
+    await expect(names.nth(2)).toHaveText('甲子');
+    await page.getByRole('button', { name: 'See all four' }).click();
+    await expect(title).toHaveText('Eight characters');
+    // Another moment: it is read here and forgotten on leaving.
+    await page.getByText('Look at another moment').click();
+    await field.fill('1949-10-01T15:00');
+    await expect(names).toHaveText(['己丑', '癸酉', '甲子', '壬申']);
+    const kept = await page.evaluate(() => JSON.stringify({...localStorage}) + JSON.stringify({...sessionStorage}) + location.href + JSON.stringify(history.state));
+    expect(kept).not.toContain('1949'); expect(asked.some(url => url.includes('1949'))).toBe(false);
+    await page.locator('#topNav [data-target=map]').click();
+    await page.goBack();
+    await expect(field).toHaveValue('');
+    await expect(names).toHaveText(['丙午', '壬辰', '甲子', '己巳']);
+    for (const [locale, name] of [['zh-Hans','求八字'],['fr','Huit caractères'],['es','Ocho caracteres'],['th','อักษรแปดตัว'],['ja','四柱推命']]) {
+      await page.goto(base+'/app/?view=wishes&page=bazi&lang='+locale);
+      await expect(title).toHaveText(name);
+      for (let i = 0; i < 4; i++) await page.locator('.pillar-eight button').nth(i).click();
+      await expect(title).not.toHaveText(name);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    }
+  });
+});
+
+test('a lantern turns under the hand, and should the lanterns not arrive, a slip of paper is still there', async ({page}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.clock.setFixedTime(new Date('2026-04-20T10:00:00'));
+  await withStaticServer(async base => {
+    await page.goto(base+'/app/?view=wishes&page=bazi&lang=en');
+    const names = page.locator('.pillar-eight b'), lamp = page.locator('.pillar-lamp').nth(2);
+    await expect(names.nth(2)).toHaveText('甲子');
+    const r = await lamp.boundingBox(), x = r.x + r.width * .7, y = r.y + r.height * .5;
+    await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x - r.width * .55, y, { steps: 5 }); await page.mouse.up();
+    await expect(names.nth(2)).toHaveText('乙丑');
+    await expect(page.locator('#pillarTitle')).toHaveText('Eight characters');
+    await lamp.click();
+    await expect(page.locator('#pillarTitle')).toHaveText('The day');
+    await page.route('**/pillars/page.mjs', route => route.abort());
+    await page.goto(base+'/app/?view=wishes&page=bazi&lang=en');
+    await expect(page.locator('#pillarRoom')).toBeHidden();
+    await page.locator('#reflect').click();
+    await expect(page.locator('#wishReply')).not.toBeEmpty();
+  });
+});
+
 test('the heart card: a line, a view, the seal and a picture to keep, and nothing left behind', async ({page}) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await withStaticServer(async base => {

@@ -218,6 +218,7 @@ const approvedPages = [
   ["turning-year", "?view=wishes&page=almanac"],
   ["draw-a-lot", "?view=wishes&page=lot"],
   ["dream-reflection", "?view=wishes&page=dream"],
+  ["eight-characters", "?view=wishes&page=bazi"],
   ["wooden-fish", "?view=wishes&page=muyu"],
   ["incense", "?view=wishes&page=incense"],
   ["breath", "?view=wishes&page=breath"],
@@ -245,6 +246,8 @@ for (const [name, address] of approvedPages) {
     if (name === "turning-year") await page.waitForFunction(() => document.querySelector(".year-shore")?.complete && document.querySelector(".year-shore").naturalWidth);
     // The mist moves, so the valley is compared as it stands for somebody who wants no motion.
     if (name === "dream-reflection") { await page.emulateMedia({ reducedMotion: "reduce" }); await page.reload(); await page.waitForLoadState("networkidle"); }
+    // The lanterns show the present, so the clock is held still for the picture.
+    if (name === "eight-characters") { await page.emulateMedia({ reducedMotion: "reduce" }); await page.clock.setFixedTime(new Date("2026-04-20T10:00:00")); await page.reload(); await page.waitForLoadState("networkidle"); }
     if (name === "draw-a-lot") await expect(page.locator(".lot-tube")).toHaveClass(/comes/);
     if (name === "heart-card") await expect(page.locator("[data-do=press]")).toBeEnabled();
     await page.evaluate(() => document.fonts.ready);

@@ -82,6 +82,20 @@ Wishes, "Dream reflection" (周公解梦), is a valley at night. Eight very old 
 - **Every hand:** each dream is a real button with a name, so keyboard and screen reader reach all of them. With reduced motion, or without WebGL, the valley stands still and clear and everything else works.
 - **Speed, measured at 1440 x 900:** 98 to 100% of frames under 20 ms on a GTX 1650 Ti and on Intel UHD Graphics. The longest single frame was 50 ms, when a dream comes near for the first time. The whole page needs about 2.3 MiB on the first visit.
 
+## Eight characters (#138)
+
+Wishes, "Eight characters" (求八字), is a gallery by a lake at dusk. Four revolving lanterns hang from its beam, one each for the year, the month, the day and the hour. Their silk shows the two old characters of each, with a picture of nature and an animal. They begin with the present moment, so nobody has to give a date. Pulling a lantern sideways turns it, and time goes along.
+
+- **Code:** `prototype/app/pillars/`. `counts.mjs` holds the counting, `words.mjs` the words, `scene.mjs` the lanterns in plain WebGL 2, `page.mjs` the page. It is fetched when the page is opened. If it does not arrive, the slip of paper it replaces is drawn.
+- **Conventions, where traditions differ:** the year changes at the start of spring and the month with the solar terms, both from the sun's calculated place. The day changes at eleven at night, with the hour of the rat. The clock is the one of the visitor's device; no place is asked for, and no correction for true solar time is made. The page says so.
+- **Not a fortune:** the page only tells the names. It says nothing about a person's character or future. Tests guard the words.
+- **Private:** another moment, such as a birthday, can be looked at. It is never stored, sent or put in the address, and leaving the page forgets it. Tests check this.
+- **Sources:** the pictures of the ten stems and the short lines follow 滴天髓, and the rule for the months is the one quoted in 容斋四笔 10. Both were compared with [Chinese Wikisource](https://zh.wikisource.org/) on 31 December 2026. The translations and questions are our own, and nobody who speaks French, Spanish, Thai or Japanese natively has checked them yet.
+- **Prior art:** [lunar-javascript](https://github.com/6tail/lunar-javascript) and [tyme4ts](https://github.com/6tail/tyme4ts) (both MIT) are maintained and do the same counting, together with a whole fortune-telling almanac. The sun's place was already calculated for the lunar calendar page, so no dependency was added.
+- **Pictures:** painted for Foobow on 31 December 2026 with ChatGPT's picture tool through the Codex command line. Nothing from the private design pack was used. The characters are set in Noto Serif (OFL).
+- **Every hand:** the four names are buttons, so keyboard and screen reader reach all of them. With reduced motion, or without WebGL 2, the same lanterns hang still.
+- **Speed, measured at 1440 x 900:** 98 to 100% of frames under 20 ms on a GTX 1650 Ti and on Intel UHD Graphics. The longest single frame was 33 ms. The whole page needs about 1.8 MiB on the first visit.
+
 ## Art and motion review
 
 Keep the top of the fish below the far bank at every heading. The local renderer projects the body onto the near water, with a separate wave mesh above it. Check the wake behind the tail and clip edges at 390 and 1280 pixels. The timeline and water use the same clock, which stops offscreen and during a dive.

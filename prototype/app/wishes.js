@@ -222,7 +222,7 @@ function createWishes() {
   const lots = [3,8,9];
   let turn = Math.floor(Math.random()*lots.length);
   let selected = 0, message = null, language;
-  const room = root.querySelector(".wish-room"), cardRoom = root.querySelector("#cardRoom"), yearRoom = root.querySelector("#yearRoom"), lotRoom = root.querySelector("#lotRoom"), dreamRoom = root.querySelector("#dreamRoom");
+  const room = root.querySelector(".wish-room"), cardRoom = root.querySelector("#cardRoom"), yearRoom = root.querySelector("#yearRoom"), lotRoom = root.querySelector("#lotRoom"), dreamRoom = root.querySelector("#dreamRoom"), pillarRoom = root.querySelector("#pillarRoom");
   const read = root.querySelector("#reflect");
   const put = root.querySelector("#clearWish");
   const slip = root.querySelector(".wish-slip p");
@@ -300,17 +300,33 @@ function createWishes() {
     });
   }
 
+  // Eight characters: four revolving lanterns. The slip of paper stands in here as well.
+  let pillars, pillarsLost = false;
+  function drawPillars() {
+    pillars ||= import("./pillars/page.mjs").then(({createPillars}) => createPillars(pillarRoom));
+    pillars.then(page => {
+      if (selected !== 4) return;
+      page.render(language);
+      if (root.classList.contains("active")) page.open();
+    }).catch(() => {
+      pillarsLost = true;
+      draw();
+    });
+  }
+
   function draw() {
-    const making = selected === "card", turning = selected === 2 && !yearLost, drawing = selected === 3 && !tubeLost, dreaming = selected === 5 && !dreamsLost;
-    room.hidden = making || turning || drawing || dreaming;
+    const making = selected === "card", turning = selected === 2 && !yearLost, drawing = selected === 3 && !tubeLost, dreaming = selected === 5 && !dreamsLost, naming = selected === 4 && !pillarsLost;
+    room.hidden = making || turning || drawing || dreaming || naming;
     cardRoom.hidden = !making;
     yearRoom.hidden = !turning;
     lotRoom.hidden = !drawing;
     dreamRoom.hidden = !dreaming;
+    pillarRoom.hidden = !naming;
     if (making) return drawCard();
     if (turning) return drawYear();
     if (drawing) return drawLots();
     if (dreaming) return drawDreams();
+    if (naming) return drawPillars();
     const strings = copy[language], lamp = selected === 0, lit = message !== null, visit = visits[selected];
     room.dataset.scene = visit ? "visit" : lamp ? "lamp" : "slip";
     room.classList.toggle("lit",lit);
@@ -339,11 +355,12 @@ function createWishes() {
     year?.then(page => page.clear()).catch(() => {});
     tube?.then(page => page.clear()).catch(() => {});
     dreams?.then(page => page.clear()).catch(() => {});
+    pillars?.then(page => page.clear()).catch(() => {});
     if (language) draw();
   }
   function select(index) {
     if (selected !== index) { selected = index; clear(); }
-    else if ([2,3,5].includes(index) && language) draw(); // back from another screen: the gate, the tube or the valley is there again
+    else if ([2,3,4,5].includes(index) && language) draw(); // back from another screen: the gate, the tube, the valley or the lanterns are there again
   }
   function render(locale) {
     const next = Object.hasOwn(copy,locale) ? locale : "en";
