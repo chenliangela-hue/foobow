@@ -70,6 +70,18 @@ Wishes, "Draw a lot", shows a bamboo tube with twelve lots. A visitor takes it a
 - **Without motion or graphics:** with reduced motion the finished scroll is there at once. Without WebGL the painting stands still and everything else works.
 - **Speed, measured at 1440 x 900:** 98 to 100% of frames under 20 ms on a GTX 1650 Ti and on Intel UHD Graphics. The longest single frame was 83 ms, when the painting is handed to the graphics chip. The whole page needs about 1.9 MiB on the first visit, and each further lot 0.1 to 0.25 MiB.
 
+## Dream reflection (#138)
+
+Wishes, "Dream reflection" (周公解梦), is a valley at night. Eight very old dreams float in its mist. A hand brushes the mist aside, and it slowly closes again. A dream that is touched comes near and tells its story, with one question about the visitor's own dreams.
+
+- **Code:** `prototype/app/dream/`. `mist.mjs` holds the rules (the mist, where the dreams float, the walk from one to the next), `words.mjs` the words, `scene.mjs` the valley in plain WebGL, `page.mjs` the page. It is fetched when the page is opened. If it does not arrive, the slip of paper it replaces is drawn.
+- **Not a dream book:** later dream books took the Duke of Zhou's name to tell good signs from bad. This page does not, and says so. A dream here is a picture to look at, neither a sign nor a diagnosis. The note suggests talking to somebody, or to a doctor, when bad dreams often keep a person awake. Tests guard the words.
+- **Sources:** Zhuangzi 2, the Analects 7.5, 南柯太守传, 枕中记, Li Bai's 梦游天姥吟留别, 开元天宝遗事, and Su Shi's 江城子 and 后赤壁赋, all out of copyright. The quoted lines were compared with [Chinese Wikisource](https://zh.wikisource.org/) on 31 December 2026. The deer dream of Liezi was left out because the deer is killed in it. The translations and questions are our own, and nobody who speaks French, Spanish, Thai or Japanese natively has checked them yet.
+- **Pictures:** painted for Foobow on 31 December 2026 with ChatGPT's picture tool through the Codex command line. Three paintings of "Draw a lot" were given as the style reference, and nothing from the private design pack was used. The dreams were painted on a plain ground and freed from it by a small script.
+- **Private:** which dream was met and the line a visitor may write are never stored, sent or put in the address. Both are gone on leaving.
+- **Every hand:** each dream is a real button with a name, so keyboard and screen reader reach all of them. With reduced motion, or without WebGL, the valley stands still and clear and everything else works.
+- **Speed, measured at 1440 x 900:** 98 to 100% of frames under 20 ms on a GTX 1650 Ti and on Intel UHD Graphics. The longest single frame was 50 ms, when a dream comes near for the first time. The whole page needs about 2.3 MiB on the first visit.
+
 ## Art and motion review
 
 Keep the top of the fish below the far bank at every heading. The local renderer projects the body onto the near water, with a separate wave mesh above it. Check the wake behind the tail and clip edges at 390 and 1280 pixels. The timeline and water use the same clock, which stops offscreen and during a dive.

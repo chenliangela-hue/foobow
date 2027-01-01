@@ -158,7 +158,7 @@ const visitor = (() => {
       // (today.css) until restore() has chosen the screen.
       const home = !view || view === "today";
       if (!home) document.documentElement.dataset.passing = "";
-      if (home || view === "wishes" && !["almanac","lot"].includes(new URLSearchParams(location.search).get("page"))) document.head?.append(Object.assign(document.createElement("link"), {rel:"preload", as:"image", fetchPriority:"high",
+      if (home || view === "wishes" && !["almanac","lot","dream"].includes(new URLSearchParams(location.search).get("page"))) document.head?.append(Object.assign(document.createElement("link"), {rel:"preload", as:"image", fetchPriority:"high",
         href:"../assets/lake/" + (!home ? "rain-room" : matchMedia("(max-width: 600px)").matches ? "village-small" : "village") + ".webp"}));
       return;
     }

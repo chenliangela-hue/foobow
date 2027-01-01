@@ -1316,6 +1316,59 @@ test('should the lots not arrive, a slip of paper is still drawn', async ({page}
   });
 });
 
+test('dream reflection: meet old dreams by touch, button and key, and nothing left behind', async ({page}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const asked = []; page.on('request', r => asked.push(r.url()));
+  await withStaticServer(async base => {
+    await page.goto(base+'/app/?view=wishes&lang=en');
+    await expect(page.locator('#dreamRoom')).toBeHidden();
+    expect(asked.some(url => url.includes('dream/page.mjs'))).toBe(false);
+    await page.goto(base+'/app/?view=wishes&page=dream&lang=en');
+    const title = page.locator('#dreamTitle'), next = page.getByRole('button', { name: 'Walk to the next dream' });
+    await expect(title).toHaveText('Dream reflection');
+    await expect(page.locator('#privateWish')).toBeHidden();
+    await expect(next).toBeInViewport();
+    await page.getByRole('button', { name: 'A flowering brush' }).click();
+    await expect(title).toHaveText('A flowering brush');
+    await expect(title).toBeFocused();
+    await expect(page.locator('#dreamRoom output')).toContainText('Li Bai was still a boy');
+    // Words are for this moment only, and no address or store knows which dream it was.
+    await page.locator('#dreamRoom input').fill('a secret line');
+    const kept = await page.evaluate(() => JSON.stringify({...localStorage}) + JSON.stringify({...sessionStorage}) + location.href + JSON.stringify(history.state));
+    expect(kept).not.toContain('secret'); expect(kept).not.toContain('brush');
+    // The button walks through all the others before one comes back.
+    const met = new Set(['A flowering brush']);
+    for (let i = 0; i < 7; i++) { await next.press('Enter'); met.add(await title.textContent()); }
+    expect(met.size).toBe(8);
+    await expect(page.locator('#dreamRoom input')).toHaveValue('');
+    await page.getByRole('button', { name: 'Back into the mist' }).click();
+    await expect(title).toHaveText('Dream reflection');
+    await page.getByRole('button', { name: 'Becoming a butterfly' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(title).toHaveText('Becoming a butterfly');
+    await page.locator('#topNav [data-target=map]').click();
+    await page.goBack();
+    await expect(title).toHaveText('Dream reflection');
+    for (const [locale, name] of [['zh-Hans','周公解梦'],['fr','Souvenir de rêve'],['es','Recuerdo de un sueño'],['th','ทบทวนความฝัน'],['ja','夢の余韻']]) {
+      await page.goto(base+'/app/?view=wishes&page=dream&lang='+locale);
+      await expect(title).toHaveText(name);
+      await page.locator('[data-dream=next]').click();
+      await expect(title).not.toHaveText(name);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    }
+  });
+});
+
+test('should the dreams not arrive, a slip of paper is still there', async ({page}) => {
+  await page.route('**/dream/page.mjs', route => route.abort());
+  await withStaticServer(async base => {
+    await page.goto(base+'/app/?view=wishes&page=dream&lang=en');
+    await expect(page.locator('#dreamRoom')).toBeHidden();
+    await page.locator('#reflect').click();
+    await expect(page.locator('#wishReply')).not.toBeEmpty();
+  });
+});
+
 test('the heart card: a line, a view, the seal and a picture to keep, and nothing left behind', async ({page}) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await withStaticServer(async base => {

@@ -217,6 +217,7 @@ const approvedPages = [
   ["heart-card", "?view=wishes&page=card"],
   ["turning-year", "?view=wishes&page=almanac"],
   ["draw-a-lot", "?view=wishes&page=lot"],
+  ["dream-reflection", "?view=wishes&page=dream"],
   ["wooden-fish", "?view=wishes&page=muyu"],
   ["incense", "?view=wishes&page=incense"],
   ["breath", "?view=wishes&page=breath"],
@@ -242,6 +243,8 @@ for (const [name, address] of approvedPages) {
     }
     await page.waitForFunction(() => document.documentElement.dataset.frameReady);
     if (name === "turning-year") await page.waitForFunction(() => document.querySelector(".year-shore")?.complete && document.querySelector(".year-shore").naturalWidth);
+    // The mist moves, so the valley is compared as it stands for somebody who wants no motion.
+    if (name === "dream-reflection") { await page.emulateMedia({ reducedMotion: "reduce" }); await page.reload(); await page.waitForLoadState("networkidle"); }
     if (name === "draw-a-lot") await expect(page.locator(".lot-tube")).toHaveClass(/comes/);
     if (name === "heart-card") await expect(page.locator("[data-do=press]")).toBeEnabled();
     await page.evaluate(() => document.fonts.ready);

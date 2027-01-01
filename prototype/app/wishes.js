@@ -222,7 +222,7 @@ function createWishes() {
   const lots = [3,8,9];
   let turn = Math.floor(Math.random()*lots.length);
   let selected = 0, message = null, language;
-  const room = root.querySelector(".wish-room"), cardRoom = root.querySelector("#cardRoom"), yearRoom = root.querySelector("#yearRoom"), lotRoom = root.querySelector("#lotRoom");
+  const room = root.querySelector(".wish-room"), cardRoom = root.querySelector("#cardRoom"), yearRoom = root.querySelector("#yearRoom"), lotRoom = root.querySelector("#lotRoom"), dreamRoom = root.querySelector("#dreamRoom");
   const read = root.querySelector("#reflect");
   const put = root.querySelector("#clearWish");
   const slip = root.querySelector(".wish-slip p");
@@ -286,15 +286,31 @@ function createWishes() {
     });
   }
 
+  // Dream reflection: old dreams in the mist. The slip of paper stands in here as well.
+  let dreams, dreamsLost = false;
+  function drawDreams() {
+    dreams ||= import("./dream/page.mjs").then(({createDreams}) => createDreams(dreamRoom));
+    dreams.then(page => {
+      if (selected !== 5) return;
+      page.render(language);
+      if (root.classList.contains("active")) page.open();
+    }).catch(() => {
+      dreamsLost = true;
+      draw();
+    });
+  }
+
   function draw() {
-    const making = selected === "card", turning = selected === 2 && !yearLost, drawing = selected === 3 && !tubeLost;
-    room.hidden = making || turning || drawing;
+    const making = selected === "card", turning = selected === 2 && !yearLost, drawing = selected === 3 && !tubeLost, dreaming = selected === 5 && !dreamsLost;
+    room.hidden = making || turning || drawing || dreaming;
     cardRoom.hidden = !making;
     yearRoom.hidden = !turning;
     lotRoom.hidden = !drawing;
+    dreamRoom.hidden = !dreaming;
     if (making) return drawCard();
     if (turning) return drawYear();
     if (drawing) return drawLots();
+    if (dreaming) return drawDreams();
     const strings = copy[language], lamp = selected === 0, lit = message !== null, visit = visits[selected];
     room.dataset.scene = visit ? "visit" : lamp ? "lamp" : "slip";
     room.classList.toggle("lit",lit);
@@ -322,11 +338,12 @@ function createWishes() {
     card?.then(page => page.clear());
     year?.then(page => page.clear()).catch(() => {});
     tube?.then(page => page.clear()).catch(() => {});
+    dreams?.then(page => page.clear()).catch(() => {});
     if (language) draw();
   }
   function select(index) {
     if (selected !== index) { selected = index; clear(); }
-    else if ((index === 2 || index === 3) && language) draw(); // back from another screen: the gate or the tube is there again
+    else if ([2,3,5].includes(index) && language) draw(); // back from another screen: the gate, the tube or the valley is there again
   }
   function render(locale) {
     const next = Object.hasOwn(copy,locale) ? locale : "en";
