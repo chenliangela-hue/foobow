@@ -820,7 +820,8 @@ test('the deeds of the lake and the temple: their lines on the cards lead to the
     // Every deed on the map has grown into a visit of its own. By mouse or touch, by keyboard, and back to the filter.
     const bells = /\/play\/bells\/\?lang=en&from=/;
     await page.goto(base+'/app/?view=map&setting=temple&lang=en');
-    await expect(page.locator('#spotDeeds a')).toHaveText(['Anonymous blessing']);
+    await expect(page.locator('#spotDeeds [data-deed-here]')).toHaveText(['Anonymous blessing']);
+    await expect(page.locator('#spotDeeds [data-also-visit]')).toHaveText(['Wooden fish', 'Incense']);
     await here('anonymous-blessing').click();
     await expect(page).toHaveURL(bells);
     await page.goBack();
@@ -829,7 +830,7 @@ test('the deeds of the lake and the temple: their lines on the cards lead to the
     await here('anonymous-blessing').press('Enter');
     await expect(page).toHaveURL(bells);
     // The other two places have no line of deeds on their card; old addresses still open the full page.
-    for (const place of ['hill', 'street']) { await page.goto(base+'/app/?lang=en&view=map&place='+place); await expect(page.locator('#spotName')).not.toBeEmpty(); await expect(page.locator('#spotDeeds')).toBeHidden(); }
+    for (const place of ['hill', 'street']) { await page.goto(base+'/app/?lang=en&view=map&place='+place); await expect(page.locator('#spotName')).not.toBeEmpty(); await expect(page.locator('#spotDeeds [data-deed-here]')).toHaveCount(0); }
     for (const id of ['coastline-cleanup', 'litter-five', 'winter-birds', 'anonymous-blessing']) {
       await page.goto(base+'/app/?lang=en&view=deeds&deed='+id);
       await expect(page.locator('#deedList [data-deed-id='+id+']')).toHaveAttribute('aria-pressed', 'true');
@@ -1165,6 +1166,7 @@ test('bells under the eaves: every way in, three bells turned by hand and keyboa
     await expect(page.locator('#visits h3')).toHaveText('Guiyuan Temple · Bells under the eaves');
     await page.locator('#visits [data-revisit]').click();
     await phase(page, 'arrive');
+    await expect(page.locator('#primary')).toHaveText(/\S/); // the page listens now
     await page.locator('#back').click();
     await expect(page).toHaveURL(/view=profile/);
     expect(await stored()).toHaveLength(1);
@@ -1232,6 +1234,7 @@ test('the old ferry: from the map, the list and the contents page, rowed over wi
     await expect(page.locator('#visits h3')).toHaveText('Hankou riverside · The old ferry');
     await page.locator('#visits [data-revisit]').click();
     await phase(page, 'arrive');
+    await expect(page.locator('#primary')).toHaveText(/\S/); // the page listens now
     await page.locator('#back').click();
     await expect(page).toHaveURL(/view=profile/);
     await page.locator('#visits .keep-text').first().click();
