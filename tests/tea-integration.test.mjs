@@ -65,15 +65,17 @@ test('postcards use the tea rest painting', async () => { assert.match(await rea
 async function hands(reduced = false) {
   const main=await read('play/tea/src/main.mjs'), nodes=new Map(), globalEvents=new Map(); let now=10000;
   const el=id=>{if (!nodes.has(id)) nodes.set(id,{open:false,events:new Map(),setPointerCapture(){},addEventListener(type,fn){this.events.set(type,fn);}});return nodes.get(id);};
-  const events=[], context=vm.createContext({visit:step(createVisit({reduced}),'enter'),$:el,answered:-1e4,hot:0,performance:{now:()=>now},addEventListener:(type,fn)=>globalEvents.set(type,fn),FIRST:()=>context.visit.phase==='tell'?'next':'pour',send(event){events.push(event);context.visit=step(context.visit,event);}});
+  const document={hidden:false,addEventListener:(type,fn)=>globalEvents.set(type,fn)};
+  const events=[], context=vm.createContext({document,last:0,sound:{hold(){}},wake(){},visit:step(createVisit({reduced}),'enter'),$:el,answered:-1e4,hot:0,performance:{now:()=>now},addEventListener:(type,fn)=>globalEvents.set(type,fn),FIRST:()=>context.visit.phase==='tell'?'next':'pour',send(event){events.push(event);context.visit=step(context.visit,event);}});
   vm.runInContext(main.split('// ---------------------------------------------------------------- hands')[1].split('// ---------------------------------------------------------------- one clock')[0],context);
+  vm.runInContext(main.match(/^document.addEventListener\('visibilitychange'[^\n]+/m)[0],context);
   const event=extra=>({pointerId:1,isPrimary:true,button:0,timeStamp:now,detail:1,preventDefault(){this.prevented=true;},...extra});
-  return {context,el,events,advance(seconds){for(let i=0;i<seconds*20;i++)context.visit=tick(context.visit,.05);now+=seconds*1000;},pointer(id,type,extra={}){const e=event(extra);el(id).events.get(type)(e);return e;},key(type,key,id='scene',extra={}){const e=event({key,target:el(id),...extra});globalEvents.get(type)(e);return e;},blur(){globalEvents.get('blur')();}};
+  return {context,el,events,advance(seconds){for(let i=0;i<seconds*20;i++)context.visit=tick(context.visit,.05);now+=seconds*1000;},pointer(id,type,extra={}){const e=event(extra);el(id).events.get(type)(e);return e;},key(type,key,id='scene',extra={}){const e=event({key,target:el(id),...extra});globalEvents.get(type)(e);return e;},blur(){globalEvents.get('blur')();},hide(){document.hidden=true;globalEvents.get('visibilitychange')();}};
 }
 test('scene holds stop on release, cancellation, lost capture and focus loss', async () => {
-  for (const end of ['pointerup','pointercancel','lostpointercapture','blur']) {
+  for (const end of ['pointerup','pointercancel','lostpointercapture','blur','hide']) {
     const h=await hands();h.pointer('scene','pointerdown');h.advance(1);const level=h.context.visit.level;assert.ok(level>0);
-    if(end==='blur')h.blur();else h.pointer('scene',end);h.advance(1);assert.equal(h.context.visit.level,level);assert.equal(h.context.visit.pouring,false);
+    if(end==='blur')h.blur();else if(end==='hide')h.hide();else h.pointer('scene',end);h.advance(1);assert.equal(h.context.visit.level,level);assert.equal(h.context.visit.pouring,false);
   }
 });
 test('the button offers short calm pours, long hand pours and screen-reader clicks', async () => {
@@ -96,6 +98,12 @@ test('still pictures retain the previous memory while another cup waits', async 
   const main=await read('play/tea/src/main.mjs'), context=vm.createContext({visit:{phase:'arrive',cup:0}});
   vm.runInContext(main.match(/const MEMORIES = [^\n]+/)[0]+main.match(/const stillName = [^\n]+/)[0]+';globalThis.pictureName=stillName;',context);
   for(const [phase,cup,name] of [['arrive',0,'arrive'],['pour',0,'arrive'],['tell',0,'boat'],['pour',1,'boat'],['tell',1,'ride'],['pour',2,'ride'],['tell',2,'branch'],['rest',2,'rest'],['settle',2,'shore'],['shore',2,'shore']]){context.visit={phase,cup};assert.equal(context.pictureName(),name);}
+});
+test('asking for sound in a waiting still picture starts the current sound immediately', async () => {
+  const main=await read('play/tea/src/main.mjs'); let click, followed=0;
+  const sound={on:false,toggle(){this.on=!this.on;},hold(){}};
+  const context=vm.createContext({document:{hidden:false},visit:{paused:false},sound,$:()=>({addEventListener(type,fn){click=fn;}}),present(){},followSound(){assert.equal(sound.on,true);followed++;}});
+  vm.runInContext(main.match(/\$\('sound'\).addEventListener\('click'[^\n]+/)[0],context);click();assert.equal(followed,1);
 });
 test('coordinator supplies tea pictures, fonts, act, place and scene', async () => {
   for (const file of ['src/act.mjs','src/place.mjs','src/engine/scene.mjs','assets/fonts/han.woff2','assets/fonts/kana.woff2',...['arrive','boat','ride','branch','rest','shore'].flatMap(n=>[`assets/still-${n}.webp`,`assets/still-${n}-tall.webp`])]) assert.ok((await stat(new URL('../prototype/play/tea/'+file,import.meta.url))).size>0,file);
