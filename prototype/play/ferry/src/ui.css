@@ -1,0 +1,15 @@
+/* The koi visit's interface, with the few letters it lacks. Words are cream: on deep blue before the sun, on warm brown after it. */
+@font-face { font-family: "Ferry Han"; src: url(../assets/fonts/han.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Ferry Kana"; src: url(../assets/fonts/kana.woff2) format("woff2"); font-display: swap; }
+:root { --serif: "Lake Roman", "Lake Thai", "Lake Han", "Ferry Han", "Songti SC", "Noto Serif SC", STSong, serif; }
+:lang(ja) { --serif: "Lake Roman", "Lake Kana", "Ferry Kana", "Hiragino Mincho ProN", "Yu Mincho", serif; }
+html, body { background: #1b2f5c; }
+#still { object-position: 50% 40%; } #scene { touch-action: pan-y; } [data-phase=cross] #scene { cursor: ew-resize; touch-action: none; }
+#line { text-wrap: balance; text-shadow: 0 0 5px rgba(12, 18, 42, .9), 0 1px 18px rgba(12, 18, 42, .95); transition-property: opacity, transform; } :is(:lang(zh), :lang(ja)) :is(#farewell h2, #line) { word-break: keep-all; }
+#veil { transition: opacity .8s; } [data-phase] #veil { background: linear-gradient(0deg, rgba(12, 18, 42, .82), rgba(12, 18, 42, .50) 16%, transparent 34%), linear-gradient(180deg, rgba(12, 20, 48, .46), transparent 15%); }
+.light[data-phase] #veil { background: linear-gradient(0deg, rgba(40, 20, 14, .80), rgba(40, 20, 14, .48) 16%, transparent 34%), linear-gradient(180deg, rgba(52, 30, 34, .48), transparent 15%); }
+.light #line { text-shadow: 0 0 5px rgba(44, 20, 12, .9), 0 1px 18px rgba(44, 20, 12, .95); } .light :is(.bar, .where) { text-shadow: 0 0 5px rgba(50, 26, 24, .8), 0 1px 14px rgba(50, 26, 24, .8); }
+:is([data-phase=arrive], [data-phase=cross]) .bar { color: var(--cream); text-shadow: 0 1px 14px rgba(12, 20, 48, .8); }
+#welcome { color: #fff8ec; text-shadow: 0 2px 26px rgba(10, 18, 44, .7); } #welcome p { color: #f8eedc; text-shadow: 0 1px 14px rgba(10, 18, 44, .9); }
+#farewell { text-shadow: 0 0 6px rgba(44, 20, 12, .8), 0 1px 18px rgba(44, 20, 12, .9); } #farewell h2 { text-wrap: balance; } #farewell p + p { max-width: 25em; text-wrap: pretty; }
+.light[data-phase=shore] #veil { background: linear-gradient(90deg, rgba(46, 24, 20, .80), rgba(46, 24, 20, .60) 26%, rgba(46, 24, 20, .24) 40%, transparent 54%), linear-gradient(180deg, rgba(52, 30, 34, .42), transparent 16%); }
