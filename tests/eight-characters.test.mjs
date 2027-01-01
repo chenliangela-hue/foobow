@@ -56,7 +56,7 @@ test('a moment that was looked at is never stored, sent or put in an address, an
 });
 test('the lanterns are fetched only when they are opened, stay light, and their interface shows no green', () => {
   assert.match(source('app/wishes.js'), /import\("\.\/pillars\/page\.mjs"\)/); assert.doesNotMatch(source('app/index.html'), /pillars\/page\.mjs"/); const size = f => statSync(path(f)).size, all = d => readdirSync(path(d)).reduce((n, f) => n + size(`${d}/${f}`), 0);
-  assert.ok(all('app/pillars') + size('app/frame/fonts/pillar-han.woff2') + size('app/frame/fonts/pillar-kana.woff2') < 150 * 1024); assert.ok(all('assets/lake/pillars') < 1_000_000);
+  assert.ok(all('app/pillars') + size('app/frame/fonts/pillar-han.woff2') + size('app/frame/fonts/pillar-kana.woff2') + size('app/frame/fonts/pillar-names.woff2') < 150 * 1024); assert.ok(all('assets/lake/pillars') < 1_000_000);
   for (const [, r, g, b] of (css + code).matchAll(/#([\da-f]{2})([\da-f]{2})([\da-f]{2})\b/gi)) assert.ok(!(parseInt(g, 16) > parseInt(r, 16) + 8 && parseInt(g, 16) > parseInt(b, 16) + 8));
 });
 test('four lanterns hang beside each other on every screen, and the chosen one is the largest', async () => {
