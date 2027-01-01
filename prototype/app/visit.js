@@ -53,7 +53,7 @@ const visitor = (() => {
 
   // A deed that has grown into a visit of its own is done there. Opened as a file, there is none.
   function visitAddress(page, from) {
-    return ({shore:shoreAddress,blossom:blossomAddress})[page?.game]?.(from) || null;
+    return ({shore:shoreAddress,blossom:blossomAddress,birds:birdsAddress})[page?.game]?.(from) || null;
   }
 
   // The way from the lunar calendar to another page of the site, and back again.
@@ -77,7 +77,7 @@ const visitor = (() => {
     const locale = normalizeLocale(state.language);
     const page = model.site.destination("map").pages.map(place => model.site.child(place,id)).find(page => page?.kind === "deed");
     const address = visitAddress(page,"/app/"+model.route.address({view:"deeds",item:id}));
-    return address && {address, label:model.words.say({shore:"toWater",blossom:"toPath"}[page.game],locale)+" · "+model.words.name(page.game,locale)};
+    return address && {address, label:model.words.say({shore:"toWater",blossom:"toPath",birds:"toTable"}[page.game],locale)+" · "+model.words.name(page.game,locale)};
   }
 
   function render() {

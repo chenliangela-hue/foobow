@@ -817,20 +817,21 @@ test('the deeds of the lake and the temple: open from the card, the list and the
     const here = id => page.locator(`[data-deed-here="${id}"]:visible`), scene = id => page.locator(`[data-deed-scene="${id}"]`);
     await page.goto(base+'/app/?view=map&place=lake&lang=en');
     await expect(page.locator('#spotDeeds a')).toHaveText(['Clean a coastline', 'Pick up five pieces of litter', 'Feed the winter birds']);
-    // By mouse or touch, and back with the button.
-    await here('winter-birds').click();
-    await expect(page).toHaveURL(/view=deeds&place=lake&deed=winter-birds&lang=en/);
-    await expect(scene('winter-birds')).toBeVisible();
-    await expect(page.locator('#deedPlace')).toHaveText('East Lake');
+    // A deed without a visit of its own keeps its page. By mouse or touch, and back with the button.
+    await page.goto(base+'/app/?view=map&setting=temple&lang=en');
+    await here('anonymous-blessing').click();
+    await expect(page).toHaveURL(/view=deeds&place=temple&deed=anonymous-blessing&lang=en/);
+    await expect(scene('anonymous-blessing')).toBeVisible();
+    await expect(page.locator('#deedPlace')).toHaveText('Guiyuan Temple');
     await expect(page.locator('#deedList')).toBeHidden();
     // The name of the place follows the language.
     await page.locator('#languageSelect').selectOption('ja');
-    await expect(page.locator('#deedPlace')).toHaveText('東湖');
+    await expect(page.locator('#deedPlace')).toHaveText('帰元寺');
     await page.locator('#languageSelect').selectOption('en');
     await page.locator('#returnMap').click();
-    await expect(page).toHaveURL(/view=map&place=lake/);
-    await expect(here('winter-birds')).toBeFocused();
-    await expect(here('winter-birds')).toBeInViewport();
+    await expect(page).toHaveURL(/view=map&(place|setting)=temple/);
+    await expect(here('anonymous-blessing')).toBeFocused();
+    await expect(here('anonymous-blessing')).toBeInViewport();
     // By keyboard, and back with the browser, which keeps the filter.
     await page.goto(base+'/app/?view=map&setting=temple&lang=en');
     await expect(page.locator('#spotDeeds a')).toHaveText(['Anonymous blessing']);
@@ -844,19 +845,19 @@ test('the deeds of the lake and the temple: open from the card, the list and the
     await expect(page.locator('#spotName')).toHaveText('Guiyuan Temple');
     // From the list, back to the list.
     await page.goto(base+'/app/?view=map&layout=list&lang=en');
-    await here('winter-birds').click();
-    await expect(page.locator('#ritualTitle')).toHaveText('Feed the winter birds');
+    await here('anonymous-blessing').click();
+    await expect(page.locator('#ritualTitle')).toHaveText('Anonymous blessing');
     await page.goBack();
-    await expect(here('winter-birds')).toBeFocused();
+    await expect(here('anonymous-blessing')).toBeFocused();
     await expect(page.locator('#placeList')).toBeVisible();
     // From the contents page, also the one on the landing page.
     for (const start of ['/app/?view=wishes&lang=en', '/']) {
       await page.goto(base+start);
       if (start === '/') await page.locator('#languageSelect').selectOption('en');
       await page.locator('#contentsOpen').click();
-      await page.locator('#contentsList').getByRole('link', { name: 'Feed the winter birds' }).click();
-      await expect(scene('winter-birds')).toBeVisible();
-      await expect(page.locator('#deedPlace')).toHaveText('East Lake');
+      await page.locator('#contentsList').getByRole('link', { name: 'Anonymous blessing' }).click();
+      await expect(scene('anonymous-blessing')).toBeVisible();
+      await expect(page.locator('#deedPlace')).toHaveText('Guiyuan Temple');
     }
     // The other two places have no line of deeds on their card; old addresses still open the full page.
     for (const place of ['hill', 'street']) { await page.goto(base+'/app/?lang=en&view=map&place='+place); await expect(page.locator('#spotName')).not.toBeEmpty(); await expect(page.locator('#spotDeeds')).toBeHidden(); }
@@ -1025,6 +1026,90 @@ test('the path in bloom: every way in, five things picked up by hand and keyboar
     await page.waitForTimeout(800);
     await page.locator('#primary').click();
     await press('#second', 'rest');
+    await page.locator('#back').click();
+    await expect(page).toHaveURL(/view=profile/);
+    expect(await stored()).toHaveLength(1);
+    await page.locator('#visits .keep-text').first().click();
+    await expect(page.locator('#saveCard')).toBeEnabled();
+    await page.keyboard.press('Escape');
+    await page.locator('#visits [data-forget]').click();
+    expect(await stored()).toEqual([]);
+  });
+});
+
+test('guests in the snow: every way in, seed scattered by hand and keyboard, the birds left in peace, keep it, find it again from the album, and the old deed still there', async ({page}) => {
+  await stillPictures(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await withStaticServer(async base => {
+    const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('foobow.visits.v1') || '[]'));
+    const press = async (id, next) => { await page.waitForTimeout(800); await page.locator(id).click(); await phase(page, next); };
+    const line = () => page.locator('[data-deed-here="winter-birds"]:visible'), visit = /\/play\/birds\/\?lang=en&from=/;
+    // From the card of the lake, and back to the same line.
+    await page.goto(base+'/app/?view=map&place=lake&lang=en');
+    await line().click();
+    await expect(page).toHaveURL(visit);
+    await expect(page.locator('#primary')).toHaveText(/\S/);
+    await page.locator('#back').click();
+    await expect(page).toHaveURL(/view=map&place=lake/);
+    // From the list, with the keyboard, back to the list.
+    await page.goto(base+'/app/?view=map&layout=list&lang=en');
+    await line().press('Enter');
+    await expect(page).toHaveURL(visit);
+    await expect(page.locator('#primary')).toHaveText(/\S/); // the page listens now
+    await page.locator('#back').click();
+    await expect(page).toHaveURL(/layout=list/);
+    await expect(page.locator('#placeList')).toBeVisible();
+    // From the contents page, also the one on the landing page.
+    for (const start of ['/app/?view=wishes&lang=en', '/']) {
+      await page.goto(base+start);
+      if (start === '/') await page.locator('#languageSelect').selectOption('en');
+      await page.locator('#contentsOpen').click();
+      await page.locator('#contentsList').getByRole('link', { name: 'Feed the winter birds' }).click();
+      await expect(page).toHaveURL(visit);
+    }
+    // The old address with the lake leads to the visit and leaves no step behind for Back.
+    await page.goto(base+'/app/?view=wishes&lang=en');
+    await page.goto(base+'/app/?view=deeds&place=lake&deed=winter-birds&lang=en');
+    await expect(page).toHaveURL(visit);
+    await phase(page, 'arrive');
+    await page.goBack();
+    await expect(page).toHaveURL(/view=wishes/);
+    // The old address alone still opens the page of the deed, with the way to the table on it.
+    await page.goto(base+'/app/?view=deeds&deed=winter-birds&lang=en');
+    await expect(page.locator('#ritualTitle')).toHaveText('Feed the winter birds');
+    await expect(page.locator('#deedVisit')).toHaveText('Walk up to the table · Guests in the snow');
+    await page.locator('#previousDeed').click();
+    await expect(page.locator('#deedVisit')).toBeHidden();
+    await page.locator('#nextDeed').click();
+    await page.locator('#deedVisit').click();
+    await expect(page).toHaveURL(visit);
+    // The visit: by keyboard and by button. The fifth handful is the last.
+    await press('#primary', 'feed');
+    await expect(page.locator('#primary')).toHaveText('Scatter a little');
+    await expect(page.locator('#second')).toBeHidden();
+    await page.waitForTimeout(800);
+    await page.locator('#primary').press('Enter');
+    await expect(page.locator('#second')).toBeVisible();
+    for (let n = 0; n < 4; n++) { await page.waitForTimeout(100); await page.locator('#second').click(); }
+    await expect(page.locator('#second')).toBeHidden();
+    await phase(page, 'feed');
+    await press('#primary', 'rest');
+    await press('#primary', 'shore');
+    await expect(page.locator('#farewell')).toContainText('An imagined table');
+    expect(await stored()).toEqual([]);
+    await page.locator('#keep').click();
+    await expect(page.locator('#keep')).toBeDisabled();
+    expect((await stored()).map(({date, ...row}) => row)).toEqual([{ place: 'lake', activity: 'winter-birds', version: 1 }]);
+    await page.locator('#map').click();
+    await expect(page).toHaveURL(/view=deeds&deed=winter-birds/);
+    await page.goto(base+'/app/?view=profile&lang=en');
+    await expect(page.locator('#visits h3')).toHaveText('East Lake · Guests in the snow');
+    await page.locator('#visits [data-revisit]').click();
+    // One handful is enough.
+    await press('#primary', 'feed');
+    await page.waitForTimeout(800);
+    await page.locator('#primary').click();
+    await press('#primary', 'rest');
     await page.locator('#back').click();
     await expect(page).toHaveURL(/view=profile/);
     expect(await stored()).toHaveLength(1);
