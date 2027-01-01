@@ -631,6 +631,7 @@
   <div class="wish-write">
     <h2 id="wishes-title" tabindex="-1"></h2>
     <p id="wishIntro" class="hush"></p><!-- hidden for the two pages under "For someone" -->
+    <div id="lampKinds" class="wish-kinds" role="group" aria-labelledby="wishes-title"><button id="lampWishes" type="button"></button><button id="lampThanks" type="button"></button><button id="lampMemory" type="button"></button></div>
     <label id="wishLabel" class="wish-sr" for="privateWish"></label>
     <textarea id="privateWish" rows="4" maxlength="400" autocomplete="off" spellcheck="false" aria-describedby="wishPrivacy"></textarea>
     <p id="wishPrivacy" class="small"></p>
@@ -643,10 +644,9 @@
     <button id="wishCard" class="wish-text" type="button"></button>
   </div>
   <figure class="wish-picture" aria-hidden="true">
-    <img src="../assets/lake/rain-room.webp" alt="" loading="lazy" decoding="async">
-    <div class="wish-glow"></div>
+    <img class="wish-night" src="../assets/lake/lamp/dark.webp" alt="" loading="lazy" decoding="async"><!-- one room twice: in the rain, and with the lamp lit. lamp/page.mjs brings it to life -->
+    <img class="wish-night wish-lit" src="../assets/lake/lamp/lit.webp" alt="" loading="lazy" decoding="async">
     <img class="wish-scene" alt="" decoding="async"><!-- the picture of a visit, fetched when its page is opened -->
-    <img class="wish-lamp" src="../assets/lake/flame.webp" alt="" loading="lazy" decoding="async">
     <div class="wish-slip"><p></p></div><!-- the same words as #wishReply -->
   </figure>
 </div>

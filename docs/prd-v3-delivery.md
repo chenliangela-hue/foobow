@@ -122,6 +122,17 @@ Wishes, "Symbols" (占卜), is a bed of fine sand. A visitor draws three lines i
 - **Every hand:** two buttons draw the same lines for keyboard and screen reader, and eight more draw a whole picture. With reduced motion, or without WebGL 2, the sand gives way at once.
 - **Speed, measured at 1440 x 900:** 99 to 100% of frames under 20 ms on a GTX 1650 Ti and on Intel UHD Graphics. The longest single frame was 50 ms. The page needs about 1.5 MiB on the first visit. After two lines the two landscapes that are still possible are fetched, together 0.4 to 0.7 MiB.
 
+## A blessing (#138)
+
+Wishes, "A blessing" (祈福), is a study on a rainy night. Drops run down the window. A visitor chooses a wish, thanks or remembrance, may write a line, and lights a lotus lamp. Its warmth spreads through the room, the rain ends, the moon comes out and the garden lanterns burn. A wish brings moonlight onto the pond, thanks a few drifting maple leaves, remembrance fireflies.
+
+- **Code:** the writing, the buttons and the privacy rules stay in `prototype/app/wishes.js`. `prototype/app/lamp/` is only the picture: `room.mjs` says where things are and how the light spreads, `scene.mjs` draws it in plain WebGL 2, `page.mjs` wakes it. If it does not arrive, or with reduced motion, the two paintings fade into each other.
+- **Private:** the words and the kind of lamp are never stored, sent or put in the address. Nothing is counted, and no lamp earns anything. Touching the picture lights the lamp, and never clears what was written.
+- **"Ask for kindness"** shares the room, with its slip of paper in front.
+- **Prior art (1 January 2027):** [codrops/RainEffect](https://github.com/codrops/RainEffect) is the best-known rain on glass, but its licence is its own and not a standard one. [raindrop-fx](https://www.npmjs.com/package/raindrop-fx) is MIT, and would be a new dependency for one window. Drawn fresh in one shader; no code was taken from either.
+- **Pictures:** one room painted twice, in the rain and with the lamp lit, for Foobow on 1 January 2027 with ChatGPT's picture tool through the Codex command line. The two match to within one pixel. Nothing from the private design pack was used. They replace the flat lotus `flame.webp`.
+- **Speed, measured at 1440 x 900:** 99 to 100% of frames under 20 ms on a GTX 1650 Ti and on Intel UHD Graphics. The longest single frame was 50 ms, while the lamp is being lit. The page needs about 1.7 MiB on the first visit.
+
 ## Art and motion review
 
 Keep the top of the fish below the far bank at every heading. The local renderer projects the body onto the near water, with a separate wave mesh above it. Check the wake behind the tail and clip edges at 390 and 1280 pixels. The timeline and water use the same clock, which stops offscreen and during a dive.

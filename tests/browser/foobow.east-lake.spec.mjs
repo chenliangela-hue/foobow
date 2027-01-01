@@ -1550,6 +1550,59 @@ test('should the sand not arrive, a slip of paper is still there', async ({page}
   });
 });
 
+test('a blessing: a lamp for a wish, for thanks or in remembrance, and nothing is kept', async ({page}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await withStaticServer(async base => {
+    await page.goto(base+'/app/?view=wishes&lang=en');
+    const field = page.locator('#privateWish'), reply = page.locator('#wishReply'), room = page.locator('.wish-room').first(), kind = name => page.getByRole('button', { name, exact: true });
+    await expect(page.locator('#wishes-title')).toHaveText('Light a lamp for someone');
+    await expect(kind('A wish')).toHaveAttribute('aria-pressed', 'true');
+    await kind('Remembrance').focus();
+    await page.keyboard.press('Enter');
+    await expect(kind('Remembrance')).toHaveAttribute('aria-pressed', 'true');
+    await expect(kind('A wish')).toHaveAttribute('aria-pressed', 'false');
+    await expect(field).toHaveAttribute('placeholder', 'I remember…');
+    await field.fill('a secret name');
+    // Touching the lamp lights it, and touching it again never clears what was written.
+    await page.locator('.wish-picture').click({ position: { x: 190, y: 190 } });
+    await expect(room).toHaveClass(/lit/);
+    await expect(reply).toContainText('The light remembers with you.');
+    await page.locator('.wish-picture').click({ position: { x: 190, y: 190 } });
+    await expect(field).toHaveValue('a secret name');
+    const kept = await page.evaluate(() => JSON.stringify({...localStorage}) + JSON.stringify({...sessionStorage}) + location.href + JSON.stringify(history.state));
+    expect(kept).not.toContain('secret'); expect(kept).not.toMatch(/remembrance/i);
+    // Another kind of lamp waits to be lit again; the words stay until somebody clears them.
+    await kind('Thanks').click();
+    await expect(room).not.toHaveClass(/lit/);
+    await expect(field).toHaveValue('a secret name');
+    await page.getByRole('button', { name: 'Light the lamp' }).click();
+    await expect(reply).toContainText('Some kindness stays warm for years.');
+    await page.getByRole('button', { name: 'Let it rest' }).click();
+    await expect(room).not.toHaveClass(/lit/);
+    await expect(field).toHaveValue('');
+    await page.goto(base+'/app/?view=wishes&page=kindness&lang=en');
+    await expect(page.locator('#lampKinds')).toBeHidden();
+    for (const locale of ['zh-Hans','fr','es','th','ja']) {
+      await page.goto(base+'/app/?view=wishes&page=bless&lang='+locale);
+      await page.locator('#lampThanks').click();
+      await page.locator('#reflect').click();
+      await expect(reply).not.toBeEmpty();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    }
+  });
+});
+
+test('should the living study not arrive, its two paintings are still there', async ({page}) => {
+  await page.route('**/lamp/page.mjs', route => route.abort());
+  await withStaticServer(async base => {
+    await page.goto(base+'/app/?view=wishes&lang=en');
+    await expect.poll(() => page.locator('.wish-night').first().evaluate(i => i.complete && i.naturalWidth > 0)).toBe(true);
+    await page.locator('#reflect').click();
+    await expect(page.locator('#wishReply')).toContainText('The lamp is lit.');
+    await expect(page.locator('.wish-lit')).toHaveCSS('opacity', '1');
+  });
+});
+
 test('the heart card: a line, a view, the seal and a picture to keep, and nothing left behind', async ({page}) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await withStaticServer(async base => {

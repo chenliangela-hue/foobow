@@ -252,6 +252,8 @@ for (const [name, address] of approvedPages) {
     if (name === "eight-characters") { await page.emulateMedia({ reducedMotion: "reduce" }); await page.clock.setFixedTime(new Date("2026-04-20T10:00:00")); await page.reload(); await page.waitForLoadState("networkidle"); }
     // The branch is compared as it hangs for somebody who wants no motion.
     if (name === "baby-names") { await page.emulateMedia({ reducedMotion: "reduce" }); await page.reload(); await page.waitForLoadState("networkidle"); }
+    // The rainy study is compared as it stands for somebody who wants no motion.
+    if (name === "wishes") { await page.emulateMedia({ reducedMotion: "reduce" }); await page.reload(); await page.waitForLoadState("networkidle"); }
     // The sand is compared as it lies for somebody who wants no motion, with two lines drawn.
     if (name === "symbols") { await page.emulateMedia({ reducedMotion: "reduce" }); await page.reload(); await page.waitForLoadState("networkidle"); await page.locator("[data-sand='1']").click(); await page.locator("[data-sand='0']").click(); }
     if (name === "draw-a-lot") await expect(page.locator(".lot-tube")).toHaveClass(/comes/);
