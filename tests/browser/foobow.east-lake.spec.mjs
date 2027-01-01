@@ -300,7 +300,7 @@ test('mainland preference survives reload, list and Baidu search agree without t
   await page.addInitScript(()=>localStorage.setItem('foobow.region','cn'));
   await withStaticServer(async base=>{
     await page.goto(base+'/app/?view=map&layout=real&lang=zh-Hans');
-    for (const [key,name] of [['hill','磨山'],['temple','归元寺'],['street','昙华林'],['lake','东湖']]) {
+    for (const [key,name] of [['hill','磨山'],['temple','归元寺'],['street','昙华林'],['river','汉口江边'],['lake','东湖']]) {
       await page.locator('[data-paint='+key+']').press('Enter');
       const dest=new URL(await page.locator('#baiduPlace').getAttribute('href'));
       expect(dest.origin).toBe('https://map.baidu.com');
@@ -811,56 +811,26 @@ test('the old street: open it from the map, light two doors, open a deed and com
   });
 });
 
-test('the deeds of the lake and the temple: open from the card, the list and the contents, and come back to the same line', async ({page}) => {
+test('the deeds of the lake and the temple: their lines on the cards lead to their visits, and the old addresses still open the deeds', async ({page}) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await withStaticServer(async base => {
-    const here = id => page.locator(`[data-deed-here="${id}"]:visible`), scene = id => page.locator(`[data-deed-scene="${id}"]`);
+    const here = id => page.locator(`[data-deed-here="${id}"]:visible`);
     await page.goto(base+'/app/?view=map&place=lake&lang=en');
     await expect(page.locator('#spotDeeds a')).toHaveText(['Clean a coastline', 'Pick up five pieces of litter', 'Feed the winter birds']);
-    // A deed without a visit of its own keeps its page. By mouse or touch, and back with the button.
+    // Every deed on the map has grown into a visit of its own. By mouse or touch, by keyboard, and back to the filter.
+    const bells = /\/play\/bells\/\?lang=en&from=/;
     await page.goto(base+'/app/?view=map&setting=temple&lang=en');
+    await expect(page.locator('#spotDeeds [data-deed-here]')).toHaveText(['Anonymous blessing']);
+    await expect(page.locator('#spotDeeds [data-also-visit]')).toHaveText(['Wooden fish', 'Incense']);
     await here('anonymous-blessing').click();
-    await expect(page).toHaveURL(/view=deeds&place=temple&deed=anonymous-blessing&lang=en/);
-    await expect(scene('anonymous-blessing')).toBeVisible();
-    await expect(page.locator('#deedPlace')).toHaveText('Guiyuan Temple');
-    await expect(page.locator('#deedList')).toBeHidden();
-    // The name of the place follows the language.
-    await page.locator('#languageSelect').selectOption('ja');
-    await expect(page.locator('#deedPlace')).toHaveText('帰元寺');
-    await page.locator('#languageSelect').selectOption('en');
-    await page.locator('#returnMap').click();
-    await expect(page).toHaveURL(/view=map&(place|setting)=temple/);
-    await expect(here('anonymous-blessing')).toBeFocused();
-    await expect(here('anonymous-blessing')).toBeInViewport();
-    // By keyboard, and back with the browser, which keeps the filter.
-    await page.goto(base+'/app/?view=map&setting=temple&lang=en');
-    await expect(page.locator('#spotDeeds a')).toHaveText(['Anonymous blessing']);
-    await here('anonymous-blessing').press('Enter');
-    await expect(page).toHaveURL(/view=deeds&place=temple&deed=anonymous-blessing/);
-    await expect(page.locator('#deedPlace')).toHaveText('Guiyuan Temple');
-    await page.reload();
-    await expect(page.locator('#deedPlace')).toHaveText('Guiyuan Temple');
+    await expect(page).toHaveURL(bells);
     await page.goBack();
     await expect(page).toHaveURL(/view=map&setting=temple/);
     await expect(page.locator('#spotName')).toHaveText('Guiyuan Temple');
-    // From the list, back to the list.
-    await page.goto(base+'/app/?view=map&layout=list&lang=en');
-    await here('anonymous-blessing').click();
-    await expect(page.locator('#ritualTitle')).toHaveText('Anonymous blessing');
-    await page.goBack();
-    await expect(here('anonymous-blessing')).toBeFocused();
-    await expect(page.locator('#placeList')).toBeVisible();
-    // From the contents page, also the one on the landing page.
-    for (const start of ['/app/?view=wishes&lang=en', '/']) {
-      await page.goto(base+start);
-      if (start === '/') await page.locator('#languageSelect').selectOption('en');
-      await page.locator('#contentsOpen').click();
-      await page.locator('#contentsList').getByRole('link', { name: 'Anonymous blessing' }).click();
-      await expect(scene('anonymous-blessing')).toBeVisible();
-      await expect(page.locator('#deedPlace')).toHaveText('Guiyuan Temple');
-    }
+    await here('anonymous-blessing').press('Enter');
+    await expect(page).toHaveURL(bells);
     // The other two places have no line of deeds on their card; old addresses still open the full page.
-    for (const place of ['hill', 'street']) { await page.goto(base+'/app/?lang=en&view=map&place='+place); await expect(page.locator('#spotName')).not.toBeEmpty(); await expect(page.locator('#spotDeeds')).toBeHidden(); }
+    for (const place of ['hill', 'street']) { await page.goto(base+'/app/?lang=en&view=map&place='+place); await expect(page.locator('#spotName')).not.toBeEmpty(); await expect(page.locator('#spotDeeds [data-deed-here]')).toHaveCount(0); }
     for (const id of ['coastline-cleanup', 'litter-five', 'winter-birds', 'anonymous-blessing']) {
       await page.goto(base+'/app/?lang=en&view=deeds&deed='+id);
       await expect(page.locator('#deedList [data-deed-id='+id+']')).toHaveAttribute('aria-pressed', 'true');
@@ -1121,6 +1091,160 @@ test('guests in the snow: every way in, seed scattered by hand and keyboard, the
   });
 });
 
+test('bells under the eaves: every way in, three bells turned by hand and keyboard, the wind, keep it, find it again from the album, and the old deed still there', async ({page}) => {
+  await stillPictures(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await withStaticServer(async base => {
+    const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('foobow.visits.v1') || '[]'));
+    const press = async (id, next) => { await page.waitForTimeout(800); await page.locator(id).click(); await phase(page, next); };
+    const line = () => page.locator('[data-deed-here="anonymous-blessing"]:visible'), visit = /\/play\/bells\/\?lang=en&from=/;
+    // From the card of the temple, and back to the same line.
+    await page.goto(base+'/app/?view=map&place=temple&lang=en');
+    await line().click();
+    await expect(page).toHaveURL(visit);
+    await expect(page.locator('#primary')).toHaveText(/\S/);
+    await page.locator('#back').click();
+    await expect(page).toHaveURL(/view=map&place=temple/);
+    // From the list, with the keyboard, back to the list.
+    await page.goto(base+'/app/?view=map&layout=list&lang=en');
+    await line().press('Enter');
+    await expect(page).toHaveURL(visit);
+    await expect(page.locator('#primary')).toHaveText(/\S/); // the page listens now
+    await page.locator('#back').click();
+    await expect(page).toHaveURL(/layout=list/);
+    await expect(page.locator('#placeList')).toBeVisible();
+    // From the contents page, also the one on the landing page.
+    for (const start of ['/app/?view=wishes&lang=en', '/']) {
+      await page.goto(base+start);
+      if (start === '/') await page.locator('#languageSelect').selectOption('en');
+      await page.locator('#contentsOpen').click();
+      await page.locator('#contentsList').getByRole('link', { name: 'Anonymous blessing' }).click();
+      await expect(page).toHaveURL(visit);
+    }
+    // The old address with the temple leads to the visit and leaves no step behind for Back.
+    await page.goto(base+'/app/?view=wishes&lang=en');
+    await page.goto(base+'/app/?view=deeds&place=temple&deed=anonymous-blessing&lang=en');
+    await expect(page).toHaveURL(visit);
+    await phase(page, 'arrive');
+    await page.goBack();
+    await expect(page).toHaveURL(/view=wishes/);
+    // The old address alone still opens the page of the deed, with the way to the bells on it.
+    await page.goto(base+'/app/?view=deeds&deed=anonymous-blessing&lang=en');
+    await expect(page.locator('#ritualTitle')).toHaveText('Anonymous blessing');
+    await expect(page.locator('#deedVisit')).toHaveText('Step under the eaves · Bells under the eaves');
+    await page.locator('#previousDeed').click();
+    await expect(page.locator('#deedVisit')).toBeHidden();
+    await page.locator('#nextDeed').click();
+    await page.locator('#deedVisit').click();
+    await expect(page).toHaveURL(visit);
+    // The visit: one bell by hand, one with the keyboard, one with the button below. A bell that faces the wind stays as it is.
+    await press('#primary', 'hang');
+    const bell = name => page.getByRole('button', { name }), line_ = page.locator('#line');
+    await expect(line_).toHaveText('Touch a bell to turn its fish towards the valley');
+    await page.waitForTimeout(800);
+    await bell('Middle bell').click();
+    await expect(line_).toHaveText('May somebody be met with gentleness today');
+    await expect(bell('Middle bell: faces the wind')).toBeVisible();
+    await bell('Middle bell').click({ force: true });
+    await expect(line_).toHaveText('May somebody be met with gentleness today');
+    await bell('Left bell').press('Enter');
+    await expect(line_).toHaveText('A little further, and it will face the wind');
+    await bell('Left bell').press(' ');
+    await expect(line_).toHaveText('May whoever walks at night see a light ahead');
+    await phase(page, 'hang');
+    for (let n = 0; n < 3; n++) { await page.waitForTimeout(100); await page.locator('#primary').click(); }
+    await phase(page, 'rest');
+    await press('#primary', 'shore');
+    await expect(page.locator('#farewell')).toContainText('These wishes were not sent to anybody');
+    expect(await stored()).toEqual([]);
+    await page.locator('#keep').click();
+    await expect(page.locator('#keep')).toBeDisabled();
+    expect((await stored()).map(({date, ...row}) => row)).toEqual([{ place: 'temple', activity: 'anonymous-blessing', version: 1 }]);
+    await page.locator('#map').click();
+    await expect(page).toHaveURL(/view=deeds&deed=anonymous-blessing/);
+    await page.goto(base+'/app/?view=profile&lang=en');
+    await expect(page.locator('#visits h3')).toHaveText('Guiyuan Temple · Bells under the eaves');
+    await page.locator('#visits [data-revisit]').click();
+    await phase(page, 'arrive');
+    await expect(page.locator('#primary')).toHaveText(/\S/); // the page listens now
+    await page.locator('#back').click();
+    await expect(page).toHaveURL(/view=profile/);
+    expect(await stored()).toHaveLength(1);
+    await page.locator('#visits .keep-text').first().click();
+    await expect(page.locator('#saveCard')).toBeEnabled();
+    await page.keyboard.press('Escape');
+    await page.locator('#visits [data-forget]').click();
+    expect(await stored()).toEqual([]);
+  });
+});
+
+test('the old ferry: from the map, the list and the contents page, rowed over with the button and the keyboard, kept, found again and removed', async ({page}) => {
+  await stillPictures(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await withStaticServer(async base => {
+    const visit = /\/play\/ferry\/\?lang=en&from=/, stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('foobow.visits.v1') || '[]'));
+    const press = async (id, next) => { await page.waitForTimeout(800); await page.locator(id).click(); await phase(page, next); };
+    // The filter for rivers leaves one pin. Its card leads to the ferry, and to one quiet alternative that comes back here.
+    await page.goto(base+'/app/?view=map&lang=en');
+    await page.locator('#sub').getByRole('link', { name: 'Rivers' }).click();
+    await expect(page).toHaveURL(/view=map&setting=river/);
+    await expect(page.locator('[data-paint]:visible')).toHaveCount(1);
+    await expect(page.locator('#spotName')).toHaveText('Hankou riverside');
+    await page.locator('#spotDeeds [data-also-visit=lantern]').click();
+    await expect(page).toHaveURL(/\/play\/lantern\//);
+    await page.goBack();
+    await expect(page.locator('#spotName')).toHaveText('Hankou riverside');
+    await page.locator('#spotActionBtn').click();
+    await expect(page).toHaveURL(visit);
+    await expect(page.locator('#primary')).toHaveText('Untie the boat');
+    await page.locator('#back').click();
+    await expect(page).toHaveURL(/place=river/);
+    // From the contents page.
+    await page.goto(base+'/app/?view=wishes&lang=en');
+    await page.locator('#contentsOpen').click();
+    await page.locator('#contentsList').getByRole('link', { name: 'The old ferry' }).click();
+    await expect(page).toHaveURL(visit);
+    // From the list, and then over the river: by button, by arrow keys, by touch of the water.
+    await page.goto(base+'/app/?view=map&layout=list&setting=river&lang=en');
+    await page.getByRole('button', { name: 'Row her across' }).click();
+    await expect(page).toHaveURL(visit);
+    await press('#primary', 'cross');
+    await expect(page.locator('#line')).toHaveText('Push the oar gently to one side, then back again');
+    await page.waitForTimeout(800);
+    await page.locator('#primary').click();
+    await expect(page.locator('#line')).toHaveText('“No hurry. Take your time”');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('#line')).toHaveText('“My daughter will be lighting the stove about now”');
+    await page.mouse.click(300, 300);
+    await expect(page.locator('#line')).toHaveText('“Look, it is getting light”');
+    await phase(page, 'cross');
+    await page.locator('#primary').press('Enter');
+    await phase(page, 'ashore');
+    await expect(page.locator('#line')).toHaveText('She has left a persimmon for you in the boat');
+    await press('#primary', 'shore');
+    await expect(page.locator('#farewell')).toContainText('An imagined ferry');
+    expect(await stored()).toEqual([]);
+    await page.locator('#keep').click();
+    await expect(page.locator('#keep')).toBeDisabled();
+    expect((await stored()).map(({date, ...row}) => row)).toEqual([{ place: 'river', activity: 'old-ferry', version: 1 }]);
+    await page.locator('#map').click();
+    await expect(page).toHaveURL(/layout=list/);
+    await page.goto(base+'/app/?view=profile&lang=en');
+    await expect(page.locator('#visits h3')).toHaveText('Hankou riverside · The old ferry');
+    await page.locator('#visits [data-revisit]').click();
+    await phase(page, 'arrive');
+    await expect(page.locator('#primary')).toHaveText(/\S/); // the page listens now
+    await page.locator('#back').click();
+    await expect(page).toHaveURL(/view=profile/);
+    await page.locator('#visits .keep-text').first().click();
+    await expect(page.locator('#saveCard')).toBeEnabled();
+    await page.keyboard.press('Escape');
+    await page.locator('#visits [data-forget]').click();
+    expect(await stored()).toEqual([]);
+  });
+});
+
 test('listening to the water: every way in, three sounds by hand, by button and by keyboard, the album and the ways back', async ({page}) => {
   await stillPictures(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -1241,6 +1365,365 @@ test('should the turning year not arrive, the lunar calendar is still a slip of 
     await expect(page.locator('#yearRoom')).toBeHidden();
     await page.locator('#reflect').click();
     await expect(page.locator('#wishReply')).toContainText('Lunar calendar: month');
+  });
+});
+
+test('draw a lot: shake by hand or button, a scroll with its couplet, and nothing left behind', async ({page}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const asked = []; page.on('request', r => asked.push(r.url()));
+  await withStaticServer(async base => {
+    await page.goto(base+'/app/?view=wishes&lang=en');
+    await expect(page.locator('#lotRoom')).toBeHidden();
+    expect(asked.some(url => url.includes('lot/page.mjs'))).toBe(false);
+    await page.goto(base+'/app/?view=wishes&page=lot&lang=en');
+    const room = page.locator('#lotRoom'), title = page.locator('#lotTitle'), shake = page.getByRole('button', { name: 'Shake the tube' });
+    await expect(title).toHaveText('Draw a lot');
+    await expect(page.locator('#privateWish')).toBeHidden();
+    await expect(shake).toBeInViewport();
+    await shake.click();
+    await expect(room).toHaveClass(/told/);
+    await expect(title).toBeFocused();
+    const first = await title.textContent();
+    await expect(page.locator('.lot-picture p > span').first()).toHaveText(/^\p{Script=Han}{5}$/u);
+    await expect(page.locator('.lot-painting')).toHaveClass(/shown/);
+    await expect(page.locator('#lotRoom output')).toContainText(first);
+    await expect(page.locator('.lot-ask p')).toHaveText(/\?$/);
+    // Words are for this moment only, and no address or store knows which lot came.
+    await page.locator('#lotRoom input').fill('a secret line');
+    const kept = await page.evaluate(() => JSON.stringify({...localStorage}) + JSON.stringify({...sessionStorage}) + location.href + JSON.stringify(history.state));
+    expect(kept).not.toContain('secret'); expect(kept).not.toContain(first);
+    await page.keyboard.press('Shift+Tab');
+    await page.getByRole('button', { name: 'Draw another' }).press('Enter');
+    await expect(title).not.toHaveText(first);
+    await expect(page.locator('#lotRoom input')).toHaveValue('');
+    await page.getByRole('button', { name: 'Put it back' }).click();
+    await expect(title).toHaveText('Draw a lot');
+    await expect(shake).toBeFocused();
+    await shake.click();
+    await expect(room).toHaveClass(/told/);
+    await page.locator('#topNav [data-target=map]').click();
+    await page.goBack();
+    await expect(title).toHaveText('Draw a lot');
+    for (const [locale, name] of [['zh-Hans','求灵签'],['fr','Tirer un billet'],['es','Sacar una suerte'],['th','เสี่ยงเซียมซี'],['ja','おみくじ']]) {
+      await page.goto(base+'/app/?view=wishes&page=lot&lang='+locale);
+      await expect(title).toHaveText(name);
+      await page.locator('[data-lot=shake]').click();
+      await expect(room).toHaveClass(/told/);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    }
+  });
+});
+
+test('draw a lot by hand: the tube is taken and shaken until one lot comes out', async ({page}) => {
+  await withStaticServer(async base => {
+    await page.goto(base+'/app/?view=wishes&page=lot&lang=en');
+    await expect(page.locator('.lot-tube')).toHaveClass(/comes/);
+    const room = page.locator('#lotRoom'), box = await page.locator('.lot-stage').boundingBox(), x = box.x + box.width/2, y = box.y + box.height*.65;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await expect(room).toHaveClass(/shaking/);
+    for (let i = 0; i < 400 && await room.getAttribute('data-phase') === 'tube'; i++) await page.mouse.move(x + (i % 2 ? 45 : -45), y);
+    await page.mouse.up();
+    await expect(room).toHaveAttribute('data-phase', 'lot', { timeout: 10000 });
+    await expect(page.locator('#lotTitle')).not.toHaveText('Draw a lot');
+    await expect(page.locator('.lot-verse')).toBeVisible();
+  });
+});
+
+test('should the lots not arrive, a slip of paper is still drawn', async ({page}) => {
+  await page.route('**/lot/page.mjs', route => route.abort());
+  await withStaticServer(async base => {
+    await page.goto(base+'/app/?view=wishes&page=lot&lang=en');
+    await expect(page.locator('#lotRoom')).toBeHidden();
+    await page.locator('#reflect').click();
+    await expect(page.locator('#wishReply')).not.toBeEmpty();
+  });
+});
+
+test('dream reflection: meet old dreams by touch, button and key, and nothing left behind', async ({page}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const asked = []; page.on('request', r => asked.push(r.url()));
+  await withStaticServer(async base => {
+    await page.goto(base+'/app/?view=wishes&lang=en');
+    await expect(page.locator('#dreamRoom')).toBeHidden();
+    expect(asked.some(url => url.includes('dream/page.mjs'))).toBe(false);
+    await page.goto(base+'/app/?view=wishes&page=dream&lang=en');
+    const title = page.locator('#dreamTitle'), next = page.getByRole('button', { name: 'Walk to the next dream' });
+    await expect(title).toHaveText('Dream reflection');
+    await expect(page.locator('#privateWish')).toBeHidden();
+    await expect(next).toBeInViewport();
+    await page.getByRole('button', { name: 'A flowering brush' }).click();
+    await expect(title).toHaveText('A flowering brush');
+    await expect(title).toBeFocused();
+    await expect(page.locator('#dreamRoom output')).toContainText('Li Bai was still a boy');
+    // Words are for this moment only, and no address or store knows which dream it was.
+    await page.locator('#dreamRoom input').fill('a secret line');
+    const kept = await page.evaluate(() => JSON.stringify({...localStorage}) + JSON.stringify({...sessionStorage}) + location.href + JSON.stringify(history.state));
+    expect(kept).not.toContain('secret'); expect(kept).not.toContain('brush');
+    // The button walks through all the others before one comes back.
+    const met = new Set(['A flowering brush']);
+    for (let i = 0; i < 7; i++) { await next.press('Enter'); met.add(await title.textContent()); }
+    expect(met.size).toBe(8);
+    await expect(page.locator('#dreamRoom input')).toHaveValue('');
+    await page.getByRole('button', { name: 'Back into the mist' }).click();
+    await expect(title).toHaveText('Dream reflection');
+    await page.getByRole('button', { name: 'Becoming a butterfly' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(title).toHaveText('Becoming a butterfly');
+    await page.locator('#topNav [data-target=map]').click();
+    await page.goBack();
+    await expect(title).toHaveText('Dream reflection');
+    for (const [locale, name] of [['zh-Hans','周公解梦'],['fr','Souvenir de rêve'],['es','Recuerdo de un sueño'],['th','ทบทวนความฝัน'],['ja','夢の余韻']]) {
+      await page.goto(base+'/app/?view=wishes&page=dream&lang='+locale);
+      await expect(title).toHaveText(name);
+      await page.locator('[data-dream=next]').click();
+      await expect(title).not.toHaveText(name);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    }
+  });
+});
+
+test('should the dreams not arrive, a slip of paper is still there', async ({page}) => {
+  await page.route('**/dream/page.mjs', route => route.abort());
+  await withStaticServer(async base => {
+    await page.goto(base+'/app/?view=wishes&page=dream&lang=en');
+    await expect(page.locator('#dreamRoom')).toBeHidden();
+    await page.locator('#reflect').click();
+    await expect(page.locator('#wishReply')).not.toBeEmpty();
+  });
+});
+
+test('eight characters: the present first, another moment by choice, and nothing left behind', async ({page}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.clock.setFixedTime(new Date('2026-04-20T10:00:00'));
+  const asked = []; page.on('request', r => asked.push(r.url()));
+  await withStaticServer(async base => {
+    await page.goto(base+'/app/?view=wishes&lang=en');
+    await expect(page.locator('#pillarRoom')).toBeHidden();
+    expect(asked.some(url => url.includes('pillars/page.mjs'))).toBe(false);
+    await page.goto(base+'/app/?view=wishes&page=bazi&lang=en');
+    const title = page.locator('#pillarTitle'), names = page.locator('.pillar-eight b'), field = page.locator('#pillarRoom input');
+    await expect(title).toHaveText('Eight characters');
+    await expect(page.locator('#privateWish')).toBeHidden();
+    await expect(names).toHaveText(['丙午', '壬辰', '甲子', '己巳']);
+    await page.getByRole('button', { name: /^Day/ }).click();
+    await expect(title).toHaveText('The day');
+    await expect(page.locator('.pillar-told')).toContainText('a tall tree · wood');
+    await expect(page.locator('.pillar-told')).toContainText('rat');
+    await page.getByRole('button', { name: 'One on' }).press('Enter');
+    await expect(names.nth(2)).toHaveText('乙丑');
+    await expect(names.nth(0)).toHaveText('丙午');
+    await page.getByRole('button', { name: 'Back to this moment' }).click();
+    await expect(names.nth(2)).toHaveText('甲子');
+    await page.getByRole('button', { name: 'See all four' }).click();
+    await expect(title).toHaveText('Eight characters');
+    // Another moment: it is read here and forgotten on leaving.
+    await page.getByText('Look at another moment').click();
+    await field.fill('1949-10-01T15:00');
+    await expect(names).toHaveText(['己丑', '癸酉', '甲子', '壬申']);
+    const kept = await page.evaluate(() => JSON.stringify({...localStorage}) + JSON.stringify({...sessionStorage}) + location.href + JSON.stringify(history.state));
+    expect(kept).not.toContain('1949'); expect(asked.some(url => url.includes('1949'))).toBe(false);
+    await page.locator('#topNav [data-target=map]').click();
+    await page.goBack();
+    await expect(field).toHaveValue('');
+    await expect(names).toHaveText(['丙午', '壬辰', '甲子', '己巳']);
+    for (const [locale, name] of [['zh-Hans','求八字'],['fr','Huit caractères'],['es','Ocho caracteres'],['th','อักษรแปดตัว'],['ja','四柱推命']]) {
+      await page.goto(base+'/app/?view=wishes&page=bazi&lang='+locale);
+      await expect(title).toHaveText(name);
+      for (let i = 0; i < 4; i++) await page.locator('.pillar-eight button').nth(i).click();
+      await expect(title).not.toHaveText(name);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    }
+  });
+});
+
+test('a lantern turns under the hand, and should the lanterns not arrive, a slip of paper is still there', async ({page}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.clock.setFixedTime(new Date('2026-04-20T10:00:00'));
+  await withStaticServer(async base => {
+    await page.goto(base+'/app/?view=wishes&page=bazi&lang=en');
+    const names = page.locator('.pillar-eight b'), lamp = page.locator('.pillar-lamp').nth(2);
+    await expect(names.nth(2)).toHaveText('甲子');
+    const r = await lamp.boundingBox(), x = r.x + r.width * .7, y = r.y + r.height * .5;
+    await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x - r.width * .55, y, { steps: 5 }); await page.mouse.up();
+    await expect(names.nth(2)).toHaveText('乙丑');
+    await expect(page.locator('#pillarTitle')).toHaveText('Eight characters');
+    await lamp.click();
+    await expect(page.locator('#pillarTitle')).toHaveText('The day');
+    await page.route('**/pillars/page.mjs', route => route.abort());
+    await page.goto(base+'/app/?view=wishes&page=bazi&lang=en');
+    await expect(page.locator('#pillarRoom')).toBeHidden();
+    await page.locator('#reflect').click();
+    await expect(page.locator('#wishReply')).not.toBeEmpty();
+  });
+});
+
+test('baby names: two flowers make a name, and nothing is asked, kept or sent', async ({page}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const asked = []; page.on('request', r => asked.push(r.url()));
+  await withStaticServer(async base => {
+    await page.goto(base+'/app/?view=wishes&lang=en');
+    await expect(page.locator('#namesRoom')).toBeHidden();
+    expect(asked.some(url => url.includes('names/page.mjs'))).toBe(false);
+    await page.goto(base+'/app/?view=wishes&page=names&lang=en');
+    const title = page.locator('#namesTitle'), field = page.locator('#namesRoom input');
+    await expect(title).toHaveText('Baby names');
+    await expect(page.locator('#privateWish')).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Open one' })).toBeInViewport();
+    await page.getByRole('button', { name: 'Bud 5', exact: true }).click();
+    await expect(title).toHaveText('昭 Zhāo');
+    await expect(title).toBeFocused();
+    await expect(page.locator('.names-told')).toContainText('river of stars');
+    await page.getByRole('button', { name: 'Bud 9', exact: true }).focus();
+    await page.keyboard.press('Enter');
+    await expect(title).toHaveText('昭宁 Zhāoníng');
+    await expect(page.locator('#namesRoom output')).toContainText('shining, at peace');
+    await page.getByRole('button', { name: 'Change the order' }).click();
+    await expect(title).toHaveText('宁昭 Níngzhāo');
+    await field.fill('a secret wish');
+    const kept = await page.evaluate(() => JSON.stringify({...localStorage}) + JSON.stringify({...sessionStorage}) + location.href + JSON.stringify(history.state));
+    expect(kept).not.toContain('secret'); expect(kept).not.toContain('昭');
+    // A third flower sends the oldest away.
+    await page.getByRole('button', { name: 'Open another' }).click();
+    await expect(title).toHaveText(/^昭. /);
+    await page.getByRole('button', { name: 'Let them drift away' }).click();
+    await expect(title).toHaveText('Baby names');
+    await expect(field).toHaveValue('');
+    await page.getByRole('button', { name: 'Bud 1', exact: true }).click();
+    await page.locator('#topNav [data-target=map]').click();
+    await page.goBack();
+    await expect(title).toHaveText('Baby names');
+    for (const [locale, name] of [['zh-Hans','宝宝起名'],['fr','Prénoms'],['es','Nombres'],['th','ตั้งชื่อลูก'],['ja','名づけ']]) {
+      await page.goto(base+'/app/?view=wishes&page=names&lang='+locale);
+      await expect(title).toHaveText(name);
+      for (let i = 0; i < 2; i++) await page.locator('[data-names=next]').click();
+      await expect(page.locator('.names-told li:visible')).toHaveCount(2);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    }
+  });
+});
+
+test('should the branch not arrive, a slip of paper is still there', async ({page}) => {
+  await page.route('**/names/page.mjs', route => route.abort());
+  await withStaticServer(async base => {
+    await page.goto(base+'/app/?view=wishes&page=names&lang=en');
+    await expect(page.locator('#namesRoom')).toBeHidden();
+    await page.locator('#reflect').click();
+    await expect(page.locator('#wishReply')).not.toBeEmpty();
+  });
+});
+
+test('symbols: three lines in the sand make a picture, by hand or by button, and nothing is kept', async ({page}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const asked = []; page.on('request', r => asked.push(r.url()));
+  await withStaticServer(async base => {
+    await page.goto(base+'/app/?view=wishes&lang=en');
+    await expect(page.locator('#sandRoom')).toBeHidden();
+    expect(asked.some(url => url.includes('sand/page.mjs'))).toBe(false);
+    await page.goto(base+'/app/?view=wishes&page=symbols&lang=en');
+    const title = page.locator('#sandTitle'), field = page.locator('#sandRoom input'), step = page.locator('.sand-step');
+    const whole = page.getByRole('button', { name: 'A whole line' }), broken = page.getByRole('button', { name: 'A broken line' }), smooth = page.getByRole('button', { name: 'Smooth the sand' });
+    await expect(title).toHaveText('Symbols');
+    await expect(page.locator('#privateWish')).toBeHidden();
+    await expect(step).toHaveText('The first line, at the bottom');
+    expect(asked.some(url => url.includes('/sand/wind.webp'))).toBe(false);
+    // By hand: two short strokes are a broken line, one from side to side is a whole one.
+    const pull = async (x0, x1, y) => { await page.locator('.sand-stage').scrollIntoViewIfNeeded(); const r = await page.locator('.sand-stage').boundingBox(), at = x => [r.x + r.width * x, r.y + r.height * y]; await page.mouse.move(...at(x0)); await page.mouse.down(); await page.mouse.move(...at((x0 + x1) / 2), { steps: 4 }); await page.mouse.move(...at(x1), { steps: 4 }); await page.mouse.up(); };
+    await pull(.25, .42, .7);
+    await expect(step).toHaveText('The first line, at the bottom');
+    await pull(.6, .76, .7);
+    await expect(step).toHaveText('The second line, in the middle');
+    await pull(.25, .75, .5);
+    await expect(step).toHaveText('The third line, at the top');
+    // By keyboard: the last one.
+    await whole.focus();
+    await page.keyboard.press('Enter');
+    await expect(title).toHaveText('巽 Wind');
+    await expect(title).toBeFocused();
+    await expect(page.locator('.sand-told')).toContainText('Wind following wind.');
+    await expect(page.locator('#sandRoom output')).toContainText('Wind');
+    await field.fill('a secret wish');
+    const kept = await page.evaluate(() => JSON.stringify({...localStorage}) + JSON.stringify({...sessionStorage}) + location.href + JSON.stringify(history.state));
+    expect(kept).not.toContain('secret'); expect(kept).not.toMatch(/wind/i);
+    await smooth.click();
+    await expect(title).toHaveText('Symbols');
+    await expect(field).toHaveValue('');
+    await expect(whole).toBeFocused();
+    await page.getByRole('button', { name: 'Mountain' }).click();
+    await expect(title).toHaveText('艮 Mountain');
+    await page.locator('#topNav [data-target=map]').click();
+    await page.goBack();
+    await expect(title).toHaveText('Symbols');
+    for (const [locale, name, sky] of [['zh-Hans','占卜','乾 天'],['fr','Symboles','乾 Ciel'],['es','Símbolos','乾 Cielo'],['th','สัญลักษณ์','乾 ท้องฟ้า'],['ja','象徴','乾 天']]) {
+      await page.goto(base+'/app/?view=wishes&page=symbols&lang='+locale);
+      await expect(title).toHaveText(name);
+      for (let i = 0; i < 3; i++) await page.locator('[data-sand="1"]').click();
+      await expect(title).toHaveText(sky);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    }
+  });
+});
+
+test('should the sand not arrive, a slip of paper is still there', async ({page}) => {
+  await page.route('**/sand/page.mjs', route => route.abort());
+  await withStaticServer(async base => {
+    await page.goto(base+'/app/?view=wishes&page=symbols&lang=en');
+    await expect(page.locator('#sandRoom')).toBeHidden();
+    await page.locator('#reflect').click();
+    await expect(page.locator('#wishReply')).not.toBeEmpty();
+  });
+});
+
+test('a blessing: a lamp for a wish, for thanks or in remembrance, and nothing is kept', async ({page}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await withStaticServer(async base => {
+    await page.goto(base+'/app/?view=wishes&lang=en');
+    const field = page.locator('#privateWish'), reply = page.locator('#wishReply'), room = page.locator('.wish-room').first(), kind = name => page.getByRole('button', { name, exact: true });
+    await expect(page.locator('#wishes-title')).toHaveText('Light a lamp for someone');
+    await expect(kind('A wish')).toHaveAttribute('aria-pressed', 'true');
+    await kind('Remembrance').focus();
+    await page.keyboard.press('Enter');
+    await expect(kind('Remembrance')).toHaveAttribute('aria-pressed', 'true');
+    await expect(kind('A wish')).toHaveAttribute('aria-pressed', 'false');
+    await expect(field).toHaveAttribute('placeholder', 'I remember…');
+    await field.fill('a secret name');
+    // Touching the lamp lights it, and touching it again never clears what was written.
+    await page.locator('.wish-picture').click({ position: { x: 190, y: 190 } });
+    await expect(room).toHaveClass(/lit/);
+    await expect(reply).toContainText('The light remembers with you.');
+    await page.locator('.wish-picture').click({ position: { x: 190, y: 190 } });
+    await expect(field).toHaveValue('a secret name');
+    const kept = await page.evaluate(() => JSON.stringify({...localStorage}) + JSON.stringify({...sessionStorage}) + location.href + JSON.stringify(history.state));
+    expect(kept).not.toContain('secret'); expect(kept).not.toMatch(/remembrance/i);
+    // Another kind of lamp waits to be lit again; the words stay until somebody clears them.
+    await kind('Thanks').click();
+    await expect(room).not.toHaveClass(/lit/);
+    await expect(field).toHaveValue('a secret name');
+    await page.getByRole('button', { name: 'Light the lamp' }).click();
+    await expect(reply).toContainText('Some kindness stays warm for years.');
+    await page.getByRole('button', { name: 'Let it rest' }).click();
+    await expect(room).not.toHaveClass(/lit/);
+    await expect(field).toHaveValue('');
+    await page.goto(base+'/app/?view=wishes&page=kindness&lang=en');
+    await expect(page.locator('#lampKinds')).toBeHidden();
+    for (const locale of ['zh-Hans','fr','es','th','ja']) {
+      await page.goto(base+'/app/?view=wishes&page=bless&lang='+locale);
+      await page.locator('#lampThanks').click();
+      await page.locator('#reflect').click();
+      await expect(reply).not.toBeEmpty();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    }
+  });
+});
+
+test('should the living study not arrive, its two paintings are still there', async ({page}) => {
+  await page.route('**/lamp/page.mjs', route => route.abort());
+  await withStaticServer(async base => {
+    await page.goto(base+'/app/?view=wishes&lang=en');
+    await expect.poll(() => page.locator('.wish-night').first().evaluate(i => i.complete && i.naturalWidth > 0)).toBe(true);
+    await page.locator('#reflect').click();
+    await expect(page.locator('#wishReply')).toContainText('The lamp is lit.');
+    await expect(page.locator('.wish-lit')).toHaveCSS('opacity', '1');
   });
 });
 

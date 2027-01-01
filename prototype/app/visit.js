@@ -51,9 +51,22 @@ const visitor = (() => {
       });
   }
 
+  // The catalogue supplies quiet alternatives; positions of free water points stay in memory.
+  function alsoAt(selection) {
+    if (!model?.places || !selection || location.protocol === "file:") return [];
+    const place = selection.place;
+    const entry = place ? model.places.PLACES[place.id] : selection.spot ? null : model.places.suggest(selection.kind || selection.habitat);
+    const from = place ? mapReturn(place.id) : "/app/?view=map&layout=real";
+    const builders = {lotus:lotusAddress,listen:listenAddress,pebbles:pebblesAddress,muyu:woodfishAddress,incense:incenseAddress,lantern:lanternAddress,ferry:ferryAddress,breath:breathAddress};
+    return (entry?.also || []).filter(id => place?.id !== "lake" || !["lotus","listen"].includes(id)).flatMap(id => {
+      const address = builders[id]?.(from);
+      return address ? [{id,name:model.words.name(id,normalizeLocale(state.language)),address}] : [];
+    });
+  }
+
   // A deed that has grown into a visit of its own is done there. Opened as a file, there is none.
   function visitAddress(page, from) {
-    return ({shore:shoreAddress,blossom:blossomAddress,birds:birdsAddress})[page?.game]?.(from) || null;
+    return ({shore:shoreAddress,blossom:blossomAddress,birds:birdsAddress,bells:bellsAddress,ferry:ferryAddress})[page?.game]?.(from) || null;
   }
 
   // The way from the lunar calendar to another page of the site, and back again.
@@ -62,7 +75,7 @@ const visitor = (() => {
     if (!found) return null;
     const {page,trail} = found, from = "/app/?view=wishes&page=almanac";
     const visit = {koi:()=>koiReleaseAddress("lake",from), lotus:lotusAddress, listen:listenAddress, tree:plantingAddress, cushion:cushionAddress,
-      lamps:streetAddress, shore:shoreAddress, blossom:blossomAddress, birds:birdsAddress, letter:letterAddress}[page.game]?.(from);
+      lamps:streetAddress, shore:shoreAddress, blossom:blossomAddress, birds:birdsAddress,bells:bellsAddress,ferry:ferryAddress, letter:letterAddress}[page.game]?.(from);
     return {address:visit || model.route.address(page.kind === "deed" ? {view:"deeds",item:id} : {view:trail[0].id,page:id}),
       label:model.words.name(id,normalizeLocale(state.language))};
   }
@@ -77,7 +90,7 @@ const visitor = (() => {
     const locale = normalizeLocale(state.language);
     const page = model.site.destination("map").pages.map(place => model.site.child(place,id)).find(page => page?.kind === "deed");
     const address = visitAddress(page,"/app/"+model.route.address({view:"deeds",item:id}));
-    return address && {address, label:model.words.say({shore:"toWater",blossom:"toPath",birds:"toTable"}[page.game],locale)+" · "+model.words.name(page.game,locale)};
+    return address && {address, label:model.words.say({shore:"toWater",blossom:"toPath",birds:"toTable",bells:"toEaves"}[page.game],locale)+" · "+model.words.name(page.game,locale)};
   }
 
   function render() {
@@ -158,8 +171,10 @@ const visitor = (() => {
       // (today.css) until restore() has chosen the screen.
       const home = !view || view === "today";
       if (!home) document.documentElement.dataset.passing = "";
-      if (home || view === "wishes" && new URLSearchParams(location.search).get("page") !== "almanac") document.head?.append(Object.assign(document.createElement("link"), {rel:"preload", as:"image", fetchPriority:"high",
-        href:"../assets/lake/" + (!home ? "rain-room" : matchMedia("(max-width: 600px)").matches ? "village-small" : "village") + ".webp"}));
+      const page = new URLSearchParams(location.search).get("page");
+      const wish = view !== "wishes" ? "" : !page || page === "bless" || page === "kindness" ? "lamp/dark" : page === "card" ? "rain-room" : "";
+      if (home || wish) document.head?.append(Object.assign(document.createElement("link"), {rel:"preload", as:"image", fetchPriority:"high",
+        href:"../assets/lake/" + (!home ? wish : matchMedia("(max-width: 600px)").matches ? "village-small" : "village") + ".webp"}));
       return;
     }
     ready = false;
@@ -245,5 +260,5 @@ const visitor = (() => {
   }
   restore(true);
 
-  return {start,render,record,title,restore,deedsAt,visitOf,toPage, nameOf:(id,locale)=>model?.words.name(id,locale) || "", say:key=>model?.words.say(key,normalizeLocale(state.language)) || "", get current(){ return current; }};
+  return {start,render,record,title,restore,deedsAt,alsoAt,visitOf,toPage, nameOf:(id,locale)=>model?.words.name(id,locale) || "", say:key=>model?.words.say(key,normalizeLocale(state.language)) || "", get current(){ return current; }};
 })();

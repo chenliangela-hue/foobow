@@ -42,6 +42,12 @@
 /* And with the guests in the snow. */
 @font-face { font-family:"Frame Han"; src:url(fonts/guest-han.woff2) format("woff2"); font-display:swap; unicode-range:U+5BA2,U+684C; }
 @font-face { font-family:"Frame Kana"; src:url(fonts/guest-kana.woff2) format("woff2"); font-display:swap; unicode-range:U+5353,U+5BA2; }
+/* And with the bells under the eaves. */
+@font-face { font-family:"Frame Han"; src:url(fonts/bell-han.woff2) format("woff2"); font-display:swap; unicode-range:U+94C3; }
+@font-face { font-family:"Frame Kana"; src:url(fonts/bell-kana.woff2) format("woff2"); font-display:swap; unicode-range:U+9438; }
+/* And with the river and its ferry. */
+@font-face { font-family:"Frame Han"; src:url(fonts/ferry-han.woff2) format("woff2"); font-display:swap; unicode-range:U+592A,U+6447,U+6A79,U+6CB3,U+9633; }
+@font-face { font-family:"Frame Kana"; src:url(fonts/ferry-kana.woff2) format("woff2"); font-display:swap; unicode-range:U+6F15; }
 @font-face { font-family:"Frame Thai"; src:url(fonts/thai.woff2) format("woff2"); font-display:swap; unicode-range:U+0E00-0E7F; }
 @font-face { font-family:"Frame Roman"; src:url(fonts/roman.woff2) format("woff2"); font-display:swap; }
 :root { --frame-font:"Frame Roman","Frame Thai","Frame Han","Songti SC",STSong,serif; --frame-top:78px; --frame-strip:58px; --frame-dock:0px; }

@@ -36,7 +36,7 @@ function album(rows, language = 'en', protocol = 'https:') {
     localStorage:{getItem:()=>stored,setItem(key,value){assert.equal(key,'foobow.visits.v1');stored=value;writes++;},removeItem(){stored=null;writes++;}},
     document:{getElementById:byId,createElement:element,querySelector:()=>null},
     openCard:(...args)=>cards.push(args),navigateTo(){},showWaters(){},waterMap:{visit(){}} });
-  for (const name of ['koiReleaseAddress','lotusAddress','plantingAddress','cushionAddress','woodfishAddress','incenseAddress','breathAddress','pebblesAddress','wheelAddress','lanternAddress','streetAddress','shoreAddress','blossomAddress','birdsAddress','listenAddress','letterAddress','mapReturn']) vm.runInContext(declaration(name),context);
+  for (const name of ['koiReleaseAddress','lotusAddress','plantingAddress','cushionAddress','woodfishAddress','incenseAddress','breathAddress','pebblesAddress','wheelAddress','lanternAddress','streetAddress','shoreAddress','blossomAddress','birdsAddress','bellsAddress','ferryAddress','listenAddress','letterAddress','mapReturn']) vm.runInContext(declaration(name),context);
   vm.runInContext(albumSource.replace('import("./postcard.mjs")','Promise.resolve({openCard})')+';globalThis.album=keepsakes;',context);
   return {context,byId,assigned,cards,get rows(){return JSON.parse(stored ?? '[]');},get raw(){return stored;},get writes(){return writes;}};
 }
@@ -129,7 +129,7 @@ test('old addresses keep working: with the lake they lead to the visit, alone th
   for (const search of [old,old+'&place=hill',old+'&place=nowhere']) {a=await app(search);assert.deepEqual(a.opened,[deed],search);assert.deepEqual(a.replaced,[]);}
   const way=a.visitor.visitOf(deed);assert.equal(way.label,'Walk to the water · Clear water');
   assert.equal(new URL(way.address,'https://example.test').searchParams.get('from'),'/app/'+old);
-  for (const id of ['anonymous-blessing','call-elder','release-fish','nothing']) assert.equal(a.visitor.visitOf(id),null,id);
+  for (const id of ['call-elder','release-fish','nothing']) assert.equal(a.visitor.visitOf(id),null,id);
   assert.deepEqual(route.parse(old),{view:'deeds',page:null,item:deed});
 });
 

@@ -216,6 +216,11 @@ const approvedPages = [
   ["wishes", "?view=wishes"],
   ["heart-card", "?view=wishes&page=card"],
   ["turning-year", "?view=wishes&page=almanac"],
+  ["draw-a-lot", "?view=wishes&page=lot"],
+  ["dream-reflection", "?view=wishes&page=dream"],
+  ["eight-characters", "?view=wishes&page=bazi"],
+  ["baby-names", "?view=wishes&page=names"],
+  ["symbols", "?view=wishes&page=symbols"],
   ["wooden-fish", "?view=wishes&page=muyu"],
   ["incense", "?view=wishes&page=incense"],
   ["breath", "?view=wishes&page=breath"],
@@ -241,6 +246,17 @@ for (const [name, address] of approvedPages) {
     }
     await page.waitForFunction(() => document.documentElement.dataset.frameReady);
     if (name === "turning-year") await page.waitForFunction(() => document.querySelector(".year-shore")?.complete && document.querySelector(".year-shore").naturalWidth);
+    // The mist moves, so the valley is compared as it stands for somebody who wants no motion.
+    if (name === "dream-reflection") { await page.emulateMedia({ reducedMotion: "reduce" }); await page.reload(); await page.waitForLoadState("networkidle"); }
+    // The lanterns show the present, so the clock is held still for the picture.
+    if (name === "eight-characters") { await page.emulateMedia({ reducedMotion: "reduce" }); await page.clock.setFixedTime(new Date("2026-04-20T10:00:00")); await page.reload(); await page.waitForLoadState("networkidle"); }
+    // The branch is compared as it hangs for somebody who wants no motion.
+    if (name === "baby-names") { await page.emulateMedia({ reducedMotion: "reduce" }); await page.reload(); await page.waitForLoadState("networkidle"); }
+    // The rainy study is compared as it stands for somebody who wants no motion.
+    if (name === "wishes") { await page.emulateMedia({ reducedMotion: "reduce" }); await page.reload(); await page.waitForLoadState("networkidle"); }
+    // The sand is compared as it lies for somebody who wants no motion, with two lines drawn.
+    if (name === "symbols") { await page.emulateMedia({ reducedMotion: "reduce" }); await page.reload(); await page.waitForLoadState("networkidle"); await page.locator("[data-sand='1']").click(); await page.locator("[data-sand='0']").click(); }
+    if (name === "draw-a-lot") await expect(page.locator(".lot-tube")).toHaveClass(/comes/);
     if (name === "heart-card") await expect(page.locator("[data-do=press]")).toBeEnabled();
     await page.evaluate(() => document.fonts.ready);
     await page.mouse.move(0, 0);
@@ -249,7 +265,7 @@ for (const [name, address] of approvedPages) {
 }
 
 // Moving water differs from one graphics chip to the next, so the games are compared in their still pictures.
-for (const game of ["koi-release", "morning-lotus", "planting", "cushion", "woodfish", "incense", "breath", "pebbles", "wheel", "lantern", "street", "shore", "blossom", "birds", "listen", "letter"]) {
+for (const game of ["koi-release", "morning-lotus", "planting", "cushion", "woodfish", "incense", "breath", "pebbles", "wheel", "lantern", "street", "shore", "blossom", "birds", "bells", "listen", "letter", "ferry"]) {
   test(`${game} still picture visual baseline`, async ({ page, appBase }) => {
     await page.addInitScript(() => {
       const native = HTMLCanvasElement.prototype.getContext;

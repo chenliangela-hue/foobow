@@ -3,6 +3,7 @@ import { SITE, SETTINGS, destination, grouped, shown } from './site.mjs';
 import * as site from './site.mjs';
 import * as route from './route.mjs';
 import * as words from './words.mjs';
+import * as places from '../places.mjs';
 import { name, group, say, SETTING_WORDS } from './words.mjs';
 
 const ICONS = {
@@ -88,10 +89,10 @@ export function mount({ ordinaryLinks = false, baseAddress = '' } = {}) {
     if (from !== lastAddress || locale !== lastLocale) {
       $('contentsList').innerHTML = contentsMarkup(locale,game => {
         if (game === 'koi') return ordinaryLinks ? $('homeKoi').getAttribute('href') : koiReleaseAddress('lake');
-        const folder = {lotus:'/morning-lotus/',tree:'/planting/',cushion:'/cushion/',muyu:'/woodfish/',incense:'/incense/',breath:'/breath/',pebbles:'/pebbles/',wheel:'/wheel/',lantern:'/lantern/',lamps:'/street/',shore:'/shore/',blossom:'/blossom/',birds:'/birds/',listen:'/listen/',letter:'/letter/'}[game];
+        const folder = {lotus:'/morning-lotus/',tree:'/planting/',cushion:'/cushion/',muyu:'/woodfish/',incense:'/incense/',breath:'/breath/',pebbles:'/pebbles/',wheel:'/wheel/',lantern:'/lantern/',lamps:'/street/',shore:'/shore/',blossom:'/blossom/',birds:'/birds/',bells:'/bells/',ferry:'/ferry/',listen:'/listen/',letter:'/letter/'}[game];
         if (!folder) return null;
         if (ordinaryLinks) return location.protocol === 'file:' ? null : $('homeKoi').getAttribute('href').replace('/koi-release/', folder);
-        return {lotus:lotusAddress,tree:plantingAddress,cushion:cushionAddress,muyu:woodfishAddress,incense:incenseAddress,breath:breathAddress,pebbles:pebblesAddress,wheel:wheelAddress,lantern:lanternAddress,lamps:streetAddress,shore:shoreAddress,blossom:blossomAddress,birds:birdsAddress,listen:listenAddress,letter:letterAddress}[game](from);
+        return {lotus:lotusAddress,tree:plantingAddress,cushion:cushionAddress,muyu:woodfishAddress,incense:incenseAddress,breath:breathAddress,pebbles:pebblesAddress,wheel:wheelAddress,lantern:lanternAddress,lamps:streetAddress,shore:shoreAddress,blossom:blossomAddress,birds:birdsAddress,bells:bellsAddress,ferry:ferryAddress,listen:listenAddress,letter:letterAddress}[game](from);
       },baseAddress);
       lastAddress = from; lastLocale = locale;
     }
@@ -112,7 +113,7 @@ export function mount({ ordinaryLinks = false, baseAddress = '' } = {}) {
   $('contents').addEventListener('close',() => $('contentsOpen').focus({preventScroll:true}));
   $('contents').onclick = event => { if (event.target === $('contents')) $('contents').close(); };
   if (ordinaryLinks) paint({route:{view:'today'},locale:document.documentElement.lang});
-  else visitor.start({site,route,words});
+  else visitor.start({site,route,words,places});
   document.documentElement.dataset.frameReady = 'true';
 }
 

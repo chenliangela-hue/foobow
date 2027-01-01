@@ -24,7 +24,11 @@ function createWaterMap(onChange) {
     {id:"street", lat:30.5552, lng:114.3019,
       art:"../assets/lake/lane.webp", name:["Tanhualin","昙华林","Tanhualin","Tanhualin","ถานหัวหลิน","曇華林"],
       action:["Light a lamp","点一盏灯","Allumer une lampe","Enciende una lámpara","จุดไฟหนึ่งดวง","灯りをひとつ"],
-      intro:["An old lane after the rain, imagined for you. Light the lamp by a door and the night flowers open. Behind each door are a few small, kind things to do.","一条想象中的老巷，雨刚停。点亮门前的灯，昙花就开了。每一扇门后，都有几件可以做的小小善事。","Une vieille ruelle imaginée, après la pluie. Allumez la lampe d’une porte et les fleurs de nuit s’ouvrent. Derrière chaque porte, quelques petits gestes de bonté.","Un viejo callejón imaginado, tras la lluvia. Enciende la lámpara de una puerta y se abren las flores nocturnas. Tras cada puerta hay pequeños gestos de bondad.","ตรอกเก่าในจินตนาการหลังฝนหยุด จุดไฟหน้าประตู แล้วดอกไม้ยามค่ำคืนจะบาน หลังประตูแต่ละบานมีเรื่องดีเล็ก ๆ ให้ทำ","雨あがりの、想像の古い路地。戸口に灯りをともすと、月下美人が開きます。どの戸の向こうにも、小さな親切がいくつか待っています。"]}
+      intro:["An old lane after the rain, imagined for you. Light the lamp by a door and the night flowers open. Behind each door are a few small, kind things to do.","一条想象中的老巷，雨刚停。点亮门前的灯，昙花就开了。每一扇门后，都有几件可以做的小小善事。","Une vieille ruelle imaginée, après la pluie. Allumez la lampe d’une porte et les fleurs de nuit s’ouvrent. Derrière chaque porte, quelques petits gestes de bonté.","Un viejo callejón imaginado, tras la lluvia. Enciende la lámpara de una puerta y se abren las flores nocturnas. Tras cada puerta hay pequeños gestos de bondad.","ตรอกเก่าในจินตนาการหลังฝนหยุด จุดไฟหน้าประตู แล้วดอกไม้ยามค่ำคืนจะบาน หลังประตูแต่ละบานมีเรื่องดีเล็ก ๆ ให้ทำ","雨あがりの、想像の古い路地。戸口に灯りをともすと、月下美人が開きます。どの戸の向こうにも、小さな親切がいくつか待っています。"]},
+    {id:"river", lat:30.5785585, lng:114.2918306, kind:"river",
+      art:"../assets/lake/river.webp", name:["Hankou riverside","汉口江边","Rive de Hankou","Ribera de Hankou","ริมน้ำฮั่นโข่ว","漢口の川辺"],
+      action:["Row her across","渡她过江","La faire traverser","Cruzarla al otro lado","พายเรือส่งเธอ","向こう岸へ渡す"],
+      intro:["Before dawn an old woman waits with a lantern. Scull her over slowly, and the sun will rise on the way. An imagined ferry.","天还没亮，一位老人提着灯等船。慢慢摇橹送她过江，太阳会在路上升起。这是一个想象中的渡口。","Avant l’aube, une vieille dame attend avec une lanterne. Menez-la doucement sur l’autre rive, et le soleil se lèvera en chemin. Un bac imaginé.","Antes del alba, una anciana espera con un farol. Crúzala despacio y el sol saldrá por el camino. Una barca imaginada.","ก่อนรุ่งสาง หญิงชราถือโคมรอเรืออยู่ ค่อย ๆ พายส่งเธอข้ามฟาก แล้วดวงอาทิตย์จะขึ้นระหว่างทาง นี่คือท่าเรือในจินตนาการ","夜明け前、灯りを持ったおばあさんが舟を待っています。ゆっくり漕いで渡すうちに、日が昇ります。想像の渡し場です。"]}
   ];
   const region = document.getElementById("region");
   const link = document.getElementById("baiduPlace");
@@ -36,7 +40,7 @@ function createWaterMap(onChange) {
   const word = key => visitor.say(key);
   const matchesSetting = place => !setting || (setting === "water" ? place.kind === "lake" : place.id === setting);
   function setSetting(value) {
-    setting = ["water","hill","temple","street"].includes(value) ? value : null;
+    setting = ["water","hill","temple","street","river"].includes(value) ? value : null;
     for (const button of document.querySelectorAll("[data-water]")) {
       button.hidden = Boolean(setting) && (setting !== "water" || button.dataset.water !== "lake");
     }
@@ -47,7 +51,7 @@ function createWaterMap(onChange) {
   }
   try { if (localStorage.getItem("foobow.region") === "cn") region.value = "cn"; } catch { /* Optional preference. */ }
   const mainland = () => region.value === "cn";
-  const positions = {lake:"822,392",hill:"908,556",temple:"462,476",street:"652,406"};
+  const positions = {lake:"822,392",hill:"908,556",temple:"462,476",street:"652,406",river:"719,251"};
   const markers = places.map(place => {
     const marker = document.createElement("button");
     marker.type = "button";
@@ -123,14 +127,17 @@ function createWaterMap(onChange) {
     fitPaint = () => {
       const w = painted.clientWidth, h = painted.clientHeight;
       if (!w || !h) return;
-      const box = w < 700 ? [396, 452 - 330 * h / w, 660, 660 * h / w] : w < 1100 ? [120, 60, 960, 640] : [0, 0, 1200, 760];
+      // On a narrow map every place stays in view: below the switch, and beside the card where there is one.
+      const span = Math.min(1200, Math.max(w < 700 ? 660 : 960, 480 * w / h)), tall = span * h / w;
+      const middle = tall < 479 ? 370 + (480 - tall) * .27 : Math.min(370, 251 - 83 * tall / h + tall / 2), centre = w < 350 ? 700 : w < 700 ? 726 : w < 941 ? 600 : 530;
+      const box = w < 1100 ? [Math.min(centre - span / 2, 1200 - span), middle - tall / 2, span, tall] : [0, 0, 1200, 760];
       svg.setAttribute("viewBox",box.join(" "));
       const k = Math.max(w / box[2], h / box[3]), x0 = box[0] + box[2] / 2 - w / k / 2, y0 = box[1] + box[3] / 2 - h / k / 2;
       for (const el of painted.querySelectorAll("[data-at]")) {
         const [x,y] = el.dataset.at.split(",").map(Number), left = (x-x0)*k;
         el.style.left = left+"px";
         el.style.top = (y-y0)*k+"px";
-        if (el.matches(".pin")) { el.classList.remove("flip"); el.classList.toggle("flip",left+el.offsetWidth>w); }
+        if (el.matches(".pin")) { el.classList.remove("flip"); el.classList.toggle("flip",el.dataset.paint !== "river" && left+el.offsetWidth>w); }
       }
     };
     fitPaint();
@@ -240,7 +247,7 @@ function createWaterMap(onChange) {
   }
 
   function placeKind(place) {
-    return word("city") + " · " + word(place.id === "lake" ? "water" : place.id === "hill" ? "hills" : place.id === "street" ? "streets" : "temples");
+    return word("city") + " · " + word(place.id === "lake" ? "water" : place.id === "hill" ? "hills" : place.id === "street" ? "streets" : place.id === "river" ? "rivers" : "temples");
   }
   function syncSurfaces() {
     atlas.dataset.mode = mode;

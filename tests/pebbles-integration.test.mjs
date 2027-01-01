@@ -17,7 +17,7 @@ const declaration = name => {
   assert.ok(match, name + ' exists');
   return match[0];
 };
-const addresses = ['koiReleaseAddress','lotusAddress','plantingAddress','cushionAddress','woodfishAddress','incenseAddress','breathAddress','pebblesAddress','wheelAddress','lanternAddress','streetAddress','shoreAddress','blossomAddress','birdsAddress','listenAddress','letterAddress','mapReturn'];
+const addresses = ['koiReleaseAddress','lotusAddress','plantingAddress','cushionAddress','woodfishAddress','incenseAddress','breathAddress','pebblesAddress','wheelAddress','lanternAddress','streetAddress','shoreAddress','blossomAddress','birdsAddress','bellsAddress','ferryAddress','listenAddress','letterAddress','mapReturn'];
 const HOME = '/app/?view=wishes&page=pebbles';
 const built = date => ({ place:'quiet', activity:'pebbles', version:1, date });
 const breathed = date => ({ place:'quiet', activity:'breath', version:1, date });
@@ -118,7 +118,7 @@ test('changing the language keeps the page and changes its way in; the other pag
   const english=w.node('#wishes-title').textContent;w.speak('ja');
   assert.notEqual(w.node('#wishes-title').textContent,english);
   assert.equal(new URL(w.node('#wishVisit').href,'https://example.test').searchParams.get('lang'),'ja');
-  for (const [topic,scene] of [[0,'lamp'],[4,'slip']]) {
+  for (const [topic,scene] of [[0,'lamp'],[1,'slip']]) {
     w.show('pebbles');w.show(topic);
     assert.equal(w.node('.wish-room').dataset.scene,scene);
     for (const id of ['#wishLabel','textarea','#reflect','#wishCard']) assert.equal(w.node(id).hidden,false,id);
