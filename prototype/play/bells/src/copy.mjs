@@ -3,7 +3,7 @@
 import { COPY as LAKE, LOCALES, NAMES, pickLocale } from '../../koi-release/src/copy.mjs';
 export { LOCALES, NAMES, pickLocale };
 const rows = {
-  place:    ['山寺', 'A mountain temple', 'Un temple de montagne', 'Un templo de montaña', 'วัดบนเขา', '山の寺'],
+  place:    ['归元寺', 'Guiyuan Temple', 'Temple Guiyuan', 'Templo Guiyuan', 'วัดกุยหยวน', '帰元寺'],
   title:    ['檐下风铃', 'Bells under the eaves', 'Les cloches sous l’avant-toit', 'Campanas bajo el alero', 'กระดิ่งใต้ชายคา', '軒の風鐸'],
   fish:     ['三只风铃', 'Three wind bells', 'Trois cloches à vent', 'Tres campanas de viento', 'กระดิ่งลมสามใบ', '三つの風鐸'],
   virtual:  ['想象中的屋檐', 'Imagined eaves', 'Un avant-toit imaginé', 'Un alero imaginado', 'ชายคาในจินตนาการ', '想像の軒'],
@@ -26,7 +26,7 @@ const rows = {
   sound:    ['听风铃的声音', 'Hear the bells', 'Entendre les cloches', 'Oír las campanas', 'ฟังเสียงกระดิ่ง', '風鐸の音を聴く'],
   again:    ['再等一阵风', 'Wait for another wind', 'Attendre un autre vent', 'Esperar otro viento', 'รอลมอีกครั้ง', 'もう一度、風を待つ'],
   home:     ['返回', 'Go back', 'Retour', 'Volver', 'กลับ', '戻る'],
-  cardLine: ['在想象中的山寺，雨后起了风，三只风铃一起响', 'At an imagined mountain temple: wind after rain, and three bells ringing', 'Dans un temple de montagne imaginé : du vent après la pluie, et trois cloches qui sonnent', 'En un templo de montaña imaginado: viento tras la lluvia, y tres campanas que suenan', 'ที่วัดบนเขาในจินตนาการ ลมหลังฝน กับกระดิ่งสามใบที่ดังพร้อมกัน', '想像の山寺で、雨あがりの風に三つの風鐸が鳴ります'],
+  cardLine: ['在想象中的屋檐下，雨后起了风，三只风铃一起响', 'Under imagined eaves: wind after rain, and three bells ringing', 'Sous un avant-toit imaginé : du vent après la pluie, et trois cloches qui sonnent', 'Bajo un alero imaginado: viento tras la lluvia, y tres campanas que suenan', 'ใต้ชายคาในจินตนาการ ลมหลังฝน กับกระดิ่งสามใบที่ดังพร้อมกัน', '想像の軒の下で、雨あがりの風に三つの風鐸が鳴ります'],
   bells:    ['左边的风铃|中间的风铃|右边的风铃', 'Left bell|Middle bell|Right bell', 'Cloche de gauche|Cloche du milieu|Cloche de droite', 'Campana izquierda|Campana central|Campana derecha', 'กระดิ่งซ้าย|กระดิ่งกลาง|กระดิ่งขวา', '左の風鐸|中央の風鐸|右の風鐸'],
   faces:    ['迎着风', 'faces the wind', 'face au vent', 'mira al viento', 'หันรับลมแล้ว', '風を受けています']
 };

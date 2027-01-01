@@ -138,8 +138,8 @@ The look was approved on 25 December 2026. The first place under a new map filte
 The owner decided where every good deed lives (`samples/site-structure/HANDOFF.md`). East Lake holds `coastline-cleanup`, `litter-five` and `winter-birds`; Guiyuan Temple holds `anonymous-blessing`. The koi and the maple are visits of their own, and the other 13 deeds wait behind the doors of Tanhualin.
 
 - One list: the entries with `kind: 'deed'` in `prototype/app/frame/site.mjs`. The place card, the list of places and the contents page read it. To give a place another deed, add one line there and its names in `words.mjs`; a test keeps those names equal to the title on the deed's own page.
-- `/app/?view=deeds&place=temple&deed=anonymous-blessing` opens the deed with its place above it and a way back to the same line on the card. An address with a place where the deed does not live is read without the place. `/app/?view=deeds&deed=anonymous-blessing` opens the full page of deeds, as it always did.
-- Nothing is saved. A deed that has grown into a visit names it with `game` on its line: the card, the list, the contents page and the address with the place then open the visit, and the deed's own page shows the way there. So far these are `coastline-cleanup`, `litter-five` and `winter-birds`, so every deed of East Lake has one.
+- `/app/?view=deeds&place=temple&deed=anonymous-blessing` opens the visit of the deed. Where there is no visit, because the site is opened as a file, the deed opens with its place above it and a way back to the same line on the card. An address with a place where the deed does not live is read without the place. `/app/?view=deeds&deed=anonymous-blessing` opens the full page of deeds, as it always did.
+- Nothing is saved. A deed that has grown into a visit names it with `game` on its line: the card, the list, the contents page and the address with the place then open the visit, and the deed's own page shows the way there. These are `coastline-cleanup`, `litter-five`, `winter-birds` and, at the temple, `anonymous-blessing`, so every deed on the map has one.
 - Opened as a file, the site list does not load, so the card shows no deeds. They stay in the list of all good deeds.
 
 ## The clear water: the first deed of East Lake with a visit of its own
@@ -185,6 +185,23 @@ Snow has fallen, it is the blue hour before sunrise, and a stone table stands by
 - Kept only when asked: `{ place: "lake", activity: "winter-birds", version: 1, date }` in `foobow.visits.v1`. How much was given, and which birds came, is never written down, and the album refuses a row that says so. One row a day.
 - All sound is made in the browser. No recording is used. Letters are subsets of Noto Serif SC and JP (SIL Open Font License 1.1).
 - Measured at 1440 x 900: 59 to 61 frames a second, with 99 to 100% of the frames under 20 ms, both on integrated graphics (Intel UHD, the lowest level) and on a GTX 1650 Ti (level 1). One frame of about 0.1 s was seen on the Intel chip while walking up to the table. The first download is 1.2 MiB (1.1 MiB on a phone). Phones are not measured yet.
+
+## Bells under the eaves: the deed of the temple, with a visit of its own
+
+Rain has just stopped. Three bronze wind bells hang under the eave of a temple, each with a fish-shaped plate below its clapper, and none of them faces the wind. The visitor turns them, one notch at a time. As a plate comes into the wind its bell answers once, and a short wish appears. When all three face the valley the wind comes: the bells ring by themselves, ginkgo leaves fly past, the evening opens over the hills, and the three lanterns are lit one after another.
+
+- Code: `prototype/play/bells/`. It borrows `quality`, `copy` and `card` from `koi-release` and adds no dependency. `src/visit.mjs` holds the rules, `src/act.mjs` the wind and the swinging, `src/place.mjs` where the hooks lie in the two paintings, `src/engine/` the WebGL picture, `src/sound.mjs` the sound.
+- Each bell is a heavy pendulum and its clapper a lighter one inside it. A bell sounds only when its clapper really touches the rim, so no two evenings are quite the same. A plate takes more wind the more it faces it.
+- Three ways to turn a bell: touch it, reach it with Tab and press Enter, or use the button below. Each bell is a real button with a name. A bell that faces the wind stays there, so no touch is ever wrong. There is no score, no time limit and no promise of merit. This also carries the idea of the wind chime workshop, issue #115.
+- **The wishes are for nobody in particular.** Nothing is sent to anybody, and the last page says so. The site no longer says anywhere that a blessing goes "to another user".
+- The eave is imagined. The visit makes no claim about the history of such bells or about what the fish means: sources disagree (see [Korean wind chime](https://en.wikipedia.org/wiki/Korean_wind_chime)), and no reliable Chinese source was found on 1 January 2027.
+- Each ring also shows as a thin circle of light, so nothing is lost without sound. With reduced motion a turned plate is simply turned, and the evening is there at once.
+- Prior art looked at on 1 January 2027: [javachimes](https://github.com/kevinboone/javachimes) (Java), [chimes](https://github.com/mryndzionek/chimes) (C, sums of uneven tones) and [windchime-simulator](https://gh.r-mj.com/myrakrusemark/windchime-simulator) (live weather, which means a request to an outside service). None fits a page that sends nothing, so this was built fresh. No code was copied.
+- The paintings were made for this project on 1 January 2027 with ChatGPT's picture tool (through the Codex CLI), from written descriptions and with the site's own paintings as the only models for style: one place in two lights, wide and tall, the parts of one bell, and four ginkgo leaves. Nothing from the private design pack was used.
+- Ways in: the deed's line on the card of the temple, in the list and on the contents page, the album, and the address above. `bellsAddress()` in `app/app.js` builds every address. The older page of the deed stays at `/app/?view=deeds&deed=anonymous-blessing`, with its drawn lanterns on the river and a link to the visit.
+- Kept only when asked: `{ place: "temple", activity: "anonymous-blessing", version: 1, date }` in `foobow.visits.v1`. No wish and no count is written down, and the album refuses a row that says more. One row a day.
+- All sound is made in the browser. No recording is used. Letters are subsets of Noto Serif SC and JP (SIL Open Font License 1.1).
+- Measured at 1440 x 900: 59 to 61 frames a second, with 99 to 100% of the frames under 20 ms, on a GTX 1650 Ti (level 1) and on Intel UHD Graphics (the lowest level). The longest single frames were 39 ms and 93 ms, while walking up. The first download is 1.05 MiB, and 0.95 MiB on a phone. Real phones are still to be tested by the owner.
 
 ## Listening to the water
 
