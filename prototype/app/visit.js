@@ -62,7 +62,7 @@ const visitor = (() => {
     if (!found) return null;
     const {page,trail} = found, from = "/app/?view=wishes&page=almanac";
     const visit = {koi:()=>koiReleaseAddress("lake",from), lotus:lotusAddress, listen:listenAddress, tree:plantingAddress, cushion:cushionAddress,
-      lamps:streetAddress, shore:shoreAddress, blossom:blossomAddress, letter:letterAddress}[page.game]?.(from);
+      lamps:streetAddress, shore:shoreAddress, blossom:blossomAddress, birds:birdsAddress, letter:letterAddress}[page.game]?.(from);
     return {address:visit || model.route.address(page.kind === "deed" ? {view:"deeds",item:id} : {view:trail[0].id,page:id}),
       label:model.words.name(id,normalizeLocale(state.language))};
   }

@@ -261,3 +261,12 @@ test('unknown story addresses render the shelf and Back restores a story without
   assert.deepEqual(f.storyRenders.at(-1),['en',null,true,false]);
   assert.equal(f.writes.length,before);
 });
+
+test('the lunar calendar opens the visit of a deed, and leads back to the calendar',async()=>{
+  const {PLACES}=await import('../prototype/app/year/words.mjs'), f=visitAt('?view=wishes&page=almanac');
+  const names=[...new Set([...source.matchAll(/\b[a-zA-Z]+Address\b/g)].map(m=>m[0]))].filter(name=>new RegExp('^function '+name,'m').test(appSource));
+  for (const name of names) f.context[name]=(...args)=>`/play/${name}?from=${args.at(-1)}`;
+  const pages=new Map([...site.everyPage()].map(({page})=>[page.id,page]));
+  for (const id of PLACES.filter(id=>pages.get(id).kind==='deed' && pages.get(id).game)) assert.match(f.context.subject.toPage(id).address,/^\/play\/.*from=\/app\/\?view=wishes&page=almanac$/,id);
+  assert.match(f.context.subject.toPage('winter-birds').address,/birdsAddress/);
+});

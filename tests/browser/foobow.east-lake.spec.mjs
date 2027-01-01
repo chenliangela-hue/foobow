@@ -1200,7 +1200,7 @@ test('the turning year: today first, then through the year by button, key, rim a
     await page.keyboard.press('ArrowRight');
     await expect(title).toHaveText('Minor Cold');
     await expect(ring).toHaveAttribute('aria-valuetext', 'Minor Cold. Geese think of their home in the north.');
-    await expect(page.locator('.year-act a')).toHaveAttribute('href', /winter-birds/);
+    await expect(page.locator('.year-act a')).toHaveAttribute('href', /\/play\/birds\/.*page%3Dalmanac/);
     await page.keyboard.press('PageUp');
     await expect(title).toHaveText('Major Cold');
     // Touch the rim: the name of a term is the way to it, and the painting follows.
