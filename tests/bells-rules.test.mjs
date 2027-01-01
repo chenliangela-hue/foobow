@@ -61,3 +61,20 @@ test('the rules know no page, no clock, no storage and no network', () => {
   const code = ['visit', 'act'].map(f => readFileSync(new URL(`../prototype/play/bells/src/${f}.mjs`, import.meta.url), 'utf8')).join('\n');
   assert.doesNotMatch(code, /document|window|localStorage|sessionStorage|fetch\(|Math\.random|performance|Date\.now/);
 });
+test('the words: six languages, nothing missing, and no promise that a wish was sent or read', async () => {
+  const { COPY, LOCALES } = await import('../prototype/play/bells/src/copy.mjs'); assert.equal(LOCALES.length, 6);
+  for (const l of LOCALES) { const c = COPY[l]; assert.ok(Object.values(c).every(v => typeof v === 'string' && v.trim())); assert.equal(c.bells.split('|').length, BELLS); assert.equal(new Set([c.one, c.two, c.three]).size, 3); }
+  const mine = readFileSync(new URL('../prototype/play/bells/src/copy.mjs', import.meta.url), 'utf8'); assert.doesNotMatch(mine.replace(/^\/\/.*$/gm, ''), /merit|karma|功德|lucky|fortune|another user|received|notified/i);
+  assert.match(COPY.en.goneNote, /not sent to anybody/);
+});
+test('the bells sound like bronze: uneven tones in pairs, soft, and only after somebody asked for them', async () => {
+  const { BELL, HEIGHTS, createSound } = await import('../prototype/play/bells/src/sound.mjs'); let made = 0, started = 0, loudest = 0;
+  const param = () => ({ value: 0, setValueAtTime() {}, linearRampToValueAtTime(v) { loudest = Math.max(loudest, v); }, exponentialRampToValueAtTime() {}, setTargetAtTime() {}, cancelScheduledValues() {} });
+  const node = () => ({ gain: param(), pan: param(), frequency: param(), detune: param(), Q: param(), threshold: param(), ratio: param(), connect: n => n, start() { started++; }, stop() {} });
+  const sound = createSound(() => { made++; return new Proxy({ currentTime: 0, sampleRate: 800, resume: async () => {}, suspend: async () => {}, createBuffer: (c, n) => ({ getChannelData: () => new Float32Array(n) }) }, { get: (o, k) => k in o ? o[k] : k.startsWith?.('create') ? node : undefined }); });
+  const ring = { events: [{ kind: 'ring', bell: 1, loud: .5 }], clock: 1, air: .5, evening: 1 }; sound.follow(ring); assert.equal(made, 0);
+  assert.equal(sound.toggle(), true); assert.equal(made, 1); started = loudest = 0; sound.follow(ring); assert.equal(started, BELL.length * 2); assert.ok(loudest > .005 && loudest < .05, String(loudest));
+  sound.toggle(); started = 0; sound.follow(ring); assert.equal(started, 0);
+  assert.equal(new Set(HEIGHTS).size, BELLS); assert.ok(Math.min(...HEIGHTS) === HEIGHTS[1]); assert.ok(BELL.some(([k]) => Math.abs(k - Math.round(k * 2) / 2) > .05));
+  assert.doesNotMatch(readFileSync(new URL('../prototype/play/bells/src/sound.mjs', import.meta.url), 'utf8'), /fetch\(|\.mp3|\.ogg|\.wav|new Audio\(/);
+});
