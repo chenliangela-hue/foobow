@@ -219,6 +219,7 @@ const approvedPages = [
   ["draw-a-lot", "?view=wishes&page=lot"],
   ["dream-reflection", "?view=wishes&page=dream"],
   ["eight-characters", "?view=wishes&page=bazi"],
+  ["baby-names", "?view=wishes&page=names"],
   ["wooden-fish", "?view=wishes&page=muyu"],
   ["incense", "?view=wishes&page=incense"],
   ["breath", "?view=wishes&page=breath"],
@@ -248,6 +249,8 @@ for (const [name, address] of approvedPages) {
     if (name === "dream-reflection") { await page.emulateMedia({ reducedMotion: "reduce" }); await page.reload(); await page.waitForLoadState("networkidle"); }
     // The lanterns show the present, so the clock is held still for the picture.
     if (name === "eight-characters") { await page.emulateMedia({ reducedMotion: "reduce" }); await page.clock.setFixedTime(new Date("2026-04-20T10:00:00")); await page.reload(); await page.waitForLoadState("networkidle"); }
+    // The branch is compared as it hangs for somebody who wants no motion.
+    if (name === "baby-names") { await page.emulateMedia({ reducedMotion: "reduce" }); await page.reload(); await page.waitForLoadState("networkidle"); }
     if (name === "draw-a-lot") await expect(page.locator(".lot-tube")).toHaveClass(/comes/);
     if (name === "heart-card") await expect(page.locator("[data-do=press]")).toBeEnabled();
     await page.evaluate(() => document.fonts.ready);

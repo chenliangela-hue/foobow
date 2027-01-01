@@ -97,8 +97,8 @@ test('only a Lunar calendar answer includes a date; blessing lights a lamp and s
     wishes.render(locale);
     for (const {topic} of shown(destination('wishes').pages).filter(page => page.kind === 'practice')) {
       wishes.show(topic);
-      // The lunar calendar, the lots, the dreams and the eight characters have pages of their own. Here their code is missing, and the slip takes their place.
-      if ([2,3,4,5].includes(topic)) await new Promise(done => setTimeout(done));
+      // The lunar calendar, the lots, the dreams, the eight characters and the baby names have pages of their own. Here their code is missing, and the slip takes their place.
+      if ([2,3,4,5,6].includes(topic)) await new Promise(done => setTimeout(done));
       assert.equal(node('output').textContent,'');
       assert.equal(node('.wish-slip p').textContent,'');
       assert.equal(node('.wish-room').dataset.scene,topic === 0 ? 'lamp' : 'slip');

@@ -1434,6 +1434,61 @@ test('a lantern turns under the hand, and should the lanterns not arrive, a slip
   });
 });
 
+test('baby names: two flowers make a name, and nothing is asked, kept or sent', async ({page}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const asked = []; page.on('request', r => asked.push(r.url()));
+  await withStaticServer(async base => {
+    await page.goto(base+'/app/?view=wishes&lang=en');
+    await expect(page.locator('#namesRoom')).toBeHidden();
+    expect(asked.some(url => url.includes('names/page.mjs'))).toBe(false);
+    await page.goto(base+'/app/?view=wishes&page=names&lang=en');
+    const title = page.locator('#namesTitle'), field = page.locator('#namesRoom input');
+    await expect(title).toHaveText('Baby names');
+    await expect(page.locator('#privateWish')).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Open one' })).toBeInViewport();
+    await page.getByRole('button', { name: 'Bud 5', exact: true }).click();
+    await expect(title).toHaveText('昭 Zhāo');
+    await expect(title).toBeFocused();
+    await expect(page.locator('.names-told')).toContainText('river of stars');
+    await page.getByRole('button', { name: 'Bud 9', exact: true }).focus();
+    await page.keyboard.press('Enter');
+    await expect(title).toHaveText('昭宁 Zhāoníng');
+    await expect(page.locator('#namesRoom output')).toContainText('shining, at peace');
+    await page.getByRole('button', { name: 'Change the order' }).click();
+    await expect(title).toHaveText('宁昭 Níngzhāo');
+    await field.fill('a secret wish');
+    const kept = await page.evaluate(() => JSON.stringify({...localStorage}) + JSON.stringify({...sessionStorage}) + location.href + JSON.stringify(history.state));
+    expect(kept).not.toContain('secret'); expect(kept).not.toContain('昭');
+    // A third flower sends the oldest away.
+    await page.getByRole('button', { name: 'Open another' }).click();
+    await expect(title).toHaveText(/^昭. /);
+    await page.getByRole('button', { name: 'Let them drift away' }).click();
+    await expect(title).toHaveText('Baby names');
+    await expect(field).toHaveValue('');
+    await page.getByRole('button', { name: 'Bud 1', exact: true }).click();
+    await page.locator('#topNav [data-target=map]').click();
+    await page.goBack();
+    await expect(title).toHaveText('Baby names');
+    for (const [locale, name] of [['zh-Hans','宝宝起名'],['fr','Prénoms'],['es','Nombres'],['th','ตั้งชื่อลูก'],['ja','名づけ']]) {
+      await page.goto(base+'/app/?view=wishes&page=names&lang='+locale);
+      await expect(title).toHaveText(name);
+      for (let i = 0; i < 2; i++) await page.locator('[data-names=next]').click();
+      await expect(page.locator('.names-told li:visible')).toHaveCount(2);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    }
+  });
+});
+
+test('should the branch not arrive, a slip of paper is still there', async ({page}) => {
+  await page.route('**/names/page.mjs', route => route.abort());
+  await withStaticServer(async base => {
+    await page.goto(base+'/app/?view=wishes&page=names&lang=en');
+    await expect(page.locator('#namesRoom')).toBeHidden();
+    await page.locator('#reflect').click();
+    await expect(page.locator('#wishReply')).not.toBeEmpty();
+  });
+});
+
 test('the heart card: a line, a view, the seal and a picture to keep, and nothing left behind', async ({page}) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await withStaticServer(async base => {

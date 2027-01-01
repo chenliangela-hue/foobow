@@ -96,6 +96,18 @@ Wishes, "Eight characters" (求八字), is a gallery by a lake at dusk. Four rev
 - **Every hand:** the four names are buttons, so keyboard and screen reader reach all of them. With reduced motion, or without WebGL 2, the same lanterns hang still.
 - **Speed, measured at 1440 x 900:** 98 to 100% of frames under 20 ms on a GTX 1650 Ti and on Intel UHD Graphics. The longest single frame was 33 ms. The whole page needs about 1.8 MiB on the first visit.
 
+## Baby names (#138)
+
+Wishes, "Baby names" (宝宝起名), is a crabapple branch over still water on a spring morning. Each of its twelve buds holds one character from the Book of Songs. A bud that is touched opens, comes down and floats on a lotus leaf, and its character writes itself over the water with its sound, meaning and line. Two that float together make a name, which can be turned round.
+
+- **Code:** `prototype/app/names/`. `branch.mjs` holds the rules (where the flowers hang and float, which opens next), `words.mjs` the characters and words, `scene.mjs` the pond in plain WebGL 2, `page.mjs` the page. It is fetched when the page is opened. If it does not arrive, the slip of paper it replaces is drawn.
+- **A wish, no fate:** nobody is asked for a name, a birthday or anything about a child. No strokes are counted and no name is ranked. The page says so, and tests guard the words.
+- **Private:** which flowers were opened and the line a visitor may write are never stored, sent or put in the address. Both are gone on leaving.
+- **Sources:** ten poems of the Book of Songs, out of copyright. The lines were compared with [Chinese Wikisource](https://zh.wikisource.org/) on 31 December 2026; the numbers are the usual ones among the 305 poems. The translations are our own, and nobody who speaks French, Spanish, Thai or Japanese natively has checked them yet.
+- **Pictures:** painted for Foobow on 31 December 2026 with ChatGPT's picture tool through the Codex command line: the pond with its bare branch, one flower in six steps of opening, six petals and a leaf. Nothing from the private design pack was used. The characters are set in Noto Serif (OFL).
+- **Every hand:** each bud is a real button, so keyboard and screen reader reach all of them. With reduced motion, or without WebGL 2, the flowers hang and float still.
+- **Speed, measured at 1440 x 900:** 99 to 100% of frames under 20 ms on a GTX 1650 Ti and on Intel UHD Graphics. The longest single frame was 33 ms. The whole page needs about 1.4 MiB on the first visit.
+
 ## Art and motion review
 
 Keep the top of the fish below the far bank at every heading. The local renderer projects the body onto the near water, with a separate wave mesh above it. Check the wake behind the tail and clip edges at 390 and 1280 pixels. The timeline and water use the same clock, which stops offscreen and during a dive.

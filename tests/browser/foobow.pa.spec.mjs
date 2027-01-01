@@ -194,7 +194,7 @@ test("a page fetches only the paintings it shows, and only the letters it needs"
   const shown = () => page.evaluate(() => [...document.querySelectorAll("*")].filter(node => node.getClientRects().length).flatMap(node =>
     [node.currentSrc, ...["", "::before", "::after"].map(part => getComputedStyle(node, part || null).backgroundImage.match(/url\("([^"]+)"\)/)?.[1])]
       .filter(Boolean).map(address => new URL(address, location.href).pathname)));
-  for (const address of ["", "?view=map", "?view=wishes", "?view=wishes&page=card", "?view=wishes&page=almanac", "?view=wishes&page=lot", "?view=wishes&page=dream", "?view=wishes&page=bazi", "?view=wishes&page=muyu", "?view=community", "?view=community&page=send", "?view=profile&page=album", "?view=profile&page=settings"]) {
+  for (const address of ["", "?view=map", "?view=wishes", "?view=wishes&page=card", "?view=wishes&page=almanac", "?view=wishes&page=lot", "?view=wishes&page=dream", "?view=wishes&page=bazi", "?view=wishes&page=names", "?view=wishes&page=muyu", "?view=community", "?view=community&page=send", "?view=profile&page=album", "?view=profile&page=settings"]) {
     paintings.clear();
     letters.clear();
     await page.goto(`${appBase}/app/${address}`);
