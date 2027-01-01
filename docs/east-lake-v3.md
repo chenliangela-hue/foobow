@@ -184,7 +184,7 @@ Snow has fallen, it is the blue hour before sunrise, and a stone table stands by
 - Ways in: the deed's line on the card of East Lake, in the list and on the contents page, the album, and the old address `/app/?view=deeds&place=lake&deed=winter-birds`. `birdsAddress()` in `app/app.js` builds every address. The older page of the deed stays at `/app/?view=deeds&deed=winter-birds`, with its drawn scene and a link to the visit. Opened as a file, only that page is there.
 - Kept only when asked: `{ place: "lake", activity: "winter-birds", version: 1, date }` in `foobow.visits.v1`. How much was given, and which birds came, is never written down, and the album refuses a row that says so. One row a day.
 - All sound is made in the browser. No recording is used. Letters are subsets of Noto Serif SC and JP (SIL Open Font License 1.1).
-- Measured at 1440 x 900: 59 to 61 frames a second, with 99 to 100% of the frames under 20 ms, both on integrated graphics (Intel UHD, the lowest level) and on a GTX 1650 Ti (level 1). One frame of about 0.1 s was seen on the Intel chip while walking up to the table. The first download is 1.2 MiB (1.1 MiB on a phone). Phones are not measured yet.
+- Measured at 1440 x 900: 59 to 61 frames a second, with 98.7 to 100% of the frames under 20 ms, both on integrated graphics (Intel UHD, the lowest level) and on a GTX 1650 Ti (level 1). One frame of about 0.1 s was seen on the Intel chip while walking up to the table. The first download is 1.2 MiB (1.1 MiB on a phone). Phones are not measured yet.
 
 ## Bells under the eaves: the deed of the temple, with a visit of its own
 
@@ -201,7 +201,7 @@ Rain has just stopped. Three bronze wind bells hang under the eave of a temple, 
 - Ways in: the deed's line on the card of the temple, in the list and on the contents page, the album, and the address above. `bellsAddress()` in `app/app.js` builds every address. The older page of the deed stays at `/app/?view=deeds&deed=anonymous-blessing`, with its drawn lanterns on the river and a link to the visit.
 - Kept only when asked: `{ place: "temple", activity: "anonymous-blessing", version: 1, date }` in `foobow.visits.v1`. No wish and no count is written down, and the album refuses a row that says more. One row a day.
 - All sound is made in the browser. No recording is used. Letters are subsets of Noto Serif SC and JP (SIL Open Font License 1.1).
-- Measured at 1440 x 900: 59 to 61 frames a second, with 99 to 100% of the frames under 20 ms, on a GTX 1650 Ti (level 1) and on Intel UHD Graphics (the lowest level). The longest single frames were 39 ms and 93 ms, while walking up. The first download is 1.05 MiB, and 0.95 MiB on a phone. Real phones are still to be tested by the owner.
+- Measured at 1440 x 900: 59 to 61 frames a second, with 98.7 to 100% of the frames under 20 ms, on a GTX 1650 Ti (level 1) and on Intel UHD Graphics (the lowest level). The longest single frames were 39 ms and 93 ms, while walking up. The first download is 1.05 MiB, and 0.95 MiB on a phone. Real phones are still to be tested by the owner.
 
 ## Listening to the water
 
