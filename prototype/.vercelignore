@@ -1,3 +1,4 @@
 # Heavy originals of the old pictures. The phone app keeps its own copies; the pages use the light .webp files beside them.
-/assets/foobow/**/*.png
-/sanctuary/assets/moon-garden.png
+# Every rule starts with **/ because Vercel counts from the top of the project, not from this folder.
+**/assets/foobow/**/*.png
+**/sanctuary/assets/moon-garden.png

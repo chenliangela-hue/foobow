@@ -7,12 +7,13 @@ import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
 const root = new URL('../prototype/', import.meta.url);
 const files = readdirSync(root, { recursive: true }).map(f => f.replaceAll('\\', '/')).filter(f => statSync(new URL(f, root)).isFile());
 const rules = readFileSync(new URL('.vercelignore', root), 'utf8').split(/\r?\n/).filter(l => l && !l.startsWith('#'));
+// Vercel counts from the top of the project, so each rule starts with **/. A rule without it removed nothing.
 // Only the two shapes this list uses: a folder with every png below it, and one exact file.
-const left = f => rules.some(r => r.endsWith('/**/*.png') ? f.startsWith(r.slice(1, -8)) && f.endsWith('.png') : r === '/' + f);
+const left = f => rules.some(r => r.endsWith('/**/*.png') ? f.startsWith(r.slice(3, -8)) && f.endsWith('.png') : r === '**/' + f);
 
 test('every rule is one this test understands, and leaves something out', () => {
   assert.ok(rules.length);
-  for (const r of rules) { assert.match(r, /^\/[\w./-]+(\/\*\*\/\*)?\.png$/); assert.ok(files.some(f => r.endsWith('/**/*.png') ? f.startsWith(r.slice(1, -8)) : r === '/' + f), r); }
+  for (const r of rules) { assert.match(r, /^\*\*\/[\w./-]+(\/\*\*\/\*)?\.png$/); assert.ok(files.filter(f => left(f)).length > 30, r); assert.ok(files.some(f => r.endsWith('/**/*.png') ? f.startsWith(r.slice(3, -8)) : r === '**/' + f), r); }
 });
 
 test('no page, style or script names a picture that is not uploaded', () => {
