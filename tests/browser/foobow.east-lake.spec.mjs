@@ -1489,6 +1489,67 @@ test('should the branch not arrive, a slip of paper is still there', async ({pag
   });
 });
 
+test('symbols: three lines in the sand make a picture, by hand or by button, and nothing is kept', async ({page}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const asked = []; page.on('request', r => asked.push(r.url()));
+  await withStaticServer(async base => {
+    await page.goto(base+'/app/?view=wishes&lang=en');
+    await expect(page.locator('#sandRoom')).toBeHidden();
+    expect(asked.some(url => url.includes('sand/page.mjs'))).toBe(false);
+    await page.goto(base+'/app/?view=wishes&page=symbols&lang=en');
+    const title = page.locator('#sandTitle'), field = page.locator('#sandRoom input'), step = page.locator('.sand-step');
+    const whole = page.getByRole('button', { name: 'A whole line' }), broken = page.getByRole('button', { name: 'A broken line' }), smooth = page.getByRole('button', { name: 'Smooth the sand' });
+    await expect(title).toHaveText('Symbols');
+    await expect(page.locator('#privateWish')).toBeHidden();
+    await expect(step).toHaveText('The first line, at the bottom');
+    expect(asked.some(url => url.includes('/sand/wind.webp'))).toBe(false);
+    // By hand: two short strokes are a broken line, one from side to side is a whole one.
+    const pull = async (x0, x1, y) => { await page.locator('.sand-stage').scrollIntoViewIfNeeded(); const r = await page.locator('.sand-stage').boundingBox(), at = x => [r.x + r.width * x, r.y + r.height * y]; await page.mouse.move(...at(x0)); await page.mouse.down(); await page.mouse.move(...at((x0 + x1) / 2), { steps: 4 }); await page.mouse.move(...at(x1), { steps: 4 }); await page.mouse.up(); };
+    await pull(.25, .42, .7);
+    await expect(step).toHaveText('The first line, at the bottom');
+    await pull(.6, .76, .7);
+    await expect(step).toHaveText('The second line, in the middle');
+    await pull(.25, .75, .5);
+    await expect(step).toHaveText('The third line, at the top');
+    // By keyboard: the last one.
+    await whole.focus();
+    await page.keyboard.press('Enter');
+    await expect(title).toHaveText('巽 Wind');
+    await expect(title).toBeFocused();
+    await expect(page.locator('.sand-told')).toContainText('Wind following wind.');
+    await expect(page.locator('#sandRoom output')).toContainText('Wind');
+    await field.fill('a secret wish');
+    const kept = await page.evaluate(() => JSON.stringify({...localStorage}) + JSON.stringify({...sessionStorage}) + location.href + JSON.stringify(history.state));
+    expect(kept).not.toContain('secret'); expect(kept).not.toMatch(/wind/i);
+    await smooth.click();
+    await expect(title).toHaveText('Symbols');
+    await expect(field).toHaveValue('');
+    await expect(whole).toBeFocused();
+    await page.getByRole('button', { name: 'Mountain' }).click();
+    await expect(title).toHaveText('艮 Mountain');
+    await page.locator('#topNav [data-target=map]').click();
+    await page.goBack();
+    await expect(title).toHaveText('Symbols');
+    for (const [locale, name, sky] of [['zh-Hans','占卜','乾 天'],['fr','Symboles','乾 Ciel'],['es','Símbolos','乾 Cielo'],['th','สัญลักษณ์','乾 ท้องฟ้า'],['ja','象徴','乾 天']]) {
+      await page.goto(base+'/app/?view=wishes&page=symbols&lang='+locale);
+      await expect(title).toHaveText(name);
+      for (let i = 0; i < 3; i++) await page.locator('[data-sand="1"]').click();
+      await expect(title).toHaveText(sky);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    }
+  });
+});
+
+test('should the sand not arrive, a slip of paper is still there', async ({page}) => {
+  await page.route('**/sand/page.mjs', route => route.abort());
+  await withStaticServer(async base => {
+    await page.goto(base+'/app/?view=wishes&page=symbols&lang=en');
+    await expect(page.locator('#sandRoom')).toBeHidden();
+    await page.locator('#reflect').click();
+    await expect(page.locator('#wishReply')).not.toBeEmpty();
+  });
+});
+
 test('the heart card: a line, a view, the seal and a picture to keep, and nothing left behind', async ({page}) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await withStaticServer(async base => {

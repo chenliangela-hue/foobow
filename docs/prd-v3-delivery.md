@@ -104,9 +104,23 @@ Wishes, "Baby names" (宝宝起名), is a crabapple branch over still water on a
 - **A wish, no fate:** nobody is asked for a name, a birthday or anything about a child. No strokes are counted and no name is ranked. The page says so, and tests guard the words.
 - **Private:** which flowers were opened and the line a visitor may write are never stored, sent or put in the address. Both are gone on leaving.
 - **Sources:** ten poems of the Book of Songs, out of copyright. The lines were compared with [Chinese Wikisource](https://zh.wikisource.org/) on 31 December 2026; the numbers are the usual ones among the 305 poems. The translations are our own, and nobody who speaks French, Spanish, Thai or Japanese natively has checked them yet.
+- **Prior art (1 January 2027):** [holynova/gushi_namer](https://github.com/holynova/gushi_namer) makes names from old poems by chance and keeps the source line of each, which is worth having and is done here too. [NanBox/PiPiName](https://github.com/NanBox/PiPiName) ranks names by counting strokes, which this page must not do. Built fresh, without a dependency.
 - **Pictures:** painted for Foobow on 31 December 2026 with ChatGPT's picture tool through the Codex command line: the pond with its bare branch, one flower in six steps of opening, six petals and a leaf. Nothing from the private design pack was used. The characters are set in Noto Serif (OFL).
 - **Every hand:** each bud is a real button, so keyboard and screen reader reach all of them. With reduced motion, or without WebGL 2, the flowers hang and float still.
 - **Speed, measured at 1440 x 900:** 99 to 100% of frames under 20 ms on a GTX 1650 Ti and on Intel UHD Graphics. The longest single frame was 33 ms. The whole page needs about 1.4 MiB on the first visit.
+
+## Symbols (#138)
+
+Wishes, "Symbols" (占卜), is a bed of fine sand. A visitor draws three lines in it, from the bottom up. Each is whole, or broken in the middle. When the third is done the lines fill with light, and the wind carries the sand off one of eight landscapes: sky, lake, fire, thunder, wind, water, mountain or earth, the eight old pictures of nature from the Book of Changes. Each comes with its short old line and a question to ponder.
+
+- **Code:** `prototype/app/sand/`. `lines.mjs` holds the rules (what a pull of the hand means, which three lines make which picture), `words.mjs` the words, `scene.mjs` the sand in plain WebGL 2, `page.mjs` the page. It is fetched when the page is opened, and a landscape only when two lines have been drawn. If the page does not arrive, the slip of paper it replaces is drawn.
+- **No oracle:** nothing is drawn by chance. The visitor's hand decides, all eight pictures can be chosen openly, and none is better than another. The page says that it tells no future. Tests guard the words and the absence of chance.
+- **Private:** the picture and the line a visitor may write are never stored, sent or put in the address. Both are gone on leaving.
+- **Sources:** the old lines are from the Commentary on the Images in the Book of Changes, out of copyright, compared with [Chinese Wikisource](https://zh.wikisource.org/) on 1 January 2027. The translations are our own, and nobody who speaks French, Spanish, Thai or Japanese natively has checked them yet.
+- **Prior art (1 January 2027):** [strobus/i-ching](https://github.com/strobus/i-ching) and [vicalejuri/iching](https://github.com/vicalejuri/iching) are oracles that cast by chance, which this page must not do. For the sand, [LanLou123/Webgl-Erosion](https://github.com/LanLou123/Webgl-Erosion) works with a field of heights, which is more than three furrows need. Built fresh, without a dependency.
+- **Pictures:** eight landscapes and the sand, painted for Foobow on 1 January 2027 with ChatGPT's picture tool through the Codex command line. Nothing from the private design pack was used. The characters are set in Noto Serif (OFL).
+- **Every hand:** two buttons draw the same lines for keyboard and screen reader, and eight more draw a whole picture. With reduced motion, or without WebGL 2, the sand gives way at once.
+- **Speed, measured at 1440 x 900:** 99 to 100% of frames under 20 ms on a GTX 1650 Ti and on Intel UHD Graphics. The longest single frame was 50 ms. The page needs about 1.5 MiB on the first visit. After two lines the two landscapes that are still possible are fetched, together 0.4 to 0.7 MiB.
 
 ## Art and motion review
 
