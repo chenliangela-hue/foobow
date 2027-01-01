@@ -30,6 +30,7 @@ const steps: { file: string; guardTable: string | null; guardRowsTable?: string 
   { file: "database/migrations/0001_initial.sql", guardTable: "users" },
   { file: "database/migrations/0002_focus_sessions.sql", guardTable: "focus_sessions" },
   { file: "database/migrations/0003_media_and_commerce.sql", guardTable: "media_assets" },
+  { file: "database/migrations/0004_lake_of_lamps.sql", guardTable: "lake_lamps" },
   { file: "database/seeds/0001_reference_data.sql", guardTable: null, guardRowsTable: "deed_types" }
 ];
 

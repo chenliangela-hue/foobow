@@ -39,6 +39,9 @@
 /* And with the letter from the clouds. */
 @font-face { font-family:"Frame Han"; src:url(fonts/cloud-han.woff2) format("woff2"); font-display:swap; unicode-range:U+5C01,U+6210,U+6298,U+63A5,U+697C,U+8981,U+90A3,U+94FE,U+96C1,U+9700; }
 @font-face { font-family:"Frame Kana"; src:url(fonts/cloud-kana.woff2) format("woff2"); font-display:swap; unicode-range:U+30AF,U+6298,U+697C,U+756A,U+8981,U+96C1; }
+/* And with the lake of lamps. */
+@font-face { font-family:"Frame Han"; src:url(fonts/lake-han.woff2) format("woff2"); font-display:swap; unicode-range:U+662F,U+6735,U+673A,U+6982,U+706B,U+77E5,U+7EA6,U+83B2,U+8EAB,U+949F,U+9636; }
+@font-face { font-family:"Frame Kana"; src:url(fonts/lake-kana.woff2) format("woff2"); font-display:swap; unicode-range:U+30C0,U+706B,U+904E; }
 /* And with the guests in the snow. */
 @font-face { font-family:"Frame Han"; src:url(fonts/guest-han.woff2) format("woff2"); font-display:swap; unicode-range:U+5BA2,U+684C; }
 @font-face { font-family:"Frame Kana"; src:url(fonts/guest-kana.woff2) format("woff2"); font-display:swap; unicode-range:U+5353,U+5BA2; }

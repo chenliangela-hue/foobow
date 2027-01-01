@@ -1,0 +1,33 @@
+/* The koi visit's interface, at night on a lake full of lamps, and at first light. */
+@font-face { font-family: "Lamp Han"; src: url(../assets/fonts/han.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Lamp Kana"; src: url(../assets/fonts/kana.woff2) format("woff2"); font-display: swap; }
+:root { --serif: "Lake Roman", "Lake Thai", "Lake Han", "Lamp Han", "Songti SC", "Noto Serif SC", STSong, serif; --shade: 10, 10, 34; }
+:lang(ja) { --serif: "Lake Roman", "Lake Kana", "Lamp Kana", "Hiragino Mincho ProN", "Yu Mincho", serif; }
+[data-phase=shore] { --shade: 62, 34, 62; }
+html, body { background: #14163a; } #still { object-position: 50% 50%; }
+[data-phase] #veil { background: linear-gradient(0deg, rgba(var(--shade), .72), rgba(var(--shade), .40) 14%, transparent 30%), linear-gradient(180deg, rgba(var(--shade), .40), transparent 13%); }
+[data-phase=arrive] #veil, [data-phase=approach] #veil { background: linear-gradient(90deg, rgba(var(--shade), .58), rgba(var(--shade), .24) 28%, transparent 46%), linear-gradient(0deg, rgba(var(--shade), .50), transparent 24%), linear-gradient(180deg, rgba(var(--shade), .36), transparent 14%); }
+[data-phase=shore] #veil { background: linear-gradient(90deg, rgba(var(--shade), .74), rgba(var(--shade), .52) 26%, rgba(var(--shade), .16) 42%, transparent 54%), linear-gradient(180deg, rgba(var(--shade), .34), transparent 15%); }
+.bar, .where, [data-phase=arrive] .bar, [data-phase=approach] .bar { color: var(--cream); text-shadow: 0 0 5px rgba(var(--shade), .7), 0 1px 14px rgba(var(--shade), .85); }
+#welcome { color: #fff6e6; text-shadow: 0 0 6px rgba(var(--shade), .5), 0 2px 26px rgba(var(--shade), .8); } #welcome p { color: #fbeed8; text-shadow: 0 0 5px rgba(var(--shade), .7), 0 1px 14px rgba(var(--shade), .95); max-width: 25em; text-wrap: balance; }
+#line { text-wrap: balance; padding: 0 .4em; text-shadow: 0 0 5px rgba(var(--shade), .9), 0 1px 18px rgba(var(--shade), .95); transition-property: opacity, transform; } :is(:lang(zh), :lang(ja)) :is(#farewell h2, #line, #welcome p) { word-break: keep-all; }
+#hint { margin-top: 4px; font-size: 15px; letter-spacing: .05em; color: #ffdca6; text-wrap: balance; text-shadow: 0 0 5px rgba(var(--shade), .9), 0 1px 14px rgba(var(--shade), .95); } #hint:empty { display: none; }
+#guide, .where { pointer-events: none; } #guide button { pointer-events: auto; } #guide .acts .plain { text-shadow: 0 0 5px rgba(var(--shade), .9), 0 1px 14px rgba(var(--shade), .95); }
+[data-phase=shore] .where b { display: none; }
+#scene { touch-action: none; -webkit-touch-callout: none; } :is([data-phase=hold], [data-phase=lit]) #scene { cursor: grab; } :root #scene.has { cursor: grabbing; } [data-phase=together] #scene { cursor: pointer; }
+#farewell { max-width: min(86vw, 440px); text-shadow: 0 0 6px rgba(var(--shade), .8), 0 1px 18px rgba(var(--shade), .9); } #farewell h2 { white-space: pre-line; font-size: clamp(32px, 3.5vw, 52px); } html:not(:lang(zh)):not(:lang(ja)) #farewell { max-width: min(86vw, 500px); } html:not(:lang(zh)):not(:lang(ja)) #farewell h2 { font-size: clamp(27px, 2.7vw, 40px); letter-spacing: .02em; } #farewell p { margin-top: 14px; text-wrap: pretty; font-size: 16.5px; }
+@media (max-width: 1100px) { .where { bottom: auto; top: calc(var(--edge) + 58px); } }
+@media (max-width: 1100px) and (min-width: 641px) and (orientation: portrait) { #farewell { top: auto; bottom: 48px; transform: none; max-width: 560px; } [data-phase=shore] #veil { background: linear-gradient(0deg, rgba(var(--shade), .84), rgba(var(--shade), .60) 26%, rgba(var(--shade), .20) 40%, transparent 50%), linear-gradient(180deg, rgba(var(--shade), .34), transparent 13%); } @keyframes arrive { from { opacity: 0; transform: translateY(14px); } } }
+@media (max-width: 640px) {
+  .where { top: calc(var(--edge) + 44px); }
+  :is(:lang(zh), :lang(ja)) #welcome { top: 128px; transform: none; } :is(:lang(zh), :lang(ja)) #welcome p { max-height: 18em; } html:not(:lang(zh)):not(:lang(ja)) #welcome { top: 136px; } [data-phase=arrive] .where b { display: none; }
+  [data-phase=arrive] #veil, [data-phase=approach] #veil { background: linear-gradient(0deg, rgba(var(--shade), .62), transparent 26%), radial-gradient(72% 46% at 8% 28%, rgba(var(--shade), .60), rgba(var(--shade), .30) 55%, transparent), linear-gradient(180deg, rgba(var(--shade), .46), transparent 14%); }
+  [data-phase=together] #veil { background: linear-gradient(0deg, rgba(var(--shade), .88), rgba(var(--shade), .66) 27%, rgba(var(--shade), .30) 40%, transparent 52%), linear-gradient(180deg, rgba(var(--shade), .42), transparent 14%); }
+  #hint { font-size: 14px; } .acts { gap: 2px 22px; } #guide .acts .pill { flex: 0 1 auto; } [data-phase=together] #guide .acts .pill { margin: 0 18%; }
+  #farewell { top: auto; bottom: max(20px, env(safe-area-inset-bottom)); transform: none; max-width: none; right: 24px; } #farewell h2 { font-size: 29px; } #farewell p { font-size: 15px; margin-top: 8px; } #farewell .stack { flex-flow: row wrap; align-items: center; gap: 0 20px; margin: 12px 0 0; } #farewell .stack .pill { flex: 1 0 100%; }
+  [data-phase=shore] #veil { background: linear-gradient(0deg, rgba(var(--shade), .88), rgba(var(--shade), .70) 28%, rgba(var(--shade), .28) 42%, transparent 54%), linear-gradient(180deg, rgba(var(--shade), .40), transparent 14%); }
+  @keyframes arrive { from { opacity: 0; transform: translateY(14px); } }
+}
+@media (max-width: 380px) { .quiet { font-size: 15px; gap: 8px; white-space: nowrap; padding-right: 0; letter-spacing: .02em; } .tools { gap: 0; } .lang select { padding: 10px 2px; font-size: 13px; letter-spacing: 0; } .icon { width: 40px; } :is(:lang(zh), :lang(ja)) #welcome h1 { font-size: 36px; } .pill { padding: 0 22px; font-size: 17px; letter-spacing: .06em; } #line { font-size: 17px; } }
+/* a phone lying on its side, or a low window */
+@media (max-height: 560px) { [data-phase=shore] .where { top: auto; bottom: 14px; } :is(:lang(zh), :lang(ja)) #welcome h1 { font-size: clamp(26px, 8.4vh, 44px); letter-spacing: .12em; } #welcome { top: 56%; } #line { font-size: 16px; } #hint { display: none; } .acts { margin-top: 6px; min-height: 46px; } .pill { min-height: 46px; } #farewell { top: 60px; bottom: auto; transform: none; max-width: 56vw; } #farewell h2 { font-size: 25px; } #farewell p { font-size: 14px; line-height: 1.45; margin-top: 6px; } #farewell .stack { flex-flow: row wrap; align-items: center; gap: 0 18px; margin: 8px 0 0; } @keyframes arrive { from { opacity: 0; transform: translateY(14px); } } }

@@ -37,6 +37,7 @@ function routing(language = 'en', protocol = 'https:') {
   vm.runInContext(declaration('ferryAddress'), context);
   vm.runInContext(declaration('listenAddress'), context);
   vm.runInContext(declaration('letterAddress'), context);
+  vm.runInContext(declaration('togetherAddress'), context);
   vm.runInContext(declaration('mapReturn'), context);
   return { context, assigned, replaced };
 }

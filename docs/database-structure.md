@@ -367,3 +367,12 @@ See [`database/migrations/0003_media_and_commerce.sql`](../database/migrations/0
 - PostGIS for real map spots, radius filters, route paths, and geospatial campaign queries.
 - `pg_trgm` for fuzzy search over deed names, map spots, and campaigns.
 - `pgaudit` or equivalent audit logging for moderation and donation-sensitive actions.
+
+### lake_lamps
+
+One row per person who is quiet on the page "A lake of lamps" at this moment (migration `0004_lake_of_lamps.sql`).
+
+- `lamp uuid primary key`: a random number for one visit, not linked to a user
+- `burns_until timestamptz`: 75 seconds ahead, renewed every 30 seconds; expired rows are deleted by the next call
+
+No web role may read or write the table. The only way in is the function `lake_of_lamps(p_lamp, p_leave)`, which returns the number of other lamps, rounded down. The table never holds more than 5,000 rows. Check: `database/tests/lake_of_lamps.sql`, run in CI.

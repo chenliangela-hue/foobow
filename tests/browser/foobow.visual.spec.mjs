@@ -230,6 +230,7 @@ const approvedPages = [
   ["story-shelf", "?view=community"],
   ["story-page", "?view=community&page=stories&item=bowls"],
   ["send-a-blessing", "?view=community&page=send"],
+  ["quiet-together", "?view=community&page=together"],
   ["my-visits", "?view=profile&page=album"],
   ["sound-and-display", "?view=profile&page=settings"],
   ["privacy", "?view=profile&page=privacy"]
@@ -265,7 +266,7 @@ for (const [name, address] of approvedPages) {
 }
 
 // Moving water differs from one graphics chip to the next, so the games are compared in their still pictures.
-for (const game of ["koi-release", "morning-lotus", "planting", "cushion", "woodfish", "incense", "breath", "pebbles", "wheel", "lantern", "street", "shore", "blossom", "birds", "bells", "listen", "letter", "ferry"]) {
+for (const game of ["koi-release", "morning-lotus", "planting", "cushion", "woodfish", "incense", "breath", "pebbles", "wheel", "lantern", "street", "shore", "blossom", "birds", "bells", "listen", "letter", "ferry", "together"]) {
   test(`${game} still picture visual baseline`, async ({ page, appBase }) => {
     await page.addInitScript(() => {
       const native = HTMLCanvasElement.prototype.getContext;

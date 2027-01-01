@@ -10,15 +10,22 @@ const stories = (() => {
     ["ชุมชน","เรื่องสั้นจากทีมบรรณาธิการ Foobow","กลับไป เรื่องราว","เรื่องถัดไป","กำแพงน้ำใจ · ตัวอย่าง"],
     ["交流","福報編集部のオリジナル短編","戻る：物語","次の物語","やさしさの壁 · プレビュー"]
   ];
-  // The way into the letter from the clouds: its name, what one does there, what the link holds, and the button.
-  const doors = [
+  // The ways into the letter from the clouds and the lake of lamps: the name, what one does there, what is known about the visitor, and the button.
+  const doors = { send: [
     ["A letter from the clouds","Choose a blessing in an imagined tower above the clouds, fold it into a paper goose and let it fly. Then you have a link to give to one person.","No account, and nothing is posted. The link holds only which blessing you chose.","Write a letter"],
     ["云中锦书","在想象中的云上楼台，选一句祝福，折成纸雁，放它飞走。然后把链接发给那个人。","不需要账号，也不会公开。链接里只有这句话的编号。","写一封信"],
     ["Une lettre des nuages","Choisissez un vœu dans une tour imaginée au-dessus des nuages, pliez-le en oie de papier et laissez-le s’envoler. Vous aurez alors un lien à donner à une personne.","Sans compte, et rien n’est publié. Le lien indique seulement le vœu choisi.","Écrire une lettre"],
     ["Una carta de las nubes","Elige un buen deseo en una torre imaginada sobre las nubes, dóblalo en un ganso de papel y déjalo volar. Después tendrás un enlace para una persona.","Sin cuenta, y no se publica nada. El enlace solo indica qué deseo elegiste.","Escribir una carta"],
     ["จดหมายจากหมู่เมฆ","เลือกคำอวยพรในหอในจินตนาการเหนือหมู่เมฆ พับเป็นห่านกระดาษ แล้วปล่อยให้บินไป จากนั้นคุณจะมีลิงก์ไว้ส่งให้คนหนึ่งคน","ไม่ต้องมีบัญชี และไม่มีการเผยแพร่ ในลิงก์มีเพียงรหัสของคำอวยพรที่เลือก","เขียนจดหมาย"],
     ["雲の上からの手紙","想像の雲上の楼で祝福のことばを選び、紙の雁に折って空へ放ちます。できたリンクを、その人に送ってください。","アカウントは不要で、公開もされません。リンクに入るのは、選んだことばの番号だけです。","手紙を書く"]
-  ];
+  ], together: [
+    ["A lake of lamps","Light a paper lotus and set it on an imagined lake at night. Everyone who is quiet at the same moment is one lamp beside yours, and all the lamps breathe together.","No account and no names. While your lamp burns, it is counted under a random number, and the page only ever hears a rounded count. When you go, it goes out within about a minute.","Go down to the water"],
+    ["一湖灯火","点亮一朵纸莲，放到想象中的夜湖上。此刻静下来的每一个人，都是你身边的一盏灯；所有的灯一起呼吸。","不需要账号，也没有名字。灯亮着时，只用一个随机编号来数它，页面只知道大概有多少盏。你离开后，大约一分钟内灯就熄了。","走到水边"],
+    ["Un lac de lumières","Allumez un lotus de papier et posez-le sur un lac imaginaire, la nuit. Chaque personne au calme au même moment est une lampe près de la vôtre, et toutes les lampes respirent ensemble.","Ni compte, ni nom. Tant que votre lampe brille, elle est comptée sous un numéro aléatoire, et la page ne reçoit qu’un nombre arrondi. À votre départ, elle s’éteint en une minute environ.","Descendre au bord de l’eau"],
+    ["Un lago de luces","Enciende un loto de papel y déjalo en un lago imaginario de noche. Cada persona en calma en ese mismo momento es un farol junto al tuyo, y todos los faroles respiran a la vez.","Sin cuenta y sin nombres. Mientras tu farol brilla, se cuenta con un número al azar, y la página solo recibe una cifra redondeada. Cuando te vas, se apaga en un minuto aproximadamente.","Bajar a la orilla"],
+    ["ทะเลสาบแห่งโคมไฟ","จุดดอกบัวกระดาษแล้ววางลงบนทะเลสาบยามค่ำคืนในจินตนาการ ทุกคนที่กำลังสงบใจในขณะเดียวกันคือโคมหนึ่งดวงข้างคุณ และโคมทุกดวงหายใจไปพร้อมกัน","ไม่ต้องมีบัญชีและไม่มีชื่อ ขณะที่โคมยังสว่าง ระบบนับด้วยหมายเลขสุ่ม และหน้านี้รู้เพียงจำนวนโดยประมาณ เมื่อคุณจากไป โคมจะดับภายในราวหนึ่งนาที","เดินลงไปที่ริมน้ำ"],
+    ["湖のともしび","紙の蓮に火をともし、想像の夜の湖に浮かべます。同じときに静かに過ごしているひとりひとりが、あなたのそばの灯りです。すべての灯りが、一緒に呼吸します。","アカウントも名前もいりません。ともっている間だけ、ランダムな番号で数えます。このページに届くのは、おおよその数だけです。あなたが離れると、一分ほどで消えます。","水辺へ下りる"]
+  ] };
   const editions = [
     ["bench","dawn",
       ["The dry half of the bench","Rain had just passed over the lake. An old man dried half a bench with his newspaper, then moved along and dried the other half. When a stranger sat down, neither of them had to say a word."],
@@ -47,7 +54,7 @@ const stories = (() => {
   const address = id => "?view=community&page=stories" + (id ? "&item=" + id : "");
 
   // `open` is the story in the address, or null. visit.js owns the address.
-  // `door` is given on the page that leads to the letter; opened as a file, it has no address.
+  // `door` is given on a page that leads to a visit: which one, and its address; opened as a file, it has no address.
   function render(locale, open = null, active = false, door = false) {
     const i = I18N.locales.indexOf(locale);
     const [title,source,back,next,wall] = words[i];
@@ -74,7 +81,8 @@ const stories = (() => {
     for (const link of shelf.querySelectorAll("[data-story]")) link.lastElementChild.textContent = text(link.dataset.story,i)[0];
     el("letterDoor").hidden = !door;
     if (door) {
-      const [name,intro,note,enter] = doors[i], way = el("letterWay");
+      const to = door.to || "send", [name,intro,note,enter] = doors[to][i], way = el("letterWay");
+      el("letterDoor").dataset.to = to;
       el("letterTitle").textContent = name;
       el("letterIntro").textContent = intro;
       el("letterNote").textContent = note;

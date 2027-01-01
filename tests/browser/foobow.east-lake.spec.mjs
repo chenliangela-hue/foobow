@@ -1843,3 +1843,96 @@ test('the letter from the clouds: the way in from Community, a letter sent, the 
     expect(await stored()).toEqual([]);
   });
 });
+
+// The web host's small function, played by the test: it counts lamps as the real one does.
+async function lakeOfLamps(page, answer) {
+  const said = [];
+  await page.route('**/api/lake', async route => {
+    const request = route.request();
+    said.push(request.method() === 'POST' ? request.postDataJSON() : null);
+    const others = answer();
+    await route.fulfill({ status: others === null ? 503 : 200, contentType: 'application/json', body: JSON.stringify({ others }) });
+  });
+  return said;
+}
+
+test('the lake of lamps: the way in from Community, a lamp among real others, a greeting, and the ways back', async ({page}) => {
+  await stillPictures(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  let others = 12;
+  const said = await lakeOfLamps(page, () => others);
+  await withStaticServer(async base => {
+    const press = async (id, next) => { await page.waitForTimeout(800); await page.locator(id).click(); if (next) await phase(page, next); };
+    const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('foobow.visits.v1') || '[]'));
+    await page.goto(base+'/app/?view=community&lang=en');
+    await page.locator('#sub').getByRole('link', { name: 'Quiet together' }).click();
+    await expect(page).toHaveURL(/view=community&page=together/);
+    await expect(page).toHaveTitle('Quiet together · Foobow');
+    await expect(page.locator('#letterTitle')).toHaveText('A lake of lamps');
+    await expect(page.locator('#kindnessWall')).toBeHidden();
+    await page.locator('#sub').getByRole('link', { name: 'Send a blessing' }).click();
+    await expect(page.locator('#letterTitle')).toHaveText('A letter from the clouds');
+    await page.goBack();
+    await page.locator('#letterWay').click();
+    await expect(page).toHaveURL(/\/play\/together\/\?lang=en/);
+    // Looking around says nothing about the visitor. The lamp is counted from the moment it is on the water.
+    await press('#second', 'hold');
+    await press('#primary', 'lit');
+    expect(said.every(news => news === null)).toBe(true);
+    await press('#primary', 'together');
+    await expect(page.locator('#line')).toHaveText('Many lamps are burning with yours');
+    const lamp = said.at(-1).lamp;
+    expect(lamp).toMatch(/^[0-9a-f-]{36}$/);
+    expect(Object.keys(said.at(-1))).toEqual(['lamp']);
+    await press('#primary');
+    await expect(page.locator('#line')).toHaveText('The ring passes under every lamp');
+    await press('#second');
+    await expect(page.locator('#second')).toHaveText('Look from above');
+    // Leaving puts the lamp out.
+    await press('#third', 'shore');
+    await expect.poll(() => said.at(-1)).toEqual({ lamp, leave: true });
+    await expect(page.locator('#goneNote')).toContainText('not quiet alone');
+    expect(await stored()).toEqual([]);
+    await page.locator('#keep').click();
+    await expect(page.locator('#keep')).toBeDisabled();
+    expect((await stored()).map(({date, ...row}) => row)).toEqual([{ place: 'lake-of-lamps', activity: 'practise-together', version: 1 }]);
+    expect(await page.evaluate(lamp => JSON.stringify([{...localStorage}, {...sessionStorage}, document.cookie, location.href]).includes(lamp), lamp)).toBe(false);
+    await page.locator('#back').click();
+    await expect(page).toHaveURL(/view=community&page=together/);
+    // The album knows it and leads back to it.
+    await page.goto(base+'/app/?view=profile&lang=en');
+    await expect(page.locator('#visits h3')).toHaveText('The stone steps · A lake of lamps');
+    await page.locator('#visits [data-revisit]').click();
+    await expect(page).toHaveURL(/\/play\/together\/\?lang=en&from=/);
+  });
+});
+
+test('the lake of lamps never invents company: alone, or when the number is not known', async ({page}) => {
+  await stillPictures(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  let others = 0;
+  const said = await lakeOfLamps(page, () => others);
+  await withStaticServer(async base => {
+    for (const [n, line, farewell] of [[0, 'only lamp on the lake now', 'the only lamp'], [1, 'One other lamp', 'not quiet alone'], [null, 'hidden for now', 'gave light tonight']]) {
+      others = n; said.length = 0;
+      await page.goto(base+'/play/together/?lang=en');
+      await expect.poll(() => said.length).toBeGreaterThan(0);
+      for (const [id, next] of [['#second', 'hold'], ['#primary', 'lit'], ['#primary', 'together']]) { await page.waitForTimeout(800); await page.locator(id).click(); await phase(page, next); }
+      await expect(page.locator('#line')).toContainText(line);
+      await expect(page.locator('#primary')).toContainText(n ? 'Greet everyone' : 'Touch the water');
+      await page.waitForTimeout(800);
+      await page.locator('#third').click();
+      await phase(page, 'shore');
+      await expect(page.locator('#goneNote')).toContainText(farewell);
+    }
+    // Closing the page puts the lamp out as well. An intercepted message of a page that is just closing can get lost in the test tool,
+    // so the page itself notes here what it sends.
+    await page.addInitScript(() => { const send = window.fetch; window.fetch = (url, options) => { if (url === '/api/lake' && options?.body) sessionStorage.setItem('test.said', options.body); return send(url, options); }; });
+    others = 3; said.length = 0;
+    await page.goto(base+'/play/together/?lang=en');
+    for (const [id, next] of [['#second', 'hold'], ['#primary', 'lit'], ['#primary', 'together']]) { await page.waitForTimeout(800); await page.locator(id).click(); await phase(page, next); }
+    await expect.poll(() => said.at(-1)?.lamp).toBeTruthy();
+    await page.goto(base+'/app/?lang=en');
+    expect(JSON.parse(await page.evaluate(() => sessionStorage.getItem('test.said')))).toEqual({ lamp: said.find(news => news?.lamp).lamp, leave: true });
+  });
+});
