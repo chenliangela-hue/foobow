@@ -56,6 +56,17 @@ const visitor = (() => {
     return ({shore:shoreAddress,blossom:blossomAddress,birds:birdsAddress})[page?.game]?.(from) || null;
   }
 
+  // The way from the lunar calendar to another page of the site, and back again.
+  function toPage(id) {
+    const found = model && [...model.site.everyPage()].find(({page}) => page.id === id && page.status === "ready");
+    if (!found) return null;
+    const {page,trail} = found, from = "/app/?view=wishes&page=almanac";
+    const visit = {koi:()=>koiReleaseAddress("lake",from), lotus:lotusAddress, listen:listenAddress, tree:plantingAddress, cushion:cushionAddress,
+      lamps:streetAddress, shore:shoreAddress, blossom:blossomAddress, birds:birdsAddress, letter:letterAddress}[page.game]?.(from);
+    return {address:visit || model.route.address(page.kind === "deed" ? {view:"deeds",item:id} : {view:trail[0].id,page:id}),
+      label:model.words.name(id,normalizeLocale(state.language))};
+  }
+
   // The visit of a deed at its place, for an address that names both.
   function visitAt(place, id) {
     return model && place && visitAddress(model.site.child(model.site.child(model.site.destination("map"),place.id),id));
@@ -148,7 +159,7 @@ const visitor = (() => {
       // (today.css) until restore() has chosen the screen.
       const home = !view || view === "today";
       if (!home) document.documentElement.dataset.passing = "";
-      if (home || view === "wishes") document.head?.append(Object.assign(document.createElement("link"), {rel:"preload", as:"image", fetchPriority:"high",
+      if (home || view === "wishes" && new URLSearchParams(location.search).get("page") !== "almanac") document.head?.append(Object.assign(document.createElement("link"), {rel:"preload", as:"image", fetchPriority:"high",
         href:"../assets/lake/" + (!home ? "rain-room" : matchMedia("(max-width: 600px)").matches ? "village-small" : "village") + ".webp"}));
       return;
     }
@@ -235,5 +246,5 @@ const visitor = (() => {
   }
   restore(true);
 
-  return {start,render,record,title,restore,deedsAt,visitOf, nameOf:(id,locale)=>model?.words.name(id,locale) || "", say:key=>model?.words.say(key,normalizeLocale(state.language)) || "", get current(){ return current; }};
+  return {start,render,record,title,restore,deedsAt,visitOf,toPage, nameOf:(id,locale)=>model?.words.name(id,locale) || "", say:key=>model?.words.say(key,normalizeLocale(state.language)) || "", get current(){ return current; }};
 })();
