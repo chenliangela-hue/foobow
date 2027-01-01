@@ -57,6 +57,19 @@ Wishes, "Lunar calendar", opens a round gate onto the four-seasons shore. The su
 - **No fortune:** no lucky days, no advice from the stars. A test guards the words.
 - **Private:** no place is asked for. The line a visitor may write is cleared on leaving, and neither it nor the shown day is stored or put in the address.
 
+## Draw a lot (#138)
+
+Wishes, "Draw a lot", shows a bamboo tube with twelve lots. A visitor takes it and shakes it, or presses the button. One lot climbs out, flies up and becomes the rod of a hanging scroll. The scroll unrolls, a painting appears first as ink and then in colour, and two lines of an old poem write themselves onto the silk. Beside it stand the lines in the visitor's language, the poet and one quiet question.
+
+- **Code:** `prototype/app/lot/`. `draw.mjs` holds the rules (the tube, the order of the lots), `words.mjs` the words, `paint.mjs` the living painting in plain WebGL, `page.mjs` the page. It is fetched when the page is opened. If it does not arrive, the slip of paper it replaces is drawn.
+- **No fortune:** no lot is good or bad, and none tells the future. All twelve come once before one returns. Tests guard the words. The practice itself is old ([Kau chim](https://en.wikipedia.org/wiki/Kau_chim)); only its shape is borrowed. The open source projects found online tell fortunes, so nothing was taken from them and no dependency was added.
+- **Poems:** Tao Yuanming and seven poets of the Tang dynasty, out of copyright. All twelve couplets were compared with the texts on [Chinese Wikisource](https://zh.wikisource.org/) on 31 December 2026. One of them, 曲径通幽处, also exists in another old wording. The translations and questions are our own, and nobody who speaks French, Spanish, Thai or Japanese natively has checked them yet.
+- **Pictures:** the twelve paintings, the tube, the lot, the silk, rod and roller were painted for Foobow on 31 December 2026 with ChatGPT's picture tool through the Codex command line. Our own season paintings were given as the style reference, and nothing from the private design pack was used. `assets/lake/lots/maps.webp` marks by hand where each painting has water, mist and light.
+- **Writing:** the couplet uses the Kai face of the visitor's system, and otherwise the letters of Noto Serif that the site brings along (SIL Open Font License).
+- **Private:** which lot came and the line a visitor may write are never stored, sent or put in the address. Both are gone on leaving.
+- **Without motion or graphics:** with reduced motion the finished scroll is there at once. Without WebGL the painting stands still and everything else works.
+- **Speed, measured at 1440 x 900:** 98 to 100% of frames under 20 ms on a GTX 1650 Ti and on Intel UHD Graphics. The longest single frame was 83 ms, when the painting is handed to the graphics chip. The whole page needs about 1.9 MiB on the first visit, and each further lot 0.1 to 0.25 MiB.
+
 ## Art and motion review
 
 Keep the top of the fish below the far bank at every heading. The local renderer projects the body onto the near water, with a separate wave mesh above it. Check the wake behind the tail and clip edges at 390 and 1280 pixels. The timeline and water use the same clock, which stops offscreen and during a dive.

@@ -1244,6 +1244,78 @@ test('should the turning year not arrive, the lunar calendar is still a slip of 
   });
 });
 
+test('draw a lot: shake by hand or button, a scroll with its couplet, and nothing left behind', async ({page}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const asked = []; page.on('request', r => asked.push(r.url()));
+  await withStaticServer(async base => {
+    await page.goto(base+'/app/?view=wishes&lang=en');
+    await expect(page.locator('#lotRoom')).toBeHidden();
+    expect(asked.some(url => url.includes('lot/page.mjs'))).toBe(false);
+    await page.goto(base+'/app/?view=wishes&page=lot&lang=en');
+    const room = page.locator('#lotRoom'), title = page.locator('#lotTitle'), shake = page.getByRole('button', { name: 'Shake the tube' });
+    await expect(title).toHaveText('Draw a lot');
+    await expect(page.locator('#privateWish')).toBeHidden();
+    await expect(shake).toBeInViewport();
+    await shake.click();
+    await expect(room).toHaveClass(/told/);
+    await expect(title).toBeFocused();
+    const first = await title.textContent();
+    await expect(page.locator('.lot-picture p > span').first()).toHaveText(/^\p{Script=Han}{5}$/u);
+    await expect(page.locator('.lot-painting')).toHaveClass(/shown/);
+    await expect(page.locator('#lotRoom output')).toContainText(first);
+    await expect(page.locator('.lot-ask p')).toHaveText(/\?$/);
+    // Words are for this moment only, and no address or store knows which lot came.
+    await page.locator('#lotRoom input').fill('a secret line');
+    const kept = await page.evaluate(() => JSON.stringify({...localStorage}) + JSON.stringify({...sessionStorage}) + location.href + JSON.stringify(history.state));
+    expect(kept).not.toContain('secret'); expect(kept).not.toContain(first);
+    await page.keyboard.press('Shift+Tab');
+    await page.getByRole('button', { name: 'Draw another' }).press('Enter');
+    await expect(title).not.toHaveText(first);
+    await expect(page.locator('#lotRoom input')).toHaveValue('');
+    await page.getByRole('button', { name: 'Put it back' }).click();
+    await expect(title).toHaveText('Draw a lot');
+    await expect(shake).toBeFocused();
+    await shake.click();
+    await expect(room).toHaveClass(/told/);
+    await page.locator('#topNav [data-target=map]').click();
+    await page.goBack();
+    await expect(title).toHaveText('Draw a lot');
+    for (const [locale, name] of [['zh-Hans','求灵签'],['fr','Tirer un billet'],['es','Sacar una suerte'],['th','เสี่ยงเซียมซี'],['ja','おみくじ']]) {
+      await page.goto(base+'/app/?view=wishes&page=lot&lang='+locale);
+      await expect(title).toHaveText(name);
+      await page.locator('[data-lot=shake]').click();
+      await expect(room).toHaveClass(/told/);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    }
+  });
+});
+
+test('draw a lot by hand: the tube is taken and shaken until one lot comes out', async ({page}) => {
+  await withStaticServer(async base => {
+    await page.goto(base+'/app/?view=wishes&page=lot&lang=en');
+    await expect(page.locator('.lot-tube')).toHaveClass(/comes/);
+    const room = page.locator('#lotRoom'), box = await page.locator('.lot-stage').boundingBox(), x = box.x + box.width/2, y = box.y + box.height*.65;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await expect(room).toHaveClass(/shaking/);
+    for (let i = 0; i < 400 && await room.getAttribute('data-phase') === 'tube'; i++) await page.mouse.move(x + (i % 2 ? 45 : -45), y);
+    await page.mouse.up();
+    await expect(room).toHaveAttribute('data-phase', 'lot', { timeout: 10000 });
+    await expect(page.locator('#lotTitle')).not.toHaveText('Draw a lot');
+    await expect(page.locator('.lot-verse')).toBeVisible();
+  });
+});
+
+test('should the lots not arrive, a slip of paper is still drawn', async ({page}) => {
+  await page.route('**/lot/page.mjs', route => route.abort());
+  await withStaticServer(async base => {
+    await page.goto(base+'/app/?view=wishes&page=lot&lang=en');
+    await expect(page.locator('#lotRoom')).toBeHidden();
+    await page.locator('#reflect').click();
+    await expect(page.locator('#wishReply')).not.toBeEmpty();
+  });
+});
+
 test('the heart card: a line, a view, the seal and a picture to keep, and nothing left behind', async ({page}) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await withStaticServer(async base => {

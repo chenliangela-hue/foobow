@@ -77,6 +77,7 @@ test('six draws cycle all three lots without consecutive repeats for every start
     const {node,wishes,copy} = await desk(random);
     wishes.render(locale);
     wishes.show(3);
+    await new Promise(done => setTimeout(done)); // the tube has a page of its own (lot/page.mjs); its code is missing here
     const answers = [];
     for (let i=0;i<6;i++) {
       node('#reflect').onclick();
@@ -96,8 +97,8 @@ test('only a Lunar calendar answer includes a date; blessing lights a lamp and s
     wishes.render(locale);
     for (const {topic} of shown(destination('wishes').pages).filter(page => page.kind === 'practice')) {
       wishes.show(topic);
-      // The lunar calendar has a page of its own (year/page.mjs). Here its code is missing, and the slip takes its place.
-      if (topic === 2) await new Promise(done => setTimeout(done));
+      // The lunar calendar and the lots have pages of their own (year/page.mjs, lot/page.mjs). Here their code is missing, and the slip takes their place.
+      if (topic === 2 || topic === 3) await new Promise(done => setTimeout(done));
       assert.equal(node('output').textContent,'');
       assert.equal(node('.wish-slip p').textContent,'');
       assert.equal(node('.wish-room').dataset.scene,topic === 0 ? 'lamp' : 'slip');
