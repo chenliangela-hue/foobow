@@ -52,8 +52,25 @@ export function mount({ ordinaryLinks = false, baseAddress = '' } = {}) {
   }
   document.fonts?.ready.then(showCurrent); // letters that arrive late make the menu wider
   let lastAddress, lastLocale;
+  // The pages for shared cards appear only when the server has opened them. It is asked once, where a menu could show them,
+  // and gets nothing about the visitor. The answer is remembered for this tab, so that a way back leads straight to the page.
+  const HINT = 'foobow.cards';
+  let asked = false;
+  try { site.setOpen('cards',sessionStorage.getItem(HINT) === 'open'); } catch { /* no storage: ask */ }
+  async function askOpen() {
+    if (asked || !globalThis.location?.protocol.startsWith('http')) return;
+    asked = true;
+    let open;
+    try { const r = await fetch('/api/cards?of=open',{credentials:'omit',signal:AbortSignal.timeout(8000)}); open = r.ok && (await r.json()).open === true; } catch { return; }
+    try { if (open) sessionStorage.setItem(HINT,'open'); else sessionStorage.removeItem(HINT); } catch { /* asked again next time */ }
+    if (open === site.isOpen('cards')) return;
+    site.setOpen('cards',open);
+    lastAddress = null;
+    if (ordinaryLinks) paint({route:{view:'today'},locale:lastLocale}); else visitor.restore();
+  }
   function paint({route:r,locale}) {
     const view = r.view === 'deeds' ? 'map' : r.view;
+    if (view === 'community' || view === 'profile') askOpen();
     const nav = $('topNav');
     if (!nav.children.length) {
       nav.innerHTML = SITE.map(d => {
@@ -89,10 +106,10 @@ export function mount({ ordinaryLinks = false, baseAddress = '' } = {}) {
     if (from !== lastAddress || locale !== lastLocale) {
       $('contentsList').innerHTML = contentsMarkup(locale,game => {
         if (game === 'koi') return ordinaryLinks ? $('homeKoi').getAttribute('href') : koiReleaseAddress('lake');
-        const folder = {lotus:'/morning-lotus/',tree:'/planting/',cushion:'/cushion/',muyu:'/woodfish/',incense:'/incense/',breath:'/breath/',pebbles:'/pebbles/',wheel:'/wheel/',lantern:'/lantern/',lamps:'/street/',shore:'/shore/',blossom:'/blossom/',birds:'/birds/',bells:'/bells/',ferry:'/ferry/',listen:'/listen/',letter:'/letter/',together:'/together/'}[game];
+        const folder = {lotus:'/morning-lotus/',tree:'/planting/',cushion:'/cushion/',muyu:'/woodfish/',incense:'/incense/',breath:'/breath/',pebbles:'/pebbles/',wheel:'/wheel/',lantern:'/lantern/',lamps:'/street/',shore:'/shore/',blossom:'/blossom/',birds:'/birds/',bells:'/bells/',ferry:'/ferry/',listen:'/listen/',letter:'/letter/',together:'/together/',cards:'/cards/'}[game];
         if (!folder) return null;
         if (ordinaryLinks) return location.protocol === 'file:' ? null : $('homeKoi').getAttribute('href').replace('/koi-release/', folder);
-        return {lotus:lotusAddress,tree:plantingAddress,cushion:cushionAddress,muyu:woodfishAddress,incense:incenseAddress,breath:breathAddress,pebbles:pebblesAddress,wheel:wheelAddress,lantern:lanternAddress,lamps:streetAddress,shore:shoreAddress,blossom:blossomAddress,birds:birdsAddress,bells:bellsAddress,ferry:ferryAddress,listen:listenAddress,letter:letterAddress,together:togetherAddress}[game](from);
+        return {lotus:lotusAddress,tree:plantingAddress,cushion:cushionAddress,muyu:woodfishAddress,incense:incenseAddress,breath:breathAddress,pebbles:pebblesAddress,wheel:wheelAddress,lantern:lanternAddress,lamps:streetAddress,shore:shoreAddress,blossom:blossomAddress,birds:birdsAddress,bells:bellsAddress,ferry:ferryAddress,listen:listenAddress,letter:letterAddress,together:togetherAddress,cards:cardsAddress}[game](from);
       },baseAddress);
       lastAddress = from; lastLocale = locale;
     }
@@ -108,7 +125,7 @@ export function mount({ ordinaryLinks = false, baseAddress = '' } = {}) {
     // visit.js owns the address and calls restore after pushState.
     visitor.record(a);
   });
-  $('contentsOpen').onclick = () => $('contents').showModal();
+  $('contentsOpen').onclick = () => { askOpen(); $('contents').showModal(); };
   $('contentsClose').onclick = () => $('contents').close();
   $('contents').addEventListener('close',() => $('contentsOpen').focus({preventScroll:true}));
   $('contents').onclick = event => { if (event.target === $('contents')) $('contents').close(); };

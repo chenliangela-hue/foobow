@@ -49,6 +49,8 @@ This is the RedNote *feel* — a warm, visual, scrollable card feed you interact
 
 ## Rollout
 
+- **Shared picture cards (built, closed):** scenes and sentences from our own lists only, accounts from 16, a report button, a block, three reports set a card aside, and one switch turns sharing off at once. See [deployment](deployment.md), "Picture cards".
+
 - **Now (prototype):** "Share a deed" builds a Kindness Card from a catalog deed with an optional short note; "Ask for help" stays short filtered text; no image upload anywhere. Reactions are one-press; replies are short filtered text; report withdraws.
 - **Next (API):** move posts/replies to `community_posts` / `post_replies` tables with server-side filter + rate limit + moderation status; add a report threshold and an admin review queue (the admin console already has an Order-review pattern to reuse).
 - **Later (optional):** curated, pre-approved sticker/illustration packs from the `public-assets` bucket if users want more expression — still no arbitrary uploads.

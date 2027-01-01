@@ -10,7 +10,7 @@ const stories = (() => {
     ["ชุมชน","เรื่องสั้นจากทีมบรรณาธิการ Foobow","กลับไป เรื่องราว","เรื่องถัดไป","กำแพงน้ำใจ · ตัวอย่าง"],
     ["交流","福報編集部のオリジナル短編","戻る：物語","次の物語","やさしさの壁 · プレビュー"]
   ];
-  // The ways into the letter from the clouds and the lake of lamps: the name, what one does there, what is known about the visitor, and the button.
+  // The ways into the letter from the clouds, the lake of lamps and the shared cards: the name, what one does there, what is known about the visitor, and the button.
   const doors = { send: [
     ["A letter from the clouds","Choose a blessing in an imagined tower above the clouds, fold it into a paper goose and let it fly. Then you have a link to give to one person.","No account, and nothing is posted. The link holds only which blessing you chose.","Write a letter"],
     ["云中锦书","在想象中的云上楼台，选一句祝福，折成纸雁，放它飞走。然后把链接发给那个人。","不需要账号，也不会公开。链接里只有这句话的编号。","写一封信"],
@@ -25,6 +25,13 @@ const stories = (() => {
     ["Un lago de luces","Enciende un loto de papel y déjalo en un lago imaginario de noche. Cada persona en calma en ese mismo momento es un farol junto al tuyo, y todos los faroles respiran a la vez.","Sin cuenta y sin nombres. Mientras tu farol brilla, se cuenta con un número al azar, y la página solo recibe una cifra redondeada. Cuando te vas, se apaga en un minuto aproximadamente.","Bajar a la orilla"],
     ["ทะเลสาบแห่งโคมไฟ","จุดดอกบัวกระดาษแล้ววางลงบนทะเลสาบยามค่ำคืนในจินตนาการ ทุกคนที่กำลังสงบใจในขณะเดียวกันคือโคมหนึ่งดวงข้างคุณ และโคมทุกดวงหายใจไปพร้อมกัน","ไม่ต้องมีบัญชีและไม่มีชื่อ ขณะที่โคมยังสว่าง ระบบนับด้วยหมายเลขสุ่ม และหน้านี้รู้เพียงจำนวนโดยประมาณ เมื่อคุณจากไป โคมจะดับภายในราวหนึ่งนาที","เดินลงไปที่ริมน้ำ"],
     ["湖のともしび","紙の蓮に火をともし、想像の夜の湖に浮かべます。同じときに静かに過ごしているひとりひとりが、あなたのそばの灯りです。すべての灯りが、一緒に呼吸します。","アカウントも名前もいりません。ともっている間だけ、ランダムな番号で数えます。このページに届くのは、おおよその数だけです。あなたが離れると、一分ほどで消えます。","水辺へ下りる"]
+  ], cards: [
+    ["Cards over the water","On a line above an imagined lake at dusk hang small cards: a scene, one sentence and a month. Light the lamp below one, or hang up a card of your own after a visit.","Looking needs no account; hanging up a card or lighting a lamp does. There are no counts and no rankings, and you can take your card back at any time.","Go to the line"],
+    ["水上心笺","想象中的暮色湖上，有一根长绳，挂着小小的心笺：一幅画面、一句话、一个月份。你可以点亮笺下的灯，也可以在走完一处风景后挂上自己的一张。","看，不需要账号；挂笺和点灯需要登录。这里没有数字，也没有排名。自己的心笺随时可以收回。","去看看"],
+    ["Des cartes sur l’eau","Sur une corde, au-dessus d’un lac imaginaire au crépuscule, pendent de petites cartes\u00a0: une scène, une phrase et un mois. Allumez la lampe sous l’une d’elles, ou accrochez la vôtre après une visite.","Regarder ne demande pas de compte\u00a0; accrocher une carte ou allumer une lampe, si. Ni chiffres, ni classement, et vous pouvez reprendre votre carte à tout moment.","Aller vers la corde"],
+    ["Tarjetas sobre el agua","De una cuerda sobre un lago imaginario al anochecer cuelgan pequeñas tarjetas: una escena, una frase y un mes. Enciende el farol que hay debajo de una, o cuelga la tuya después de una visita.","Para mirar no hace falta cuenta; para colgar una tarjeta o encender un farol, sí. No hay cifras ni clasificaciones, y puedes retirar tu tarjeta cuando quieras.","Ir a la cuerda"],
+    ["การ์ดเหนือผืนน้ำ","บนเชือกเหนือทะเลสาบยามพลบค่ำในจินตนาการ มีการ์ดใบเล็ก ๆ แขวนอยู่ แต่ละใบมีภาพ ข้อความหนึ่งประโยค และเดือน จุดโคมใต้การ์ดสักใบ หรือแขวนการ์ดของคุณเองหลังการเยือน","ดูได้โดยไม่ต้องมีบัญชี ส่วนการแขวนการ์ดและจุดโคมต้องเข้าสู่ระบบ ไม่มีตัวเลข ไม่มีการจัดอันดับ และนำการ์ดของคุณกลับได้ทุกเมื่อ","ไปที่เชือก"],
+    ["水の上の便り","想像の夕暮れの湖に渡した綱に、小さな便りが吊るされています。風景がひとつ、ことばがひとつ、そして月。下の灯りをともすことも、訪れのあとに自分の一枚を吊るすこともできます。","見るだけならアカウントはいりません。便りを吊るす、灯りをともすにはログインが必要です。数字も順位もなく、自分の便りはいつでも取り下げられます。","綱のほうへ"]
   ] };
   const editions = [
     ["bench","dawn",

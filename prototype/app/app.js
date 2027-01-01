@@ -2554,6 +2554,11 @@ function togetherAddress(from = "/app/?view=community&page=together") {
   return address ? address.replace("/play/koi-release/", "/play/together/") : null;
 }
 
+function cardsAddress(from = "/app/?view=community&page=cards") {
+  const address = koiReleaseAddress("lake", from);
+  return address ? address.replace("/play/koi-release/", "/play/cards/") : null;
+}
+
 // The map as the visitor left it: the same place, layout and filter.
 function mapReturn(place) {
   const query = new URLSearchParams({ view: waterMap.mode === "village" ? "rituals" : "map", place });

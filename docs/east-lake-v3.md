@@ -285,6 +285,17 @@ Built on 28 December 2026 for the menu entry `together`. A visitor lights a pape
 - The names are numbers in a list, `prototype/app/nature-names.mjs`, so they are read in every language and nobody writes one of their own. Add at the end, never change the order.
 - `?debug` holds a moment still for review. It cannot sign anybody in.
 
+## Cards over the water
+
+`prototype/play/cards` is the shared wall: paper cards on a line over the lake of lamps, at dusk. It stays out of every menu until the server says that shared cards are open.
+
+- It draws into the engine of the lake of lamps (`together/src/engine/scene.mjs`, `guests`), so the water shows the cards and the lamps as well. The rules are in `src/visit.mjs`, the movement in `src/act.mjs`: a line pulled by hand, cards that swing like small pendulums, one lamp under each.
+- A card is five small things: a scene, a sentence, a name, a month and a random id. `prototype/app/picture-card.mjs` holds the words in six languages and paints the card, on the line and under "My cards" (`prototype/app/my-cards.mjs`). Nobody can type or upload anything.
+- What the person holds in their hand before hanging it up is the same painting that everybody sees afterwards.
+- One quiet answer: a lamp. Readers never see how many burn. The author reads none, one, a few or many, and never from whom.
+- The page never invents a card. With none, the line is empty and says so.
+- Cards pinned at their upper edge that swing with inertia are known from Vercel's event badge and from [drape](https://github.com/aatishb/drape) (MIT). Both work out cloth or ropes with a physics engine; here two angles for each card are enough. No code was copied, no dependency added.
+
 ## Asset and provider decisions
 
 Keep scene identity independent of presentation. Version a collection together with its seasonal day and night artwork, thumbnails, audio arrangements, habitat-compatible species, reduced-motion variant and fallback. Require origin, credit, rights, derivative/export permission, locale coverage, sizes and a named review before public use. Changing a collection must preserve the place, progress, sound choice and saved records. An older record always has a text equivalent. Roll back by restoring the previous reviewed collection and code together. Do not rewrite the local album.

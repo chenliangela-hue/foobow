@@ -80,6 +80,33 @@ Accounts are closed until all four settings below are there. Closed means: `/api
 
 **Closing again:** set `ACCOUNTS_OPEN` to `no` and redeploy. Nothing is lost; albums stay on people's devices. Somebody who asks for deletion meanwhile can be removed in Supabase, Authentication, Users: the rest goes with it.
 
+## Picture cards
+
+Shared cards ("Cards over the water" and "My cards") are closed until accounts are open and `CARDS_OPEN` is `yes`. Closed means: `/api/cards` answers `{"open":false}`, and no menu names the two pages.
+
+**Before opening:** the lawyer has said which rules for posting apply, including mainland China, and has read "Cards you share" in `prototype/terms/words.mjs`. Decide who looks at reports, and how often. The owner has said yes.
+
+**Setting up:** run `0007_picture_cards.sql` once in the SQL editor of Supabase, set `CARDS_OPEN` to `yes` in Vercel (first in Preview), redeploy, hang up a card, look at it without an account, take it back.
+
+**The switch.** In the SQL editor of Supabase. It works at once for everybody, without a release:
+
+```sql
+select cards_switch(false);   -- nobody sees any card or can hang one up; people can still take theirs back
+select cards_switch(true);
+```
+
+Use the switch, not `CARDS_OPEN`, for a pause. With `CARDS_OPEN` off people cannot reach their own cards either.
+
+**Reports.** Three different people reporting a card set it aside by themselves; the person who hung it up reads that under "My cards". Look at the list, most urgent first, then decide:
+
+```sql
+select * from cards_to_look_at;
+select card_decide('<id>', true);    -- it is fine: shown again, and reports no longer set it aside
+select card_decide('<id>', false);   -- taken down for good
+```
+
+People without an account report by email to `ACCOUNTS_CONTACT`. Nobody can type into a card, so a report is most likely about somebody hanging up many cards or about a scene that hurts in a certain moment.
+
 ## Staying inside the free plan
 
 Checked on 1 January 2027, after the 10 GB of included Deployment Storage had been used up. Every push publishes a whole copy of `prototype/`, and every copy that is kept counts.

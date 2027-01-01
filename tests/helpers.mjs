@@ -29,6 +29,8 @@ export async function withStaticServer(callback) {
   const server = createServer(async (request, response) => {
     try {
       const url = new URL(request.url, "http://127.0.0.1");
+      // The server functions are not here: shared cards answer as they do while they are closed.
+      if (url.pathname === "/api/cards") { response.writeHead(200, { "content-type": "application/json" }); response.end('{"open":false}'); return; }
       const relativePath = url.pathname.slice(1) + (url.pathname.endsWith("/") ? "index.html" : "");
       const fileUrl = new URL(relativePath, prototypeRoot);
       const body = await readFile(fileUrl);

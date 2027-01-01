@@ -390,3 +390,13 @@ The accounts of the website (migration `0006_accounts.sql`). They hang on Supaba
 - `account_tries`: a one-way mark of an email address and a count, for fifteen minutes, so that nobody can guess codes or fill a mailbox
 
 No web role may read or write these tables. The ways in are `account_try` (without a sign-in) and `account_me`, `account_open`, `account_name`, `account_visits`, `account_delete` (with one), each only for the person who asks. Check: `database/tests/accounts.sql`, run in CI. `database/tests/supabase_stub.sql` stands in for Supabase there; never run it in a real project.
+
+### card_posts, card_lamps, card_reports, card_blocks, card_switch
+
+Shared picture cards (migration `0007_picture_cards.sql`). They hang on `account_people`; when an account goes, its cards, lamps, reports and blocks go too.
+
+- `card_posts`: `id`, `place_in_line` (the order, never handed out), `person`, `activity` (one of sixteen scenes), `sentence` (0 to 11, a place in the list `prototype/app/picture-card.mjs`), `month` (its first day; the real day is never stored), `state` (`shown`, `waiting`, `kept`, `removed`). One card for each scene in a month, and only for a visit in the person's own album
+- `card_lamps`, `card_reports`, `card_blocks`: who lit a lamp, who reported and why (0 to 2), who does not want to see whom. Three different reports set a card aside. A block works both ways
+- `card_switch`: one row; `open` turns sharing off for everybody at once
+
+The ways in are `cards_wall` (also without a sign-in) and `cards_mine`, `cards_share`, `cards_back`, `cards_answer`, `cards_see_all`. None says whose card it is. For the owner only: `cards_switch`, `cards_to_look_at`, `card_decide` (see [deployment](deployment.md)). Check: `database/tests/picture_cards.sql`, run in CI.

@@ -1,6 +1,6 @@
 // Accounts: a small function on the web host (Vercel) between the page and Supabase, so that no database key and no session ever reaches a page.
 //
-//   GET  /api/account                                              -> {"open": false} or {"open": true, "contact": "...", "person": null or {...}}
+//   GET  /api/account                                              -> {"open": false} or {"open": true, "contact": "...", "person": null or {...}}, with "cards": true once picture cards are open
 //   POST {"do": "code",  "email", "lang", "agreed": true, "age": true}          a code of six digits goes out by email
 //   POST {"do": "enter", "email", "code", "lang", "agreed": true, "age": true}  the code opens the account
 //   POST {"do": "name", "name": 0..15}      a name from our list          POST {"do": "visits", "keep": [...], "drop": [...]}   the album
@@ -11,7 +11,7 @@
 // Nothing about a person is written to a log. A network address is held in memory only, to stop floods, and is dropped with the first request after ten minutes.
 // The idea of the session kept by the server is that of supabase/ssr (MIT); there the page can read it, here it cannot. No code was copied.
 import { createHmac } from 'node:crypto';
-export const TERMS = '2026-12-28';            // the day of the terms a person agrees to; the same day stands on the page prototype/terms
+export const TERMS = '2026-12-29';            // the day of the terms a person agrees to; the same day stands on the page prototype/terms
 const PLACE = /^https:\/\/[a-z0-9]+\.supabase\.co$/, EMAIL = /^[^\s@,;<>"']{1,64}@[^\s@,;<>"']+\.[^\s@,;<>"'.]{2,}$/, LANGS = ['en', 'zh-Hans', 'fr', 'es', 'th', 'ja'], COOKIE = '__Host-foobow', DAYS = 60;
 const trim = v => (v || '').trim();
 function settings() {
@@ -78,10 +78,11 @@ const DO = {
   async delete(set, b, request) { const s = await signedIn(set, request); await call(set, 'account_delete', {}, s.token); return answer(200, { gone: true }, FORGET); }
 };
 
+export { settings, session, signedIn, call, answer, tooMany, handOver, Stop, FORGET }; // for the picture cards (cards.mjs), which need the same session
 export async function GET(request) {
   const set = settings(); if (!set) return answer(200, { open: false });
   try {
-    const s = await session(set, request), about = { open: true, contact: set.contact }; if (!s || s.gone) return answer(200, { ...about, person: null }, s?.gone ? FORGET : undefined);
+    const s = await session(set, request), about = { open: true, contact: set.contact, ...(trim(process.env.CARDS_OPEN) === 'yes' && { cards: true }) }; if (!s || s.gone) return answer(200, { ...about, person: null }, s?.gone ? FORGET : undefined);
     return handOver(request, answer(200, { ...about, person: shown(await call(set, 'account_me', {}, s.token), s.email) }));
   } catch (e) { if (e instanceof Stop) return handOver(request, e.answer()); throw e; }
 }

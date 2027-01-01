@@ -8,6 +8,7 @@ export const GAMES = {
   listen: { folder: '../listen/', place: 'lake' },
   letter: { folder: '../letter/', place: 'cloud-tower' },
   together: { folder: '../together/', place: 'lake-of-lamps' },
+  cards: { folder: '../cards/', place: 'lake-of-lamps' },
   shore: { folder: '../shore/', place: 'lake' },
   blossom: { folder: '../blossom/', place: 'lake' },
   birds: { folder: '../birds/', place: 'lake' },
@@ -78,6 +79,8 @@ export const SITE = [
     { id: 'stories', kind: 'stories', status: 'ready', items: ['bench', 'bowls', 'stone'] },
     { id: 'send', kind: 'game', game: 'letter', status: 'ready' },
     { id: 'together', kind: 'game', game: 'together', status: 'ready' },
+    // Shared cards wait until the server opens them (docs/deployment.md, "Picture cards"); frame.mjs asks it.
+    { id: 'cards', kind: 'game', game: 'cards', status: 'waiting', opens: 'cards' },
     waiting('standings', { art: 'river' })
   ] },
 
@@ -86,7 +89,7 @@ export const SITE = [
     { id: 'settings', group: 'device', kind: 'settings', status: 'ready' },
     { id: 'privacy', group: 'device', kind: 'privacy', status: 'ready' },
     waiting('seeds', { group: 'account', art: 'stream' }),
-    waiting('posts', { group: 'account', art: 'desk' }),
+    { id: 'posts', group: 'account', kind: 'cards', status: 'waiting', opens: 'cards' },
     { id: 'account', group: 'account', kind: 'account', status: 'ready' }
   ] }
 ];
@@ -94,7 +97,11 @@ export const SITE = [
 export const SETTINGS = ['water', 'hill', 'temple', 'street', 'river'];
 
 export const destination = id => SITE.find(d => d.id === id);
-export const shown = pages => pages.filter(p => p.status === 'ready');
+// What the server has opened. Everything else that waits stays out of every menu and address.
+const opened = new Set();
+export const isOpen = name => opened.has(name);
+export const setOpen = (name, on) => { if (on) opened.add(name); else opened.delete(name); };
+export const shown = pages => pages.filter(p => p.status === 'ready' || (p.opens && opened.has(p.opens)));
 export const child = (parent, id) => shown(parent?.pages || []).find(p => p.id === id);
 
 // Sub-menu entries in order, gathered under their group headings.
