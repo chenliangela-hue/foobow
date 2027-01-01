@@ -78,11 +78,12 @@ test('the bells sound like bronze: uneven tones in pairs, soft, and only after s
   assert.equal(new Set(HEIGHTS).size, BELLS); assert.ok(Math.min(...HEIGHTS) === HEIGHTS[1]); assert.ok(BELL.some(([k]) => Math.abs(k - Math.round(k * 2) / 2) > .05));
   assert.doesNotMatch(readFileSync(new URL('../prototype/play/bells/src/sound.mjs', import.meta.url), 'utf8'), /fetch\(|\.mp3|\.ogg|\.wav|new Audio\(/);
 });
+// On very wide screens the picture is cropped more, so the bells reach a little lower there.
 test('on every screen the three bells hang whole and side by side, large enough for a finger', async () => {
   const { LAYOUTS, layoutFor, bellBox } = await import('../prototype/play/bells/src/place.mjs');
   for (const [w, h] of [[1440, 900], [1920, 1080], [2560, 1080], [1180, 820], [1024, 768], [820, 1180], [768, 1024], [430, 932], [390, 844], [360, 740], [360, 640], [844, 390]]) for (const step of [0, .085]) {
     const L = LAYOUTS[layoutFor(w / h)], boxes = CAST.map((c, i) => bellBox(L, w, h, { step, x: 0, y: 0 }, i, c.size).box);
-    boxes.forEach(([x, y, bw, bh], i) => { const at = `${w} x ${h}, bell ${i}, step ${step}`; assert.ok(x > -.01 && x + bw < 1.01 && y > 0 && y + bh < (w / h > 2.3 ? .85 : .80), at); // the words begin below that assert.ok(bw * w >= 44 && bh * h >= 44, at); if (i) assert.ok(x >= boxes[i - 1][0] + boxes[i - 1][2] - .025, at + ' stands clear'); });
+    boxes.forEach(([x, y, bw, bh], i) => { const at = `${w} x ${h}, bell ${i}, step ${step}`; assert.ok(x > -.01 && x + bw < 1.01 && y > 0 && y + bh < (w / h > 2.3 ? .85 : .80), at); assert.ok(bw * w >= 44 && bh * h >= 44, at); if (i) assert.ok(x >= boxes[i - 1][0] + boxes[i - 1][2] - .025, at + ' stands clear'); });
   }
 });
 test('the two paintings, the parts and the first visit stay light', async () => {
