@@ -57,7 +57,7 @@ const visitor = (() => {
     const place = selection.place;
     const entry = place ? model.places.PLACES[place.id] : selection.spot ? null : model.places.suggest(selection.kind || selection.habitat);
     const from = place ? mapReturn(place.id) : "/app/?view=map&layout=real";
-    const builders = {lotus:lotusAddress,listen:listenAddress,pebbles:pebblesAddress,muyu:woodfishAddress,incense:incenseAddress,lantern:lanternAddress,ferry:ferryAddress,breath:breathAddress};
+    const builders = {lotus:lotusAddress,listen:listenAddress,pebbles:pebblesAddress,muyu:woodfishAddress,incense:incenseAddress,lantern:lanternAddress,ferry:ferryAddress,tea:teaAddress,breath:breathAddress};
     return (entry?.also || []).filter(id => place?.id !== "lake" || !["lotus","listen"].includes(id)).flatMap(id => {
       const address = builders[id]?.(from);
       return address ? [{id,name:model.words.name(id,normalizeLocale(state.language)),address}] : [];
@@ -66,7 +66,7 @@ const visitor = (() => {
 
   // A deed that has grown into a visit of its own is done there. Opened as a file, there is none.
   function visitAddress(page, from) {
-    return ({shore:shoreAddress,blossom:blossomAddress,birds:birdsAddress,bells:bellsAddress,ferry:ferryAddress})[page?.game]?.(from) || null;
+    return ({shore:shoreAddress,blossom:blossomAddress,birds:birdsAddress,bells:bellsAddress,ferry:ferryAddress,tea:teaAddress})[page?.game]?.(from) || null;
   }
 
   // The way from the lunar calendar to another page of the site, and back again.
@@ -75,7 +75,7 @@ const visitor = (() => {
     if (!found) return null;
     const {page,trail} = found, from = "/app/?view=wishes&page=almanac";
     const visit = {koi:()=>koiReleaseAddress("lake",from), lotus:lotusAddress, listen:listenAddress, tree:plantingAddress, cushion:cushionAddress,
-      lamps:streetAddress, shore:shoreAddress, blossom:blossomAddress, birds:birdsAddress,bells:bellsAddress,ferry:ferryAddress, letter:letterAddress}[page.game]?.(from);
+      lamps:streetAddress, shore:shoreAddress, blossom:blossomAddress, birds:birdsAddress,bells:bellsAddress,ferry:ferryAddress,tea:teaAddress, letter:letterAddress}[page.game]?.(from);
     return {address:visit || model.route.address(page.kind === "deed" ? {view:"deeds",item:id} : {view:trail[0].id,page:id}),
       label:model.words.name(id,normalizeLocale(state.language))};
   }

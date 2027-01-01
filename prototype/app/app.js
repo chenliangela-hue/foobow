@@ -2529,6 +2529,11 @@ function bellsAddress(from = "/app/?view=map&place=temple") {
   return address ? address.replace("/play/koi-release/", "/play/bells/") : null;
 }
 
+function teaAddress(from = "/app/?view=map&place=street") {
+  const address = koiReleaseAddress("lake", from);
+  return address ? address.replace("/play/koi-release/", "/play/tea/") : null;
+}
+
 function ferryAddress(from = "/app/?view=map&place=river") {
   const address = koiReleaseAddress("lake", from);
   return address ? address.replace("/play/koi-release/", "/play/ferry/") : null;
