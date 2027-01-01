@@ -18,7 +18,7 @@ const at = place => site.shown(site.child(site.destination('map'), place).pages)
 const HOMES = { lake:['coastline-cleanup','litter-five','winter-birds'], temple:['anonymous-blessing'] };
 
 test('the lake and the temple hold the deeds of the approved table', () => {
-  for (const place of ['lake','hill','temple','street']) assert.deepEqual(at(place), HOMES[place] || [], place);
+  for (const place of ['lake','hill','temple','street','river']) assert.deepEqual(at(place), HOMES[place] || [], place);
 });
 
 test('every deed of the site has exactly one home', () => {
@@ -99,7 +99,7 @@ test('a deed opened by way of its place remembers it; the old address opens the 
     const context = vm.createContext({ URL, URLSearchParams, CustomEvent:class{}, destinations:[], data, state:{ language:'en', lamps:[] }, I18N:{ locales:['en','zh-Hans','fr','es','th','ja'] }, normalizeLocale:v => v,
       location:{ href:url.href, search:url.search, protocol:'https:' }, history:{ replaceState(){}, pushState(){} }, window:{ addEventListener(){}, scrollTo(){} },
       document:{ documentElement:{ dataset:{} }, getElementById:node, querySelector:() => ({ id:'screen-deeds' }), querySelectorAll:() => [], dispatchEvent(){} },
-      waterMode:true, waterMap:{ valid:true, selection:null, findPlace:id => id && place(id), choosePlace:p => chosen.push(p.id) }, showWaters(){}, renderAll(){}, focusPlace(){}, mapReturn:() => '', shoreAddress:() => null, blossomAddress:() => null, birdsAddress:() => null, bellsAddress:() => null, listenAddress:() => null,
+      waterMode:true, waterMap:{ valid:true, selection:null, findPlace:id => id && place(id), choosePlace:p => chosen.push(p.id) }, showWaters(){}, renderAll(){}, focusPlace(){}, mapReturn:() => '', shoreAddress:() => null, blossomAddress:() => null, birdsAddress:() => null, bellsAddress:() => null, ferryAddress:() => null, listenAddress:() => null,
       openMatchingDeed:(id, origin) => opened.push([id, origin]) });
     vm.runInContext(visitSource + ';globalThis.visitor = visitor;', context);
     context.visitor.start({ site, route, words });

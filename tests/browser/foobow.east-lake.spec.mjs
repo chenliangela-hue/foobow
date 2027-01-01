@@ -300,7 +300,7 @@ test('mainland preference survives reload, list and Baidu search agree without t
   await page.addInitScript(()=>localStorage.setItem('foobow.region','cn'));
   await withStaticServer(async base=>{
     await page.goto(base+'/app/?view=map&layout=real&lang=zh-Hans');
-    for (const [key,name] of [['hill','磨山'],['temple','归元寺'],['street','昙华林'],['lake','东湖']]) {
+    for (const [key,name] of [['hill','磨山'],['temple','归元寺'],['street','昙华林'],['river','汉口江边'],['lake','东湖']]) {
       await page.locator('[data-paint='+key+']').press('Enter');
       const dest=new URL(await page.locator('#baiduPlace').getAttribute('href'));
       expect(dest.origin).toBe('https://map.baidu.com');
@@ -1168,6 +1168,72 @@ test('bells under the eaves: every way in, three bells turned by hand and keyboa
     await page.locator('#back').click();
     await expect(page).toHaveURL(/view=profile/);
     expect(await stored()).toHaveLength(1);
+    await page.locator('#visits .keep-text').first().click();
+    await expect(page.locator('#saveCard')).toBeEnabled();
+    await page.keyboard.press('Escape');
+    await page.locator('#visits [data-forget]').click();
+    expect(await stored()).toEqual([]);
+  });
+});
+
+test('the old ferry: from the map, the list and the contents page, rowed over with the button and the keyboard, kept, found again and removed', async ({page}) => {
+  await stillPictures(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await withStaticServer(async base => {
+    const visit = /\/play\/ferry\/\?lang=en&from=/, stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('foobow.visits.v1') || '[]'));
+    const press = async (id, next) => { await page.waitForTimeout(800); await page.locator(id).click(); await phase(page, next); };
+    // The filter for rivers leaves one pin. Its card leads to the ferry, and to one quiet alternative that comes back here.
+    await page.goto(base+'/app/?view=map&lang=en');
+    await page.locator('#sub').getByRole('link', { name: 'Rivers' }).click();
+    await expect(page).toHaveURL(/view=map&setting=river/);
+    await expect(page.locator('[data-paint]:visible')).toHaveCount(1);
+    await expect(page.locator('#spotName')).toHaveText('Hankou riverside');
+    await page.locator('#spotDeeds [data-also-visit=lantern]').click();
+    await expect(page).toHaveURL(/\/play\/lantern\//);
+    await page.goBack();
+    await expect(page.locator('#spotName')).toHaveText('Hankou riverside');
+    await page.locator('#spotActionBtn').click();
+    await expect(page).toHaveURL(visit);
+    await expect(page.locator('#primary')).toHaveText('Untie the boat');
+    await page.locator('#back').click();
+    await expect(page).toHaveURL(/place=river/);
+    // From the contents page.
+    await page.goto(base+'/app/?view=wishes&lang=en');
+    await page.locator('#contentsOpen').click();
+    await page.locator('#contentsList').getByRole('link', { name: 'The old ferry' }).click();
+    await expect(page).toHaveURL(visit);
+    // From the list, and then over the river: by button, by arrow keys, by touch of the water.
+    await page.goto(base+'/app/?view=map&layout=list&setting=river&lang=en');
+    await page.getByRole('button', { name: 'Row her across' }).click();
+    await expect(page).toHaveURL(visit);
+    await press('#primary', 'cross');
+    await expect(page.locator('#line')).toHaveText('Push the oar gently to one side, then back again');
+    await page.waitForTimeout(800);
+    await page.locator('#primary').click();
+    await expect(page.locator('#line')).toHaveText('“No hurry. Take your time”');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('#line')).toHaveText('“My daughter will be lighting the stove about now”');
+    await page.mouse.click(300, 300);
+    await expect(page.locator('#line')).toHaveText('“Look, it is getting light”');
+    await phase(page, 'cross');
+    await page.locator('#primary').press('Enter');
+    await phase(page, 'ashore');
+    await expect(page.locator('#line')).toHaveText('She has left a persimmon for you in the boat');
+    await press('#primary', 'shore');
+    await expect(page.locator('#farewell')).toContainText('An imagined ferry');
+    expect(await stored()).toEqual([]);
+    await page.locator('#keep').click();
+    await expect(page.locator('#keep')).toBeDisabled();
+    expect((await stored()).map(({date, ...row}) => row)).toEqual([{ place: 'river', activity: 'old-ferry', version: 1 }]);
+    await page.locator('#map').click();
+    await expect(page).toHaveURL(/layout=list/);
+    await page.goto(base+'/app/?view=profile&lang=en');
+    await expect(page.locator('#visits h3')).toHaveText('Hankou riverside · The old ferry');
+    await page.locator('#visits [data-revisit]').click();
+    await phase(page, 'arrive');
+    await page.locator('#back').click();
+    await expect(page).toHaveURL(/view=profile/);
     await page.locator('#visits .keep-text').first().click();
     await expect(page.locator('#saveCard')).toBeEnabled();
     await page.keyboard.press('Escape');

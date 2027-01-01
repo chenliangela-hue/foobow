@@ -4,6 +4,8 @@ export const LANGUAGES = ['简体中文', 'English', 'Français', 'Español', '�
 
 // Names used in menus, sub-menus and the contents page. Keyed by the ids in site.mjs.
 const NAMES = {
+  river: ["汉口江边","Hankou riverside","Rive de Hankou","Ribera de Hankou","ริมน้ำฮั่นโข่ว","漢口の川辺"],
+  ferry: ["渡口","The old ferry","Le vieux bac","La vieja barca","เรือข้ามฟากลำเก่า","渡し舟"],
   tree: ['种一株青枫', 'Plant a maple', 'Planter un érable', 'Planta un arce', 'ปลูกต้นเมเปิล', '青もみじを植える'],
   cushion: ['静坐片刻', 'Sit awhile', 'S’asseoir un moment', 'Siéntate un rato', 'นั่งนิ่งสักครู่', 'しばし坐る'],
   street: ['昙华林', 'Tanhualin', 'Tanhualin', 'Tanhualin', 'ถานหัวหลิน', '曇華林'],
@@ -57,6 +59,9 @@ const GROUPS = {
   account: ['我的账号', 'My account', 'Mon compte', 'Mi cuenta', 'บัญชีของฉัน', 'アカウント']
 };
 export const WORDS = {
+  toFerry: ["走到渡口","Go down to the ferry","Descendre au bac","Bajar a la barca","ลงไปที่ท่าเรือ","渡し場へ"],
+  rivers: ["江河","Rivers","Fleuves","Ríos","แม่น้ำ","川"],
+  chosenWater: ["你选的水面","Water you chose","L’eau que vous avez choisie","El agua que elegiste","ผืนน้ำที่คุณเลือก","あなたが選んだ水辺"],
   asMap: ['地图', 'Map', 'Carte', 'Mapa', 'แผนที่', '地図'],
   asList: ['地点列表', 'Places', 'Lieux', 'Lugares', 'สถานที่', '場所一覧'],
   toWater: ['走到水边', 'Walk to the water', 'Aller au bord de l’eau', 'Ir hasta el agua', 'เดินไปริมน้ำ', '水辺へ'],
@@ -81,7 +86,7 @@ export const WORDS = {
   temples: ['寺院', 'Temples', 'Temples', 'Templos', 'วัด', '寺院'],
   streets: ['街巷', 'Streets', 'Rues', 'Calles', 'ถนน', '街並み'],
 };
-export const SETTING_WORDS = { water: 'water', hill: 'hills', temple: 'temples', street: 'streets' };
+export const SETTING_WORDS = { water: 'water', hill: 'hills', temple: 'temples', street: 'streets', river: 'rivers' };
 
 const at = l => Math.max(0, LOCALES.indexOf(l));
 export const name = (id, l) => NAMES[id]?.[at(l)];

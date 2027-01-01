@@ -7,7 +7,7 @@ const rows = {
   title:    ['渡口', 'The old ferry', 'Le vieux bac', 'La vieja barca', 'เรือข้ามฟากลำเก่า', '渡し舟'],
   fish:     ['一程江水', 'One crossing', 'Une traversée', 'Una travesía', 'ข้ามฟากหนึ่งครั้ง', 'ひと渡り'],
   virtual:  ['想象中的渡口', 'An imagined ferry', 'Un bac imaginé', 'Una barca imaginada', 'ท่าเรือในจินตนาการ', '想像の渡し場'],
-  invite:   ['天还没亮，一位老人提着灯，想到对岸去', 'Before dawn, an old woman with a lantern hopes to reach the other side', 'Avant l’aube, une vieille dame à la lanterne voudrait passer sur l’autre rive', 'Antes del alba, una anciana con un farol quiere llegar a la otra orilla', 'ก่อนรุ่งสาง หญิงชราถือโคมอยากข้ามไปอีกฝั่ง', '夜明け前、灯りを持ったおばあさんが向こう岸へ渡りたがっています'],
+  invite:   ['天还没亮，一位老人提着灯，想到对岸去', 'Before dawn, an old woman with a lantern hopes to reach the other side', 'Avant l’aube, une vieille dame à la lanterne voudrait passer sur l’autre rive', 'Antes del alba, una anciana con un farol quiere llegar a la otra orilla', 'ก่อนรุ่งสาง หญิงชราถือโคมอยากข้ามไปอีกฝั่ง', '夜明け前、灯りを手に、向こう岸へ渡りたい人がいます'],
   inviteHome: ['又是天亮以前，灯还亮在船头', 'Before dawn once more, and the lantern is lit in the bow', 'De nouveau avant l’aube, la lanterne brille à la proue', 'Otra vez antes del alba, y el farol brilla en la proa', 'ก่อนรุ่งสางอีกครั้ง โคมยังสว่างอยู่หัวเรือ', 'また夜明け前。舳先に灯りがともっています'],
   enter:    ['解开缆绳', 'Untie the boat', 'Détacher la barque', 'Soltar la barca', 'แก้เชือกผูกเรือ', '舟をほどく'],
   row:      ['摇一橹', 'Move the oar', 'Donner un coup de rame', 'Mover el remo', 'โยกพายหนึ่งครั้ง', 'ひと漕ぎする'],
