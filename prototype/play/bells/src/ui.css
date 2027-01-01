@@ -53,3 +53,4 @@ html, body { background: #3c4f6c; }
   .light[data-phase=shore] #veil { background: linear-gradient(0deg, rgba(44, 20, 12, .93), rgba(44, 20, 12, .76) 26%, rgba(44, 20, 12, .42) 36%, transparent 48%), linear-gradient(180deg, rgba(50, 24, 12, .46), transparent 14%); }
 }
 @media (max-height: 560px) and (min-aspect-ratio: 23/25) { :is(:lang(zh), :lang(ja)) #visit #welcome { left: 19.5vw; } .where { top: auto; bottom: 14px; } }
+@media (min-width: 1101px) and (min-height: 561px) and (min-aspect-ratio: 21/10) { html:not(:lang(zh)):not(:lang(ja)) #visit #welcome { bottom: 15%; } }
