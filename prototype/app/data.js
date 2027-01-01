@@ -163,8 +163,8 @@ window.FOOBOW_DATA = {
       id: "anonymous-blessing",
       title: "Anonymous blessing",
       categoryKey: "community",
-      description: "Send one quiet supportive sentence to another user.",
-      shortDescription: "Send support without pressure or identity exposure.",
+      description: "Turn three wind bells into the wind, each with a kind wish. No message is sent.",
+      shortDescription: "Hear three bells under the temple eaves.",
       mark: "blessing"
     },
     {

@@ -36,7 +36,7 @@ function album(rows, language = 'en', protocol = 'https:') {
     localStorage:{getItem:()=>stored,setItem(key,value){assert.equal(key,'foobow.visits.v1');stored=value;writes++;},removeItem(){stored=null;writes++;}},
     document:{getElementById:byId,createElement:element,querySelector:()=>null},
     openCard:(...args)=>cards.push(args),navigateTo(){},showWaters(){},waterMap:{visit(){}} });
-  for (const name of ['koiReleaseAddress','lotusAddress','plantingAddress','cushionAddress','woodfishAddress','incenseAddress','breathAddress','pebblesAddress','wheelAddress','lanternAddress','streetAddress','shoreAddress','blossomAddress','birdsAddress','listenAddress','letterAddress','togetherAddress','mapReturn']) vm.runInContext(declaration(name),context);
+  for (const name of ['koiReleaseAddress','lotusAddress','plantingAddress','cushionAddress','woodfishAddress','incenseAddress','breathAddress','pebblesAddress','wheelAddress','lanternAddress','streetAddress','shoreAddress','blossomAddress','birdsAddress','bellsAddress','ferryAddress','listenAddress','letterAddress','togetherAddress','mapReturn']) vm.runInContext(declaration(name),context);
   vm.runInContext(albumSource.replace('import("./postcard.mjs")','Promise.resolve({openCard})')+';globalThis.album=keepsakes;',context);
   return {context,byId,assigned,cards,get rows(){return JSON.parse(stored ?? '[]');},get raw(){return stored;},get writes(){return writes;}};
 }
@@ -133,7 +133,7 @@ test('the map shows the lane, says it is imagined, and the working pages are not
 });
 
 test('the fourth filter is called Streets in six languages and keeps its own address',()=>{
-  assert.deepEqual(SETTINGS,['water','hill','temple','street']);
+  assert.deepEqual(SETTINGS,['water','hill','temple','street','river']);
   const streetWords=['街巷','Streets','Rues','Calles','ถนน','街並み'];
   for (const [i,language] of words.LOCALES.entries()) assert.equal(words.say(words.SETTING_WORDS.street,language),streetWords[i]);
   assert.equal(route.address(route.parse('?view=map&setting=street&place=street')),'?view=map&setting=street&place=street');

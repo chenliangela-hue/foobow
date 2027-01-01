@@ -1051,13 +1051,13 @@ function renderMapChoice() {
   const listen = document.getElementById("spotListenBtn");
   listen.hidden = more.hidden;
   listen.textContent = keepsakes.text("listen");
-  showPlaceDeeds(document.getElementById("spotDeeds"), waterMode && waterMap.valid ? water?.place : null);
+  showPlaceDeeds(document.getElementById("spotDeeds"), waterMode && waterMap.valid ? water?.place : null, waterMode && waterMap.valid ? water : null);
   const title = copy["spot_name_" + key] || spot.name;
   const selectedName = waterMap.label();
   setText("spotName", waterMode ? selectedName : title);
   document.getElementById("spotName").classList.toggle("point",waterMode && waterMap.valid && !water?.place && !water?.spot);
   const habitat = water?.kind || water?.habitat;
-  setText("spotKind", waterMode ? water?.place ? waterMap.placeKind(water.place) : copy[habitat === "river" ? "waterRiver" : habitat === "sea" ? "waterSea" : "waterLake"] : copy["spot_category_" + key] || spot.category);
+  setText("spotKind", waterMode ? water?.place ? waterMap.placeKind(water.place) : (water?.spot ? "" : visitor.say("chosenWater") + " \u00b7 ") + copy[habitat === "river" ? "waterRiver" : habitat === "sea" ? "waterSea" : "waterLake"] : copy["spot_category_" + key] || spot.category);
   setText("spotVirtual", visitor.say("virtual"));
   setText("spotText", waterMode ? copy.virtualWater : copy["deed_short_" + id.replaceAll("-", "_")] || spot.text);
   setText("spotActionBtn", copy["deed_title_" + id.replaceAll("-", "_")] || copy.beginKindness);
@@ -1075,14 +1075,28 @@ function renderMapChoice() {
 }
 
 // The good deeds that live at a place, as ordinary links with their own ink marks.
-function showPlaceDeeds(box, place) {
+function showPlaceDeeds(box, place, selection = place && {place}) {
   const deeds = place ? visitor.deedsAt(place.id) : [];
-  const shown = deeds.length ? place.id + " " + normalizeLocale(state.language) : "";
+  const visits = visitor.alsoAt?.(selection) || [];
+  const shown = deeds.length || visits.length ? (place?.id || "point") + " " + normalizeLocale(state.language) + " " + visits.map(v => v.address).join(" ") : "";
   if ((box.dataset.shown || "") === shown) return; // Keep the link a visitor is on.
   box.dataset.shown = shown;
   box.hidden = !shown;
   box.replaceChildren();
   if (!shown) return;
+  const also = document.createElement("div");
+  also.className = "also";
+  if (visits.length) box.append(also);
+  for (const visit of visits) {
+    const link = document.createElement("a");
+    link.className = "text";
+    link.dataset.alsoVisit = visit.id;
+    link.href = visit.address;
+    link.textContent = visit.name;
+    link.addEventListener("click",() => { link.href = visitor.alsoAt(selection).find(v => v.id === visit.id).address; });
+    also.append(link);
+  }
+  if (!deeds.length) return;
   const heading = document.createElement("h4");
   heading.textContent = dictionary().deedsTitle;
   const list = document.createElement("ul");
@@ -2510,6 +2524,16 @@ function birdsAddress(from = "/app/?view=map&place=lake") {
   return address ? address.replace("/play/koi-release/", "/play/birds/") : null;
 }
 
+function bellsAddress(from = "/app/?view=map&place=temple") {
+  const address = koiReleaseAddress("lake", from);
+  return address ? address.replace("/play/koi-release/", "/play/bells/") : null;
+}
+
+function ferryAddress(from = "/app/?view=map&place=river") {
+  const address = koiReleaseAddress("lake", from);
+  return address ? address.replace("/play/koi-release/", "/play/ferry/") : null;
+}
+
 function blossomAddress(from = "/app/?view=map&place=lake") {
   const address = koiReleaseAddress("lake", from);
   return address ? address.replace("/play/koi-release/", "/play/blossom/") : null;
@@ -2557,7 +2581,8 @@ function openMapActivity(opener = document.getElementById("spotActionBtn")) {
   const place = waterMode ? waterMap.selection.place : null;
   const address = place?.id === "hill" ? plantingAddress(mapReturn("hill")) :
     place?.id === "temple" ? cushionAddress(mapReturn("temple")) :
-    place?.id === "street" ? streetAddress(mapReturn("street")) : koiReleaseAddress(place?.id);
+    place?.id === "street" ? streetAddress(mapReturn("street")) :
+    place?.id === "river" ? ferryAddress(mapReturn("river")) : koiReleaseAddress(place?.id);
   if (address) return location.assign(address);
   // Opened from a file, the temple keeps its plain window.
   if (place?.id === "temple") return openStillness(opener);

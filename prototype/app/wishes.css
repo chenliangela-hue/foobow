@@ -3,17 +3,19 @@
    samples/site-structure. */
 @font-face { font-family: "Wish Han"; src: url(frame/fonts/wish-han.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Wish Kana"; src: url(frame/fonts/wish-kana.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Lamp Han"; src: url(frame/fonts/lamp-han.woff2) format("woff2"); font-display: swap; unicode-range: U+4E9B,U+4ED6,U+5149,U+5FAE,U+5FF5,U+6000,U+6696,U+66FF,U+7B11,U+8BB0,U+8C22; }
+@font-face { font-family: "Lamp Kana"; src: url(frame/fonts/lamp-kana.woff2) format("woff2"); font-display: swap; unicode-range: U+61B6,U+6E29,U+8B1D,U+8FFD; }
 main:has(#screen-wishes.active) { max-width: none; padding: 0; }
 body:has(#screen-wishes.active) .app-shell { padding-bottom: var(--frame-dock); }
 body:has(#screen-wishes.active) :is(.cinematic-backdrop-container, .zen-mountain-backdrop, .zen-ambient-embers) { display: none; } /* plain paper, like the sample */
 #screen-wishes.active { display: block; padding: 0; }
 .wish-room {
-  --wish-font: "Frame Roman", "Frame Thai", "Frame Han", "Wish Han", "Songti SC", "Noto Serif SC", STSong, serif;
+  --wish-font: "Frame Roman", "Frame Thai", "Frame Han", "Wish Han", "Lamp Han", "Songti SC", "Noto Serif SC", STSong, serif;
   --press: #2a2019; --press-ink: #fdf4e3; --press-line: #c89a52; --ease: cubic-bezier(.22, .7, .18, 1);
   display: grid; grid-template-columns: minmax(320px, 440px) minmax(0, 1fr); min-height: calc(100dvh - var(--frame-top) - var(--frame-dock));
   color: var(--ink); font: 400 1.0625rem/1.65 var(--wish-font);
 }
-.wish-room:lang(ja) { --wish-font: "Frame Roman", "Frame Kana", "Wish Kana", "Hiragino Mincho ProN", "Yu Mincho", serif; }
+.wish-room:lang(ja) { --wish-font: "Frame Roman", "Frame Kana", "Wish Kana", "Lamp Kana", "Hiragino Mincho ProN", "Yu Mincho", serif; }
 body.dark .wish-room { --press: #2c231b; }
 .wish-room [hidden], .wish-room[hidden] { display: none; }
 .wish-room :focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 6px; }
@@ -48,22 +50,19 @@ body .app-shell .screen .wish-text:hover { color: var(--ink); text-decoration-co
 [data-scene=slip] #wishReply { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); }
 
 /* the rainy room */
-.wish-picture { position: relative; overflow: hidden; isolation: isolate; min-height: 480px; margin: 0 0 0 12px; mask: linear-gradient(90deg, transparent, #000 24%); }
-.wish-picture > img:first-child { position: absolute; inset: 0 auto auto 0; width: 100%; height: 112%; object-fit: cover; object-position: 62% 0; filter: brightness(.74); transition: filter 2.4s var(--ease); }
-.lit .wish-picture > img:first-child { filter: brightness(1.18) saturate(1.05); }
-.wish-glow { position: absolute; inset: 0; mix-blend-mode: screen; opacity: 0; transition: opacity 2.2s var(--ease); background: radial-gradient(42% 46% at 58% 70%, rgba(255, 190, 96, .62), rgba(226, 130, 52, .26) 46%, transparent 74%); }
-.lit .wish-glow { opacity: 1; }
+.wish-picture { scroll-margin-top: 200px; position: relative; overflow: hidden; isolation: isolate; min-height: 480px; margin: 0 0 0 12px; mask: linear-gradient(90deg, transparent, #000 24%); }
+.wish-night, .wish-picture canvas { position: absolute; inset: 0; width: 100%; height: 100%; } .wish-night { object-fit: cover; object-position: 50% 86%; }
+.wish-lit { opacity: 0; transition: opacity 2.6s var(--ease); } .lit .wish-lit { opacity: 1; }
+.wish-picture canvas { animation: wish-wake 1.2s var(--ease); } @keyframes wish-wake { from { opacity: 0; } }
+[data-scene=lamp] .wish-picture { cursor: pointer; } [data-scene=lamp] .wish-slip, .wish-picture.live .wish-night { visibility: hidden; }
 
-/* the lamp: for a blessing */
-[data-scene=slip] .wish-lamp, [data-scene=lamp] .wish-slip { display: none; }
-[data-scene=lamp] .wish-picture::after { content: ""; position: absolute; left: 58%; bottom: 10.5%; width: 250px; height: 46px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(8, 3, 0, .85), transparent); transition: background 1s; }
-.lit[data-scene=lamp] .wish-picture::after { background: radial-gradient(closest-side, rgba(255, 206, 130, .75), rgba(255, 160, 70, .22) 60%, transparent); mix-blend-mode: screen; }
-.wish-lamp { position: absolute; z-index: 1; left: 58%; bottom: 12.5%; width: min(27%, 236px); transform: translateX(-50%); filter: brightness(.34) saturate(.55) sepia(.3); transition: filter 1.8s var(--ease); }
-.lit .wish-lamp { filter: brightness(1.06) drop-shadow(0 0 34px rgba(255, 176, 84, .75)); animation: wish-breathe 5s ease-in-out 1.8s infinite; }
-@keyframes wish-breathe { 50% { filter: brightness(1.13) drop-shadow(0 0 48px rgba(255, 186, 96, .9)); } }
+/* what the lamp is lit for */
+.wish-kinds { display: flex; flex-wrap: wrap; gap: 0 22px; margin: 0 0 4px; }
+body .app-shell .screen .wish-kinds button { min-height: 44px; padding: 0 2px; border: 0; border-bottom: 1px solid transparent; border-radius: 0; background: none; color: var(--muted); font: inherit; cursor: pointer; transition: color .3s, border-color .3s; }
+body .app-shell .screen .wish-kinds button:hover { color: var(--ink); } body .app-shell .screen .wish-kinds [aria-pressed=true] { color: var(--ink); border-color: var(--gold); }
 
 /* the way into a visit: its own picture, with the light of the room breathing */
-[data-scene=visit] :is(.wish-lamp, .wish-slip, .wish-glow), .wish-room:not([data-scene=visit]) .wish-scene { display: none; }
+[data-scene=visit] :is(.wish-night, .wish-slip), .wish-room:not([data-scene=visit]) .wish-scene { display: none; }
 .wish-scene { position: absolute; inset: 0 auto auto 0; width: 100%; height: 111%; object-fit: cover; object-position: 50% 50%; cursor: pointer; animation: wish-room-light 7s ease-in-out infinite; }
 .wish-scene[src*="/breath/"] { object-position: 84% 50%; } /* keeps the boat and its lantern in the picture */
 .wish-scene[src*="/wheel/"] { object-position: 88% 50%; } /* keeps the whole wheel in the picture */
@@ -73,7 +72,7 @@ body .app-shell .screen a.wish-press { display: inline-flex; align-items: center
 [data-scene=visit] #wishIntro { font-size: 1.1875rem; line-height: 1.75; text-wrap: pretty; }
 
 /* the paper slip: for the other seven */
-.wish-slip { position: absolute; left: 58%; top: 50%; width: 300px; min-height: 176px; padding: 30px 32px 44px; display: grid; place-items: center; border-radius: 2px; background: linear-gradient(100deg, #f6e8c8, #fff6df 40%, #f2e1bb); color: #33261b; box-shadow: 0 24px 60px rgba(0, 0, 0, .5); transform: translate(-50%, 22%) rotate(-5deg) scale(.9); transition: transform 1.1s var(--ease); }
+.wish-slip { position: absolute; z-index: 1; left: 58%; top: 50%; width: 300px; min-height: 176px; padding: 30px 32px 44px; display: grid; place-items: center; border-radius: 2px; background: linear-gradient(100deg, #f6e8c8, #fff6df 40%, #f2e1bb); color: #33261b; box-shadow: 0 24px 60px rgba(0, 0, 0, .5); transform: translate(-50%, 22%) rotate(-5deg) scale(.9); transition: transform 1.1s var(--ease); }
 .wish-slip::after { content: ""; position: absolute; left: 18px; bottom: 16px; width: 15px; height: 15px; border-radius: 2px; background: #b8321c; opacity: .9; }
 .wish-slip p { margin: 0; font-size: 1.375rem; line-height: 1.5; text-wrap: balance; white-space: pre-line; }
 .lit .wish-slip { transform: translate(-50%, -50%); box-shadow: 0 30px 80px rgba(0, 0, 0, .6); }
@@ -85,11 +84,8 @@ body .app-shell .screen a.wish-press { display: inline-flex; align-items: center
 @media (max-width: 1100px) and (min-width: 941px) { .wish-room { grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); } }
 @media (max-width: 940px) {
   .wish-room { display: flex; flex-direction: column; min-height: calc(100dvh - var(--frame-top) - var(--frame-strip) - var(--frame-dock)); }
-  .wish-picture { order: -1; flex: none; height: clamp(218px, 29vh, 300px); min-height: 0; margin: 0; mask: linear-gradient(#000 74%, transparent); }
+  .wish-picture { order: -1; flex: none; height: clamp(230px, 33vh, 380px); min-height: 0; margin: 0; mask: linear-gradient(#000 74%, transparent); }
   [data-scene=visit] .wish-picture { height: clamp(200px, calc(100dvh - 486px), 620px); mask: linear-gradient(#000 80%, transparent); }
-  .wish-lamp { left: 50%; bottom: 15%; width: 138px; }
-  [data-scene=lamp] .wish-picture::after { left: 50%; bottom: 12%; width: 170px; height: 30px; }
-  .wish-glow { background: radial-gradient(64% 60% at 50% 66%, rgba(255, 190, 96, .62), rgba(226, 130, 52, .26) 46%, transparent 74%); }
   .wish-write { padding: 14px var(--edge) 40px; }
   .wish-room #privateWish { height: 84px; min-height: 84px; }
   .wish-slip { left: 50%; top: 44%; min-height: 130px; padding: 20px 26px 40px; }
