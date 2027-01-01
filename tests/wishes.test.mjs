@@ -30,6 +30,7 @@ async function desk(random = 0) {
     Date:class extends Date { constructor(...args) { super(...(args.length ? args : [2026,1,17,12])); } },
     fetch:forbidden, XMLHttpRequest:forbidden, WebSocket:forbidden, navigator:{sendBeacon:forbidden}
   };
+  for (const visit of ['woodfish','incense','breath','pebbles','wheel','lantern']) sandbox[visit+'Address'] = () => '/play/'+visit+'/';
   for (const target of [sandbox,window]) for (const key of ['localStorage','sessionStorage','location','history']) {
     Object.defineProperty(target,key,{get:forbidden});
   }
@@ -172,4 +173,15 @@ test('wish selectors live only in wishes.css and it loads between the frame and 
   const wishes = html.match(/<section class="screen" id="screen-wishes"[^]*?<\/section>/)[0];
   assert.match(wishes,/<button\b[^>]*id="wishCard"/);
   for (const file of ['wish-han.woff2','wish-kana.woff2']) assert.ok((await readFile(new URL('../prototype/app/frame/fonts/'+file,import.meta.url))).length > 0);
+});
+
+test('the three kinds of lamp show only for a blessing, never on the way into a visit', async () => {
+  const {node,wishes} = await desk();
+  assert.equal(node('#lampKinds').hidden,false);
+  for (const page of ['muyu','incense','breath','pebbles','wheel','lantern',1]) {
+    wishes.show(page);
+    assert.equal(node('#lampKinds').hidden,true,String(page));
+    wishes.show(0);
+    assert.equal(node('#lampKinds').hidden,false);
+  }
 });

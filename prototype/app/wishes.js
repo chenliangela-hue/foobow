@@ -381,13 +381,13 @@ function createWishes() {
     room.classList.toggle("lit",lit);
     root.querySelector("#wishIntro").hidden = selected < 2;
     door.hidden = !visit;
+    root.querySelector("#lampKinds").hidden = !lamp;
     for (const part of [field,read,root.querySelector("#wishLabel"),root.querySelector("#wishCard")]) part.hidden = !!visit;
     if (visit) return drawVisit(visit);
     root.querySelector("#wishes-title").textContent = lamp ? strings.lamp.title : strings.topics[selected];
     root.querySelector("#wishIntro").textContent = strings.intro;
     root.querySelector("#wishLabel").textContent = strings.thought;
     field.placeholder = lamp ? strings.lamp.hints[kind] : "";
-    root.querySelector("#lampKinds").hidden = !lamp;
     kinds.forEach((button, index) => {
       button.textContent = strings.lamp.kinds[index];
       button.ariaPressed = String(index === kind);
