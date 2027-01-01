@@ -17,6 +17,9 @@ const profile = (() => {
     chants:["Meditation audio","静心梵音","Méditation","Meditación","เสียงสมาธิ","瞑想音楽"],
     privacy:["Privacy","隐私设置","Confidentialité","Privacidad","ความเป็นส่วนตัว","プライバシー"],
     privacyLine:["You can do everything without signing in. These things stay on this device.","不登录也能完整体验。以下内容只留在这台设备上。","Tout est accessible sans connexion. Ceci reste sur cet appareil.","Puedes hacerlo todo sin iniciar sesión. Esto se queda en este dispositivo.","ใช้งานได้ทั้งหมดโดยไม่ต้องเข้าสู่ระบบ สิ่งเหล่านี้อยู่ในอุปกรณ์นี้เท่านั้น","ログインせずにすべて体験できます。次の内容はこの端末にのみ残ります。"],
+    privacyShared:["Your album is also kept in your account. Everything else stays on this device.","你的足迹也保存在账号里。其他内容只留在这台设备上。","Votre album est aussi gardé dans votre compte. Tout le reste demeure sur cet appareil.","Tu álbum también se guarda en tu cuenta. Todo lo demás se queda en este dispositivo.","อัลบั้มเก็บไว้ในบัญชีของคุณด้วย สิ่งอื่นอยู่ในอุปกรณ์นี้เท่านั้น","アルバムはアカウントにも保存されます。ほかはすべてこの端末だけに残ります。"],
+    clearBoth:["Clear visits here and in your account","清除这里和账号里的足迹","Effacer les visites ici et dans votre compte","Borrar las visitas aquí y en tu cuenta","ล้างการเยือนที่นี่และในบัญชี","ここと、アカウントの記録を消す"],
+    sureBoth:["Clear them in both places? This cannot be undone","确定两处都清除？此操作无法撤销","Effacer aux deux endroits\u00a0? C’est irréversible","¿Borrar en ambos sitios? No se puede deshacer","ล้างทั้งสองที่หรือไม่ ย้อนกลับไม่ได้","両方から消しますか？元に戻せません"],
     visits:["Visits you chose to keep: the place, the activity and the date","你选择保存的足迹：地点、活动和日期","Les visites que vous gardez\u00a0: lieu, activité et date","Las visitas que guardas: lugar, actividad y fecha","การเยือนที่คุณเลือกเก็บ: สถานที่ กิจกรรม และวันที่","保存した記録：場所、活動、日付"],
     choices:["Your language, scenery, music, appearance and text size","语言、风景、曲目、外观和文字大小","Langue, paysage, musique, apparence et taille du texte","Idioma, paisaje, música, apariencia y tamaño del texto","ภาษา ทิวทัศน์ ดนตรี ธีม และขนาดตัวอักษร","言語、風景、曲目、外観、文字の大きさ"],
     play:["Game and garden progress, notes, saved wishes and kindness wall posts","游戏和花园的进度、随笔、存下的心愿和善意墙上的留言","Progrès des jeux et du jardin, notes, vœux gardés et messages du mur","Progreso de juegos y jardín, notas, deseos guardados y mensajes del muro","ความคืบหน้าของเกมและสวน บันทึก คำอธิษฐานที่เก็บไว้ และข้อความบนกำแพง","ゲームと庭の進み具合、メモ、保存した願い、壁への書き込み"],
@@ -30,13 +33,7 @@ const profile = (() => {
     sureVisits:["Clear them? This cannot be undone","确定清除？此操作无法撤销","Effacer\u00a0? C’est irréversible","¿Borrar? No se puede deshacer","ล้างหรือไม่ ย้อนกลับไม่ได้","消しますか？元に戻せません"],
     sureAll:["Clear everything? This cannot be undone","确定全部清除？此操作无法撤销","Tout effacer\u00a0? C’est irréversible","¿Borrar todo? No se puede deshacer","ล้างทั้งหมดหรือไม่ ย้อนกลับไม่ได้","すべて消しますか？元に戻せません"],
     cleared:["Cleared.","已清除。","Effacé.","Borrado.","ล้างแล้ว","消しました。"],
-    failed:["This browser could not do that. Please try again.","此浏览器未能完成。请重试。","Ce navigateur n’a pas pu le faire. Réessayez.","Este navegador no pudo hacerlo. Inténtalo de nuevo.","เบราว์เซอร์นี้ทำไม่สำเร็จ โปรดลองอีกครั้ง","このブラウザではできませんでした。もう一度お試しください。"],
-    guest:["Quiet Helper","访客","Visiteur","Visitante","ผู้เยี่ยมชม","ゲスト"],
-    optional:["Signing in is optional","不登录也可以","La connexion est facultative","Iniciar sesión es opcional","ไม่จำเป็นต้องเข้าสู่ระบบ","ログインしなくても使えます"],
-    preview:["Accounts are not open yet. These buttons show how signing in will look, with a sample account. Nothing is sent and nothing is synced.","账号功能尚未开放。以下按钮只用示例账号演示登录的样子，不会发送或同步任何内容。","Les comptes ne sont pas encore ouverts. Ces boutons montrent la connexion avec un compte d’exemple. Rien n’est envoyé ni synchronisé.","Las cuentas aún no están abiertas. Estos botones muestran el acceso con una cuenta de ejemplo. No se envía ni se sincroniza nada.","ยังไม่เปิดให้ใช้บัญชี ปุ่มเหล่านี้แสดงการเข้าสู่ระบบด้วยบัญชีตัวอย่างเท่านั้น ไม่มีการส่งหรือซิงค์ข้อมูลใด ๆ","アカウントはまだ利用できません。下のボタンは見本のアカウントでログインの様子を示すだけです。何も送信せず、同期もしません。"],
-    sample:["Sample account · nothing is synced","示例账号 · 未同步任何内容","Compte d’exemple · rien n’est synchronisé","Cuenta de ejemplo · no se sincroniza nada","บัญชีตัวอย่าง · ไม่มีการซิงค์","見本のアカウント · 同期なし"],
-    email:["Try with this email","用这个邮箱试试","Essayer avec cet e-mail","Probar con este correo","ลองใช้อีเมลนี้","このメールで試す"],
-    demo:["Try a sample account","试用示例账号","Essayer un compte d’exemple","Probar una cuenta de ejemplo","ลองใช้บัญชีตัวอย่าง","見本のアカウントを試す"]
+    failed:["This browser could not do that. Please try again.","此浏览器未能完成。请重试。","Ce navigateur n’a pas pu le faire. Réessayez.","Este navegador no pudo hacerlo. Inténtalo de nuevo.","เบราว์เซอร์นี้ทำไม่สำเร็จ โปรดลองอีกครั้ง","このブラウザではできませんでした。もう一度お試しください。"]
   };
   const t = key => words[key][I18N.locales.indexOf(locale())];
   const FLAG = "foobow.cleared"; // one visit only: says "Cleared" after the page has started again
@@ -79,10 +76,11 @@ const profile = (() => {
   }
 
   // Privacy -------------------------------------------------------------------
-  const removals = {clearVisits:["clearVisits","sureVisits"],deleteDataButton:["clearAll","sureAll"]};
+  // Signed in, the album is in two places, and clearing it means both.
+  const removals = {get clearVisits() { return window.foobowAccount?.signedIn ? ["clearBoth","sureBoth"] : ["clearVisits","sureVisits"]; },deleteDataButton:["clearAll","sureAll"]};
   function relax(button) { delete button.dataset.sure; button.textContent = t(removals[button.id][0]); }
   function clear(id) {
-    if (id === "clearVisits") { onDevice.clear("visits"); keepsakes.render(); said = "cleared"; return privacy(); }
+    if (id === "clearVisits") { onDevice.clear("visits"); window.foobowAccount?.changed(); keepsakes.render(); said = "cleared"; return privacy(); }
     // Every game and page starts again from nothing, in the language on screen.
     onDevice.clear();
     const again = new URL(location.href);
@@ -101,7 +99,7 @@ const profile = (() => {
       if (!button.dataset.sure) { button.dataset.sure = "yes"; button.textContent = t(removals[id][1]); return; }
       relax(button);
       try {
-        if (id === "deleteDataButton") await window.FoobowAuth?.signOut();
+        if (id === "deleteDataButton") await window.foobowAccount?.leave();
         clear(id);
       } catch { said = "failed"; privacy(); }
     };
@@ -123,7 +121,7 @@ const profile = (() => {
   }
   function privacy() {
     el("privacyTitle").textContent = t("privacy");
-    el("privacyLine").textContent = t("privacyLine");
+    el("privacyLine").textContent = t(window.foobowAccount?.signedIn ? "privacyShared" : "privacyLine");
     el("keptHere").replaceChildren(...["visits","choices","play","account","never"].map(key => {
       const line = document.createElement("li"), what = document.createElement("span");
       what.textContent = t(key);
@@ -134,26 +132,6 @@ const profile = (() => {
     el("exportDataButton").textContent = t("copy");
     for (const id of Object.keys(removals)) el(id).textContent = t(removals[id]["sure" in el(id).dataset ? 1 : 0]);
     el("privacySaid").textContent = said && t(said);
-  }
-
-  // Account ---------------------------------------------------------------------
-  // Until a sign-in service is connected, every session is a sample and says so.
-  function account(user = window.FoobowAuth?.getUser()) {
-    if (!user) return;
-    const real = user.provider === "clerk", guest = user.isGuest;
-    el("profileAvatar").textContent = user.avatar || "F";
-    el("profile-title").textContent = guest ? t("guest") : user.name || t("guest");
-    el("profileUserEmail").textContent = guest ? dictionary().profileCopy : user.email || "";
-    el("accountStatusLabel").hidden = guest || real;
-    el("accountStatusLabel").textContent = t("sample");
-    el("accountSyncPill").hidden = el("accountSyncNowBtn").hidden = !real;
-    el("accountLoggedInView").hidden = guest;
-    el("accountGuestView").hidden = !guest;
-    el("accountCardTitle").textContent = t("optional");
-    el("accountPreview").hidden = Boolean(window.FoobowAuth?.connected);
-    el("accountPreview").textContent = t("preview");
-    el("ssoEmailSubmitBtn").textContent = t("email");
-    el("ssoDemoBtn").textContent = t("demo");
   }
 
   function render() {
@@ -171,7 +149,7 @@ const profile = (() => {
     el("albumChants").textContent = t("chants");
     cover();
     privacy();
-    account();
+    window.foobowAccount?.render();
   }
   try {
     if (sessionStorage.getItem(FLAG)) { sessionStorage.removeItem(FLAG); said = "cleared"; }
@@ -183,5 +161,5 @@ const profile = (() => {
     history.replaceState(history.state,"",arrival);
   }
   document.addEventListener("foobow:visit",({detail}) => { if (detail.route.page !== "privacy") said = ""; });
-  return {render,account};
+  return {render};
 })();

@@ -41,7 +41,7 @@ test('account status and affected tinted text maintain 4.5 contrast in each them
   for (const theme of ['day', 'night']) {
     const paletteBody = paletteRules.find(rule => rule.selector === (theme === 'day' ? 'body' : 'body.dark')).body;
     const palette = Object.fromEntries([...paletteBody.matchAll(/--([\w-]+):\s*(#[\da-f]{6})/gi)].map(match => [match[1], match[2]]));
-    for (const selector of [':is(#accountStatusLabel, #accountSyncPill)', '.keep-said']) {
+    for (const selector of ['.keep-said']) {
       const rule = profileRules.find(rule => rule.selector === selector);
       assert.ok(rule, selector);
       const color = resolveColor(declaration(rule.body, 'color').replace(/\s*!important$/, ''), palette);

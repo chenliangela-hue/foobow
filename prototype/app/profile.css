@@ -3,6 +3,8 @@
    the look from samples/site-structure. */
 @font-face { font-family: "Keep Han"; src: url(frame/fonts/keep-han.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Keep Kana"; src: url(frame/fonts/keep-kana.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Keep Han"; src: url(frame/fonts/account-han.woff2) format("woff2"); font-display: swap; unicode-range: U+4E9B,U+4ED6,U+5019,U+5170,U+5176,U+5220,U+573A,U+5BC6,U+5E38,U+5E7D,U+6253,U+6625,U+6842,U+6885,U+7167,U+71D5,U+771F,U+7801,U+7A0D,U+8FDE,U+9732,U+9E64,U+9E6D; }
+@font-face { font-family: "Keep Kana"; src: url(frame/fonts/account-kana.woff2) format("woff2"); font-display: swap; unicode-range: U+30D1,U+30EF,U+4E21,U+5225,U+554F,U+5FC5,U+63A5,U+6625,U+6842,U+6885,U+6953,U+71D5,U+7D9A,U+8005,U+862D,U+8C37,U+901A,U+9418,U+9732,U+9DB4,U+9DFA; }
 main:has(#screen-profile.active) { max-width: none; padding: 0; }
 body:has(#screen-profile.active) :is(.cinematic-backdrop-container, .zen-mountain-backdrop, .zen-ambient-embers) { display: none; } /* plain paper, like the sample */
 #screen-profile.active { display: block; padding: 0; }
@@ -80,26 +82,18 @@ body.dark .app-shell .screen .keep-text[data-sure] { color: #f0937c; }
 .keep-who > div { min-width: 0; overflow-wrap: anywhere; }
 .keep-who p { color: var(--muted); }
 #profileAvatar { flex: none; display: grid; place-items: center; width: 68px; height: 68px; border: 1px solid var(--press-line); border-radius: 50%; background: var(--surface); color: var(--gold); font-size: 1.75rem; line-height: 1; }
-:is(#accountStatusLabel, #accountSyncPill) { margin-top: 18px !important; color: var(--gold) !important; }
-#accountLoggedInView { margin-top: 22px; }
-#accountGuestView { margin-top: 38px; padding-top: 30px; border-top: 1px solid var(--line); }
-#accountPreview { max-width: 38em; margin-top: 10px; color: var(--muted); }
-.keep-doors { display: grid; gap: 12px; max-width: 460px; margin: 26px 0 14px; }
-body .app-shell .screen .keep-doors button {
-  display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 52px; padding: 8px 24px; border: 1px solid var(--line); border-radius: 999px;
-  background: var(--surface); color: var(--ink); font: inherit; line-height: 1.25; cursor: pointer; transition: border-color .3s;
-}
-body .app-shell .screen .keep-doors button:hover { border-color: var(--press-line); }
-.keep-doors svg { flex: none; width: 19px; height: 19px; }
-.keep-doors form { display: flex; flex-wrap: wrap; gap: 12px; }
-.keep-doors input { flex: 1 1 240px; min-width: 0; min-height: 52px; padding: 0 24px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink); font: inherit; }
-.keep-doors input::placeholder { color: var(--muted); opacity: 1; }
-.keep-doors form button { flex: 1 0 auto; }
+#profileAvatar.account-seal { width: 60px; height: 60px; border: 0; border-radius: 6px; background: #b8321c; box-shadow: inset 0 0 0 2px #b8321c, inset 0 0 0 3.5px rgba(255, 243, 226, .6); color: #fff3e2; }
+.account-lake { display: block; width: 100%; height: clamp(200px, 40vh, 400px); margin: 26px 0 28px; border-radius: 14px; object-fit: cover; object-position: 50% 62%; background: #171a3a; }
+#accountCard .keep-lead { margin-top: 8px !important; }
+#accountCard .keep-acts { margin-top: 24px; }
+body .app-shell .screen a:is(.keep-press, .keep-text) { display: inline-flex; align-items: center; } body .app-shell .screen a.keep-press { text-decoration: none; }
+.account-terms { margin-top: 22px; }
 .keep-give { margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--line); }
 
 @media (max-width: 940px) {
   .keep { padding: 24px var(--edge) 48px; }
   .keep h2 { font-size: 2.125rem; }
+  .account-lake { height: 25vh; min-height: 160px; margin: 20px 0 22px; }
   /* A legend ignores its fieldset's top padding, so the space above it is its own. */
   #choices fieldset { padding: 0 0 14px; }
   #choices legend { float: none; width: auto; padding: 16px 0 4px; }

@@ -376,3 +376,17 @@ One row per person who is quiet on the page "A lake of lamps" at this moment (mi
 - `burns_until timestamptz`: 75 seconds ahead, renewed every 30 seconds; expired rows are deleted by the next call
 
 No web role may read or write the table. The only way in is the function `lake_of_lamps(p_lamp, p_leave)`, which returns the number of other lamps, rounded down. The table never holds more than 5,000 rows. Check: `database/tests/lake_of_lamps.sql`, run in CI.
+
+### Locked tables
+
+Migration `0005_lock_tables.sql` switches on row level security for every table in `public`, takes all rights on them from the web roles (`anon`, `authenticated`), and does the same for tables made later. The API connects as the owner and is not affected. Run it again after a migration that adds tables: it does no harm.
+
+### account_people, account_visits, account_tries
+
+The accounts of the website (migration `0006_accounts.sql`). They hang on Supabase's own `auth.users`, which holds the email address. When that row goes, everything here goes with it.
+
+- `account_people`: `person` (from `auth.users`), `mark` (a random number that tells a browser which account its album was matched with), `name` (0 to 15, a place in the list `prototype/app/nature-names.mjs`), `language`, `agreed_to` (the day of the terms), `agreed_at`, `since`
+- `account_visits`: `person`, `activity`, `day`, `visit` (the same small record the browser keeps, at most 260 bytes); at most 5,000 per person
+- `account_tries`: a one-way mark of an email address and a count, for fifteen minutes, so that nobody can guess codes or fill a mailbox
+
+No web role may read or write these tables. The ways in are `account_try` (without a sign-in) and `account_me`, `account_open`, `account_name`, `account_visits`, `account_delete` (with one), each only for the person who asks. Check: `database/tests/accounts.sql`, run in CI. `database/tests/supabase_stub.sql` stands in for Supabase there; never run it in a real project.

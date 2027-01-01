@@ -2338,7 +2338,7 @@ function applyTranslations() {
   if (typeof renderChantsPlaylist === "function") {
     renderChantsPlaylist();
   }
-  profile.account();
+  window.foobowAccount?.render();
   if (typeof updateMuyuGoal === "function") {
     updateMuyuGoal();
   }
@@ -2386,7 +2386,7 @@ function renderAll() {
   renderLamps();
   renderProgress();
   renderProfileActivity();
-  profile.account();
+  window.foobowAccount?.render();
   // The community feed lives in community.js, which loads after this module.
   if (typeof renderCommunityFeed === "function") renderCommunityFeed();
   renderFocusSession();
@@ -3470,96 +3470,6 @@ function setupWaterRipples() {
   });
 }
 
-function setupAccountAuth() {
-  const auth = window.FoobowAuth;
-  if (!auth) return;
-
-  auth.onAuthStateChanged((user) => {
-    profile.account(user);
-  });
-
-  const googleBtn = document.getElementById("ssoGoogleBtn");
-  if (googleBtn) {
-    googleBtn.addEventListener("click", async () => {
-      googleBtn.disabled = true;
-      try {
-        await auth.signInWithOAuth("google");
-        playZenChime();
-      } finally {
-        googleBtn.disabled = false;
-      }
-    });
-  }
-
-  const appleBtn = document.getElementById("ssoAppleBtn");
-  if (appleBtn) {
-    appleBtn.addEventListener("click", async () => {
-      appleBtn.disabled = true;
-      try {
-        await auth.signInWithOAuth("apple");
-        playZenChime();
-      } finally {
-        appleBtn.disabled = false;
-      }
-    });
-  }
-
-  const demoBtn = document.getElementById("ssoDemoBtn");
-  if (demoBtn) {
-    demoBtn.addEventListener("click", async () => {
-      demoBtn.disabled = true;
-      try {
-        await auth.signInDemo();
-        playZenChime();
-      } finally {
-        demoBtn.disabled = false;
-      }
-    });
-  }
-
-  const emailForm = document.getElementById("ssoEmailForm");
-  const emailInput = document.getElementById("ssoEmailInput");
-  if (emailForm && emailInput) {
-    emailForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const email = emailInput.value.trim();
-      if (!email) return;
-      await auth.signInWithEmail(email);
-      playZenChime();
-      emailInput.value = "";
-    });
-  }
-
-  const signOutBtn = document.getElementById("accountSignOutBtn");
-  if (signOutBtn) {
-    signOutBtn.addEventListener("click", async () => {
-      await auth.signOut();
-      playZenChime();
-    });
-  }
-
-  const syncNowBtn = document.getElementById("accountSyncNowBtn");
-  const syncMsg = document.getElementById("accountSyncMessage");
-  if (syncNowBtn) {
-    syncNowBtn.addEventListener("click", async () => {
-      syncNowBtn.disabled = true;
-      try {
-        await auth.syncCloud();
-        if (syncMsg) {
-          syncMsg.hidden = false;
-          syncMsg.textContent = dictionary().accountSyncSuccess || "Merit and rituals synced with cloud.";
-          setTimeout(() => {
-            if (syncMsg) syncMsg.hidden = true;
-          }, 4000);
-        }
-        playZenChime();
-      } finally {
-        syncNowBtn.disabled = false;
-      }
-    });
-  }
-}
-
 /* ==========================================================================
    PHASE 2: SANCTUARY WEBGL/CANVAS, 3D KINETIC MOTION & LIVE MAP STREAM
    ========================================================================== */
@@ -3696,7 +3606,6 @@ setupSanskritPlayer();
 loadContentPack();
 renderAll();
 setupWaterRipples();
-setupAccountAuth();
 setupRedesignInteractions();
 setupSkyLanterns();
 

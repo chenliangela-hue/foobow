@@ -57,6 +57,7 @@ const keepsakes = (() => {
     album:["My visits","我的足迹","Mes visites","Mis visitas","การเยือนของฉัน","訪れた記録"],
     none:["No visits kept yet. The map is a good place to start.","还没有留下足迹。去地图看看吧。","Aucune visite gardée. Commencez par la carte.","Aún no hay visitas. Empieza por el mapa.","ยังไม่มีการเยือน เริ่มจากแผนที่ได้เลย","まだ記録はありません。地図から始めましょう。"],
     privacy:["Only in this browser. Visible to others who use it.","仅保存在此浏览器。共用浏览器的人也可见。","Visible par toute personne utilisant ce navigateur uniquement.","Solo en este navegador. Quienes lo usan pueden verlo.","บันทึกในเบราว์เซอร์นี้เท่านั้น ผู้ใช้ร่วมกันมองเห็นได้","このブラウザだけに保存。共用する人にも見えます。"],
+    shared:["In this browser and in your account. Visible to others who use this browser.","保存在此浏览器和你的账号里。共用浏览器的人也可见。","Dans ce navigateur et dans votre compte. Visible par toute personne utilisant ce navigateur.","En este navegador y en tu cuenta. Quienes usan este navegador pueden verlo.","อยู่ในเบราว์เซอร์นี้และในบัญชีของคุณ ผู้ใช้เบราว์เซอร์ร่วมกันมองเห็นได้","このブラウザとアカウントに保存。ブラウザを共用する人にも見えます。"],
     save:["Save here","保存在本机","Garder ici","Guardar aquí","เก็บไว้ที่นี่","ここに保存"],
     saved:["Saved in this browser","已保存在此浏览器","Enregistré ici","Guardado aquí","บันทึกแล้ว","保存しました"],
     failed:["This browser could not save changes. Try again or make a card.","此浏览器未能保存更改。请重试，或制作心意卡。","Enregistrement impossible. Réessayez ou créez une carte.","No se pudo guardar. Reintenta o crea una tarjeta.","บันทึกไม่ได้ ลองอีกครั้งหรือสร้างการ์ด","保存できません。再試行するかカードを作ってください。"],
@@ -72,29 +73,35 @@ const keepsakes = (() => {
   const panel = byId("lakeKeepsake");
   const keep = byId("keepVisit");
   const list = byId("visits");
+  // One row of the album: a visit of a kind this page knows, and nothing else in it.
+  const known = row => row?.version === 1 &&
+    ((row.place === "lake" && row.activity === "release-fish" && row.fish === "kohaku" && Object.keys(row).length === 5) ||
+     (row.place === "lake" && ["morning-lotus", "clear-water", "path-in-bloom", "winter-birds", "listen-to-water"].includes(row.activity) && Object.keys(row).length === 4) ||
+     (row.place === "hill" && row.activity === "plant-maple" && Object.keys(row).length === 5 &&
+      Array.isArray(row.spot) && row.spot.length === 2 && row.spot.every(n => Number.isFinite(n) && Math.abs(n) <= 1)) ||
+     (row.place === "temple" && row.activity === "anonymous-blessing" && Object.keys(row).length === 4) ||
+     (row.place === "temple" && row.activity === "sit-awhile" && Object.keys(row).length === 5 &&
+      Number.isInteger(row.seat) && row.seat >= 0 && row.seat <= 4) ||
+     (row.place === "quiet" && row.activity === "wooden-fish" && Object.keys(row).length === 5 &&
+      Number.isInteger(row.fish) && row.fish >= 0 && row.fish <= 2) ||
+     (row.place === "quiet" && row.activity === "incense" && Object.keys(row).length === 5 &&
+      Number.isInteger(row.incense) && row.incense >= 0 && row.incense <= 2) ||
+     (row.place === "quiet" && ["breath", "pebbles", "wheel", "lantern"].includes(row.activity) && Object.keys(row).length === 4) ||
+     (row.place === "street" && row.activity === "five-lamps" && Object.keys(row).length === 4) ||
+     (row.place === "river" && row.activity === "old-ferry" && Object.keys(row).length === 4) ||
+     (row.place === "cloud-tower" && row.activity === "send-a-blessing" && Object.keys(row).length === 4) ||
+     (row.place === "lake-of-lamps" && row.activity === "practise-together" && Object.keys(row).length === 4)) &&
+    typeof row.date === "string" && /^\d{4}-\d\d-\d\d$/.test(row.date) &&
+    new Date(row.date).toISOString().startsWith(row.date);
   function read() {
     const rows = JSON.parse(localStorage.getItem(key) ?? "[]");
     // Never overwrite a newer or damaged schema with a partial read.
-    if (!Array.isArray(rows) || !rows.every(row => row?.version === 1 &&
-        ((row.place === "lake" && row.activity === "release-fish" && row.fish === "kohaku" && Object.keys(row).length === 5) ||
-         (row.place === "lake" && ["morning-lotus", "clear-water", "path-in-bloom", "winter-birds", "listen-to-water"].includes(row.activity) && Object.keys(row).length === 4) ||
-         (row.place === "hill" && row.activity === "plant-maple" && Object.keys(row).length === 5 &&
-          Array.isArray(row.spot) && row.spot.length === 2 && row.spot.every(n => Number.isFinite(n) && Math.abs(n) <= 1)) ||
-         (row.place === "temple" && row.activity === "anonymous-blessing" && Object.keys(row).length === 4) ||
-         (row.place === "temple" && row.activity === "sit-awhile" && Object.keys(row).length === 5 &&
-          Number.isInteger(row.seat) && row.seat >= 0 && row.seat <= 4) ||
-         (row.place === "quiet" && row.activity === "wooden-fish" && Object.keys(row).length === 5 &&
-          Number.isInteger(row.fish) && row.fish >= 0 && row.fish <= 2) ||
-         (row.place === "quiet" && row.activity === "incense" && Object.keys(row).length === 5 &&
-          Number.isInteger(row.incense) && row.incense >= 0 && row.incense <= 2) ||
-         (row.place === "quiet" && ["breath", "pebbles", "wheel", "lantern"].includes(row.activity) && Object.keys(row).length === 4) ||
-         (row.place === "street" && row.activity === "five-lamps" && Object.keys(row).length === 4) ||
-         (row.place === "river" && row.activity === "old-ferry" && Object.keys(row).length === 4) ||
-         (row.place === "cloud-tower" && row.activity === "send-a-blessing" && Object.keys(row).length === 4) ||
-         (row.place === "lake-of-lamps" && row.activity === "practise-together" && Object.keys(row).length === 4)) &&
-        typeof row.date === "string" && /^\d{4}-\d\d-\d\d$/.test(row.date) &&
-        new Date(row.date).toISOString().startsWith(row.date))) throw new Error("Unknown album format");
+    if (!Array.isArray(rows) || !rows.every(known)) throw new Error("Unknown album format");
     return rows;
+  }
+  function put(rows) {
+    if (rows.length) localStorage.setItem(key,JSON.stringify(rows));
+    else localStorage.removeItem(key);
   }
   function card(visit, source) {
     const lang = locale();
@@ -149,7 +156,7 @@ const keepsakes = (() => {
   function render() {
     byId("wishCard").textContent = text("card");
     byId("albumTitle").textContent = text("album");
-    byId("albumPrivacy").textContent = text("privacy");
+    byId("albumPrivacy").textContent = text(globalThis.foobowAccount?.signedIn ? "shared" : "privacy");
     const status = byId("albumStatus");
     status.textContent = "";
     list.replaceChildren();
@@ -182,9 +189,8 @@ const keepsakes = (() => {
         visit.dataset.revisit = "";
         const forget = button("remove",()=>{
           try {
-            const next = read().filter(item=>item.activity!==activity || item.date!==date);
-            if (next.length) localStorage.setItem(key,JSON.stringify(next));
-            else localStorage.removeItem(key);
+            put(read().filter(item=>item.activity!==activity || item.date!==date));
+            globalThis.foobowAccount?.changed();
             render();
             list.querySelector("button")?.focus();
           } catch { status.textContent = text("failed"); }
@@ -208,5 +214,5 @@ const keepsakes = (() => {
       },"keep-press"));
     }
   }
-  return {render,offer,text,end() { panel.hidden = true; keep.onclick = null; }};
+  return {render,offer,text,rows:read,put,known,end() { panel.hidden = true; keep.onclick = null; }};
 })();

@@ -4,13 +4,11 @@ import { readText, withStaticServer } from "./helpers.mjs";
 
 test("prototype JavaScript has valid syntax", async () => {
   const dataSource = await readText("prototype/app/data.js");
-  const authSource = await readText("prototype/app/auth.js");
   const source = await readText("prototype/app/app.js");
   const ritualEngineSource = await readText("prototype/app/ritual-engine.js");
   const landingSource = await readText("prototype/landing.js");
   const landingI18n = await readText("prototype/landing.i18n.js");
   assert.doesNotThrow(() => new Function(dataSource));
-  assert.doesNotThrow(() => new Function(authSource));
   assert.doesNotThrow(() => new Function(ritualEngineSource));
   assert.doesNotThrow(() => new Function(source));
   assert.doesNotThrow(() => new Function(landingI18n));
@@ -24,7 +22,7 @@ test("site serves the landing at root and the app under /app over HTTP", async (
     const app = await fetch(`${baseUrl}/app/index.html`);
     const css = await fetch(`${baseUrl}/app/styles.css`);
     const data = await fetch(`${baseUrl}/app/data.js`);
-    const auth = await fetch(`${baseUrl}/app/auth.js`);
+    const auth = await fetch(`${baseUrl}/app/account.mjs`);
     const js = await fetch(`${baseUrl}/app/app.js`);
     const waterMap = await fetch(`${baseUrl}/app/water-map.js`);
 
@@ -46,7 +44,7 @@ test("site serves the landing at root and the app under /app over HTTP", async (
     assert.match(html, /Foobow/);
     assert.match(html, /styles\.css/);
     assert.match(html, /data\.js/);
-    assert.match(html, /auth\.js/);
+    assert.match(html, /account\.mjs/);
     assert.match(html, /app\.js/);
     assert.match(html, /water-map\.js/);
   });

@@ -19,12 +19,12 @@ async function page({blocked=false, sessionBlocked=false, saved=new Map(), sessi
   const el=id=>{if(!nodes.has(id)) {const value=node();value.id=id;nodes.set(id,value);}return nodes.get(id);};
   const localStorage={getItem(key){if(blocked)throw Error('Denied');return saved.get(key)??null;},setItem(key,value){if(blocked)throw Error('Denied');saved.set(key,value);},removeItem(key){if(blocked)throw Error('Denied');removals.push(key);saved.delete(key);}};
   const sessionStorage={getItem(key){if(sessionBlocked)throw Error('Denied');return session.get(key)??null;},setItem(key,value){if(sessionBlocked)throw Error('Denied');session.set(key,value);},removeItem(key){if(sessionBlocked)throw Error('Denied');session.delete(key);}};
-  const user={isGuest:true,provider:'guest',avatar:'F'};
+  const sent=[], account={signedIn:false,async leave(){signouts++;},render(){},changed(){sent.push('changed');}};
   const context=vm.createContext({localStorage,sessionStorage,URL,Blob,Event,setTimeout,Date,matchMedia:()=>({matches:false}),
     document:{getElementById:el,createElement:node,querySelector:()=>el('cover'),addEventListener:(name,fn)=>events.set(name,fn),dispatchEvent(){}},
     location:{get href(){return url.href;},replace:next=>redirects.push(String(next))},
     history:{state:null,replaceState(_state,_title,next){url=new URL(next,url);}},
-    window:{matchMedia:()=>({matches:false}),FoobowAuth:{connected:false,getUser:()=>user,async signOut(){signouts++;}}},
+    window:{matchMedia:()=>({matches:false}),foobowAccount:account},
     state:{language,settings:{}},I18N:{locales},normalizeLocale:value=>value,
     dictionary:()=>({profileCopy:'Guest',playSong:'Play',pauseSong:'Pause'}),
     saveState(){writes++;try{localStorage.setItem('foobow.prototype.state.v1',JSON.stringify(context.state));}catch{}},
@@ -36,7 +36,7 @@ async function page({blocked=false, sessionBlocked=false, saved=new Map(), sessi
   context.subject.render();
   const click=async id=>el(id).onclick({currentTarget:el(id)});
   const pick=(id,value)=>{const input=el(id).querySelectorAll('input').find(input=>input.value===value);input.focus();el(id).onchange({target:input});return input;};
-  return {context,el,events,saved,session,removals,redirects,user,click,pick,get active(){return active;},get writes(){return writes;},get signouts(){return signouts;},get visits(){return visits;}};
+  return {context,el,events,saved,session,removals,redirects,sent,account,click,pick,get active(){return active;},get writes(){return writes;},get signouts(){return signouts;},get visits(){return visits;}};
 }
 
 test('every Profile word exists in six languages and French punctuation stays attached',async()=>{
@@ -125,14 +125,15 @@ test('refused session storage still reloads after clearing and reports success j
   assert.equal(again.el('privacySaid').textContent,'');
 });
 
-test('guest and sample accounts never display sync or verification claims',async()=>{
-  const p=await page();assert.equal(p.el('accountStatusLabel').hidden,true);assert.equal(p.el('accountSyncPill').hidden,true);
-  for(const provider of ['google','apple','email','demo']) {
-    Object.assign(p.user,{isGuest:false,provider,name:'Sample Visitor',email:'sample@example.test'});p.context.subject.account();
-    assert.equal(p.el('profile-title').textContent,'Sample Visitor');assert.equal(p.el('profileUserEmail').textContent,'sample@example.test');
-    assert.match(p.el('accountStatusLabel').textContent,/Sample account/);assert.doesNotMatch(p.el('accountStatusLabel').textContent,/Synced|Verified/);
-    assert.equal(p.el('accountStatusLabel').hidden,false);assert.equal(p.el('accountSyncPill').hidden,true);assert.equal(p.el('accountSyncNowBtn').hidden,true);
-  }
+test('signed in, the album is in two places: the page says so, and clearing it means both',async()=>{
+  const p=await page({saved:new Map([['foobow.visits.v1','[{}]']])});assert.equal(p.el('clearVisits').textContent,'Clear visits from this device');assert.match(p.el('privacyLine').textContent,/stay on this device/);
+  p.account.signedIn=true;p.context.subject.render();assert.equal(p.el('clearVisits').textContent,'Clear visits here and in your account');assert.match(p.el('privacyLine').textContent,/also kept in your account/);
+  await p.click('clearVisits');assert.match(p.el('clearVisits').textContent,/both places/);assert.deepEqual(p.sent,[]);await p.click('clearVisits');assert.deepEqual(p.sent,['changed'],'the account hears of it');assert.deepEqual(p.removals,['foobow.visits.v1']);
+});
+
+test('nothing is cleared when signing out fails: the person is told',async()=>{
+  const p=await page({saved:new Map([['foobow.visits.v1','[{}]']])});p.account.leave=async()=>{throw Error('away');};await p.click('deleteDataButton');await p.click('deleteDataButton');
+  assert.deepEqual(p.removals,[]);assert.equal(p.redirects.length,0);assert.match(p.el('privacySaid').textContent,/could not/);
 });
 
 test('reduced motion has no transitions at all: Safari holds the old look until even a tiny one ends',async()=>{
