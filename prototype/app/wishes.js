@@ -222,7 +222,7 @@ function createWishes() {
   const lots = [3,8,9];
   let turn = Math.floor(Math.random()*lots.length);
   let selected = 0, message = null, language;
-  const room = root.querySelector(".wish-room"), cardRoom = root.querySelector("#cardRoom");
+  const room = root.querySelector(".wish-room"), cardRoom = root.querySelector("#cardRoom"), yearRoom = root.querySelector("#yearRoom");
   const read = root.querySelector("#reflect");
   const put = root.querySelector("#clearWish");
   const slip = root.querySelector(".wish-slip p");
@@ -258,11 +258,27 @@ function createWishes() {
     });
   }
 
+  // The lunar calendar is a gate onto the turning year. Should its code be missing, the slip of paper is still there.
+  let year, yearLost = false;
+  function drawYear() {
+    year ||= import("./year/page.mjs").then(({createYear}) => createYear(yearRoom,{lunarDay,toPage:visitor.toPage}));
+    year.then(page => {
+      if (selected !== 2) return;
+      page.render(language);
+      if (root.classList.contains("active")) page.open();
+    }).catch(() => {
+      yearLost = true;
+      draw();
+    });
+  }
+
   function draw() {
-    const making = selected === "card";
-    room.hidden = making;
+    const making = selected === "card", turning = selected === 2 && !yearLost;
+    room.hidden = making || turning;
     cardRoom.hidden = !making;
+    yearRoom.hidden = !turning;
     if (making) return drawCard();
+    if (turning) return drawYear();
     const strings = copy[language], lamp = selected === 0, lit = message !== null, visit = visits[selected];
     room.dataset.scene = visit ? "visit" : lamp ? "lamp" : "slip";
     room.classList.toggle("lit",lit);
@@ -288,10 +304,12 @@ function createWishes() {
     field.value = "";
     message = null;
     card?.then(page => page.clear());
+    year?.then(page => page.clear()).catch(() => {});
     if (language) draw();
   }
   function select(index) {
     if (selected !== index) { selected = index; clear(); }
+    else if (index === 2 && language) draw(); // back from another screen: the gate opens again
   }
   function render(locale) {
     const next = Object.hasOwn(copy,locale) ? locale : "en";

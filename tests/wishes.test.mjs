@@ -96,6 +96,8 @@ test('only a Lunar calendar answer includes a date; blessing lights a lamp and s
     wishes.render(locale);
     for (const {topic} of shown(destination('wishes').pages).filter(page => page.kind === 'practice')) {
       wishes.show(topic);
+      // The lunar calendar has a page of its own (year/page.mjs). Here its code is missing, and the slip takes its place.
+      if (topic === 2) await new Promise(done => setTimeout(done));
       assert.equal(node('output').textContent,'');
       assert.equal(node('.wish-slip p').textContent,'');
       assert.equal(node('.wish-room').dataset.scene,topic === 0 ? 'lamp' : 'slip');
