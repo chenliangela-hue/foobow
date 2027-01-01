@@ -24,7 +24,7 @@ test('release in a chosen sea, restart and return without silent rewards', async
     await page.goto(base+'/app/?view=map');
     await page.locator('#mapModeOsmBtn').click();
     await page.locator('[data-water=sea]').click();
-    await expect(page.locator('#spotKind')).toHaveText('Sea');
+    await expect(page.locator('#spotKind')).toHaveText('Water you chose · Sea');
     const site=await page.locator('#spotName').textContent();
     await page.locator('#spotActionBtn').click();
     await expect(page.locator('#deedPlace')).toHaveText(site);
@@ -85,8 +85,8 @@ test('a blue point sets the release site and a land tap cannot launch a release'
     const tiles=page.locator('#waterTiles');
     await page.waitForFunction(()=>document.querySelector('#waterTiles img')?.naturalWidth);
     const x=await tiles.evaluate(el=> (el.firstElementChild.offsetLeft+256)%256);
-    // The tiles repeat every 256 px. On a wide screen the third column is clear of the place card.
-    const point=offset=>({position:{x:(page.viewportSize().width>900?512:0)+(x+offset)%256,y:99}});
+    // The tiles repeat every 256 px. On a wide screen the third column is clear of the place card, on a phone the lower part is clear of the places.
+    const point=offset=>({position:{x:(page.viewportSize().width>900?512:0)+(x+offset)%256,y:page.viewportSize().width>900?99:250}});
     await tiles.click(point(180));
     await expect(page.locator('#spotActionBtn')).toBeDisabled();
     await tiles.click(point(60));
@@ -96,5 +96,30 @@ test('a blue point sets the release site and a land tap cannot launch a release'
     await page.locator('#spotActionBtn').click();
     await expect(page.locator('#deedPlace')).toHaveText(selection);
     expect(await page.evaluate(text=>JSON.stringify(localStorage).includes(text),selection)).toBe(false);
+  });
+});
+
+test('on the real map no name covers another pin or name, in six languages', async ({page}) => {
+  await page.route('https://tile.openstreetmap.org/**', route => route.fulfill({
+    contentType: 'image/svg+xml', headers: {'access-control-allow-origin':'*'},
+    body: '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><path fill="#aad3df" d="M0 0h128v256H0z"/><path fill="#feeec9" d="M128 0h128v256H128z"/></svg>'
+  }));
+  await withStaticServer(async base => {
+    const size = page.viewportSize(), widths = size.width > 900 ? [size.width] : [size.width, 360];
+    for (const width of widths) for (const lang of ['zh-Hans','en','fr','es','th','ja']) {
+      await page.setViewportSize({ width, height: size.height });
+      await page.goto(base+'/app/?view=map&layout=real&lang='+lang);
+      await expect(page.locator('#geoMarkers button')).toHaveCount(5);
+      for (const marker of await page.locator('#geoMarkers button').all()) await expect(marker).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      const hits = await page.evaluate(() => {
+        const box = e => e.getBoundingClientRect(), things = [...document.querySelectorAll('#geoMarkers button')].flatMap(e => {
+          const all = box(e), name = box(e.querySelector('span')), above = name.top - all.top < 5, x = all.left + all.width / 2, y = above ? all.bottom - 10 : all.top + 10;
+          return [{ id: e.dataset.marker, what: 'name', left: name.left, right: name.right, top: name.top, bottom: name.bottom }, { id: e.dataset.marker, what: 'pin', left: x - 8, right: x + 8, top: y - 8, bottom: y + 8 }];
+        });
+        return things.flatMap((a, i) => things.slice(i + 1).filter(b => a.id !== b.id && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom).map(b => `${a.id} ${a.what} x ${b.id} ${b.what}`));
+      });
+      expect(hits, lang+' '+width).toEqual([]);
+    }
   });
 });

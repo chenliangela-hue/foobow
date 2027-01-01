@@ -9,7 +9,7 @@ function createWishes() {
       privacy:"可以留空。文字仅自己可见，切换话题或离开即清空。",
       clear:"清空", read:"读一段寄语", draw:"抽一签",
       thought:"写下此刻所想",
-      lamp:{title:"为谁点一盏灯",hint:"愿你…",light:"点亮心灯",lit:"灯亮了。",rest:"轻轻熄灯"},
+      lamp:{title:"为谁点一盏灯",light:"点亮心灯",lit:"灯亮了。",rest:"轻轻熄灯",kinds:["心愿","感谢","怀念"],hints:["愿你……","谢谢你……","我记得……"],says:["有些好意，会暖很久。你想谢谢他什么？","灯光替你记着。想起他的哪件小事，你会微笑？"]},
       topics:["祈福","求一份善意","今日黄历","求灵签","求八字","周公解梦","宝宝起名","占卜"],
       prompts:[
         "愿你今日多一分轻松。想把这句话送给谁？",
@@ -29,7 +29,7 @@ function createWishes() {
       privacy:"Writing is optional and private. Changing topics or leaving clears your words.",
       clear:"Clear", read:"Read a reflection", draw:"Draw a lot",
       thought:"Write what is on your mind",
-      lamp:{title:"Light a lamp for someone",hint:"May you…",light:"Light the lamp",lit:"The lamp is lit.",rest:"Let it rest"},
+      lamp:{title:"Light a lamp for someone",light:"Light the lamp",lit:"The lamp is lit.",rest:"Let it rest",kinds:["A wish","Thanks","Remembrance"],hints:["May you…","Thank you for…","I remember…"],says:["Some kindness stays warm for years. What would you like to thank them for?","The light remembers with you. Which small thing about them makes you smile?"]},
       topics:["A blessing","Ask for kindness","Lunar calendar","Draw a lot","Eight characters","Dream reflection","Baby names","Symbols"],
       prompts:[
         "May today feel a little lighter. Who comes to mind?",
@@ -49,7 +49,7 @@ function createWishes() {
       privacy:"Écrire est facultatif et privé. Changer de sujet ou quitter cette page efface votre texte.",
       clear:"Effacer", read:"Lire une pensée", draw:"Tirer un billet",
       thought:"Écrivez ce qui vous vient",
-      lamp:{title:"Allumer une lampe pour quelqu’un",hint:"Que tu…",light:"Allumer la lampe",lit:"La lampe est allumée.",rest:"La laisser reposer"},
+      lamp:{title:"Allumer une lampe pour quelqu’un",light:"Allumer la lampe",lit:"La lampe est allumée.",rest:"La laisser reposer",kinds:["Un vœu","Un merci","Un souvenir"],hints:["Que tu…","Merci pour…","Je me souviens…"],says:["Certaines bontés restent chaudes des années. De quoi aimeriez-vous dire merci\u00a0?","La lumière se souvient avec vous. Quel petit détail de cette personne vous fait sourire\u00a0?"]},
       topics:["Une bénédiction","Demander du soutien","Calendrier lunaire","Tirer un billet","Huit caractères","Souvenir de rêve","Prénoms","Symboles"],
       prompts:[
         "Que la journée soit plus douce. À qui pensez-vous\u00a0?",
@@ -69,7 +69,7 @@ function createWishes() {
       privacy:"Escribir es opcional y privado. El texto se borra al cambiar de tema o salir.",
       clear:"Borrar", read:"Leer una reflexión", draw:"Sacar una suerte",
       thought:"Escribe lo que piensas",
-      lamp:{title:"Enciende una lámpara por alguien",hint:"Que tú…",light:"Encender la lámpara",lit:"La lámpara está encendida.",rest:"Dejarla descansar"},
+      lamp:{title:"Enciende una lámpara por alguien",light:"Encender la lámpara",lit:"La lámpara está encendida.",rest:"Dejarla descansar",kinds:["Un deseo","Gracias","Un recuerdo"],hints:["Que tú…","Gracias por…","Recuerdo…"],says:["Hay bondades que dan calor durante años. ¿Qué te gustaría agradecerle?","La luz recuerda contigo. ¿Qué pequeño detalle de esa persona te hace sonreír?"]},
       topics:["Una bendición","Pedir apoyo","Calendario lunar","Sacar una suerte","Ocho caracteres","Recuerdo de un sueño","Nombres","Símbolos"],
       prompts:[
         "Que hoy sea un poco más fácil. ¿En quién piensas?",
@@ -89,7 +89,7 @@ function createWishes() {
       privacy:"書くかどうかは自由です。文章は自分だけに見え、話題を変えるか画面を離れると消えます。",
       clear:"消す", read:"言葉を読む", draw:"おみくじを引く",
       thought:"今思うことを書く",
-      lamp:{title:"誰かのために灯りをともす",hint:"あなたが…",light:"灯りをともす",lit:"灯りがともりました。",rest:"そっと消す"},
+      lamp:{title:"誰かのために灯りをともす",light:"灯りをともす",lit:"灯りがともりました。",rest:"そっと消す",kinds:["願い","感謝","追憶"],hints:["あなたが…","ありがとう…","覚えています…"],says:["やさしさは、長いあいだ温かいままです。何に「ありがとう」と伝えたいですか？","灯りも一緒に覚えています。その人のどんな小さなことを思うと、ほほえみますか？"]},
       topics:["祈り","助けを求める","今日の旧暦","おみくじ","四柱推命","夢の余韻","名づけ","象徴"],
       prompts:[
         "今日が少し穏やかでありますように。誰の顔が浮かびますか？",
@@ -109,7 +109,7 @@ function createWishes() {
       privacy:"เขียนหรือไม่ก็ได้ มีเพียงคุณที่เห็น ข้อความจะถูกลบเมื่อเปลี่ยนหัวข้อหรือออกจากหน้านี้",
       clear:"ล้าง", read:"อ่านข้อคิด", draw:"จับใบเซียมซี",
       thought:"เขียนสิ่งที่อยู่ในใจ",
-      lamp:{title:"จุดตะเกียงให้ใครสักคน",hint:"ขอให้คุณ…",light:"จุดตะเกียง",lit:"ตะเกียงสว่างแล้ว",rest:"ดับตะเกียงเบา ๆ"},
+      lamp:{title:"จุดตะเกียงให้ใครสักคน",light:"จุดตะเกียง",lit:"ตะเกียงสว่างแล้ว",rest:"ดับตะเกียงเบา ๆ",kinds:["คำอวยพร","คำขอบคุณ","ความระลึกถึง"],hints:["ขอให้คุณ…","ขอบคุณสำหรับ…","ฉันยังจำได้…"],says:["ความมีน้ำใจบางอย่างอบอุ่นอยู่นานหลายปี คุณอยากขอบคุณเขาเรื่องอะไร","แสงนี้ร่วมระลึกไปกับคุณ เรื่องเล็ก ๆ เรื่องใดของเขาที่ทำให้คุณยิ้ม"]},
       topics:["ขอพร","ขอน้ำใจ","ปฏิทินจันทรคติ","เสี่ยงเซียมซี","อักษรแปดตัว","ทบทวนความฝัน","ตั้งชื่อลูก","สัญลักษณ์"],
       prompts:[
         "ขอให้วันนี้เบาใจขึ้นอีกนิด คุณนึกถึงใครบ้าง",
@@ -222,7 +222,7 @@ function createWishes() {
   const lots = [3,8,9];
   let turn = Math.floor(Math.random()*lots.length);
   let selected = 0, message = null, language;
-  const room = root.querySelector(".wish-room"), cardRoom = root.querySelector("#cardRoom"), yearRoom = root.querySelector("#yearRoom");
+  const room = root.querySelector(".wish-room"), cardRoom = root.querySelector("#cardRoom"), yearRoom = root.querySelector("#yearRoom"), lotRoom = root.querySelector("#lotRoom"), dreamRoom = root.querySelector("#dreamRoom"), pillarRoom = root.querySelector("#pillarRoom"), namesRoom = root.querySelector("#namesRoom"), sandRoom = root.querySelector("#sandRoom");
   const read = root.querySelector("#reflect");
   const put = root.querySelector("#clearWish");
   const slip = root.querySelector(".wish-slip p");
@@ -272,44 +272,151 @@ function createWishes() {
     });
   }
 
+  // Drawing a lot: a tube to shake and a scroll that paints itself. Here too the slip of paper stands in if the code is missing.
+  let tube, tubeLost = false;
+  function drawLots() {
+    tube ||= import("./lot/page.mjs").then(({createLots}) => createLots(lotRoom));
+    tube.then(page => {
+      if (selected !== 3) return;
+      page.render(language);
+      if (root.classList.contains("active")) page.open();
+    }).catch(() => {
+      tubeLost = true;
+      draw();
+    });
+  }
+
+  // Dream reflection: old dreams in the mist. The slip of paper stands in here as well.
+  let dreams, dreamsLost = false;
+  function drawDreams() {
+    dreams ||= import("./dream/page.mjs").then(({createDreams}) => createDreams(dreamRoom));
+    dreams.then(page => {
+      if (selected !== 5) return;
+      page.render(language);
+      if (root.classList.contains("active")) page.open();
+    }).catch(() => {
+      dreamsLost = true;
+      draw();
+    });
+  }
+
+  // Eight characters: four revolving lanterns. The slip of paper stands in here as well.
+  let pillars, pillarsLost = false;
+  function drawPillars() {
+    pillars ||= import("./pillars/page.mjs").then(({createPillars}) => createPillars(pillarRoom));
+    pillars.then(page => {
+      if (selected !== 4) return;
+      page.render(language);
+      if (root.classList.contains("active")) page.open();
+    }).catch(() => {
+      pillarsLost = true;
+      draw();
+    });
+  }
+
+  // Baby names: a flowering branch over water. The slip of paper stands in here as well.
+  let names, namesLost = false;
+  function drawNames() {
+    names ||= import("./names/page.mjs").then(({createNames}) => createNames(namesRoom));
+    names.then(page => {
+      if (selected !== 6) return;
+      page.render(language);
+      if (root.classList.contains("active")) page.open();
+    }).catch(() => {
+      namesLost = true;
+      draw();
+    });
+  }
+
+  // Symbols: three lines in fine sand. The slip of paper stands in here as well.
+  let sand, sandLost = false;
+  function drawSand() {
+    sand ||= import("./sand/page.mjs").then(({createSand}) => createSand(sandRoom));
+    sand.then(page => {
+      if (selected !== 7) return;
+      page.render(language);
+      if (root.classList.contains("active")) page.open();
+    }).catch(() => {
+      sandLost = true;
+      draw();
+    });
+  }
+
+  // A lamp is lit for somebody: with a wish, with thanks or in remembrance.
+  const kinds = ["#lampWishes","#lampThanks","#lampMemory"].map(id => root.querySelector(id));
+  let kind = 0;
+  kinds.forEach((button, index) => {
+    button.onclick = () => { if (kind !== index) { kind = index; message = null; draw(); } };
+  });
+  // The rainy study beside it comes alive when its code has arrived. Until then, and without it, its two paintings are there.
+  let study;
+  function drawStudy(lit) {
+    study ||= import("./lamp/page.mjs").then(({createLamp}) => createLamp(root.querySelector(".wish-picture")));
+    study.then(scene => {
+      if (selected < 2 && !room.hidden && root.classList.contains("active")) scene.show(lit,selected ? 0 : kind);
+      else scene.leave();
+    }).catch(() => {});
+  }
+
   function draw() {
-    const making = selected === "card", turning = selected === 2 && !yearLost;
-    room.hidden = making || turning;
+    const making = selected === "card", turning = selected === 2 && !yearLost, drawing = selected === 3 && !tubeLost, dreaming = selected === 5 && !dreamsLost, naming = selected === 4 && !pillarsLost, flowering = selected === 6 && !namesLost, tracing = selected === 7 && !sandLost;
+    room.hidden = making || turning || drawing || dreaming || naming || flowering || tracing;
     cardRoom.hidden = !making;
     yearRoom.hidden = !turning;
+    lotRoom.hidden = !drawing;
+    dreamRoom.hidden = !dreaming;
+    pillarRoom.hidden = !naming;
+    namesRoom.hidden = !flowering;
+    sandRoom.hidden = !tracing;
+    if (study || selected < 2) drawStudy(message !== null);
     if (making) return drawCard();
     if (turning) return drawYear();
+    if (drawing) return drawLots();
+    if (dreaming) return drawDreams();
+    if (naming) return drawPillars();
+    if (flowering) return drawNames();
+    if (tracing) return drawSand();
     const strings = copy[language], lamp = selected === 0, lit = message !== null, visit = visits[selected];
     room.dataset.scene = visit ? "visit" : lamp ? "lamp" : "slip";
     room.classList.toggle("lit",lit);
     root.querySelector("#wishIntro").hidden = selected < 2;
     door.hidden = !visit;
+    root.querySelector("#lampKinds").hidden = !lamp;
     for (const part of [field,read,root.querySelector("#wishLabel"),root.querySelector("#wishCard")]) part.hidden = !!visit;
     if (visit) return drawVisit(visit);
     root.querySelector("#wishes-title").textContent = lamp ? strings.lamp.title : strings.topics[selected];
     root.querySelector("#wishIntro").textContent = strings.intro;
     root.querySelector("#wishLabel").textContent = strings.thought;
-    field.placeholder = lamp ? strings.lamp.hint : "";
+    field.placeholder = lamp ? strings.lamp.hints[kind] : "";
+    kinds.forEach((button, index) => {
+      button.textContent = strings.lamp.kinds[index];
+      button.ariaPressed = String(index === kind);
+    });
     root.querySelector("#wishPrivacy").textContent = strings.privacy;
     read.textContent = lamp ? strings.lamp.light : selected === 3 ? strings.draw : strings.read;
     put.textContent = lamp && lit ? strings.lamp.rest : strings.clear;
     put.hidden = !lit && !field.value;
-    let text = lit ? strings.prompts[message] : "";
+    let text = !lit ? "" : lamp && kind ? strings.lamp.says[kind-1] : strings.prompts[message];
     const date = message === 2 ? lunarDay(new Date(),language) : "";
     slip.textContent = date ? date + "\n" + text : text;
     if (date) text = date + " · " + text;
-    reply.textContent = lamp && lit ? strings.lamp.lit + " " + text : text;
+    reply.textContent = lamp && lit ? strings.lamp.lit + (/^(zh|ja)/.test(language) ? "" : " ") + text : text;
   }
   function clear() {
     field.value = "";
     message = null;
     card?.then(page => page.clear());
     year?.then(page => page.clear()).catch(() => {});
+    tube?.then(page => page.clear()).catch(() => {});
+    dreams?.then(page => page.clear()).catch(() => {});
+    pillars?.then(page => page.clear()).catch(() => {});
+    names?.then(page => page.clear()).catch(() => {});
+    sand?.then(page => page.clear()).catch(() => {});
     if (language) draw();
   }
   function select(index) {
     if (selected !== index) { selected = index; clear(); }
-    else if (index === 2 && language) draw(); // back from another screen: the gate opens again
+    else if (index < 8 && language) draw(); // back from another screen: whatever moves on this page is there again
   }
   function render(locale) {
     const next = Object.hasOwn(copy,locale) ? locale : "en";
@@ -326,6 +433,8 @@ function createWishes() {
   field.oninput = draw;
   put.onclick = () => { clear(); field.focus(); };
   scene.onclick = () => door.click();
+  // Touching the lamp itself lights it too. It never clears what somebody has written.
+  root.querySelector(".wish-picture").onclick = () => { if (selected === 0 && message === null) read.onclick(); };
   window.addEventListener("pagehide",clear);
   return { render, clear, show:select };
 }

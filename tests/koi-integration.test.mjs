@@ -33,6 +33,8 @@ function routing(language = 'en', protocol = 'https:') {
   vm.runInContext(declaration('shoreAddress'), context);
   vm.runInContext(declaration('blossomAddress'), context);
   vm.runInContext(declaration('birdsAddress'), context);
+  vm.runInContext(declaration('bellsAddress'), context);
+  vm.runInContext(declaration('ferryAddress'), context);
   vm.runInContext(declaration('listenAddress'), context);
   vm.runInContext(declaration('letterAddress'), context);
   vm.runInContext(declaration('togetherAddress'), context);
@@ -99,7 +101,7 @@ test('restoring legacy lake links replaces once, never assigns or writes history
   }
   assert.doesNotMatch(app, /redirectKoiRelease/);
 });
-test('lake button and album revisit use the shared route; other buttons keep the old flow', () => {
+test('lake button and album revisit use the shared route; free water points keep the old flow', () => {
   const { context, assigned } = routing('fr');
   const click = app.match(/function openMapActivity\([^]*?\n}/)[0] + "\nopenMapActivity();";
   const opened = [];
@@ -110,8 +112,8 @@ test('lake button and album revisit use the shared route; other buttons keep the
   vm.runInContext(`(() => {${click}\n})()`, context);
   assert.equal(assigned.length, 1);
   assert.equal(opened.length, 0);
-  for (const place of ['sea', 'river']) {
-    context.waterMap.selection.place = { id: place };
+  for (const kind of ['sea', 'river']) {
+    context.waterMap.selection = { kind };
     vm.runInContext(`(() => {${click}\n})()`, context);
   }
   assert.equal(opened.length, 2);
