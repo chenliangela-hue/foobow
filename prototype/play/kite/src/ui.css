@@ -1,0 +1,75 @@
+/* The shared visit interface, in dark ink through a cream veil until sunset. */
+@font-face { font-family: "Kite Han"; src: url(../assets/fonts/han.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Kite Kana"; src: url(../assets/fonts/kana.woff2) format("woff2"); font-display: swap; }
+:root { --serif: "Lake Roman", "Lake Thai", "Lake Han", "Kite Han", "Songti SC", "Noto Serif SC", STSong, serif; --words: #fdf4e3; --shade: rgba(51, 36, 27, .96); }
+:lang(ja) { --serif: "Lake Roman", "Lake Kana", "Kite Kana", "Hiragino Mincho ProN", "Yu Mincho", serif; }
+:root.light { --words: #33241b; --shade: rgba(253, 244, 227, .96); }
+html, body { background: #e9d9bd; color: var(--words); }
+#still { object-position: 50% 50%; }
+#scene, #primary { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+[data-phase=mend] #scene { cursor: grab; } [data-phase=mend] #scene:active { cursor: grabbing; }
+#guide, .where { pointer-events: none; } #guide button { pointer-events: auto; }
+/* By day the bar is dark ink in the light of the sky; the words below always stand in the warm shade of the grass. No boxes. */
+#veil { transition: opacity .8s; }
+.light[data-phase] #veil { background: linear-gradient(180deg, rgba(253, 246, 232, .86), rgba(253, 246, 232, .50) 8%, transparent 17%), linear-gradient(0deg, rgba(46, 30, 14, .84), rgba(46, 30, 14, .56) 15%, transparent 33%); }
+[data-phase] #veil { background: linear-gradient(180deg, rgba(40, 24, 52, .62), transparent 16%), linear-gradient(0deg, rgba(40, 22, 26, .86), rgba(40, 22, 26, .54) 16%, transparent 34%); }
+[data-phase=shore] #veil { background: linear-gradient(90deg, rgba(42, 22, 50, .84), rgba(42, 22, 50, .62) 24%, rgba(42, 22, 50, .22) 42%, transparent 56%), linear-gradient(180deg, rgba(40, 24, 52, .55), transparent 16%); }
+.light[data-phase=mend] { --words: #fff7e6; } .light[data-phase=mend] #veil { background: linear-gradient(180deg, rgba(46, 30, 14, .80), rgba(46, 30, 14, .46) 9%, transparent 19%), linear-gradient(0deg, rgba(46, 30, 14, .84), rgba(46, 30, 14, .56) 15%, transparent 33%); }
+[data-phase] .bar { color: var(--words); text-shadow: none; } html:not(.light) .bar { text-shadow: 0 1px 12px rgba(40, 20, 44, .8); }
+#welcome { color: #2e2018; text-shadow: 0 0 22px rgba(255, 250, 238, .75); } #welcome p { color: #3a2a1f; text-shadow: 0 0 12px rgba(255, 250, 238, .8); }
+#guide, .where, #notice { color: #fff7e6; text-shadow: 0 0 5px rgba(40, 24, 10, .85), 0 1px 16px rgba(40, 24, 10, .9); } .where small, .where i { color: inherit; opacity: .92; }
+#farewell { color: #fff5e6; text-shadow: 0 0 6px rgba(44, 20, 44, .75), 0 1px 18px rgba(44, 20, 44, .85); } #farewell .meta { color: #ffe2b0; } #keepNote { color: inherit; opacity: .92; }
+.where { white-space: nowrap; } .where i { opacity: 1; }
+#line { text-wrap: balance; transition-property: opacity, transform; }
+:is(:lang(zh), :lang(ja)) :is(#farewell h2, #line) { word-break: keep-all; }
+#welcome h1, #farewell h2 { text-wrap: balance; }
+#guide { width: min(88vw, 760px); }
+.pill { color: #fdf4e3; background: #33241b; box-shadow: inset 0 0 0 1px var(--gold); }
+.pill:hover { box-shadow: inset 0 0 0 2px var(--gold); }
+.plain:disabled { color: inherit; opacity: 1; }
+.icon:hover, #sound[aria-pressed=true] { color: inherit; background: transparent; }
+:focus-visible { outline-color: var(--words); }
+.pill:focus-visible, #guide :focus-visible, #farewell :focus-visible { outline-color: #ffe2b0; }
+.bar svg { filter: none; }
+#cardBox .acts { color: #fdf4e3; background: #33241b; padding: 8px; }
+@media (min-width: 1101px) and (min-height: 561px) {
+  html:not(:lang(zh)):not(:lang(ja)) #welcome { left: 20vw; top: 17%; transform: none; max-width: 36vw; }
+  html:not(:lang(zh)):not(:lang(ja)) #welcome h1 { font-size: clamp(38px, 4.3vw, 68px); }
+  :is(:lang(zh), :lang(ja)) #welcome { left: 40vw; top: 12%; transform: none; } :is(:lang(zh), :lang(ja)) #welcome p { max-height: 29vh; } :is(:lang(zh), :lang(ja)) #welcome h1 { font-size: min(4.4vw, 6.6vh); letter-spacing: .12em; }
+  #farewell { left: 5vw; top: 12%; transform: none; max-width: 33vw; } #farewell .stack { flex-flow: row wrap; gap: 0 22px; } #farewell .stack .pill { flex: 0 0 auto; margin: 0 100% 4px 0; }
+  #farewell h2 { font-size: clamp(28px, 2.7vw, 40px); line-height: 1.25; }
+}
+@media (max-width: 1100px) { .where span, .where i { display: none; } .where small { display: inline; margin-left: 12px; } }
+/* On narrow windows the place stands at the top, in the light. */
+@media (max-width: 1100px) and (min-height: 561px) { .where { color: var(--words); text-shadow: none; } html:not(.light) .where { text-shadow: 0 1px 12px rgba(40, 20, 44, .8); } }
+@media (max-width: 1100px) and (max-aspect-ratio: 23/25) {
+  #visit #welcome, :is(:lang(zh), :lang(ja)) #visit #welcome { writing-mode: horizontal-tb; display: grid; grid-template-columns: 1fr auto; column-gap: 16px; left: 7vw; top: 17%; transform: none; max-width: 84vw; }
+  #visit #welcome h1, :is(:lang(zh), :lang(ja)) #visit #welcome h1 { writing-mode: horizontal-tb; grid-column: 1; grid-row: 1; font-size: clamp(32px, 8vw, 62px); letter-spacing: .02em; line-height: 1.18; }
+  #visit #welcome .seal { grid-column: 2; grid-row: 1; align-self: start; margin: 6px 0 0; }
+  #visit #welcome p { writing-mode: horizontal-tb; grid-column: 1 / -1; grid-row: 2; width: auto; max-width: 23em; margin-top: 12px; font-size: clamp(16px, 2.4vw, 20px); line-height: 1.5; letter-spacing: .02em; text-wrap: balance; }
+  #farewell { top: auto; bottom: max(5vh, env(safe-area-inset-bottom)); transform: none; max-width: 84vw; }
+  [data-phase=shore] #veil { background: linear-gradient(0deg, rgba(42, 22, 44, .93), rgba(42, 22, 44, .80) 36%, rgba(42, 22, 44, .46) 52%, transparent 66%), linear-gradient(180deg, rgba(40, 24, 52, .55), transparent 16%); }
+}
+@media (max-width: 640px) {
+  #farewell h2 { font-size: 27px; line-height: 1.25; }
+  #farewell .meta, #farewell .meta + p { font-size: 14px; line-height: 1.45; margin-top: 6px; }
+  #farewell .stack { flex-flow: row wrap; gap: 0 20px; margin-top: 12px; }
+  #farewell .stack .pill { flex: 0 0 auto; margin: 0 100% 4px 0; min-height: 48px; }
+  #farewell .stack .plain { font-size: 15px; }
+  #visit #guide { bottom: max(24px, env(safe-area-inset-bottom)); }
+  #visit:has(#notice:not([hidden])) #guide, #visit:has(#notice:not([hidden])) #farewell { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 70px); }
+}
+@media (max-width: 380px) { .quiet { font-size: 15px; gap: 8px; padding-right: 0; letter-spacing: .02em; } .tools { gap: 0; } .lang select { padding: 10px 2px; font-size: 13px; letter-spacing: 0; } .pill { padding: 0 22px; font-size: 17px; letter-spacing: .06em; } }
+@media (max-height: 560px) {
+  #visit #welcome { top: 100px; left: 6vw; max-width: 48vw; transform: none; }
+  #visit #welcome h1 { writing-mode: horizontal-tb; font-size: 30px; line-height: 1.15; }
+  #visit #welcome p { display: block; writing-mode: horizontal-tb; font-size: 14px; line-height: 1.35; letter-spacing: .02em; margin-top: 8px; }
+  #welcome .seal { display: none; }
+  #farewell { top: 86px; bottom: auto; transform: none; max-width: 42vw; }
+  #farewell h2 { font-size: 24px; } #farewell .meta, #farewell p { font-size: 14px; line-height: 1.35; margin-top: 4px; }
+  #farewell .stack { flex-flow: row wrap; gap: 0 18px; margin: 8px 0 0; }
+  #farewell .stack .pill { flex: 0 0 auto; min-height: 44px; margin: 0 100% 0 0; }
+  .where { display: none; }
+}
+/* Text zoom and a short window may need a scroll; the scene itself stays still. */
+@media (max-height: 400px) { #visit { overflow-y: auto; min-height: 460px; } html, body { overflow-y: auto; } }

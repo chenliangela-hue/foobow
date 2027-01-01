@@ -14,6 +14,7 @@ export const GAMES = {
   ferry: { folder: '../ferry/', place: 'river' },
   tea: { folder: '../tea/', place: 'street' },
   tree: { folder: '../planting/', place: 'hill' },
+  kite: { folder: '../kite/', place: 'hill' },
   cushion: { folder: '../cushion/', place: 'temple' },
   lamps: { folder: '../street/', place: 'street' },
   muyu: { folder: '../woodfish/', place: 'quiet' },
@@ -42,7 +43,8 @@ export const SITE = [
       deed('winter-birds', { game: 'birds' })
     ] },
     { id: 'hill', kind: 'place', status: 'ready', setting: 'hill', at: [908, 556], art: 'stream', pages: [
-      { id: 'tree', kind: 'game', game: 'tree', status: 'ready' }
+      { id: 'tree', kind: 'game', game: 'tree', status: 'ready' },
+      { id: 'kite', kind: 'game', game: 'kite', status: 'ready' }
     ] },
     { id: 'temple', kind: 'place', status: 'ready', setting: 'temple', at: [462, 476], art: 'dawn', pages: [
       { id: 'cushion', kind: 'game', game: 'cushion', status: 'ready' },
