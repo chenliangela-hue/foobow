@@ -79,3 +79,12 @@ Accounts are closed until all four settings below are there. Closed means: `/api
 8. Redeploy, sign in with an address of your own, keep a visit, open the album on a second device, delete the account.
 
 **Closing again:** set `ACCOUNTS_OPEN` to `no` and redeploy. Nothing is lost; albums stay on people's devices. Somebody who asks for deletion meanwhile can be removed in Supabase, Authentication, Users: the rest goes with it.
+
+## Staying inside the free plan
+
+Checked on 1 January 2027, after the 10 GB of included Deployment Storage had been used up. Every push publishes a whole copy of `prototype/`, and every copy that is kept counts.
+
+- `prototype/.vercelignore` leaves the heavy originals of the old pictures out of every upload: 51 MiB instead of 112. The originals stay in the project, because the phone app and the picture store use them. Pages use the `.webp` files beside them, and `tests/upload-size.test.mjs` fails if a page names a picture that is not uploaded or if a copy grows past 60 MiB. To check a change, read the preview's build log: it must say `Removed 31 ignored files` or more.
+- Preview copies are deleted after 7 days, live versions after 30 (Settings, Build and Deployment, Deployment Retention Policy). Vercel always keeps the last three live versions and the newest preview of an open pull request.
+- Push a finished feature once. Close pull requests that are no longer needed, because each one keeps its preview.
+- `www.foobow.com` forwards to `foobow.com` (308). Visits are kept in the browser per address, so there must be only one.

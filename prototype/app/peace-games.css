@@ -29,7 +29,7 @@
 .sense-prompt { min-height: 180px; display: grid; align-content: center; padding: 24px 26px; border: 1px solid rgba(66,105,90,.24); border-radius: 20px; background: rgba(250,255,245,.82); }
 .sense-icon { font-size: 2.1rem; margin-bottom: 7px; filter: drop-shadow(0 4px 6px rgba(32,65,55,.16)); }
 .five-senses-scene[data-sense="complete"] .sense-prompt { background: rgba(255,245,205,.9); }
-.loving-kindness-lantern-scene { position: relative; overflow: hidden; background-image: linear-gradient(90deg,rgba(22,30,57,.12),rgba(28,32,62,.28)),url("../assets/foobow/backgrounds/mountain-moon.png"); }
+.loving-kindness-lantern-scene { position: relative; overflow: hidden; background-image: linear-gradient(90deg,rgba(22,30,57,.12),rgba(28,32,62,.28)),url("../assets/foobow/backgrounds/mountain-moon.webp"); }
 .loving-kindness-lantern-scene::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 72% 24%,rgba(255,211,117,.22),transparent 22%),linear-gradient(180deg,transparent 58%,rgba(18,47,50,.4)); }
 .lantern-sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .lantern-moon { position: absolute; right: 10%; top: 9%; width: 88px; aspect-ratio: 1; border-radius: 50%; background: #fff1c5; box-shadow: 0 0 34px rgba(255,226,153,.7); }
@@ -54,7 +54,7 @@
 .lantern-wish-card > p:last-child { margin: 10px 0 0; color: #596e68; line-height: 1.48; }
 .ritual-focus-dialog[data-ritual="kindnessQuest"] { background-image: linear-gradient(90deg,rgba(255,250,232,.36),rgba(235,223,190,.52)),url("../assets/foobow/backgrounds/kindness-quest-pavilion.webp"); }
 .ritual-focus-dialog[data-ritual="fiveSenses"] { background-image: linear-gradient(90deg,rgba(247,252,233,.3),rgba(221,235,205,.5)),url("../assets/foobow/backgrounds/five-senses-garden.webp"); }
-.ritual-focus-dialog[data-ritual="lantern"] { background-image: linear-gradient(90deg,rgba(34,38,69,.28),rgba(41,45,79,.46)),url("../assets/foobow/backgrounds/mountain-moon.png"); }
+.ritual-focus-dialog[data-ritual="lantern"] { background-image: linear-gradient(90deg,rgba(34,38,69,.28),rgba(41,45,79,.46)),url("../assets/foobow/backgrounds/mountain-moon.webp"); }
 .ritual-focus-dialog .peace-game-card { width: 100%; margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
 .ritual-focus-dialog[data-ritual="kindnessQuest"] .ritual-focus-stage,
 .ritual-focus-dialog[data-ritual="fiveSenses"] .ritual-focus-stage,
