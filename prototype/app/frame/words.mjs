@@ -4,6 +4,8 @@ export const LANGUAGES = ['简体中文', 'English', 'Français', 'Español', '�
 
 // Names used in menus, sub-menus and the contents page. Keyed by the ids in site.mjs.
 const NAMES = {
+  river: ["汉口江边","Hankou riverside","Rive de Hankou","Ribera de Hankou","ริมน้ำฮั่นโข่ว","漢口の川辺"],
+  ferry: ["渡口","The old ferry","Le vieux bac","La vieja barca","เรือข้ามฟากลำเก่า","渡し舟"],
   tree: ['种一株青枫', 'Plant a maple', 'Planter un érable', 'Planta un arce', 'ปลูกต้นเมเปิล', '青もみじを植える'],
   cushion: ['静坐片刻', 'Sit awhile', 'S’asseoir un moment', 'Siéntate un rato', 'นั่งนิ่งสักครู่', 'しばし坐る'],
   street: ['昙华林', 'Tanhualin', 'Tanhualin', 'Tanhualin', 'ถานหัวหลิน', '曇華林'],
@@ -18,6 +20,7 @@ const NAMES = {
   listen: ['听水', 'Listen to the water', 'Écouter l’eau', 'Escuchar el agua', 'ฟังเสียงน้ำ', '水音を聴く'],
   shore: ['拾一湖清', 'Clear water', 'L’eau claire', 'Agua clara', 'น้ำใส', '澄みわたる湖'],
   birds: ['雪中来客', 'Guests in the snow', 'Des invités dans la neige', 'Invitados en la nieve', 'แขกในหิมะ', '雪の日の客'],
+  bells: ['檐下风铃', 'Bells under the eaves', 'Les cloches sous l’avant-toit', 'Campanas bajo el alero', 'กระดิ่งใต้ชายคา', '軒の風鐸'],
   blossom: ['一径花开', 'The path in bloom', 'Le chemin en fleurs', 'El camino en flor', 'ทางดอกไม้บาน', '花ひらく小径'],
   'coastline-cleanup': ['清净海岸山川', 'Clean a coastline', 'Nettoyer le rivage', 'Limpiar la costa', 'เก็บขยะชายฝั่ง', '海岸の清掃'],
   'litter-five': ['随手拾捡五件弃物', 'Pick up five pieces of litter', 'Ramasser cinq déchets', 'Recoger cinco residuos', 'เก็บขยะห้าชิ้น', 'ごみを五つ拾う'],
@@ -59,10 +62,14 @@ const GROUPS = {
   account: ['我的账号', 'My account', 'Mon compte', 'Mi cuenta', 'บัญชีของฉัน', 'アカウント']
 };
 export const WORDS = {
+  toFerry: ["走到渡口","Go down to the ferry","Descendre au bac","Bajar a la barca","ลงไปที่ท่าเรือ","渡し場へ"],
+  rivers: ["江河","Rivers","Fleuves","Ríos","แม่น้ำ","川"],
+  chosenWater: ["你选的水面","Water you chose","L’eau que vous avez choisie","El agua que elegiste","ผืนน้ำที่คุณเลือก","あなたが選んだ水辺"],
   asMap: ['地图', 'Map', 'Carte', 'Mapa', 'แผนที่', '地図'],
   asList: ['地点列表', 'Places', 'Lieux', 'Lugares', 'สถานที่', '場所一覧'],
   toWater: ['走到水边', 'Walk to the water', 'Aller au bord de l’eau', 'Ir hasta el agua', 'เดินไปริมน้ำ', '水辺へ'],
   toTable: ['走到石桌前', 'Walk up to the table', 'S’approcher de la table', 'Acercarse a la mesa', 'เดินไปที่โต๊ะหิน', '石の卓へ'],
+  toEaves: ['走到檐下', 'Step under the eaves', 'Venir sous l’avant-toit', 'Ir bajo el alero', 'เดินไปใต้ชายคา', '軒の下へ'],
   toPath: ['走上小路', 'Step onto the path', 'Prendre le chemin', 'Entrar en el camino', 'เดินเข้าสู่ทาง', '小径へ'],
   virtual: ['虚拟体验', 'A virtual visit', 'Visite virtuelle', 'Visita virtual', 'การเยือนเสมือนจริง', 'バーチャル体験'],
   drawn: ['手绘示意图，非实际比例', 'Drawn by hand, not to scale', 'Dessin à la main, sans échelle', 'Dibujo a mano, sin escala', 'ภาพวาดด้วยมือ ไม่ตรงมาตราส่วน', '手描きの図。縮尺は実際と異なります'],
@@ -82,7 +89,7 @@ export const WORDS = {
   temples: ['寺院', 'Temples', 'Temples', 'Templos', 'วัด', '寺院'],
   streets: ['街巷', 'Streets', 'Rues', 'Calles', 'ถนน', '街並み'],
 };
-export const SETTING_WORDS = { water: 'water', hill: 'hills', temple: 'temples', street: 'streets' };
+export const SETTING_WORDS = { water: 'water', hill: 'hills', temple: 'temples', street: 'streets', river: 'rivers' };
 
 const at = l => Math.max(0, LOCALES.indexOf(l));
 export const name = (id, l) => NAMES[id]?.[at(l)];

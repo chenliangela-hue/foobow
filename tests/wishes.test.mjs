@@ -30,6 +30,7 @@ async function desk(random = 0) {
     Date:class extends Date { constructor(...args) { super(...(args.length ? args : [2026,1,17,12])); } },
     fetch:forbidden, XMLHttpRequest:forbidden, WebSocket:forbidden, navigator:{sendBeacon:forbidden}
   };
+  for (const visit of ['woodfish','incense','breath','pebbles','wheel','lantern']) sandbox[visit+'Address'] = () => '/play/'+visit+'/';
   for (const target of [sandbox,window]) for (const key of ['localStorage','sessionStorage','location','history']) {
     Object.defineProperty(target,key,{get:forbidden});
   }
@@ -77,6 +78,7 @@ test('six draws cycle all three lots without consecutive repeats for every start
     const {node,wishes,copy} = await desk(random);
     wishes.render(locale);
     wishes.show(3);
+    await new Promise(done => setTimeout(done)); // the tube has a page of its own (lot/page.mjs); its code is missing here
     const answers = [];
     for (let i=0;i<6;i++) {
       node('#reflect').onclick();
@@ -96,8 +98,8 @@ test('only a Lunar calendar answer includes a date; blessing lights a lamp and s
     wishes.render(locale);
     for (const {topic} of shown(destination('wishes').pages).filter(page => page.kind === 'practice')) {
       wishes.show(topic);
-      // The lunar calendar has a page of its own (year/page.mjs). Here its code is missing, and the slip takes its place.
-      if (topic === 2) await new Promise(done => setTimeout(done));
+      // The lunar calendar, the lots, the dreams, the eight characters, the baby names and the symbols have pages of their own. Here their code is missing, and the slip takes their place.
+      if ([2,3,4,5,6,7].includes(topic)) await new Promise(done => setTimeout(done));
       assert.equal(node('output').textContent,'');
       assert.equal(node('.wish-slip p').textContent,'');
       assert.equal(node('.wish-room').dataset.scene,topic === 0 ? 'lamp' : 'slip');
@@ -171,4 +173,15 @@ test('wish selectors live only in wishes.css and it loads between the frame and 
   const wishes = html.match(/<section class="screen" id="screen-wishes"[^]*?<\/section>/)[0];
   assert.match(wishes,/<button\b[^>]*id="wishCard"/);
   for (const file of ['wish-han.woff2','wish-kana.woff2']) assert.ok((await readFile(new URL('../prototype/app/frame/fonts/'+file,import.meta.url))).length > 0);
+});
+
+test('the three kinds of lamp show only for a blessing, never on the way into a visit', async () => {
+  const {node,wishes} = await desk();
+  assert.equal(node('#lampKinds').hidden,false);
+  for (const page of ['muyu','incense','breath','pebbles','wheel','lantern',1]) {
+    wishes.show(page);
+    assert.equal(node('#lampKinds').hidden,true,String(page));
+    wishes.show(0);
+    assert.equal(node('#lampKinds').hidden,false);
+  }
 });
