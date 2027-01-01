@@ -218,6 +218,20 @@ Before dawn an old woman with a lantern waits to be taken across a river. The vi
 - All sound is made in the browser. No recording is used. Letters are subsets of Noto Serif SC and JP (SIL Open Font License 1.1).
 - Measured at 1440 x 900: 59 to 61 frames a second, with 99.2 to 100% of the frames under 20 ms, on a GTX 1650 Ti (level 1) and on Intel UHD Graphics (the lowest level). The longest single frames were 41 ms and 90 ms, at the first stroke. The first download is 1.12 MiB, and 1.23 MiB on a phone. Real phones are still to be tested by the owner.
 
+## A pot of tea: the second visit of Tanhualin street
+
+It rains on the lane. An old neighbour sits at the open window of a tea house. The visitor pours him three cups. Each time he tells one thing he remembers, and it takes shape in the steam: a paper boat, two people on one bicycle under one umbrella, a magnolia that still flowers. Then the rain stops and the evening sun comes over the table. The visit is about listening: the visitor says nothing, and nothing is asked.
+
+- Code: `prototype/play/tea/`. It borrows `quality`, `copy` and `card` from `koi-release` and adds no dependency. `src/visit.mjs` holds the rules, `src/act.mjs` the movement, `src/place.mjs` where things lie in the paintings, `src/engine/scene.mjs` the WebGL picture, `src/sound.mjs` the sound.
+- Ways to pour: hold anywhere, hold Space or Enter, or press the button once and the pot pours by itself. The cup is full at seven tenths, as the custom for a guest has it, and the pot stops there, so nothing can be spilled. Letting go early only waits. No score and no time limit. Each memory can be skipped.
+- Three paintings of the same room lie exactly on each other: he listens to the rain, he holds the cup, the sun comes out. Rain, drops from the eave, rings on the stones, tea, steam, light beams and petals are made in the browser. In the steam, noise carries a painted shape apart and together again.
+- The neighbour, his memories and the tea house are imagined, and the page says so. The last line says that somebody older may be waiting for a call. It is a thought, not a task.
+- Prior art looked for on 1 January 2027: [WebGL-Fluid-Simulation](https://github.com/PavelDoGreat/WebGL-Fluid-Simulation) (MIT) and [webglSmoke](https://github.com/githole/webglSmoke) (MIT) make real smoke, but are heavy for a phone and cannot hold a picture. Nothing was found for pouring tea. Built fresh, no code copied.
+- The paintings were made for this project on 1 January 2027 with ChatGPT's picture tool (through the Codex CLI), from written descriptions. Nothing from the private design pack was used.
+- Ways in: the button beside the lamps on the card of Tanhualin, the list, the contents page and the album. `teaAddress()` in `app/app.js` builds every address. Kept only when asked: `{ place: "street", activity: "pot-of-tea", version: 1, date }` in `foobow.visits.v1`.
+- All sound is made in the browser. No recording is used. Letters are subsets of Noto Serif SC and JP (SIL Open Font License 1.1).
+- Measured at 1440 x 900: 59 to 60 frames a second, with 98.8 to 100% of the frames under 20 ms, on a GTX 1650 Ti (level 1) and on Intel UHD Graphics (the lowest level). The longest single frames were 48 ms and 112 ms, at the first pour. The first download is 1.04 MiB, and 1.03 MiB on a phone. Real phones and the sounds are still to be tested by the owner.
+
 ## Listening to the water
 
 Built on 27 December 2026. Before sunrise a short jetty stands in thick blue mist. There is little to see and much to hear. The visitor turns their head toward a sound: to the left an old boat with a paper lamp and a dripping oar, ahead a bronze bell in the wind, to the right a stand of reeds. A look that rests on a sound opens the mist there, and what makes the sound becomes visible. Each sound brings some light. Then the sun rises over the reeds, all three sound together, and the visitor may sit down by the water.

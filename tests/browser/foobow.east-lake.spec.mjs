@@ -1245,6 +1245,45 @@ test('the old ferry: from the map, the list and the contents page, rowed over wi
   });
 });
 
+test('a pot of tea', async ({page}) => {
+  await stillPictures(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await withStaticServer(async base => {
+    const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('foobow.visits.v1') || '[]'));
+    const press = async next => { await page.waitForTimeout(800); await page.locator('#primary').click(); await phase(page, next); };
+    await page.goto(base+'/app/?view=map&place=street&lang=en');
+    await page.locator('#spotDeeds [data-also-visit=tea]').click();
+    await expect(page).toHaveURL(/\/play\/tea\/\?lang=en&from=/);
+    await expect(page.locator('#primary')).toHaveText('Sit down');
+    await press('pour');
+    const memories = ['When I was small, I sailed paper boats down this lane in the rain.', 'Later she sat behind me on the bicycle and held one umbrella over us both.', 'She is gone now. The magnolia still flowers every year.'];
+    for (let cup = 0; cup < 3; cup++) {
+      await press('tell');
+      await expect(page.locator('html')).toHaveAttribute('data-cup', String(cup));
+      await expect(page.locator('#line')).toHaveText(memories[cup]);
+      await expect(page.locator('#still')).toHaveAttribute('src', 'assets/still-'+['boat','ride','branch'][cup]+'.webp');
+      await press(cup === 2 ? 'rest' : 'pour');
+    }
+    await expect(page.locator('#line')).toHaveText('Thank you for listening.');
+    await press('settle');
+    await press('shore');
+    await expect(page.locator('#farewell')).toContainText('With somebody listening, the tea stays warm.');
+    await expect(page.locator('#farewell')).toContainText('An imagined tea house');
+    expect(await stored()).toEqual([]);
+    await page.locator('#keep').click();
+    await expect(page.locator('#keep')).toBeDisabled();
+    expect((await stored()).map(({date, ...row}) => row)).toEqual([{place:'street',activity:'pot-of-tea',version:1}]);
+    await page.locator('#map').click();
+    await expect(page).toHaveURL(/view=map&place=street/);
+    await page.goto(base+'/app/?view=profile&lang=en');
+    await expect(page.locator('#visits h3')).toHaveText('Tanhualin \u00b7 A pot of tea');
+    await page.locator('#visits [data-revisit]').click();
+    await phase(page, 'arrive');
+    await page.locator('#back').click();
+    await expect(page).toHaveURL(/view=profile/);
+  });
+});
+
 test('listening to the water: every way in, three sounds by hand, by button and by keyboard, the album and the ways back', async ({page}) => {
   await stillPictures(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });

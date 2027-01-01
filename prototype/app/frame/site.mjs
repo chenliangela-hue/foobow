@@ -12,6 +12,7 @@ export const GAMES = {
   birds: { folder: '../birds/', place: 'lake' },
   bells: { folder: '../bells/', place: 'temple' },
   ferry: { folder: '../ferry/', place: 'river' },
+  tea: { folder: '../tea/', place: 'street' },
   tree: { folder: '../planting/', place: 'hill' },
   cushion: { folder: '../cushion/', place: 'temple' },
   lamps: { folder: '../street/', place: 'street' },
@@ -48,7 +49,8 @@ export const SITE = [
       deed('anonymous-blessing', { game: 'bells' })
     ] },
     { id: 'street', kind: 'place', status: 'ready', setting: 'street', at: [652, 406], art: 'village', pages: [
-      { id: 'lamps', kind: 'game', game: 'lamps', status: 'ready' }
+      { id: 'lamps', kind: 'game', game: 'lamps', status: 'ready' },
+      { id: 'tea', kind: 'game', game: 'tea', status: 'ready' }
     ] },
     { id: 'river', kind: 'place', status: 'ready', setting: 'river', at: [719, 251], art: 'river', pages: [
       { id: 'ferry', kind: 'game', game: 'ferry', status: 'ready' }
