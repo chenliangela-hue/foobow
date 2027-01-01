@@ -138,8 +138,8 @@ The look was approved on 25 December 2026. The first place under a new map filte
 The owner decided where every good deed lives (`samples/site-structure/HANDOFF.md`). East Lake holds `coastline-cleanup`, `litter-five` and `winter-birds`; Guiyuan Temple holds `anonymous-blessing`. The koi and the maple are visits of their own, and the other 13 deeds wait behind the doors of Tanhualin.
 
 - One list: the entries with `kind: 'deed'` in `prototype/app/frame/site.mjs`. The place card, the list of places and the contents page read it. To give a place another deed, add one line there and its names in `words.mjs`; a test keeps those names equal to the title on the deed's own page.
-- `/app/?view=deeds&place=lake&deed=winter-birds` opens the deed with its place above it and a way back to the same line on the card. An address with a place where the deed does not live is read without the place. `/app/?view=deeds&deed=winter-birds` opens the full page of deeds, as it always did.
-- Nothing is saved. A deed that has grown into a visit names it with `game` on its line: the card, the list, the contents page and the address with the place then open the visit, and the deed's own page shows the way there. So far these are `coastline-cleanup` and `litter-five`.
+- `/app/?view=deeds&place=temple&deed=anonymous-blessing` opens the deed with its place above it and a way back to the same line on the card. An address with a place where the deed does not live is read without the place. `/app/?view=deeds&deed=anonymous-blessing` opens the full page of deeds, as it always did.
+- Nothing is saved. A deed that has grown into a visit names it with `game` on its line: the card, the list, the contents page and the address with the place then open the visit, and the deed's own page shows the way there. So far these are `coastline-cleanup`, `litter-five` and `winter-birds`, so every deed of East Lake has one.
 - Opened as a file, the site list does not load, so the card shows no deeds. They stay in the list of all good deeds.
 
 ## The clear water: the first deed of East Lake with a visit of its own
@@ -169,6 +169,22 @@ The look was approved on 26 December 2026. After rain, five lost things lie on a
 - Kept only when asked: `{ place: "lake", activity: "path-in-bloom", version: 1, date }` in `foobow.visits.v1`. What was picked up, and how much, is never written down, and the album refuses a row that says so. One row a day.
 - All sound is made in the browser. No recording is used. Letters are subsets of Noto Serif SC and JP (SIL Open Font License 1.1).
 - Measured at 1440 x 900: 54 to 61 frames a second on a GTX 1650 Ti. On integrated graphics (Intel UHD) 33 to 37 at the lowest level (19 to 27 before tuning), so it still misses the 20 ms budget there. Phones are not measured yet.
+
+## Guests in the snow: the third deed of East Lake with a visit of its own
+
+Snow has fallen, it is the blue hour before sunrise, and a stone table stands by the lake. The visitor walks up to it, scatters a little seed on the snow with a hand or a button, and steps back. That is the whole deed: then it is time to be still. A sparrow comes first and watches from the plum branch. When nothing moves it hops down and eats, and the others follow one by one, while the sun rises.
+
+- Code: `prototype/play/birds/`. It borrows `quality`, `copy` and `card` from `koi-release` and adds no dependency. `src/visit.mjs` holds the rules, `src/act.mjs` how six birds fly in, land, hop, look up, peck and keep their distance, `src/place.mjs` where the table and the branch lie in the painting, `src/camera.mjs` the slow steps, `src/engine/` the picture, `src/sound.mjs` the sounds.
+- The picture is a painting that is moved by its depth: near things shift more than far ones when the visitor walks or leans. The plum tree is a layer of its own, so the lake is whole behind it. The same painting is cold and blue before sunrise and gold after it. Snow, shadows, seed, footprints and the water are drawn live on top.
+- Birds are shy. A quick touch near them lets them fly up to the branch, and they come back when it is quiet. At the end one sparrow stays, always where the last words do not cover it: at the right of the table, and on a phone held upright on the branch. Nothing is lost by it, and nobody is blamed.
+- One handful is enough and five are the most, because more seed than birds eat is no kindness. Nothing is counted on screen. There is no score, no time limit and no promise of merit.
+- The visit gives no feeding advice and does not say which birds live at East Lake. Advice differs by country and season (for one example, the [RSPB](https://www.rspb.org.uk/birds-and-wildlife/ask-an-rspb-expert/all-about-bird-feeding) asks people to feed seed only in the cold months and to keep the place clean). The table is always labelled as imagined.
+- Prior art looked at: [usini/depth](https://github.com/usini/depth) and [depthy](https://github.com/bgnq/depthy) (both MIT) for pictures moved by their depth, and [Bird Feeder](https://sweaters.itch.io/birdfeeder) for the idea of waiting. Only the idea of the first two was used. No code was copied.
+- The paintings were made for this project on 30 and 31 December 2026 with ChatGPT's picture tool (through the Codex CLI), from written descriptions and with the site's own winter painting of the front page as the only model for style: the scene without the tree, the tree, and four birds in five poses each. The depth picture is computed from the known shapes of the scene, without a model. No photograph, no work of another person and no picture of the private design pack was used.
+- Ways in: the deed's line on the card of East Lake, in the list and on the contents page, the album, and the old address `/app/?view=deeds&place=lake&deed=winter-birds`. `birdsAddress()` in `app/app.js` builds every address. The older page of the deed stays at `/app/?view=deeds&deed=winter-birds`, with its drawn scene and a link to the visit. Opened as a file, only that page is there.
+- Kept only when asked: `{ place: "lake", activity: "winter-birds", version: 1, date }` in `foobow.visits.v1`. How much was given, and which birds came, is never written down, and the album refuses a row that says so. One row a day.
+- All sound is made in the browser. No recording is used. Letters are subsets of Noto Serif SC and JP (SIL Open Font License 1.1).
+- Measured at 1440 x 900: 59 to 61 frames a second, with 99 to 100% of the frames under 20 ms, both on integrated graphics (Intel UHD, the lowest level) and on a GTX 1650 Ti (level 1). One frame of about 0.1 s was seen on the Intel chip while walking up to the table. The first download is 1.2 MiB (1.1 MiB on a phone). Phones are not measured yet.
 
 ## Listening to the water
 
