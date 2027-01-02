@@ -12,6 +12,7 @@ export const GAMES = {
   birds: { folder: '../birds/', place: 'lake' },
   bells: { folder: '../bells/', place: 'temple' },
   ferry: { folder: '../ferry/', place: 'river' },
+  crane: { folder: '../crane/', place: 'river' },
   tea: { folder: '../tea/', place: 'street' },
   tree: { folder: '../planting/', place: 'hill' },
   kite: { folder: '../kite/', place: 'hill' },
@@ -55,7 +56,8 @@ export const SITE = [
       { id: 'tea', kind: 'game', game: 'tea', status: 'ready' }
     ] },
     { id: 'river', kind: 'place', status: 'ready', setting: 'river', at: [719, 251], art: 'river', pages: [
-      { id: 'ferry', kind: 'game', game: 'ferry', status: 'ready' }
+      { id: 'ferry', kind: 'game', game: 'ferry', status: 'ready' },
+      { id: 'crane', kind: 'game', game: 'crane', status: 'ready' }
     ] }
   ] },
 

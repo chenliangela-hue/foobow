@@ -4,6 +4,7 @@ export const LANGUAGES = ['简体中文', 'English', 'Français', 'Español', '�
 
 // Names used in menus, sub-menus and the contents page. Keyed by the ids in site.mjs.
 const NAMES = {
+  crane: ["纸鹤", "The paper crane", "La grue de papier", "La grulla de papel", "นกกระเรียนกระดาษ", "紙の鶴"],
   kite: ["补好的风筝", "The mended kite", "Cerf-volant réparé", "Cometa remendada", "ว่าวที่ซ่อมแล้ว", "つくろった凧"],
   tea: ["一壶茶", "A pot of tea", "Un thé partagé", "Un té compartido", "ชาสักกา", "ひと壺のお茶"],
   river: ["汉口江边","Hankou riverside","Rive de Hankou","Ribera de Hankou","ริมน้ำฮั่นโข่ว","漢口の川辺"],

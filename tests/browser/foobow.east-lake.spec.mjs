@@ -1336,6 +1336,68 @@ test('the mended kite', async ({page}) => {
   });
 });
 
+test('the paper crane', async ({page}) => {
+  await stillPictures(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await withStaticServer(async base => {
+    const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('foobow.visits.v1') || '[]'));
+    const press = async next => { await page.waitForTimeout(800); await page.locator('#primary').click(); await phase(page, next); };
+    await page.goto(base+'/app/?view=map&place=river&layout=list&lang=en');
+    await page.locator('.place-list').getByRole('link', { name: 'The paper crane' }).click();
+    await expect(page).toHaveURL(/\/play\/crane\/\?lang=en&from=/);
+    await expect(page.locator('html')).not.toHaveClass(/light/);
+    await expect(page.locator('#primary')).toHaveText('Sit by the window');
+    await expect(page.locator('#sound')).toHaveAttribute('aria-pressed','false');
+    await press('fold');
+    await expect(page.locator('#second')).toBeHidden();
+    await expect(page.locator('#primary')).toHaveText('Make the first fold');
+    await press('fold');
+    await expect(page.locator('html')).toHaveAttribute('data-folded','1');
+    await expect(page.locator('#still')).toHaveAttribute('src','assets/still-half.webp');
+    await expect(page.locator('#second')).toHaveText('Open it again');
+    await page.locator('#second').click();
+    await expect(page.locator('html')).toHaveAttribute('data-folded','0');
+    await expect(page.locator('#still')).toHaveAttribute('src','assets/still-sheet.webp');
+    for (const [i,label] of ['Make the first fold','Fold it once more','Fold the wings'].entries()) {
+      await expect(page.locator('#primary')).toHaveText(label);
+      await page.waitForTimeout(800);
+      await page.locator('#primary').press(i===1 ? 'Space' : 'Enter');
+      await expect(page.locator('html')).toHaveAttribute('data-folded',String(i+1));
+    }
+    await phase(page,'wake');
+    await expect(page.locator('#still')).toHaveAttribute('src','assets/still-crane.webp');
+    await expect(page.locator('#line')).toHaveText('Go, and look in for me.');
+    await press('fly');
+    await expect(page.locator('#primary')).toHaveText('Circle the moon');
+    await press('fly');
+    await page.locator('#scene').focus();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowUp');
+    await expect(page.locator('#second')).toHaveText('Fly to the window');
+    await page.locator('#second').click();
+    await phase(page,'settle');
+    await expect(page.locator('#line')).toHaveText('They are all there. The light grows soft.');
+    await press('shore');
+    await expect(page.locator('html')).not.toHaveClass(/light/);
+    await expect(page.locator('#still')).toHaveAttribute('src','assets/still-shore.webp');
+    await expect(page.locator('#farewell')).toContainText('With somebody thinking of you, the night is not so long.');
+    await expect(page.locator('#farewell')).toContainText('An imagined study');
+    expect(await stored()).toEqual([]);
+    await page.locator('#keep').click();
+    await expect(page.locator('#keep')).toBeDisabled();
+    expect((await stored()).map(({date,...row})=>row)).toEqual([{place:'river',activity:'paper-crane',version:1}]);
+    await page.locator('#map').click();
+    await expect(page).toHaveURL(/view=map&place=river&layout=list/);
+    await page.goto(base+'/app/?view=profile&lang=en');
+    await expect(page.locator('#visits h3')).toHaveText('Hankou riverside \u00b7 The paper crane');
+    await page.locator('#visits [data-revisit]').click();
+    await phase(page,'arrive');
+    await expect(page.locator('#welcome')).toContainText('Tonight a window across the river is lit again.');
+    await page.locator('#back').click();
+    await expect(page).toHaveURL(/view=profile/);
+  });
+});
+
 test('listening to the water: every way in, three sounds by hand, by button and by keyboard, the album and the ways back', async ({page}) => {
   await stillPictures(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });

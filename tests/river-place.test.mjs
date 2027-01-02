@@ -42,7 +42,7 @@ test('river is the fifth ready map place, with its own game, filter and unchange
   assert.deepEqual(site.destination('map').pages.map(p=>p.id), ['lake','hill','temple','street','river']);
   assert.deepEqual(site.GAMES.ferry, {folder:'../ferry/',place:'river'});
   assert.equal(river().setting,'river'); assert.equal(river().status,'ready'); assert.equal(river().art,'river');
-  assert.deepEqual(river().pages,[{id:'ferry',kind:'game',game:'ferry',status:'ready'}]);
+  assert.deepEqual(river().pages,[{id:'ferry',kind:'game',game:'ferry',status:'ready'},{id:'crane',kind:'game',game:'crane',status:'ready'}]);
   assert.deepEqual(site.SETTINGS,['water','hill','temple','street','river']);
   for (const place of ['lake','hill','temple','street','river']) for (const mode of ['painted','list','real','village']) {
     const r = route.parse(route.address({view:'map',page:place,setting:place==='lake'?'water':place,mode}));
@@ -53,7 +53,7 @@ test('river is the fifth ready map place, with its own game, filter and unchange
 test('the catalogue is pure, deeply frozen and only suggests ready games appropriate to each habitat', async () => {
   const { PLACES, suggest } = await import('../prototype/app/places.mjs');
   assert.ok(Object.isFrozen(PLACES));
-  const expected = {lake:['lake','koi',['lotus','listen']],hill:['woodland','tree',['kite','pebbles']],temple:['temple','cushion',['muyu','incense']],street:['street','lamps',['tea']],river:['river','ferry',['lantern']]};
+  const expected = {lake:['lake','koi',['lotus','listen']],hill:['woodland','tree',['kite','pebbles']],temple:['temple','cushion',['muyu','incense']],street:['street','lamps',['tea']],river:['river','ferry',['crane','lantern']]};
   for (const [id,[habitat,lead,also]] of Object.entries(expected)) {
     const p = PLACES[id];
     assert.deepEqual(Object.keys(p).sort(),['also','habitat','id','lead','source']);
@@ -153,7 +153,7 @@ test('catalogue links name ready pages, keep each place and filter, and reveal n
   const f=album([]);
   Object.assign(f.context,{model:{site,words,places},waterMap:{mode:'list'},visitor:{current:{setting:'river'}}});
   vm.runInContext(method,f.context);
-  const alternatives={lake:[],hill:['kite','pebbles'],temple:['muyu','incense'],street:['tea'],river:['lantern']};
+  const alternatives={lake:[],hill:['kite','pebbles'],temple:['muyu','incense'],street:['tea'],river:['crane','lantern']};
   for (const language of words.LOCALES) {
     f.context.state.language=language;
     for (const [id,expected] of Object.entries(alternatives)) {
