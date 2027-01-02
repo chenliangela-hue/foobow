@@ -4,6 +4,10 @@ const keepsakes = (() => {
   const byId = id => document.getElementById(id);
   const copy = {
     river:["Hankou riverside","汉口江边","Rive de Hankou","Ribera de Hankou","ริมน้ำฮั่นโข่ว","漢口の川辺"],
+    kite:["The mended kite", "补好的风筝", "Cerf-volant réparé", "Cometa remendada", "ว่าวที่ซ่อมแล้ว", "つくろった凧"],
+    kiteNote:["An imagined hill top", "想象中的山顶", "Un sommet imaginé", "Una cima imaginada", "ยอดเขาในจินตนาการ", "想像の山頂"],
+    tea:["A pot of tea", "一壶茶", "Un thé partagé", "Un té compartido", "ชาสักกา", "ひと壺のお茶"],
+    teaNote:["An imagined tea house", "想象中的茶馆", "Une maison de thé imaginée", "Una casa de té imaginada", "โรงน้ำชาในจินตนาการ", "想像の茶館"],
     ferry:["The old ferry","渡口","Le vieux bac","La vieja barca","เรือข้ามฟากลำเก่า","渡し舟"],
     ferryNote:["An imagined ferry","想象中的渡口","Un bac imaginé","Una barca imaginada","ท่าเรือในจินตนาการ","想像の渡し場"],
     lotus:["Watch the lotus","观荷","Regarder le lotus","Mirar el loto","ชมดอกบัว","蓮を眺める"],
@@ -63,7 +67,7 @@ const keepsakes = (() => {
     east:["East Lake","东湖","Lac de l’Est","Lago del Este","ทะเลสาบตะวันออก","東湖"]
   };
   // How each kind of visit is named: its place, what was done there, and that it is virtual.
-  const named = {"old-ferry":["river","ferry","ferryNote"],"release-fish":["east","fish","virtual"],"morning-lotus":["east","lotus","place"],"plant-maple":["hill","maple","planting"],"sit-awhile":["temple","sit","hall"],"wooden-fish":["rain","muyu","room"],"incense":["night","incense","room"],"breath":["bay","breath","sea"],"pebbles":["creek","pebbles","stream"],"wheel":["pavilion","wheel","mountain"],"lantern":["landing","lantern","lake"],"five-lamps":["street","lamps","lane"],"clear-water":["east","clear","cove"],"path-in-bloom":["east","bloom","path"],"winter-birds":["east","birds","snow"],"anonymous-blessing":["temple","bells","eaves"],"listen-to-water":["east","listen","mist"],"send-a-blessing":["tower","letter","clouds"]};
+  const named = {"mended-kite":["hill","kite","kiteNote"],"pot-of-tea":["street","tea","teaNote"],"old-ferry":["river","ferry","ferryNote"],"release-fish":["east","fish","virtual"],"morning-lotus":["east","lotus","place"],"plant-maple":["hill","maple","planting"],"sit-awhile":["temple","sit","hall"],"wooden-fish":["rain","muyu","room"],"incense":["night","incense","room"],"breath":["bay","breath","sea"],"pebbles":["creek","pebbles","stream"],"wheel":["pavilion","wheel","mountain"],"lantern":["landing","lantern","lake"],"five-lamps":["street","lamps","lane"],"clear-water":["east","clear","cove"],"path-in-bloom":["east","bloom","path"],"winter-birds":["east","birds","snow"],"anonymous-blessing":["temple","bells","eaves"],"listen-to-water":["east","listen","mist"],"send-a-blessing":["tower","letter","clouds"]};
   const locale = () => normalizeLocale(state.language);
   const text = name => copy[name][["en","zh-Hans","fr","es","th","ja"].indexOf(locale())] || copy[name][0];
   const panel = byId("lakeKeepsake");
@@ -85,7 +89,8 @@ const keepsakes = (() => {
          (row.place === "quiet" && row.activity === "incense" && Object.keys(row).length === 5 &&
           Number.isInteger(row.incense) && row.incense >= 0 && row.incense <= 2) ||
          (row.place === "quiet" && ["breath", "pebbles", "wheel", "lantern"].includes(row.activity) && Object.keys(row).length === 4) ||
-         (row.place === "street" && row.activity === "five-lamps" && Object.keys(row).length === 4) ||
+         (row.place === "street" && ["five-lamps", "pot-of-tea"].includes(row.activity) && Object.keys(row).length === 4) ||
+         (row.place === "hill" && row.activity === "mended-kite" && Object.keys(row).length === 4) ||
          (row.place === "river" && row.activity === "old-ferry" && Object.keys(row).length === 4) ||
          (row.place === "cloud-tower" && row.activity === "send-a-blessing" && Object.keys(row).length === 4)) &&
         typeof row.date === "string" && /^\d{4}-\d\d-\d\d$/.test(row.date) &&
@@ -131,7 +136,7 @@ const keepsakes = (() => {
   }
   function addressOf(activity) {
     const from = "/app/?view=profile";
-    const to = {"morning-lotus":lotusAddress,"plant-maple":plantingAddress,"sit-awhile":cushionAddress,"wooden-fish":woodfishAddress,"incense":incenseAddress,"breath":breathAddress,"pebbles":pebblesAddress,"wheel":wheelAddress,"lantern":lanternAddress,"old-ferry":ferryAddress,"five-lamps":streetAddress,"clear-water":shoreAddress,"path-in-bloom":blossomAddress,"winter-birds":birdsAddress,"anonymous-blessing":bellsAddress,"listen-to-water":listenAddress,"send-a-blessing":letterAddress}[activity];
+    const to = {"mended-kite":kiteAddress,"morning-lotus":lotusAddress,"plant-maple":plantingAddress,"sit-awhile":cushionAddress,"wooden-fish":woodfishAddress,"incense":incenseAddress,"breath":breathAddress,"pebbles":pebblesAddress,"wheel":wheelAddress,"lantern":lanternAddress,"old-ferry":ferryAddress,"pot-of-tea":teaAddress,"five-lamps":streetAddress,"clear-water":shoreAddress,"path-in-bloom":blossomAddress,"winter-birds":birdsAddress,"anonymous-blessing":bellsAddress,"listen-to-water":listenAddress,"send-a-blessing":letterAddress}[activity];
     return to ? to(from) : koiReleaseAddress("lake", from);
   }
   function revisit(activity = "release-fish") {

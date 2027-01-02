@@ -4,6 +4,8 @@ export const LANGUAGES = ['简体中文', 'English', 'Français', 'Español', '�
 
 // Names used in menus, sub-menus and the contents page. Keyed by the ids in site.mjs.
 const NAMES = {
+  kite: ["补好的风筝", "The mended kite", "Cerf-volant réparé", "Cometa remendada", "ว่าวที่ซ่อมแล้ว", "つくろった凧"],
+  tea: ["一壶茶", "A pot of tea", "Un thé partagé", "Un té compartido", "ชาสักกา", "ひと壺のお茶"],
   river: ["汉口江边","Hankou riverside","Rive de Hankou","Ribera de Hankou","ริมน้ำฮั่นโข่ว","漢口の川辺"],
   ferry: ["渡口","The old ferry","Le vieux bac","La vieja barca","เรือข้ามฟากลำเก่า","渡し舟"],
   tree: ['种一株青枫', 'Plant a maple', 'Planter un érable', 'Planta un arce', 'ปลูกต้นเมเปิล', '青もみじを植える'],
