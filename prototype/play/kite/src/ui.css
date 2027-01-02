@@ -35,7 +35,7 @@ html, body { background: #e9d9bd; color: var(--words); }
 @media (min-width: 1101px) and (min-height: 561px) {
   html:not(:lang(zh)):not(:lang(ja)) #welcome { left: 20vw; top: 17%; transform: none; max-width: 36vw; }
   html:not(:lang(zh)):not(:lang(ja)) #welcome h1 { font-size: clamp(38px, 4.3vw, 68px); }
-  :is(:lang(zh), :lang(ja)) #welcome { left: 40vw; top: 12%; transform: none; } :is(:lang(zh), :lang(ja)) #welcome p { max-height: 29vh; } :is(:lang(zh), :lang(ja)) #welcome h1 { font-size: min(4.4vw, 6.6vh); letter-spacing: .12em; }
+  :is(:lang(zh), :lang(ja)) #welcome { left: 40vw; top: 12%; transform: none; } :is(:lang(zh), :lang(ja)) #welcome p { max-height: 35vh; } :is(:lang(zh), :lang(ja)) #welcome h1 { font-size: min(4.4vw, 6.6vh); letter-spacing: .12em; }
   #farewell { left: 5vw; top: 12%; transform: none; max-width: 33vw; } #farewell .stack { flex-flow: row wrap; gap: 0 22px; } #farewell .stack .pill { flex: 0 0 auto; margin: 0 100% 4px 0; }
   #farewell h2 { font-size: clamp(28px, 2.7vw, 40px); line-height: 1.25; }
 }
