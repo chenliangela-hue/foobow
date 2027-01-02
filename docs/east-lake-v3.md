@@ -218,6 +218,49 @@ Before dawn an old woman with a lantern waits to be taken across a river. The vi
 - All sound is made in the browser. No recording is used. Letters are subsets of Noto Serif SC and JP (SIL Open Font License 1.1).
 - Measured at 1440 x 900: 59 to 61 frames a second, with 99.2 to 100% of the frames under 20 ms, on a GTX 1650 Ti (level 1) and on Intel UHD Graphics (the lowest level). The longest single frames were 41 ms and 90 ms, at the first stroke. The first download is 1.12 MiB, and 1.23 MiB on a phone. Real phones are still to be tested by the owner.
 
+## A pot of tea: the second visit of Tanhualin street
+
+It rains on the lane. An old neighbour sits at the open window of a tea house. The visitor pours him three cups. Each time he tells one thing he remembers, and it takes shape in the steam: a paper boat, two people on one bicycle under one umbrella, a magnolia that still flowers. Then the rain stops and the evening sun comes over the table. The visit is about listening: the visitor says nothing, and nothing is asked.
+
+- Code: `prototype/play/tea/`. It borrows `quality`, `copy` and `card` from `koi-release` and adds no dependency. `src/visit.mjs` holds the rules, `src/act.mjs` the movement, `src/place.mjs` where things lie in the paintings, `src/engine/scene.mjs` the WebGL picture, `src/sound.mjs` the sound.
+- Ways to pour: hold anywhere, hold Space or Enter, or press the button once and the pot pours by itself. The cup is full at seven tenths, as the custom for a guest has it, and the pot stops there, so nothing can be spilled. Letting go early only waits. No score and no time limit. Each memory can be skipped.
+- Three paintings of the same room lie exactly on each other: he listens to the rain, he holds the cup, the sun comes out. Rain, drops from the eave, rings on the stones, tea, steam, light beams and petals are made in the browser. In the steam, noise carries a painted shape apart and together again.
+- The neighbour, his memories and the tea house are imagined, and the page says so. The last line says that somebody older may be waiting for a call. It is a thought, not a task.
+- Prior art looked for on 1 January 2027: [WebGL-Fluid-Simulation](https://github.com/PavelDoGreat/WebGL-Fluid-Simulation) (MIT) and [webglSmoke](https://github.com/githole/webglSmoke) (MIT) make real smoke, but are heavy for a phone and cannot hold a picture. Nothing was found for pouring tea. Built fresh, no code copied.
+- The paintings were made for this project on 1 January 2027 with ChatGPT's picture tool (through the Codex CLI), from written descriptions. Nothing from the private design pack was used.
+- Ways in: the button beside the lamps on the card of Tanhualin, the list, the contents page and the album. `teaAddress()` in `app/app.js` builds every address. Kept only when asked: `{ place: "street", activity: "pot-of-tea", version: 1, date }` in `foobow.visits.v1`.
+- All sound is made in the browser. No recording is used. Letters are subsets of Noto Serif SC and JP (SIL Open Font License 1.1).
+- Measured at 1440 x 900: 59 to 60 frames a second, with 98.8 to 100% of the frames under 20 ms, on a GTX 1650 Ti (level 1) and on Intel UHD Graphics (the lowest level). The longest single frames were 48 ms and 112 ms, at the first pour. The first download is 1.04 MiB, and 1.03 MiB on a phone. Real phones and the sounds are still to be tested by the owner.
+
+## The mended kite: the second large visit of Mo Hill
+
+On the top of the hill, above a sea of clouds, a child waits beside a torn swallow kite. The visitor lays three paper cuttings over the tears: a plum blossom, a cloud, a fish. Then the kite goes up, and against the sun the mended places shine brightest. At sunset the string goes back to the child.
+
+- Code: `prototype/play/kite/`. It borrows `quality`, `copy` and `card` from `koi-release` and adds no dependency. `src/visit.mjs` holds the rules, `src/act.mjs` the movement, `src/place.mjs` where things lie in the paintings, `src/engine/scene.mjs` the WebGL picture, `src/sound.mjs` the sound.
+- Ways to mend: carry a paper to its tear, tap the paper or the tear, or press the button. A paper let go elsewhere glides back. Ways to fly: move the mouse or a finger, use the arrow keys, or press "Let it circle". The kite cannot fall, tear or be lost. No height, no score, no time limit.
+- The string is a true hanging curve that sags less in a gust. The two silk tails are chains of 16 points, moved in fixed steps of 1/120 second, so the flight is the same at any frame rate. Light comes through the paper, more the nearer the kite is to the sun.
+- The hill top and the child are imagined, and the page says so.
+- Prior art looked for on 1 January 2027: GitHub searches for kites in WebGL and canvas found only simulators for wind energy, such as [google/makani](https://github.com/google/makani). Nothing fits a quiet page. Built fresh, no code copied. The shape of the kite follows the traditional Beijing swallow kite.
+- The paintings were made for this project on 1 January 2027 with ChatGPT's picture tool (through the Codex CLI), from written descriptions: the hill by day and at sunset, the stone, the kite and the three cuttings. Nothing from the private design pack was used.
+- Ways in: the button beside the maple on the card of Mo Hill, the list, the contents page and the album. `kiteAddress()` in `app/app.js` builds every address. Kept only when asked: `{ place: "hill", activity: "mended-kite", version: 1, date }` in `foobow.visits.v1`.
+- All sound is made in the browser. No recording is used. Letters are subsets of Noto Serif SC and JP (SIL Open Font License 1.1).
+- Measured at 1440 x 900: 60 frames a second, with 99.6 to 100% of the frames under 20 ms, on a GTX 1650 Ti (level 1) and on Intel UHD Graphics (the lowest level). The longest single frame was 27 ms. The first download is 1.34 MiB, and 1.25 MiB on a phone. Real phones and the sounds are still to be tested by the owner.
+
+## The paper crane: the third visit of the Hankou riverside
+
+A full moon over the wide river, and one window on the far bank is still lit: somebody cannot sleep. At an old desk by a round window the visitor folds one sheet of gold paper. The third fold opens into a crane, which breathes, flies out through the window and leads a flock that comes out of the moonlight. They come to rest round the far house, its light grows soft, and morning comes.
+
+- Code: `prototype/play/crane/`. It borrows `quality`, `copy` and `card` from `koi-release` and adds no dependency. `src/visit.mjs` holds the rules, `src/act.mjs` the movement, `src/paper.mjs` the crane, `src/place.mjs` where things are in the paintings, `src/engine/scene.mjs` the WebGL picture, `src/sound.mjs` the sound.
+- Ways to fold: draw the corner over, tap the sheet, or press the button. Let go before the middle and the sheet opens again; "Open it again" undoes a fold. Ways to fly: mouse, finger, arrow keys, or "Circle the moon". No exact angle, no number of cranes, no score, no time limit, and no promise that it helps against illness or sleeplessness. Nobody is seen at the window.
+- The sheet bends round a moving cylinder and keeps its length within 3%. Its plain gold side lies up, so each fold brings the flowered side over it, as with real paper. The crane is 32 flat paper faces; each face starts inside the small folded triangle, so the third fold is one movement and nothing is swapped. Its wings beat in the graphics chip, the outer half a little later. The whole flock is one draw call (instancing), with a plain loop where that is missing.
+- Behind the round window lies the same river painting that later fills the whole window, only smaller. Flying out is therefore one continuous move.
+- The flock follows the way of the first crane, each with its own delay. Asked for a ring, it draws close together round the moon. The numbers come from a fixed seed and fixed steps, so the flight is the same at any frame rate. 90 cranes on good graphics, 50 and 28 on weak ones.
+- Prior art looked for on 1 January 2027: GitHub searches for origami and paper folding in WebGL. The closest is [amandaghassaei/OrigamiSimulator](https://github.com/amandaghassaei/OrigamiSimulator), a fine physical simulator that is far more than one sheet and one crane need; flocking follows the general idea of boids, in a simpler form of our own. Built fresh, no code copied.
+- The paintings were made for this project on 1 January 2027 with ChatGPT's picture tool (through the Codex CLI), from written descriptions: the study, the river by night and at dawn, and both sides of the paper. Nothing from the private design pack was used.
+- Ways in: the card of the Hankou riverside, the list, the contents page and the album. `craneAddress()` in `app/app.js` builds every address. Kept only when asked: `{ place: "river", activity: "paper-crane", version: 1, date }` in `foobow.visits.v1`.
+- All sound is made in the browser. No recording is used. Letters are subsets of Noto Serif SC and JP (SIL Open Font License 1.1).
+- Measured at 1440 x 900: 60 frames a second, with 97 to 100% of the frames under 20 ms, on a GTX 1650 Ti (level 1) and on Intel UHD Graphics (the lowest level). The longest single frame was 24 ms. The first download is 0.96 MiB, and 0.90 MiB on a phone. Real phones and the sounds are still to be tested by the owner.
+
 ## Listening to the water
 
 Built on 27 December 2026. Before sunrise a short jetty stands in thick blue mist. There is little to see and much to hear. The visitor turns their head toward a sound: to the left an old boat with a paper lamp and a dripping oar, ahead a bronze bell in the wind, to the right a stand of reeds. A look that rests on a sound opens the mist there, and what makes the sound becomes visible. Each sound brings some light. Then the sun rises over the reeds, all three sound together, and the visitor may sit down by the water.

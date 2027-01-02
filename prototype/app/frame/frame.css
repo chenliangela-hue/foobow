@@ -48,6 +48,15 @@
 /* And with the river and its ferry. */
 @font-face { font-family:"Frame Han"; src:url(fonts/ferry-han.woff2) format("woff2"); font-display:swap; unicode-range:U+592A,U+6447,U+6A79,U+6CB3,U+9633; }
 @font-face { font-family:"Frame Kana"; src:url(fonts/ferry-kana.woff2) format("woff2"); font-display:swap; unicode-range:U+6F15; }
+/* And with the tea house. */
+@font-face { font-family:"Frame Han"; src:url(fonts/tea-han.woff2) format("woff2"); font-display:swap; unicode-range:U+58F6; }
+@font-face { font-family:"Frame Kana"; src:url(fonts/tea-kana.woff2) format("woff2"); font-display:swap; unicode-range:U+58FA,U+9928; }
+/* And with the kite. */
+@font-face { font-family:"Frame Han"; src:url(fonts/kite-han.woff2) format("woff2"); font-display:swap; unicode-range:U+7B5D,U+8865; }
+@font-face { font-family:"Frame Kana"; src:url(fonts/kite-kana.woff2) format("woff2"); font-display:swap; unicode-range:U+51E7; }
+/* And with the paper crane. */
+@font-face { font-family:"Frame Han"; src:url(fonts/crane-han.woff2) format("woff2"); font-display:swap; unicode-range:U+9E64; }
+@font-face { font-family:"Frame Kana"; src:url(fonts/crane-kana.woff2) format("woff2"); font-display:swap; unicode-range:U+9DB4; }
 @font-face { font-family:"Frame Thai"; src:url(fonts/thai.woff2) format("woff2"); font-display:swap; unicode-range:U+0E00-0E7F; }
 @font-face { font-family:"Frame Roman"; src:url(fonts/roman.woff2) format("woff2"); font-display:swap; }
 :root { --frame-font:"Frame Roman","Frame Thai","Frame Han","Songti SC",STSong,serif; --frame-top:78px; --frame-strip:58px; --frame-dock:0px; }
